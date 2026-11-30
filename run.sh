@@ -20,6 +20,18 @@ if [ -f /data/options.json ] && [ -f /usr/lib/bashio/bashio.sh ]; then
     BACKUP_DIR=$(bashio::config 'backup_dir')
     BACKUP_ENCRYPTION_KEY=$(bashio::config 'backup_encryption_key')
 
+    # Forgotten PIN: hand the profile name to the API, which resets it at
+    # startup (AuthService.onApplicationBootstrap), and empty the option so
+    # the reset is not repeated. The API also ignores a value it has already
+    # applied, in case emptying the option fails.
+    if bashio::config.has_value 'reset_pin_profile'; then
+        export PRIPERFIN_RESET_PIN_PROFILE="$(bashio::config 'reset_pin_profile')"
+        bashio::log.warning "Resetting the PIN of profile '${PRIPERFIN_RESET_PIN_PROFILE}'."
+        if ! bashio::addon.option 'reset_pin_profile' ''; then
+            bashio::log.warning "Could not empty the reset_pin_profile option; empty it by hand."
+        fi
+    fi
+
     log_info() { bashio::log.info "$@"; }
     log_error() { bashio::log.error "$@"; }
 
@@ -32,6 +44,7 @@ else
     DATABASE_PATH="${DATABASE_URL:-file:/data/priperfin.db}"
     BACKUP_DIR="${BACKUP_DIR:-/data/backups}"
     BACKUP_ENCRYPTION_KEY="${BACKUP_ENCRYPTION_KEY:-}"
+    # PRIPERFIN_RESET_PIN_PROFILE, if set, reaches the API unchanged.
 
     log_info() { echo "[INFO] $*"; }
     log_error() { echo "[ERROR] $*" >&2; }

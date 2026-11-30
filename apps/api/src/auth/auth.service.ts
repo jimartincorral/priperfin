@@ -4,16 +4,27 @@ import {
   BadRequestException,
   UnauthorizedException,
   ConflictException,
+  NotFoundException,
+  OnApplicationBootstrap,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import { CreateProfileDto } from './dtos/create-profile.dto';
 import { LoginDto } from './dtos/login.dto';
 import { ChangePinDto } from './dtos/change-pin.dto';
 
+/**
+ * Names the profile whose PIN to reset at startup. Set by run.sh from the
+ * add-on's `reset_pin_profile` option, or directly in a standalone container.
+ */
+export const RESET_PIN_ENV = 'PRIPERFIN_RESET_PIN_PROFILE';
+
+/** The last RESET_PIN_ENV value applied, so a value left set applies once. */
+const RESET_PIN_ENV_APPLIED_KEY = 'pin_reset_env_applied';
+
 @Injectable()
-export class AuthService {
+export class AuthService implements OnApplicationBootstrap {
   private readonly logger = new Logger(AuthService.name);
   private readonly SESSION_DURATION_DAYS = 7;
   private readonly BCRYPT_ROUNDS = 12;
@@ -22,6 +33,11 @@ export class AuthService {
 
   private getPinLengthSettingKey(profileId: string) {
     return `pin_length_profile_${profileId}`;
+  }
+
+  /** Present while a profile waits to choose a new PIN at the login screen. */
+  private getPinResetSettingKey(profileId: string) {
+    return `pin_reset_profile_${profileId}`;
   }
 
   /** Maps a Home Assistant user id (from Ingress) to the profile to pre-select. */
@@ -128,15 +144,33 @@ export class AuthService {
       throw new UnauthorizedException('Invalid profile name or PIN');
     }
 
+    // Unreachable in practice (the PIN was replaced by a random one), but
+    // never let a pending reset coexist with a working PIN.
+    if (await this.isPinResetPending(profile.id)) {
+      throw new UnauthorizedException('Invalid profile name or PIN');
+    }
+
+    await this.rememberPinLength(profile.id, dto.pin.length);
+
+    return this.startSession(profile, ipAddress, userAgent);
+  }
+
+  private async rememberPinLength(profileId: string, length: number) {
     await this.prisma.setting.upsert({
-      where: { key: this.getPinLengthSettingKey(profile.id) },
-      update: { value: dto.pin.length.toString() },
+      where: { key: this.getPinLengthSettingKey(profileId) },
+      update: { value: length.toString() },
       create: {
-        key: this.getPinLengthSettingKey(profile.id),
-        value: dto.pin.length.toString(),
+        key: this.getPinLengthSettingKey(profileId),
+        value: length.toString(),
       },
     });
+  }
 
+  private async startSession(
+    profile: { id: string; name: string },
+    ipAddress?: string,
+    userAgent?: string,
+  ) {
     // Generate session token
     const token = randomUUID();
     const expiresAt = new Date();
@@ -154,7 +188,7 @@ export class AuthService {
     });
 
     this.logger.log(
-      `Login successful for profile ${dto.name}, session expires: ${expiresAt.toISOString()}`,
+      `Login successful for profile ${profile.name}, session expires: ${expiresAt.toISOString()}`,
     );
 
     return {
@@ -273,6 +307,13 @@ export class AuthService {
         },
       },
     });
+    const pendingResets = new Set(
+      (
+        await this.prisma.setting.findMany({
+          where: { key: { startsWith: 'pin_reset_profile_' } },
+        })
+      ).map((setting) => setting.key.replace('pin_reset_profile_', '')),
+    );
 
     const pinLengthByProfileId = new Map<string, number>();
     settings.forEach((setting) => {
@@ -290,6 +331,7 @@ export class AuthService {
     return profiles.map((profile) => ({
       ...profile,
       pinLength: pinLengthByProfileId.get(profile.id) ?? 6,
+      pinResetRequired: pendingResets.has(profile.id),
     }));
   }
 
@@ -326,9 +368,16 @@ export class AuthService {
       where: { id: profileId },
     });
 
-    await this.prisma.setting
-      .delete({ where: { key: this.getPinLengthSettingKey(profileId) } })
-      .catch(() => null);
+    await this.prisma.setting.deleteMany({
+      where: {
+        key: {
+          in: [
+            this.getPinLengthSettingKey(profileId),
+            this.getPinResetSettingKey(profileId),
+          ],
+        },
+      },
+    });
     // Home Assistant bookkeeping for this profile: user mappings and the
     // last-import marker read by the integration.
     await this.prisma.setting.deleteMany({
@@ -341,6 +390,143 @@ export class AuthService {
     });
 
     this.logger.log(`Profile deleted successfully: ${profileId}`);
+  }
+
+  // ---- Forgotten PIN ----
+  //
+  // There is no way to recover a PIN (only its bcrypt hash is stored), and a
+  // 4-6 digit PIN must not be resettable from the login screen alone. So a
+  // reset is started by whoever controls the server: the add-on option, the
+  // container's environment, or the desktop app's menu. The profile's next
+  // visitor at the login screen then chooses the new PIN. Data, API tokens
+  // and Home Assistant mappings are kept.
+
+  private async isPinResetPending(profileId: string): Promise<boolean> {
+    const setting = await this.prisma.setting.findUnique({
+      where: { key: this.getPinResetSettingKey(profileId) },
+    });
+    return !!setting;
+  }
+
+  /** Exact name first, then ignoring case and surrounding spaces. */
+  private async findProfileByLooseName(name: string) {
+    const exact = await this.prisma.profile.findUnique({ where: { name } });
+    if (exact) return exact;
+    const wanted = name.trim().toLowerCase();
+    const profiles = await this.prisma.profile.findMany();
+    const matches = profiles.filter(
+      (p) => p.name.trim().toLowerCase() === wanted,
+    );
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  /**
+   * Starts a PIN reset: the old PIN stops working, every session of the
+   * profile ends, and the login screen asks for a new PIN.
+   */
+  async requirePinReset(profileName: string) {
+    const profile = await this.findProfileByLooseName(profileName);
+    if (!profile) {
+      throw new NotFoundException(`No profile named "${profileName}"`);
+    }
+
+    // Replace the hash with one nobody knows the input of, rather than leave
+    // something bcrypt.compare could choke on.
+    const pinHash = await bcrypt.hash(
+      randomBytes(32).toString('hex'),
+      this.BCRYPT_ROUNDS,
+    );
+    await this.prisma.profile.update({
+      where: { id: profile.id },
+      data: { pinHash },
+    });
+    await this.prisma.setting.upsert({
+      where: { key: this.getPinResetSettingKey(profile.id) },
+      update: { value: new Date().toISOString() },
+      create: {
+        key: this.getPinResetSettingKey(profile.id),
+        value: new Date().toISOString(),
+      },
+    });
+    const ended = await this.prisma.session.deleteMany({
+      where: { profileId: profile.id },
+    });
+
+    this.logger.warn(
+      `PIN reset started for profile ${profile.name}; ended ${ended.count} sessions. The next sign-in chooses a new PIN.`,
+    );
+    return { id: profile.id, name: profile.name };
+  }
+
+  /** Sets the new PIN of a profile with a reset pending, and signs it in. */
+  async completePinReset(
+    name: string,
+    newPin: string,
+    ipAddress?: string,
+    userAgent?: string,
+  ) {
+    const profile = await this.prisma.profile.findUnique({ where: { name } });
+    if (!profile || !(await this.isPinResetPending(profile.id))) {
+      throw new BadRequestException('This profile has no PIN reset pending');
+    }
+
+    this.validatePin(newPin);
+    const pinHash = await bcrypt.hash(newPin, this.BCRYPT_ROUNDS);
+    await this.prisma.profile.update({
+      where: { id: profile.id },
+      data: { pinHash },
+    });
+    await this.prisma.setting.delete({
+      where: { key: this.getPinResetSettingKey(profile.id) },
+    });
+    await this.rememberPinLength(profile.id, newPin.length);
+    await this.prisma.session.deleteMany({ where: { profileId: profile.id } });
+
+    this.logger.log(`New PIN chosen for profile ${profile.name}`);
+    return this.startSession(profile, ipAddress, userAgent);
+  }
+
+  /**
+   * Applies RESET_PIN_ENV at startup. A value applies once: while it stays
+   * set, later restarts leave the new PIN alone. Clearing the variable
+   * forgets it, so the same profile can be reset again later. Never fails
+   * startup.
+   */
+  async onApplicationBootstrap() {
+    const wanted = (process.env[RESET_PIN_ENV] || '').trim();
+    try {
+      if (!wanted) {
+        await this.prisma.setting.deleteMany({
+          where: { key: RESET_PIN_ENV_APPLIED_KEY },
+        });
+        return;
+      }
+
+      const applied = await this.prisma.setting.findUnique({
+        where: { key: RESET_PIN_ENV_APPLIED_KEY },
+      });
+      if (applied?.value === wanted) {
+        this.logger.warn(
+          `${RESET_PIN_ENV} is still set to "${wanted}", which was already applied; ignoring it. Remove it to be able to reset that profile again.`,
+        );
+        return;
+      }
+
+      await this.requirePinReset(wanted);
+      await this.prisma.setting.upsert({
+        where: { key: RESET_PIN_ENV_APPLIED_KEY },
+        update: { value: wanted },
+        create: { key: RESET_PIN_ENV_APPLIED_KEY, value: wanted },
+      });
+    } catch (err) {
+      const names = await this.prisma.profile
+        .findMany({ select: { name: true } })
+        .then((ps) => ps.map((p) => `"${p.name}"`).join(', '))
+        .catch(() => '');
+      this.logger.error(
+        `Could not reset the PIN of "${wanted}": ${err instanceof Error ? err.message : String(err)}. Profiles: ${names || 'none'}`,
+      );
+    }
   }
 
   private validatePin(pin: string) {

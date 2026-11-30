@@ -39,7 +39,7 @@ async function bootstrap(): Promise<void> {
   initLogger(paths.logDir);
   process.env.PRIPERFIN_VERSION = app.getVersion();
 
-  Menu.setApplicationMenu(buildMenu({ paths, getServerUrl: () => server?.url }));
+  Menu.setApplicationMenu(buildMenu({ paths, getServerUrl: () => server?.url, getWindow: () => mainWindow }));
   createWindow();
 
   // Show something immediately: the server takes a few seconds to come up, and
@@ -58,7 +58,7 @@ async function bootstrap(): Promise<void> {
     server = await startServer({ paths, onCrash: handleServerCrash });
 
     // Rebuild the menu so "Open in Browser" picks up the server URL.
-    Menu.setApplicationMenu(buildMenu({ paths, getServerUrl: () => server?.url }));
+    Menu.setApplicationMenu(buildMenu({ paths, getServerUrl: () => server?.url, getWindow: () => mainWindow }));
 
     await mainWindow!.loadURL(server.url);
     log('Application window loaded');

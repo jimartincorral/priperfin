@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.33.0 - 2026-11-30
+
+Forgotten PINs can be reset, and goals can be duplicated.
+
+- **Reset a forgotten PIN without losing anything.** A PIN cannot be recovered, but whoever runs PriPerFin can now reset it. In Home Assistant, enter the profile's name in the add-on's new **Reset PIN of profile** option and restart the add-on; the field empties itself afterwards. In the desktop app, use **File → Reset a Profile's PIN…** (the **PriPerFin** menu on macOS). In Docker, set `PRIPERFIN_RESET_PIN_PROFILE`. The old PIN stops working, and the next time that profile is picked on the sign-in screen it asks for a new PIN. Data, bank connections and Home Assistant tokens are kept. Choose the new PIN straight away: until then, anyone who can open PriPerFin can choose it. The sign-in screen explains this under **Forgot your PIN?**.
+- **Duplicate a goal.** Open a goal and choose **Duplicate** to start a new goal filled in from it, named “… (copy)”. The copy starts with nothing saved, so the same money is not assigned twice.
+- The **New goal** form on wide screens opens as a dialog again, instead of at the bottom of the page.
+- **Missing bank accounts, explained.** Enable Banking's personal-use mode only returns accounts linked to your application in its Control Panel, so a partner's own accounts stay hidden until they are linked there with their bank login. The README's bank sync guide says how.
+
 ## v1.32.1 - 2026-11-27
 
 Bank sync: renew access from the bank list on wide screens.

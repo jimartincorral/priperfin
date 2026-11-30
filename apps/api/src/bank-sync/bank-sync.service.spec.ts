@@ -247,7 +247,8 @@ describe('BankSyncService', () => {
           lastSyncedAt: new Date('2026-08-25T00:00:00Z'),
           bankConnection: {
             id: 'conn-1',
-            validUntil: new Date('2026-11-30T00:00:00Z'),
+            // Relative to now: a fixed date ages into an expired connection
+            validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
           },
         },
       ]);

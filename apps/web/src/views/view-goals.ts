@@ -266,6 +266,29 @@ export class ViewGoals extends LitElement {
   static styles = [css`
     :host { display: block; }
 
+    /* New / duplicate goal dialog (desktop) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      padding: 24px;
+      border-radius: 28px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      width: calc(100% - 32px);
+      max-height: 90vh;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+    .modal .d-screen { background: transparent; }
+
     .header-controls {
         display: flex; 
         align-items: center; 
@@ -1083,7 +1106,8 @@ export class ViewGoals extends LitElement {
   }
 
   async createGoal() {
-    const payload: any = { ...this.newGoal };
+    // duplicateOf only titles the form; it is not part of the goal
+    const { duplicateOf: _duplicateOf, ...payload }: any = { ...this.newGoal };
 
     const errors = this.validateNewGoal();
     if (Object.keys(errors).length > 0) {
@@ -1109,6 +1133,8 @@ export class ViewGoals extends LitElement {
       // Reset form
       this.newGoal = { name: '', targetAmount: 0, startDate: new Date().toISOString().split('T')[0], targetDate: '', savedAmount: 0, categoryId: '', isEvergreen: false, targetMonths: 12 };
       this.showGoalForm = false;
+      // A duplicate made from a goal's detail screen lands back on the list
+      this.detailGoalId = null;
       await this.loadData();
     } catch (e: any) {
       console.error('Failed to create goal', e);
@@ -1705,6 +1731,10 @@ export class ViewGoals extends LitElement {
           title: goal.name,
           onBack: () => { this.detailGoalId = null; },
           action: html`
+            <button class="m-icon-btn" @click="${() => this.startGoalDuplicate(goal)}"
+              title="${i18n.t('goals.duplicate')}" aria-label="${i18n.t('goals.duplicate')}">
+              ${icon('content_copy', 24)}
+            </button>
             <button class="m-icon-btn danger" @click="${() => this.deleteGoal(goal.id)}"
               title="${i18n.t('common.delete')}">
               ${icon('delete', 24)}
@@ -1823,6 +1853,26 @@ export class ViewGoals extends LitElement {
     this.formErrors = {};
   }
 
+  /**
+   * Opens the new-goal form filled in from an existing goal. The copy starts
+   * with nothing saved: savings are shared out of one pot, so copying the
+   * amount would assign the same money twice.
+   */
+  private startGoalDuplicate(goal: any) {
+    this.startGoalEdit(goal);
+    const { id: _id, ...draft } = this.newGoal;
+    this.newGoal = {
+      ...draft,
+      name: i18n.t('goals.copy_name', { name: goal.name || '' }),
+      savedAmount: 0,
+      duplicateOf: goal.id,
+    };
+    // Desktop edits the open card from the same draft; close it
+    this.openGoalId = null;
+    this.contributeFor = null;
+    this.showGoalForm = true;
+  }
+
   private startMobileEdit(goal: any) {
     this.startGoalEdit(goal);
     this.showGoalForm = true;
@@ -1877,7 +1927,9 @@ export class ViewGoals extends LitElement {
     return html`
       <div class="m-screen g-screen">
         ${appBar({
-          title: editing ? i18n.t('common.edit') : i18n.t('mobile.new_goal'),
+          title: editing
+            ? i18n.t('common.edit')
+            : this.newGoal.duplicateOf ? i18n.t('goals.duplicate_goal') : i18n.t('mobile.new_goal'),
           closeIcon: true,
           onBack: () => { this.showGoalForm = false; this.formErrors = {}; },
         })}
@@ -2832,6 +2884,11 @@ export class ViewGoals extends LitElement {
 
           <div class="d-spacer"></div>
 
+          <button class="d-btn-text" @click="${() => this.startGoalDuplicate(goal)}">
+            ${icon('content_copy', 18)}
+            <span>${i18n.t('goals.duplicate')}</span>
+          </button>
+
           <button class="d-btn-text destructive" @click="${() => this.deleteGoal(goal.id)}">
             ${icon('delete', 18)}
             <span>${i18n.t('desktop.delete_goal')}</span>
@@ -2986,7 +3043,9 @@ export class ViewGoals extends LitElement {
       <div class="modal-overlay" @click="${() => { this.showGoalForm = false; }}">
         <div class="modal" style="max-width: 640px" @click="${(e: Event) => e.stopPropagation()}">
           <h3 style="margin-top: 0">
-            ${editing ? i18n.t('mobile.save_goal') : i18n.t('goals.add_goal')}
+            ${editing
+              ? i18n.t('mobile.save_goal')
+              : draft.duplicateOf ? i18n.t('goals.duplicate_goal') : i18n.t('goals.add_goal')}
           </h3>
 
           <div class="d-screen" style="display: block; height: auto; padding: 0; overflow: visible">

@@ -8,3 +8,6 @@ configuration:
   backup_encryption_key:
     name: Backup Encryption Key
     description: Optional AES-256 encryption key for backups. Leave empty for unencrypted backups. If set, you'll need this key to restore backups. Keep it safe!
+  reset_pin_profile:
+    name: Reset PIN of profile
+    description: Forgot a PIN? Enter the profile's name and restart the add-on. That profile's old PIN stops working and the next person to open PriPerFin chooses a new one; its data is kept. The field empties itself once applied.

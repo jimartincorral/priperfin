@@ -36,6 +36,9 @@ services:
       # Optional, and must be EXACTLY 32 characters if set, or the app will
       # refuse to start. Leave unset for unencrypted backups.
       # BACKUP_ENCRYPTION_KEY: ""
+      # Forgotten PIN: the name of the profile to reset at the next start.
+      # Applied once; remove it afterwards. See "Forgotten PIN" in the README.
+      # PRIPERFIN_RESET_PIN_PROFILE: ""
     volumes:
       # Your database and backups. Keep this volume and your data survives
       # upgrades; remove it and your financial records are gone.

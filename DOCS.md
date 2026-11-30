@@ -25,6 +25,17 @@ The `backup_encryption_key` is an optional 32-character string used to encrypt y
 
 **Example**: `YourSuperSecretKeyForBackup12398`
 
+## Reset PIN of profile
+
+`reset_pin_profile` is for a forgotten PIN, which cannot be recovered. Enter
+the profile's name (upper or lower case does not matter), save and restart the
+add-on. The profile's old PIN stops working and anyone signed in to it is
+signed out. The next person to pick that profile on the sign-in screen chooses
+a new PIN. Its data, bank connections and Home Assistant tokens are kept. The
+option empties itself once applied; the log says which profile was reset, or
+lists the profile names if none matched. Choose the new PIN straight away:
+until then, anyone who can open PriPerFin can choose it.
+
 ---
 
 # Usage
@@ -125,6 +136,18 @@ running PriPerFin, is in the
 ---
 
 # Troubleshooting
+
+## Forgotten PIN
+
+Use the `reset_pin_profile` option described under Configuration.
+
+## A bank account is missing after connecting
+
+Enable Banking's personal-use ("restricted production") mode only returns
+accounts linked to the application in the Enable Banking Control Panel. A
+partner's own accounts, for instance, are missing until they are linked there
+with that person's bank login. Link them, then **Re-authenticate** the bank in
+PriPerFin. The README's bank sync guide has the details.
 
 ## Add-on won't start
 

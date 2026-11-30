@@ -270,6 +270,15 @@ export const authApi = {
         return response;
     },
 
+    /** Choose a new PIN for a profile whose reset is pending; signs in. */
+    async completePinReset(name: string, newPin: string) {
+        const response = await api.post('/auth/reset-pin', { name, newPin });
+        if (response.token && response.expiresAt) {
+            api.setSession(response.token, response.expiresAt);
+        }
+        return response;
+    },
+
     async logout() {
         try {
             await api.post('/auth/logout', {});

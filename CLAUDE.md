@@ -107,6 +107,7 @@ summary's `lastImport.at` changes. `manifest.json` `version` must equal
 - `database_path`: SQLite database location (default: `file:/data/priperfin.db`)
 - `backup_dir`: Backup storage directory (default: `/backup/priperfin`)
 - `backup_encryption_key`: Optional encryption key for backups
+- `reset_pin_profile`: Optional; resets a forgotten PIN (see below)
 
 The add-on runs on port 3000 with Ingress support and is available on aarch64 and amd64 architectures.
 
@@ -195,5 +196,6 @@ gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes
 
 - API serves static files from `apps/web/dist` in dev, `/app/client` in Docker
 - Frontend derives the API base URL from `window.location.origin` at runtime (`getApiBaseUrl()` in `apps/web/src/api/client.ts`), so any port works without a rebuild
+- **Forgotten PIN**: PINs are bcrypt hashes and cannot be recovered or reset from the login screen alone. A reset is started from outside the app: `PRIPERFIN_RESET_PIN_PROFILE` at startup (set by `run.sh` from the add-on's `reset_pin_profile` option, which it then empties; applied once per value, see `AuthService.onApplicationBootstrap`), or the desktop menu, which calls `POST /api/auth/local-admin/reset-pin` with the per-launch `PRIPERFIN_LOCAL_ADMIN_SECRET`. It stores `pin_reset_profile_<id>`; the login screen then calls `POST /api/auth/reset-pin` to choose the new PIN
 - Theme system supports light/dark/auto modes via `data-theme` attribute
 - Tests use Jest with ts-jest transform; test files match `*.spec.ts`

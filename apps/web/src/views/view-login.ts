@@ -8,7 +8,10 @@ import { getAppBasePath } from '../utils/router-paths';
 
 @customElement('view-login')
 export class ViewLogin extends LitElement {
-  @state() profiles: Array<{ id: string; name: string; pinLength?: number }> = [];
+  @state() profiles: Array<{ id: string; name: string; pinLength?: number; pinResetRequired?: boolean }> = [];
+  /** New PIN and its confirmation, for a profile whose PIN was reset. */
+  @state() newPin = '';
+  @state() confirmPin = '';
   @state() selectedProfile = '';
   @state() pin = '';
   @state() pinLength = 6;
@@ -130,6 +133,22 @@ export class ViewLogin extends LitElement {
       text-align: center;
     }
 
+    .forgot {
+      margin-top: 20px;
+      font: var(--md-sys-typescale-body-small);
+      color: var(--md-sys-color-on-surface-variant);
+      text-align: center;
+    }
+    .forgot summary {
+      cursor: pointer;
+      color: var(--md-sys-color-primary);
+    }
+    .forgot p {
+      text-align: left;
+      margin: 8px 0 0;
+      line-height: 1.5;
+    }
+
     .show-pin-btn {
       background: transparent;
       color: var(--md-sys-color-primary);
@@ -194,7 +213,96 @@ export class ViewLogin extends LitElement {
     this.selectedProfile = profileName;
     this.pinLength = this.getProfilePinLength(profileName);
     this.pin = '';
+    this.newPin = '';
+    this.confirmPin = '';
     this.error = '';
+  }
+
+  /** The selected profile's PIN was reset by the server's owner. */
+  get resetPending(): boolean {
+    return !!this.profiles.find((p) => p.name === this.selectedProfile)?.pinResetRequired;
+  }
+
+  async handleCompleteReset() {
+    if (!/^\d{4,6}$/.test(this.newPin)) {
+      this.error = i18n.t('auth.login.reset.pinFormat');
+      return;
+    }
+    if (this.newPin !== this.confirmPin) {
+      this.error = i18n.t('auth.setup.pinMismatch');
+      return;
+    }
+
+    this.loading = true;
+    this.error = '';
+    try {
+      // Never log the response: it carries the session token.
+      await authApi.completePinReset(this.selectedProfile, this.newPin);
+      const basePath = getAppBasePath(document.baseURI);
+      window.location.href = new URL(basePath, window.location.origin).href;
+    } catch (e: any) {
+      this.loading = false;
+      if (/429|rate limit|too many requests/i.test(e.message)) {
+        this.error = i18n.t('auth.login.rateLimited', { seconds: 60 });
+      } else if (/same digit/i.test(e.message || '')) {
+        this.error = i18n.t('auth.setup.weakPin');
+      } else if (/no PIN reset pending/i.test(e.message || '')) {
+        // Someone else finished it first; show the normal sign-in.
+        await this.loadProfiles();
+        this.error = i18n.t('auth.login.reset.notPending');
+      } else {
+        this.error = e.message || i18n.t('auth.setup.failed');
+      }
+    }
+  }
+
+  private digitsOnly(e: Event): string {
+    const input = e.target as HTMLInputElement;
+    const value = input.value.replace(/\D/g, '').slice(0, 6);
+    input.value = value;
+    return value;
+  }
+
+  private renderResetForm() {
+    return html`
+      <div class="ha-hint">
+        ${i18n.t('auth.login.reset.explain', { name: this.selectedProfile })}
+      </div>
+
+      <div class="form-field">
+        <label>${i18n.t('auth.login.reset.newPin')}</label>
+        <input
+          type="${this.showPin ? 'text' : 'password'}"
+          inputmode="numeric"
+          maxlength="6"
+          autocomplete="new-password"
+          class="pin-line-input"
+          .value="${this.newPin}"
+          @input=${(e: Event) => { this.newPin = this.digitsOnly(e); }} />
+      </div>
+
+      <div class="form-field">
+        <label>${i18n.t('auth.setup.confirmPin')}</label>
+        <input
+          type="${this.showPin ? 'text' : 'password'}"
+          inputmode="numeric"
+          maxlength="6"
+          autocomplete="new-password"
+          class="pin-line-input"
+          .value="${this.confirmPin}"
+          @input=${(e: Event) => { this.confirmPin = this.digitsOnly(e); }}
+          @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') this.handleCompleteReset(); }} />
+        <button class="show-pin-btn" @click=${() => this.showPin = !this.showPin}>
+          ${this.showPin ? i18n.t('auth.login.hidePin') : i18n.t('auth.login.showPin')}
+        </button>
+      </div>
+
+      ${this.error ? html`<div class="error">${this.error}</div>` : ''}
+
+      <button @click=${this.handleCompleteReset} ?disabled=${this.loading}>
+        ${this.loading ? i18n.t('auth.login.loggingIn') : i18n.t('auth.login.reset.submit')}
+      </button>
+    `;
   }
 
   getProfileOptions(): SelectOption[] {
@@ -286,6 +394,7 @@ export class ViewLogin extends LitElement {
           </filterable-select>
         </div>
 
+        ${this.resetPending ? this.renderResetForm() : html`
         <div class="form-field">
           <label>${i18n.t('auth.login.pin')}</label>
           <div class="pin-container">
@@ -309,6 +418,14 @@ export class ViewLogin extends LitElement {
         <button @click=${this.handleLogin} ?disabled=${this.loading || this.rateLimited}>
           ${this.loading ? i18n.t('auth.login.loggingIn') : i18n.t('auth.login.submit')}
         </button>
+        `}
+
+        ${this.resetPending ? '' : html`
+          <details class="forgot">
+            <summary>${i18n.t('auth.login.forgot.title')}</summary>
+            <p>${i18n.t('auth.login.forgot.body')}</p>
+          </details>
+        `}
       </div>
     `;
   }
