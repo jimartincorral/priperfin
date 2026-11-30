@@ -1,4 +1,5 @@
 import { app } from 'electron';
+import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
@@ -81,8 +82,13 @@ export function ensureDirectories(paths: AppPaths): void {
  *   inherited from the user's shell would brick the app.
  * - DATABASE_URL is absolute. PrismaService treats a path containing ':' as
  *   absolute, so a Windows drive letter works, and resolves anything else
- *   against process.cwd().
+ *   against process.cwd(). * - PRIPERFIN_LOCAL_ADMIN_SECRET lets this process, and only it, call the
+ *   server's local-admin routes (the "Reset a Profile's PIN" menu item). It is
+ *   new on every launch and never reaches the renderer.
  */
+/** See buildServerEnv. */
+export const localAdminSecret = randomBytes(32).toString('hex');
+
 export function buildServerEnv(paths: AppPaths, port: number): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -93,6 +99,7 @@ export function buildServerEnv(paths: AppPaths, port: number): NodeJS.ProcessEnv
     DATABASE_URL: `file:${paths.dbPath}`,
     STATIC_PATH: paths.clientRoot,
     BACKUP_DIR: paths.backupDir,
+    PRIPERFIN_LOCAL_ADMIN_SECRET: localAdminSecret,
   };
   delete env.BACKUP_ENCRYPTION_KEY;
   return env;

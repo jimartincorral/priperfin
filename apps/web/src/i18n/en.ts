@@ -31,6 +31,17 @@ export const en = {
             loadProfilesFailed: 'Could not load profiles',
             selectProfileAndPin: 'Select a profile and enter your PIN',
             haSignedInAs: 'Opened from Home Assistant as {name}. Your profile is pre-selected; enter your PIN to continue.',
+            reset: {
+                explain: 'The PIN of “{name}” was reset. Choose a new one to sign in; your data is untouched.',
+                newPin: 'New PIN (4 to 6 digits)',
+                pinFormat: 'The PIN must have 4 to 6 digits',
+                submit: 'Save PIN and sign in',
+                notPending: 'This profile already has a new PIN. Sign in with it.',
+            },
+            forgot: {
+                title: 'Forgot your PIN?',
+                body: 'A PIN cannot be recovered, but whoever runs PriPerFin can reset it without losing any data. In Home Assistant: in the add-on’s configuration, enter the profile name under “Reset PIN of profile” and restart the add-on. In the desktop app: File menu (PriPerFin on macOS) → “Reset a Profile’s PIN…”. In Docker: the PRIPERFIN_RESET_PIN_PROFILE variable. Then pick the profile here and you will be asked for a new PIN.',
+            },
         },
         settings: {
             title: 'Authentication',

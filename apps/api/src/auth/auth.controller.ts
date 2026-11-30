@@ -12,7 +12,9 @@ import {
   UsePipes,
   ValidationPipe,
   BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
+import { timingSafeEqual } from 'crypto';
 import { Request } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
@@ -22,6 +24,7 @@ import { getHaUser } from '../ingress-security.middleware';
 import { CreateProfileDto } from './dtos/create-profile.dto';
 import { LoginDto } from './dtos/login.dto';
 import { ChangePinDto } from './dtos/change-pin.dto';
+import { CompletePinResetDto, RequirePinResetDto } from './dtos/reset-pin.dto';
 import { SessionAuthGuard } from './guards/session-auth.guard';
 import { Public } from './decorators/public.decorator';
 import { CurrentProfile } from './decorators/current-profile.decorator';
@@ -117,6 +120,55 @@ export class AuthController {
     return {
       message: 'PIN changed successfully. Please log in again.',
     };
+  }
+
+  /**
+   * Chooses a new PIN for a profile whose reset is pending, and signs in.
+   * Refused for any other profile; a reset can only be started from outside
+   * the app (see AuthService.requirePinReset).
+   */
+  @Post('reset-pin')
+  @Public()
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  async completePinReset(
+    @Body() dto: CompletePinResetDto,
+    @Ip() ipAddress: string,
+    @Headers('user-agent') userAgent: string,
+  ) {
+    return this.authService.completePinReset(
+      dto.name,
+      dto.newPin,
+      ipAddress,
+      userAgent,
+    );
+  }
+
+  /**
+   * Starts a PIN reset on behalf of the desktop app's menu. Only exists when
+   * the Electron main process set PRIPERFIN_LOCAL_ADMIN_SECRET for this
+   * server, and only answers to that secret; it never reaches the renderer.
+   */
+  @Post('local-admin/reset-pin')
+  @Public()
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  async requirePinResetLocally(
+    @Body() dto: RequirePinResetDto,
+    @Headers('x-priperfin-local-admin') secret?: string,
+  ) {
+    const expected = process.env.PRIPERFIN_LOCAL_ADMIN_SECRET || '';
+    const given = Buffer.from(secret || '');
+    const wanted = Buffer.from(expected);
+    if (
+      !expected ||
+      given.length !== wanted.length ||
+      !timingSafeEqual(given, wanted)
+    ) {
+      throw new NotFoundException();
+    }
+    const profile = await this.authService.requirePinReset(dto.name);
+    return { message: 'PIN reset started', profile };
   }
 
   @Delete('profile')

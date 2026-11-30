@@ -19,7 +19,9 @@ options:
   database_path: "file:/data/priperfin.db"
   backup_dir: "/backup/priperfin"
   backup_encryption_key: ""
+  reset_pin_profile: ""
 schema:
   database_path: str
   backup_dir: str
   backup_encryption_key: str?
+  reset_pin_profile: str?

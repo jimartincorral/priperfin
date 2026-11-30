@@ -1,12 +1,14 @@
 import { app, BrowserWindow, dialog, Menu, MenuItemConstructorOptions, shell } from 'electron';
 import { AppPaths } from './paths';
+import { resetProfilePin } from './pin-reset';
 
 interface MenuContext {
   paths: AppPaths;
   getServerUrl: () => string | undefined;
+  getWindow: () => BrowserWindow | null;
 }
 
-export function buildMenu({ paths, getServerUrl }: MenuContext): Menu {
+export function buildMenu({ paths, getServerUrl, getWindow }: MenuContext): Menu {
   const isMac = process.platform === 'darwin';
 
   const showAbout = () => {
@@ -37,6 +39,12 @@ export function buildMenu({ paths, getServerUrl }: MenuContext): Menu {
     {
       label: 'Open Logs Folder',
       click: () => void shell.openPath(paths.logDir),
+    },
+    { type: 'separator' },
+    {
+      label: 'Reset a Profile’s PIN…',
+      enabled: Boolean(getServerUrl()),
+      click: () => void resetProfilePin(getServerUrl(), getWindow()),
     },
     { type: 'separator' },
     {

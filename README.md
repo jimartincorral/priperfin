@@ -395,6 +395,52 @@ connection. The PriPerFin accounts and the transactions already imported stay.
   while you're away. Some banks still count them, or reject the details and
   get a plain request instead, so there's no point clicking repeatedly.
 
+### An account is missing after connecting
+
+PriPerFin keeps every account the bank hands over; the list under **Connected
+Banks** is exactly what Enable Banking returned. When one is missing, it was
+left out before reaching PriPerFin:
+
+- **Restricted production only reaches linked accounts.** An application in
+  Enable Banking's personal-use mode can only read the accounts linked to it in
+  the Enable Banking Control Panel, the ones you authorised there to activate
+  it. Accounts of anyone else, or accounts you didn't tick at the time, are
+  silently left out, even when the bank login can see them. This is typical
+  in a household sharing one application: a partner's own accounts are
+  missing while the joint ones, already linked, show up. Fix it in the
+  Control Panel: open the application, link more accounts, and sign in at the
+  bank with the login that owns them (for a partner, their own bank login),
+  selecting every account. Then click **Re-authenticate** (or **+ Connect
+  Bank** again) in PriPerFin so a new session picks them up.
+- **The bank's own consent screen** may ask which accounts to share. Select
+  them all.
+- **Cards and savings** are separate products at some banks and may need to be
+  ticked separately, in the bank's screen and in the Control Panel.
+
+## Forgotten PIN
+
+A PIN cannot be recovered: PriPerFin only stores a one-way hash of it. It can
+be reset, though, by whoever runs PriPerFin, without losing any data:
+
+- **Home Assistant add-on**: in the add-on's **Configuration** tab, enter the
+  profile's name under **Reset PIN of profile** (`reset_pin_profile`), save
+  and restart the add-on. The field empties itself once applied.
+- **Desktop app**: **File → Reset a Profile's PIN…** (on macOS, in the
+  **PriPerFin** menu), then pick the profile.
+- **Docker**: set `PRIPERFIN_RESET_PIN_PROFILE` to the profile's name and
+  restart the container. A value is applied once: while it stays set, later
+  restarts leave the new PIN alone. Remove it afterwards, so that the same
+  profile can be reset again some day.
+
+The profile's old PIN stops working and anyone signed in to it is signed out.
+The next time someone picks that profile on the sign-in screen, they are asked
+to choose a new PIN, and are then signed in. Everything else stays as it was:
+data, bank connections, Home Assistant API tokens and the Home Assistant user
+link. Until the new PIN is chosen, anyone who can open the sign-in screen can
+choose it, so finish the reset straight away. The name is matched ignoring
+upper and lower case; the add-on log says which profile was reset, or lists
+the profile names if none matched.
+
 ## Configuration
 
 ### Options
@@ -402,6 +448,8 @@ connection. The PriPerFin accounts and the transactions already imported stay.
 - **database_path**: Path to the SQLite database file (default: `file:/data/priperfin.db`)
 - **backup_dir**: Directory for storing backups (default: `/backup/priperfin`)
 - **backup_encryption_key**: 32-character key for encrypting backups (optional)
+- **reset_pin_profile**: name of a profile whose forgotten PIN to reset at the
+  next start (optional; empties itself). See [Forgotten PIN](#forgotten-pin)
 
 ### Example Configuration
 
