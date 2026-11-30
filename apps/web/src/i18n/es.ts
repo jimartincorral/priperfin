@@ -609,6 +609,9 @@ export const es = {
         },
     },
     goals: {
+        duplicate: 'Duplicar',
+        duplicate_goal: 'Duplicar objetivo',
+        copy_name: '{name} (copia)',
         title: 'Objetivos de Ahorro',
         add_goal: 'Nuevo Objetivo',
         goal_name: 'Nombre del Objetivo',
