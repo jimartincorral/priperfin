@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.33.1 - 2026-12-02
+
+Settings on wide screens: adding accounts and cost objects works again.
+
+- **Add account works on wide screens and in the desktop app.** The button did nothing, so with no accounts yet the first one could only be created from a phone. It now opens a **New account** form at the top of the list; once saved, the account shows its current balance straight away.
+- **Add Cost Object, and editing one, work on wide screens too.** Adding opens the form at the top of the list; the pencil opens it under that cost object.
+- Saving an account that fails no longer closes the account you were editing, and an empty opening balance counts as 0.
+
 ## v1.33.0 - 2026-11-30
 
 Forgotten PINs can be reset, and goals can be duplicated.
