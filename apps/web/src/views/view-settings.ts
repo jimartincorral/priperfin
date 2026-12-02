@@ -1763,10 +1763,11 @@ export class ViewSettings extends LitElement {
         this.showAccountForm = true;
     }
 
-    async saveAccount() {
+    /** Resolves to whether the account was saved. */
+    async saveAccount(): Promise<boolean> {
         if (!this.accountForm.name) {
             this.notify('Please enter an account name');
-            return;
+            return false;
         }
 
         try {
@@ -1784,9 +1785,12 @@ export class ViewSettings extends LitElement {
 
             this.resetAccountForm();
             await this.loadData();
+            if (!this.isMobile) await this.loadAccountBalances();
+            return true;
         } catch (e: any) {
             console.error('Failed to save account', e);
             this.notify('Failed to save account: ' + (e.message || 'Unknown error'));
+            return false;
         }
     }
 
@@ -3562,13 +3566,7 @@ export class ViewSettings extends LitElement {
         this.openAccountId = null;
 
         if (section === 'accounts' && Object.keys(this.accountBalances).length === 0) {
-            const entries = await Promise.all(this.accounts.map(async account => {
-                const data = await api
-                    .get('/transactions/balance', { accountId: account.id })
-                    .catch(() => null);
-                return [account.id, Number(data?.balance ?? 0)] as const;
-            }));
-            this.accountBalances = Object.fromEntries(entries);
+            await this.loadAccountBalances();
         }
 
         if (section === 'costObjects' && this.monthTransactions.length === 0) {
@@ -3582,6 +3580,17 @@ export class ViewSettings extends LitElement {
                 .catch(() => []);
             this.monthTransactions = Array.isArray(transactions) ? [...transactions] : [];
         }
+    }
+
+    /** Current balance per account, for the desktop Accounts pane. */
+    private async loadAccountBalances() {
+        const entries = await Promise.all(this.accounts.map(async account => {
+            const data = await api
+                .get('/transactions/balance', { accountId: account.id })
+                .catch(() => null);
+            return [account.id, Number(data?.balance ?? 0)] as const;
+        }));
+        this.accountBalances = Object.fromEntries(entries);
     }
 
     private renderDesktop() {
@@ -3775,7 +3784,7 @@ export class ViewSettings extends LitElement {
         switch (section) {
             case 'accounts':
                 return html`
-                    <button class="d-btn" @click="${() => { this.resetAccountForm(); this.showAccountForm = true; }}">
+                    <button class="d-btn" @click="${this.startNewAccount}">
                         ${icon('add', 20)}
                         <span>${i18n.t('desktop.add_account')}</span>
                     </button>
@@ -3795,9 +3804,7 @@ export class ViewSettings extends LitElement {
                 `;
             case 'costObjects':
                 return html`
-                    <button
-                        class="d-btn"
-                        @click="${() => { this.resetCostObjectForm(); this.showCostObjectForm = true; }}">
+                    <button class="d-btn" @click="${this.startNewCostObject}">
                         ${icon('add', 20)}
                         <span>${i18n.t('settings.add_cost_object')}</span>
                     </button>
@@ -3919,12 +3926,37 @@ export class ViewSettings extends LitElement {
         return 'account_balance';
     }
 
+    /** True while the desktop "new account" form is open. */
+    private get addingAccount() {
+        return this.showAccountForm && !this.editAccountId;
+    }
+
+    private startNewAccount() {
+        this.openAccountId = null;
+        this.resetAccountForm();
+        this.showAccountForm = true;
+        this.revealDesktopForm('.ds-new-account');
+    }
+
+    /** Scrolls a just-opened desktop form into view and focuses its first field. */
+    private async revealDesktopForm(selector: string) {
+        await this.updateComplete;
+        const form = this.renderRoot.querySelector<HTMLElement>(selector);
+        form?.scrollIntoView?.({ block: 'nearest' });
+        form?.querySelector<HTMLInputElement>('input')?.focus();
+    }
+
     private renderDesktopAccounts() {
+        const newAccount = this.addingAccount ? this.renderNewAccount() : nothing;
+
         if (this.accounts.length === 0) {
-            return html`<div class="d-empty-row">${i18n.t('accounts.no_accounts')}</div>`;
+            return this.addingAccount
+                ? newAccount
+                : html`<div class="d-empty-row">${i18n.t('accounts.no_accounts')}</div>`;
         }
 
         return html`
+            ${newAccount}
             <div class="ds-table-head" style="grid-template-columns: ${this.accountColumns}">
                 <div>${i18n.t('accounts.account_name')}</div>
                 <div>${i18n.t('settings.type')}</div>
@@ -4007,49 +4039,79 @@ export class ViewSettings extends LitElement {
         this.openAccountId = account.id;
     }
 
-    private renderAccountExpand(account: any) {
+    /** Name, type and opening balance, shared by the edit and new-account forms. */
+    private renderAccountFields() {
         const form = this.accountForm;
-        const credit = form.type === 'CREDIT';
+
+        return html`
+            <div class="d-fields">
+                ${formField(i18n.t('accounts.account_name'), html`
+                    <input
+                        class="d-input"
+                        type="text"
+                        .value="${form.name}"
+                        @input="${(e: any) => { this.accountForm = { ...this.accountForm, name: e.target.value }; }}" />
+                `)}
+
+                ${formField(i18n.t('settings.type'), html`
+                    ${segmented(
+                        [
+                            { value: 'DEBIT' as const, label: i18n.t('desktop.debit') },
+                            { value: 'CREDIT' as const, label: i18n.t('desktop.credit') },
+                        ],
+                        form.type,
+                        value => { this.accountForm = { ...this.accountForm, type: value }; },
+                        true,
+                    )}
+                `)}
+
+                ${formField(i18n.t('desktop.opening_balance'), html`
+                    <input
+                        class="d-input amount"
+                        type="number"
+                        step="0.01"
+                        .value="${form.initialBalance}"
+                        @input="${(e: any) => {
+                            this.accountForm = { ...this.accountForm, initialBalance: parseFloat(e.target.value) || 0 };
+                        }}" />
+                `)}
+            </div>
+        `;
+    }
+
+    private renderNewAccount() {
+        const credit = this.accountForm.type === 'CREDIT';
+
+        return html`
+            <div class="d-expand ds-new-account">
+                <div class="ds-block-title" style="margin-bottom: 12px">${i18n.t('accounts.new_account')}</div>
+                ${this.renderAccountFields()}
+
+                <div class="d-actions">
+                    <button class="d-btn small plain" @click="${() => this.saveAccount()}">
+                        ${i18n.t('common.save')}
+                    </button>
+                    <button class="d-btn-text" @click="${() => this.resetAccountForm()}">
+                        ${i18n.t('common.cancel')}
+                    </button>
+                </div>
+
+                ${credit ? footnote('info', i18n.t('desktop.note_credit_account')) : nothing}
+            </div>
+        `;
+    }
+
+    private renderAccountExpand(account: any) {
+        const credit = this.accountForm.type === 'CREDIT';
 
         return html`
             <div class="d-expand" @click="${(e: Event) => e.stopPropagation()}">
-                <div class="d-fields">
-                    ${formField(i18n.t('accounts.account_name'), html`
-                        <input
-                            class="d-input"
-                            type="text"
-                            .value="${form.name}"
-                            @input="${(e: any) => { this.accountForm = { ...form, name: e.target.value }; }}" />
-                    `)}
-
-                    ${formField(i18n.t('settings.type'), html`
-                        ${segmented(
-                            [
-                                { value: 'DEBIT' as const, label: i18n.t('desktop.debit') },
-                                { value: 'CREDIT' as const, label: i18n.t('desktop.credit') },
-                            ],
-                            form.type,
-                            value => { this.accountForm = { ...this.accountForm, type: value }; },
-                            true,
-                        )}
-                    `)}
-
-                    ${formField(i18n.t('desktop.opening_balance'), html`
-                        <input
-                            class="d-input amount"
-                            type="number"
-                            step="0.01"
-                            .value="${form.initialBalance}"
-                            @input="${(e: any) => {
-                                this.accountForm = { ...this.accountForm, initialBalance: parseFloat(e.target.value) };
-                            }}" />
-                    `)}
-                </div>
+                ${this.renderAccountFields()}
 
                 <div class="d-actions">
                     <button
                         class="d-btn small plain"
-                        @click="${async () => { await this.saveAccount(); this.openAccountId = null; }}">
+                        @click="${async () => { if (await this.saveAccount()) this.openAccountId = null; }}">
                         ${i18n.t('common.save')}
                     </button>
                     <button class="d-btn-text" @click="${() => this.toggleAccountRow(account)}">
@@ -4391,11 +4453,16 @@ export class ViewSettings extends LitElement {
             .sort((a, b) => b.total - a.total);
         const max = rows.reduce((peak, row) => Math.max(peak, row.total), 0);
 
+        const adding = this.showCostObjectForm && !this.editCostObjectId;
+
         if (rows.length === 0) {
-            return html`<div class="d-empty-row">${i18n.t('settings.no_cost_objects')}</div>`;
+            return adding
+                ? this.renderCostObjectForm()
+                : html`<div class="d-empty-row">${i18n.t('settings.no_cost_objects')}</div>`;
         }
 
         return html`
+            ${adding ? this.renderCostObjectForm() : nothing}
             <div class="ds-rows">
                 ${rows.map(row => html`
                     <div class="ds-row">
@@ -4417,7 +4484,7 @@ export class ViewSettings extends LitElement {
                         <button
                             class="d-icon-btn small"
                             title="${i18n.t('common.edit')}"
-                            @click="${() => this.startEditCostObject(row.co)}">
+                            @click="${() => this.toggleEditCostObject(row.co)}">
                             ${icon('edit', 18)}
                         </button>
                         <button
@@ -4427,14 +4494,101 @@ export class ViewSettings extends LitElement {
                             ${icon('delete', 18)}
                         </button>
                     </div>
+                    ${this.showCostObjectForm && this.editCostObjectId === row.co.id
+                        ? this.renderCostObjectForm()
+                        : nothing}
                 `)}
 
-                <button
-                    class="d-add-row"
-                    @click="${() => { this.resetCostObjectForm(); this.showCostObjectForm = true; }}">
-                    ${icon('add', 20)}
-                    <span>${i18n.t('settings.add_cost_object')}</span>
-                </button>
+                ${adding ? nothing : html`
+                    <button class="d-add-row" @click="${this.startNewCostObject}">
+                        ${icon('add', 20)}
+                        <span>${i18n.t('settings.add_cost_object')}</span>
+                    </button>
+                `}
+            </div>
+        `;
+    }
+
+    private startNewCostObject() {
+        this.resetCostObjectForm();
+        this.showCostObjectForm = true;
+        this.revealDesktopForm('.ds-cost-object-form');
+    }
+
+    private toggleEditCostObject(costObject: any) {
+        if (this.showCostObjectForm && this.editCostObjectId === costObject.id) {
+            this.resetCostObjectForm();
+            return;
+        }
+        this.startEditCostObject(costObject);
+    }
+
+    /** Desktop form for a new cost object, or under the row being edited. */
+    private renderCostObjectForm() {
+        const form = this.costObjectForm;
+
+        return html`
+            <div class="d-expand ds-cost-object-form">
+                <div class="ds-block-title" style="margin-bottom: 12px">
+                    ${this.editCostObjectId
+                        ? i18n.t('settings.edit_cost_object')
+                        : i18n.t('settings.add_cost_object')}
+                </div>
+
+                <div class="d-fields">
+                    ${formField(i18n.t('settings.cost_object_name'), html`
+                        <input
+                            class="d-input"
+                            type="text"
+                            placeholder="e.g. Work, Personal, Shared"
+                            .value="${form.name}"
+                            @input="${(e: any) => {
+                                this.costObjectForm = { ...this.costObjectForm, name: e.target.value };
+                            }}" />
+                    `)}
+
+                    <!-- Not a formField: a <label> would hand the picker's clicks to the input -->
+                    <div class="d-field">
+                        <span class="d-field-label">${i18n.t('settings.icon')}</span>
+                        <div style="position: relative; display: flex; gap: 8px; align-items: center">
+                            <input
+                                class="d-input"
+                                type="text"
+                                placeholder="Emoji"
+                                style="width: 64px; text-align: center"
+                                .value="${form.icon}"
+                                @input="${(e: any) => {
+                                    this.costObjectForm = { ...this.costObjectForm, icon: e.target.value };
+                                }}" />
+                            <button
+                                class="d-icon-btn"
+                                title="Pick Emoji"
+                                @click="${() => { this.showCostObjectEmojiPicker = !this.showCostObjectEmojiPicker; }}">
+                                ${icon('mood', 20)}
+                            </button>
+                            ${this.showCostObjectEmojiPicker ? html`
+                                <div
+                                    style="position: fixed; inset: 0; z-index: 1000"
+                                    @click="${() => { this.showCostObjectEmojiPicker = false; }}"></div>
+                                <emoji-picker
+                                    style="position: absolute; top: 100%; left: 0; margin-top: 8px; z-index: 1001"
+                                    @emoji-click="${(e: any) => {
+                                        this.costObjectForm = { ...this.costObjectForm, icon: e.detail.unicode };
+                                        this.showCostObjectEmojiPicker = false;
+                                    }}"></emoji-picker>
+                            ` : nothing}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-actions">
+                    <button class="d-btn small plain" @click="${() => this.saveCostObject()}">
+                        ${i18n.t('common.save')}
+                    </button>
+                    <button class="d-btn-text" @click="${() => this.resetCostObjectForm()}">
+                        ${i18n.t('common.cancel')}
+                    </button>
+                </div>
             </div>
         `;
     }
