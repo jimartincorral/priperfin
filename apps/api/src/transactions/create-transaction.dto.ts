@@ -4,9 +4,12 @@ import {
   IsOptional,
   IsDateString,
   IsUUID,
-  ValidateIf,
 } from 'class-validator';
 
+/**
+ * The nullable IDs below take null or a missing field as "none"; any value that
+ * is sent must be a UUID.
+ */
 export class CreateTransactionDto {
   @IsDateString()
   date: string;
@@ -21,15 +24,15 @@ export class CreateTransactionDto {
   @IsString()
   notes?: string;
 
-  @ValidateIf((object, value) => value !== null)
+  @IsOptional()
   @IsUUID()
   categoryId?: string | null;
 
-  @ValidateIf((object, value) => value !== null)
+  @IsOptional()
   @IsUUID()
   costObjectId?: string | null;
 
-  @ValidateIf((object, value) => value !== null)
+  @IsOptional()
   @IsUUID()
   accountId?: string | null;
 
@@ -44,7 +47,7 @@ export class CreateTransactionDto {
   @IsString()
   transferId?: string | null;
 
-  @ValidateIf((object, value) => value !== null)
+  @IsOptional()
   @IsUUID()
   transferAccountId?: string | null;
 }
