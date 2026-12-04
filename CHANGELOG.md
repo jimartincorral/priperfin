@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.33.2 - 2026-12-04
+
+Adding a transaction by hand works again.
+
+- **Manual income and expenses save again.** Saving one from **Add transaction** failed with "transferAccountId must be a UUID". Imported and bank-synced transactions were not affected, and nothing already saved was changed.
+
 ## v1.33.1 - 2026-12-02
 
 Settings on wide screens: adding accounts and cost objects works again.
