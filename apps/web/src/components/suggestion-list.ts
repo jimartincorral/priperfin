@@ -83,9 +83,18 @@ export class SuggestionList extends LitElement {
     window.dispatchEvent(new CustomEvent(NOTIFY_EVENT, { detail }));
   }
 
-  /** Sends an answer, then shows what is left after it. */
-  private async change(send: () => Promise<ToastDetail | void>) {
-    if (this.busy) return;
+  private last: Promise<void> = Promise.resolve();
+
+  /**
+   * Sends an answer, then shows what is left after it. One after the other:
+   * the buttons wait for that, but the toast's Undo can be pressed before.
+   */
+  private change(send: () => Promise<ToastDetail | void>) {
+    this.last = this.last.then(() => this.answer(send));
+    return this.last;
+  }
+
+  private async answer(send: () => Promise<ToastDetail | void>) {
     this.busy = true;
     try {
       const toast = await send();

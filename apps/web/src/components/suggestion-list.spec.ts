@@ -81,6 +81,22 @@ describe('suggestion-list', () => {
     expect(changed).toHaveBeenCalledTimes(2);
   });
 
+  it('does not lose an undo pressed while the list is still loading', async () => {
+    suggestionsApi.getAll.mockResolvedValue(waiting({ categorise: [group] }));
+    suggestionsApi.accept.mockResolvedValue({ accepted: 1, categorised: [{ categoryId: 'food', transactionIds: ['a'] }] });
+    const el = await mount();
+    let loaded!: (v: unknown) => void;
+    suggestionsApi.getAll.mockReturnValueOnce(new Promise((r) => { loaded = r; }));
+    button(el, 'Accept').click();
+    await settle(el);
+    toasts[0].action.run();
+    await settle(el);
+    expect(suggestionsApi.undoCategories).not.toHaveBeenCalled();
+    loaded(waiting());
+    await settle(el);
+    expect(suggestionsApi.undoCategories).toHaveBeenCalledTimes(1);
+  });
+
   it('accepts only the transactions left ticked', async () => {
     suggestionsApi.getAll.mockResolvedValue(waiting({ categorise: [group] }));
     const el = await mount();
