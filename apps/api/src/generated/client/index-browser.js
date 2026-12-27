@@ -123,11 +123,22 @@ exports.Prisma.CategoryScalarFieldEnum = {
   color: 'color',
   icon: 'icon',
   budget: 'budget',
+  budgetPeriod: 'budgetPeriod',
+  budgetRolloverFrom: 'budgetRolloverFrom',
   type: 'type',
   parentId: 'parentId',
   profileId: 'profileId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CategoryBudgetHistoryScalarFieldEnum = {
+  id: 'id',
+  categoryId: 'categoryId',
+  untilMonth: 'untilMonth',
+  budget: 'budget',
+  period: 'period',
+  rolloverFrom: 'rolloverFrom'
 };
 
 exports.Prisma.AccountScalarFieldEnum = {
@@ -339,6 +350,11 @@ exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
 };
+exports.BudgetPeriod = exports.$Enums.BudgetPeriod = {
+  MONTHLY: 'MONTHLY',
+  YEARLY: 'YEARLY'
+};
+
 exports.CategoryType = exports.$Enums.CategoryType = {
   INCOME: 'INCOME',
   EXPENSE: 'EXPENSE',
@@ -379,6 +395,7 @@ exports.RecurringCadence = exports.$Enums.RecurringCadence = {
 
 exports.Prisma.ModelName = {
   Category: 'Category',
+  CategoryBudgetHistory: 'CategoryBudgetHistory',
   Account: 'Account',
   CostObject: 'CostObject',
   Transaction: 'Transaction',

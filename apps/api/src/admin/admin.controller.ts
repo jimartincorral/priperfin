@@ -1,5 +1,6 @@
 import { Controller, Delete, Get, UseGuards, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { monthOf } from '../budgets/budget-engine';
 import { profileSettingPrefix } from '../settings/setting-keys';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
@@ -80,6 +81,12 @@ export class AdminController {
     });
     await this.prisma.ruleSuggestion.deleteMany({
       where: { profileId: profile.id },
+    });
+    // Categories and their budgets stay. A running balance would count every
+    // month since it started as unspent, now that the spending is gone.
+    await this.prisma.category.updateMany({
+      where: { profileId: profile.id, budgetRolloverFrom: { not: null } },
+      data: { budgetRolloverFrom: monthOf(new Date()) },
     });
     // The savings pot and the all-accounts starting balances
     await this.prisma.setting.deleteMany({

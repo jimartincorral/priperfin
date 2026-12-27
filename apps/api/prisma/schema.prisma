@@ -19,7 +19,12 @@ model Category {
   name              String
   color             String?
   icon              String
-  budget            Decimal? // Optional monthly soft budget
+  // The latest budget decided on, for a month or for a year. What applied in
+  // earlier months is in budgetHistory; see src/budgets/budget-engine.ts.
+  budget            Decimal?
+  budgetPeriod      BudgetPeriod        @default(MONTHLY)
+  budgetRolloverFrom String?            // YYYY-MM since when money rolls over; null = it does not
+  budgetHistory     CategoryBudgetHistory[]
   type              CategoryType        @default(EXPENSE)
   parentId          String?
   parent            Category?           @relation("CategoryToCategory", fields: [parentId], references: [id], onDelete: SetNull)
@@ -35,6 +40,25 @@ model Category {
   updatedAt         DateTime            @updatedAt
   
   @@index([profileId])
+}
+
+enum BudgetPeriod {
+  MONTHLY
+  YEARLY
+}
+
+/// A category's budget up to and including `untilMonth`, kept when it changes
+/// so past months keep their own figures.
+model CategoryBudgetHistory {
+  id           String       @id @default(uuid())
+  categoryId   String
+  category     Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  untilMonth   String       // YYYY-MM, the last month it applied to
+  budget       Decimal?
+  period       BudgetPeriod @default(MONTHLY)
+  rolloverFrom String?      // YYYY-MM, as Category.budgetRolloverFrom
+
+  @@unique([categoryId, untilMonth])
 }
 
 model Account {

@@ -2,20 +2,30 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CategoriesService } from './categories.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { createPrismaMock, PrismaMock } from '../test/prisma-mock.factory';
+import { Prisma } from '../generated/client';
+import { BudgetsService } from '../budgets/budgets.service';
 import { createMockCategory } from '../test/fixtures';
 
 describe('CategoriesService', () => {
   let service: CategoriesService;
   let prismaMock: PrismaMock;
   const profileId = 'profile-1';
+  const budgets = { getBudget: jest.fn(), setBudget: jest.fn() };
 
   beforeEach(async () => {
     prismaMock = createPrismaMock();
+    jest.resetAllMocks();
+    budgets.getBudget.mockResolvedValue({
+      budget: 500,
+      budgetPeriod: 'MONTHLY',
+      budgetRollover: true,
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CategoriesService,
         { provide: PrismaService, useValue: prismaMock },
+        { provide: BudgetsService, useValue: budgets },
       ],
     }).compile();
 
@@ -45,10 +55,41 @@ describe('CategoriesService', () => {
   });
 
   describe('findAll', () => {
+    const stored = {
+      budgetPeriod: 'MONTHLY',
+      budgetRolloverFrom: null,
+      budgetHistory: [
+        {
+          untilMonth: '2026-05',
+          budget: new Prisma.Decimal(300),
+          period: 'MONTHLY',
+          rolloverFrom: null,
+        },
+      ],
+    };
+
+    it('gives each budget as it stood in the month asked for', async () => {
+      prismaMock.category.findMany.mockResolvedValue([
+        { ...createMockCategory(), ...stored },
+      ]);
+
+      const [may] = await service.findAll(profileId, undefined, '2026-05');
+      expect(may).toMatchObject({
+        budget: 300,
+        budgetPeriod: 'MONTHLY',
+        budgetRollover: false,
+        budgetNext: { from: '2026-06', budget: 500 },
+      });
+      expect(may).not.toHaveProperty('budgetHistory');
+
+      const [june] = await service.findAll(profileId, undefined, '2026-06');
+      expect(june).toMatchObject({ budget: 500, budgetNext: null });
+    });
+
     it('should return all categories', async () => {
       const mockCategories = [
-        createMockCategory({ id: 'cat-1', name: 'Income' }),
-        createMockCategory({ id: 'cat-2', name: 'Expenses' }),
+        { ...createMockCategory({ id: 'cat-1' }), ...stored },
+        { ...createMockCategory({ id: 'cat-2' }), ...stored },
       ];
       prismaMock.category.findMany.mockResolvedValue(mockCategories);
 
@@ -94,6 +135,44 @@ describe('CategoriesService', () => {
         where: { id: 'cat-1' },
         data: { name: 'Updated Name' },
       });
+    });
+
+    it('sends a new budget through the budget history', async () => {
+      const cat = createMockCategory({ id: 'cat-1' });
+      prismaMock.category.findFirst.mockResolvedValue(cat);
+      prismaMock.category.update.mockResolvedValue(cat);
+      budgets.setBudget.mockResolvedValue({ budget: null });
+
+      const result = await service.update('cat-1', profileId, {
+        name: 'Food',
+        budget: null,
+      });
+
+      expect(prismaMock.category.update).toHaveBeenCalledWith({
+        where: { id: 'cat-1' },
+        data: { name: 'Food' },
+      });
+      expect(budgets.setBudget).toHaveBeenCalledWith(
+        'cat-1',
+        {
+          amount: null,
+          period: 'MONTHLY',
+          rollover: true,
+          month: new Date().toISOString().slice(0, 7),
+        },
+        profileId,
+      );
+      expect(result.budget).toBeNull();
+    });
+
+    it('leaves the history alone when the budget is the same', async () => {
+      const cat = createMockCategory({ id: 'cat-1' });
+      prismaMock.category.findFirst.mockResolvedValue(cat);
+      prismaMock.category.update.mockResolvedValue(cat);
+
+      await service.update('cat-1', profileId, { budget: 500 });
+
+      expect(budgets.setBudget).not.toHaveBeenCalled();
     });
 
     it('should throw when category does not belong to profile', async () => {
