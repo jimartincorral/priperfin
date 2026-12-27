@@ -5,6 +5,7 @@ import { TransactionsService } from '../transactions/transactions.service';
 import { ReportsService } from '../reports/reports.service';
 import { SavingsGoalsService } from '../savings-goals/savings-goals.service';
 import { BankSyncService } from '../bank-sync/bank-sync.service';
+import { RecurringService } from '../recurring/recurring.service';
 import { GetReportsDto } from '../reports/dto/get-reports.dto';
 import { currentUtcMonth } from '../transactions/date-ranges';
 import { getGoalStatus } from '../savings-goals/goal-status';
@@ -37,6 +38,8 @@ export interface HaSummary {
     totalLeft: number;
     behindCount: number;
   };
+  /** Recurring payments. `alerts` keys are stable, so each is announced once. */
+  bills: Awaited<ReturnType<RecurringService['getSummary']>>;
   bank: {
     connectionCount: number;
     lastSyncAt: string | null;
@@ -61,6 +64,7 @@ export class HaSummaryService {
     private reports: ReportsService,
     private goals: SavingsGoalsService,
     private bankSync: BankSyncService,
+    private recurring: RecurringService,
   ) {}
 
   async getSummary(
@@ -80,6 +84,7 @@ export class HaSummaryService {
       goals,
       connections,
       markerSetting,
+      bills,
     ] = await Promise.all([
       this.prisma.setting.findUnique({ where: { key: 'currency' } }),
       this.prisma.transaction.count({
@@ -99,6 +104,7 @@ export class HaSummaryService {
       this.prisma.setting.findUnique({
         where: { key: `ha_last_import_profile_${profileId}` },
       }),
+      this.recurring.getSummary(profileId, now),
     ]);
 
     // Balances: the same figure the Expenses screen shows per account.
@@ -227,6 +233,7 @@ export class HaSummaryService {
         totalLeft: round2(totalLeft),
         behindCount,
       },
+      bills,
       bank,
       lastImport,
     };

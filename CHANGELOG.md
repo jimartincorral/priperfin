@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.34.0 - 2026-12-27
+
+Recurring payments, and profiles that are properly separate from each other.
+
+- **Recurring payments.** A new **Recurring** screen finds the bills and subscriptions in your transactions, from weekly to yearly. Track the ones you want and it shows what is due next, what is still to be paid this month and what they all cost per month. It tells you when one is late, when its price changes, and when one you cancelled is charged again. A payment is only called late once your transactions reach past its due date, so a bank that has not been synced raises no false alarms.
+- **On the Expenses screen**, a new **Upcoming payments** panel (one line on a phone) shows the next ones, and those that need a decision first. Open any expense and choose **Mark as recurring** to track it.
+- **In the Simulator**, **Cancel a payment** shows what you would save by dropping one of them.
+- **In Home Assistant**, the integration adds a calendar of bills, sensors for the next bill, what is still due this month, the monthly cost and late bills, and a `priperfin_bill` event for automations. Update the integration in HACS to get them. API tokens can now read recurring payments as well as the summary.
+- **Security: each profile is now kept to itself.** Someone signed in to one profile could use the API to reset another profile's PIN and to list and download its backups. Neither is possible any more. If several people use your PriPerFin with their own profiles, update soon.
+- **The savings pot and the all-accounts starting balance are now per profile.** They were shared by all profiles by mistake. After updating, every profile starts with the values you have today; check them if you use more than one profile.
+- **Backups made before this version are no longer listed**, because they do not say which profile they belong to. The files are still in the backup folder, and you can restore one by uploading it.
+
 ## v1.33.2 - 2026-12-04
 
 Adding a transaction by hand works again.

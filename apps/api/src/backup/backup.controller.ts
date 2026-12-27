@@ -50,19 +50,20 @@ export class BackupController {
   }
 
   @Get('list')
-  async listBackups() {
-    return this.backupService.listBackups();
+  async listBackups(@CurrentProfile() profile: Profile) {
+    return this.backupService.listBackups(profile.id);
   }
 
   @Get('download/:filename')
   async downloadBackup(
     @Param('filename') filename: string,
     @Res() res: Response,
+    @CurrentProfile() profile: Profile,
   ) {
     this.logger.log(`Download requested for: ${filename}`);
     try {
       const [fileStream, mimeType] =
-        await this.backupService.getBackupFileStream(filename);
+        await this.backupService.getBackupFileStream(filename, profile.id);
 
       this.logger.log('File stream obtained, sending response');
       res.set({

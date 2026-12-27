@@ -26,6 +26,8 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
  * - oneoff: a single amount in `startMonth`, `direction` in or out.
  * - income: monthly income becomes `to`, no end.
  * - category: monthly spending on `category` becomes `to`, no end.
+ * - cancel: a payment made today, `amount` a month, stops; `category` is the
+ *   one it is part of, if known.
  * Amounts are money and never negative, except in scenarios saved before
  * `to` existed, where income held a +/- change and category a % change.
  */
@@ -35,6 +37,7 @@ export const CHANGE_KINDS = [
   'oneoff',
   'income',
   'category',
+  'cancel',
 ] as const;
 
 export class ScenarioChangeDto {

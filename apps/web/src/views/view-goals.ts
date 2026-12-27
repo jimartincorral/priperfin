@@ -892,24 +892,16 @@ export class ViewGoals extends LitElement {
 
 
   async firstUpdated() {
-    const savedTotal = localStorage.getItem('priperfin_total_savings');
-    if (savedTotal) this.totalSavings = parseFloat(savedTotal);
+    // Older versions also kept the pot in the browser, where every profile
+    // using it would pick it up.
+    localStorage.removeItem('priperfin_total_savings');
 
     try {
       const persistedTotal = await api.get(
         `/settings/${this.totalSavingsSettingKey}`,
       );
-      if (persistedTotal !== null && persistedTotal !== undefined) {
-        const parsed = parseFloat(persistedTotal);
-        if (!Number.isNaN(parsed)) {
-          this.totalSavings = parsed;
-          localStorage.setItem('priperfin_total_savings', parsed.toString());
-        }
-      } else if (savedTotal && !Number.isNaN(this.totalSavings)) {
-        await api.post(`/settings/${this.totalSavingsSettingKey}`, {
-          value: this.totalSavings.toString(),
-        });
-      }
+      const parsed = parseFloat(persistedTotal ?? '');
+      if (!Number.isNaN(parsed)) this.totalSavings = parsed;
     } catch (e) {
       console.warn('Failed to load persisted total savings setting', e);
     }
@@ -1042,7 +1034,6 @@ export class ViewGoals extends LitElement {
   /** Single write path for the savings pot, shared by both layouts. */
   private async setTotalSavings(val: number) {
     this.totalSavings = val;
-    localStorage.setItem('priperfin_total_savings', val.toString());
     this.calculateUnassigned();
 
     try {

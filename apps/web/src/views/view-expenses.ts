@@ -1,10 +1,12 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api, bankSyncApi } from '../api/client';
+import { api, bankSyncApi, recurringApi, type RecurringOverview } from '../api/client';
 import '../components/csv-wizard';
 import '../components/split-transaction-modal';
 import '../components/rule-editor';
 import '../components/filterable-select';
+import '../components/recurring-editor';
+import '../components/upcoming-payments';
 import 'emoji-picker-element';
 import type { SelectOption } from '../components/filterable-select';
 import {
@@ -33,6 +35,7 @@ import { i18n } from '../i18n/i18n';
 import { calculateMonthlyStats } from '../utils/expense-utils';
 import { getAppBasePath } from '../utils/router-paths';
 import { currencySymbol } from '../utils/currency';
+import { draftFromTransaction, type RecurringDraft } from '../utils/recurring';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 
@@ -534,6 +537,28 @@ export class ViewExpenses extends LitElement {
     } catch (e: any) {
       this.notify(i18n.t('bulk_actions.assign_account_failed') + ': ' + e.message);
     }
+  }
+
+  /** Bills and subscriptions; the screen works without them if it fails. */
+  @state() private recurring: RecurringOverview | null = null;
+  /** The transaction being marked as recurring, as the editor's fields. */
+  @state() private recurringDraft: RecurringDraft | null = null;
+
+  private async loadRecurring() {
+    try {
+      this.recurring = await recurringApi.getOverview();
+    } catch (e) {
+      console.error('Failed to load recurring payments', e);
+    }
+  }
+
+  /** The recurring payment a transaction is one of, if any. */
+  private recurringOf(tx: any) {
+    return this.recurring?.payments.find(r => r.payments.some(p => p.id === tx.id));
+  }
+
+  private navigateToRecurring() {
+    window.location.href = new URL(`${getAppBasePath(document.baseURI)}recurring`, window.location.origin).href;
   }
 
   async loadBalances() {
@@ -1070,6 +1095,8 @@ export class ViewExpenses extends LitElement {
       gap: 12px;
       padding: 4px 0;
     }
+    .x-recurring { max-width: 100%; flex-shrink: 0; }
+    .x-recurring > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .x-summary-label { font: 500 12px/16px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .x-summary-net { font: 500 20px/28px 'Roboto', sans-serif; }
     .x-summary-right {
@@ -1605,6 +1632,7 @@ export class ViewExpenses extends LitElement {
     const scrollPos = window.scrollY;
     if (!isBackground) this.loading = true;
     this.updateURL(); // Save filters to URL
+    this.loadRecurring();
     try {
       // Build query params based on filter mode
       const txQuery: any = { filterMode: this.dateFilterMode };
@@ -2853,6 +2881,7 @@ Tables: ${result.tables?.join(', ')}`;
             ${i18n.t('common.save')}
           </button>
         </div>
+        ${this.renderRecurringAction(tx, 'm-btn outlined block', 20)}
       `,
     });
   }
@@ -3319,6 +3348,7 @@ Tables: ${result.tables?.join(', ')}`;
         ${this.bulkMode ? this.renderBulkBar() : html`
           ${this.renderMobileHeader()}
           ${this.renderMobileSummary()}
+          <upcoming-payments compact .overview="${this.recurring}"></upcoming-payments>
           ${this.renderMobileChips()}
         `}
 
@@ -3351,8 +3381,42 @@ Tables: ${result.tables?.join(', ')}`;
   }
 
   /** Dialogs and wizards shared by both layouts. */
+  /**
+   * Marks an expense as recurring, or, for one that already is, names what it
+   * belongs to and opens the Recurring screen.
+   */
+  private renderRecurringAction(tx: any, cls: string, size: number) {
+    if (!(Number(tx.amount) < 0)) return nothing;
+    const known = this.recurringOf(tx);
+    return html`
+      <button
+        class="${cls} x-recurring"
+        @click="${() => {
+          if (known) {
+            this.navigateToRecurring();
+            return;
+          }
+          this.sheetTx = null;
+          this.recurringDraft = draftFromTransaction(tx);
+        }}">
+        ${icon('event_repeat', size)}
+        <span>${known ? i18n.t('recurring.part_of', { name: known.name }) : i18n.t('recurring.mark')}</span>
+      </button>
+    `;
+  }
+
   private renderSharedModals() {
     return html`
+      <recurring-editor
+        .draft="${this.recurringDraft}"
+        @close="${() => { this.recurringDraft = null; }}"
+        @saved="${(e: CustomEvent) => {
+          this.recurringDraft = null;
+          this.notify(i18n.t('recurring.tracked_done', { name: e.detail.name }));
+          this.loadRecurring();
+        }}">
+      </recurring-editor>
+
       ${this.renderAddCategoryModal()}
 
       <csv-wizard
@@ -4828,6 +4892,7 @@ Tables: ${result.tables?.join(', ')}`;
             ${icon('rule', 18)}
             <span>${i18n.t('desktop.create_rule_from_this')}</span>
           </button>
+          ${this.renderRecurringAction(tx, 'd-btn-tonal', 18)}
           <button
             class="d-icon-btn small"
             title="${i18n.t('table.split_transaction')}"
@@ -4931,6 +4996,7 @@ Tables: ${result.tables?.join(', ')}`;
 
     return html`
       <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+        <upcoming-payments .overview="${this.recurring}"></upcoming-payments>
         <div class="d-panel pad grow">
           <div class="d-panel-head">
             <span class="d-panel-title small">${i18n.t('desktop.where_it_went')}</span>

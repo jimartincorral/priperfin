@@ -48,7 +48,7 @@ export interface Baseline {
   goals: BaselineGoal[];
 }
 
-export type ChangeKind = 'recurring' | 'temporary' | 'oneoff' | 'income' | 'category';
+export type ChangeKind = 'recurring' | 'temporary' | 'oneoff' | 'income' | 'category' | 'cancel';
 
 export interface ScenarioChange {
   id: string;
@@ -56,7 +56,8 @@ export interface ScenarioChange {
   name: string;
   enabled: boolean;
   /**
-   * recurring / temporary: payment per month. oneoff: the sum. Always a
+   * recurring / temporary: payment per month. cancel: what the payment that
+   * stops costs per month. oneoff: the sum. Always a
    * positive amount of money. (Scenarios saved before `to` existed stored the
    * income change (+/−) or the category change in % here; still honoured.)
    */
@@ -69,7 +70,12 @@ export interface ScenarioChange {
   startMonth: string;
   /** temporary: how many months it lasts. */
   months?: number;
-  /** recurring: the expense category it replaces. category: the one it adjusts. */
+  /**
+   * recurring: the expense category it replaces. category: the one it adjusts.
+   * cancel: the one the payment that stops is part of. It frees no more than
+   * that category costs in the average month, which is all the current path
+   * spends on it: a yearly bill outside the months averaged frees nothing.
+   */
   category?: string;
   /** With `category`: just this subcategory of it is replaced or adjusted. */
   subcategory?: string;
@@ -95,6 +101,9 @@ export const DEFAULT_BASIS: ScenarioBasis = { period: 6, excluded: [], horizon: 
  * accounts (see ReportsService.getMonthlyCashFlow).
  */
 export const TRANSFERS_OUT = '__transfers_out__';
+
+/** The category key the API uses for spending without a category. */
+export const UNCATEGORIZED = 'Uncategorized';
 
 /** The category key the API uses for money put into savings goals. */
 export const GOAL_SAVINGS = '__goal_savings__';
@@ -314,11 +323,13 @@ export function monthEffect(
   // - otherwise the newest "spending becomes X" on the category sets it, and
   //   old-style % changes apply to its average;
   // - then each subcategory touched moves the category by its own difference:
-  //   replaced (its average goes) or set to a new amount (the newest wins).
+  //   replaced (its average goes) or set to a new amount (the newest wins);
+  // - a payment that stops takes its amount off its subcategory or category,
+  //   unless that was given a new amount: the user has said what is left.
   // The category never costs less than nothing.
   const touched = new Set(
     active
-      .filter((c) => (c.kind === 'recurring' || c.kind === 'category') && c.category)
+      .filter((c) => (c.kind === 'recurring' || c.kind === 'category' || c.kind === 'cancel') && c.category)
       .map((c) => c.category as string),
   );
   for (const parent of touched) {
@@ -336,6 +347,7 @@ export function monthEffect(
     if (target) value = Math.max(0, target.to as number);
     for (const c of onParent) {
       if (c.kind === 'category' && c.to === undefined) value += (base * Math.max(-100, c.amount)) / 100;
+      if (c.kind === 'cancel' && !target) value -= c.amount;
     }
     const subs = new Set(
       active.filter((c) => c.category === parent && c.subcategory).map((c) => c.subcategory as string),
@@ -348,6 +360,11 @@ export function monthEffect(
       else {
         const subTarget = latest(onSub.filter((c) => c.kind === 'category' && c.to !== undefined));
         if (subTarget) subValue = Math.max(0, subTarget.to as number);
+        // The whole category's new amount already covers this part of it.
+        else if (!target) {
+          const stopped = onSub.filter((c) => c.kind === 'cancel').reduce((sum, c) => sum + c.amount, 0);
+          subValue = Math.max(0, subBase - stopped);
+        }
       }
       value += subValue - subBase;
       (effect.subcategories[parent] ??= {})[sub] = subValue;
@@ -626,7 +643,7 @@ export function cushionMonths(p: Projection): number {
 // ---------------------------------------------------------------------------
 // Saved data
 
-const KINDS: ChangeKind[] = ['recurring', 'temporary', 'oneoff', 'income', 'category'];
+const KINDS: ChangeKind[] = ['recurring', 'temporary', 'oneoff', 'income', 'category', 'cancel'];
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /** A saved basis with anything unknown replaced by the defaults. */

@@ -52,9 +52,9 @@ describe('BalancesService.openingBalance', () => {
   it('opens from the all-accounts balance when one was set', async () => {
     prisma.account.findMany.mockResolvedValue([account('main', 'DEBIT', 0)]);
     prisma.setting.findMany.mockResolvedValue([
-      { key: 'starting_balance_all_2026-09', value: '50000' },
+      { key: 'profile_p1:starting_balance_all_2026-09', value: '50000' },
       // set for a later month: not known yet on November 1st
-      { key: 'starting_balance_all_2026-12', value: '1' },
+      { key: 'profile_p1:starting_balance_all_2026-12', value: '1' },
     ]);
     sums({ all: 2500, main: 10 });
 

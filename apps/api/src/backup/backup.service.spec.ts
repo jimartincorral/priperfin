@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 // Mock PrismaService before importing BackupService
 jest.mock('../prisma/prisma.service', () => ({
@@ -62,6 +62,9 @@ jest.mock('stream/promises', () => ({
 
 import { promises as fs } from 'fs';
 import * as path from 'path';
+
+const PROFILE = 'aaaaaaaa-0000-0000-0000-000000000001';
+const OTHER = 'aaaaaaaa-0000-0000-0000-000000000002';
 
 describe('BackupService', () => {
   let service: BackupService;
@@ -136,26 +139,36 @@ describe('BackupService', () => {
   describe('listBackups', () => {
     it('should return backup files sorted by name descending', async () => {
       (fs.readdir as jest.Mock).mockResolvedValue([
-        'backup_2025-01-01.tar',
-        'backup_2025-01-02.tar',
-        'backup_2025-01-03.tar.enc',
+        `backup_2025-01-01_${PROFILE}.tar`,
+        `backup_2025-01-02_${PROFILE}.tar`,
+        `backup_2025-01-03_${PROFILE}.tar.enc`,
         'metadata_2025-01-01.json', // Should be filtered out
         'other_file.txt', // Should be filtered out
       ]);
 
-      const result = await service.listBackups();
+      const result = await service.listBackups(PROFILE);
 
       expect(result).toEqual([
-        'backup_2025-01-03.tar.enc',
-        'backup_2025-01-02.tar',
-        'backup_2025-01-01.tar',
+        `backup_2025-01-03_${PROFILE}.tar.enc`,
+        `backup_2025-01-02_${PROFILE}.tar`,
+        `backup_2025-01-01_${PROFILE}.tar`,
       ]);
+    });
+
+    it("leaves out other profiles' backups and ones that name no profile", async () => {
+      (fs.readdir as jest.Mock).mockResolvedValue([
+        `backup_2025-01-01_${OTHER}.tar`,
+        'backup_2025-01-02.tar',
+        'backup_2025-01-03.tar.enc',
+      ]);
+
+      expect(await service.listBackups(PROFILE)).toEqual([]);
     });
 
     it('should return empty array when no backups exist', async () => {
       (fs.readdir as jest.Mock).mockResolvedValue([]);
 
-      const result = await service.listBackups();
+      const result = await service.listBackups(PROFILE);
 
       expect(result).toEqual([]);
     });
@@ -168,7 +181,7 @@ describe('BackupService', () => {
         'backup_readme.txt',
       ]);
 
-      const result = await service.listBackups();
+      const result = await service.listBackups(PROFILE);
 
       expect(result).toEqual([]);
     });
@@ -185,13 +198,15 @@ describe('BackupService', () => {
       const createReadStreamMock = jest.requireMock('fs').createReadStream;
       createReadStreamMock.mockReturnValue(mockStream);
 
-      const [stream, mimeType] =
-        await service.getBackupFileStream('nonexistent.tar');
+      const [stream, mimeType] = await service.getBackupFileStream(
+        `backup_x_${PROFILE}.tar`,
+        PROFILE,
+      );
 
       expect(stream).toBe(mockStream);
       expect(mimeType).toBe('application/octet-stream');
       expect(createReadStreamMock).toHaveBeenCalledWith(
-        path.join('/test/backups', 'nonexistent.tar'),
+        path.join('/test/backups', `backup_x_${PROFILE}.tar`),
       );
     });
 
@@ -201,52 +216,52 @@ describe('BackupService', () => {
     describe('path traversal protection', () => {
       it('should reject filenames with path traversal sequences (..)', async () => {
         await expect(
-          service.getBackupFileStream('../../../etc/passwd'),
+          service.getBackupFileStream('../../../etc/passwd', PROFILE),
         ).rejects.toThrow(BadRequestException);
         await expect(
-          service.getBackupFileStream('../../../etc/passwd'),
+          service.getBackupFileStream('../../../etc/passwd', PROFILE),
         ).rejects.toThrow('Invalid filename.');
       });
 
       it('should reject filenames with forward slashes', async () => {
         await expect(
-          service.getBackupFileStream('path/to/file.tar'),
+          service.getBackupFileStream('path/to/file.tar', PROFILE),
         ).rejects.toThrow(BadRequestException);
         await expect(
-          service.getBackupFileStream('path/to/file.tar'),
+          service.getBackupFileStream('path/to/file.tar', PROFILE),
         ).rejects.toThrow('Invalid filename.');
       });
 
       it('should reject filenames with backslashes', async () => {
         await expect(
-          service.getBackupFileStream('path\\to\\file.tar'),
+          service.getBackupFileStream('path\\to\\file.tar', PROFILE),
         ).rejects.toThrow(BadRequestException);
         await expect(
-          service.getBackupFileStream('path\\to\\file.tar'),
+          service.getBackupFileStream('path\\to\\file.tar', PROFILE),
         ).rejects.toThrow('Invalid filename.');
       });
 
       it('should reject filenames with invalid characters', async () => {
         await expect(
-          service.getBackupFileStream('file<script>.tar'),
+          service.getBackupFileStream('file<script>.tar', PROFILE),
         ).rejects.toThrow(BadRequestException);
         await expect(
-          service.getBackupFileStream('file<script>.tar'),
+          service.getBackupFileStream('file<script>.tar', PROFILE),
         ).rejects.toThrow('Invalid filename.');
       });
 
       it('should reject filenames with invalid extensions', async () => {
-        await expect(service.getBackupFileStream('backup.sql')).rejects.toThrow(
-          BadRequestException,
-        );
-        await expect(service.getBackupFileStream('backup.sql')).rejects.toThrow(
-          'Invalid filename.',
-        );
+        await expect(
+          service.getBackupFileStream('backup.sql', PROFILE),
+        ).rejects.toThrow(BadRequestException);
+        await expect(
+          service.getBackupFileStream('backup.sql', PROFILE),
+        ).rejects.toThrow('Invalid filename.');
       });
 
       it('should reject filenames trying to escape with encoded sequences', async () => {
         await expect(
-          service.getBackupFileStream('..%2F..%2Fetc%2Fpasswd.tar'),
+          service.getBackupFileStream('..%2F..%2Fetc%2Fpasswd.tar', PROFILE),
         ).rejects.toThrow(BadRequestException);
       });
 
@@ -257,7 +272,8 @@ describe('BackupService', () => {
         createReadStreamMock.mockReturnValue(mockStream);
 
         const [stream, mimeType] = await service.getBackupFileStream(
-          'backup_2025-01-01.tar',
+          `backup_2025-01-01_${PROFILE}.tar`,
+          PROFILE,
         );
 
         expect(stream).toBe(mockStream);
@@ -271,11 +287,98 @@ describe('BackupService', () => {
         createReadStreamMock.mockReturnValue(mockStream);
 
         const [stream, mimeType] = await service.getBackupFileStream(
-          'backup_2025-01-01.tar.enc',
+          `backup_2025-01-01_${PROFILE}.tar.enc`,
+          PROFILE,
         );
 
         expect(stream).toBe(mockStream);
         expect(mimeType).toBe('application/octet-stream');
+      });
+    });
+  });
+
+  describe('ownership', () => {
+    it("refuses another profile's backup, and one that names no profile", async () => {
+      await expect(
+        service.getBackupFileStream(`backup_2025-01-01_${OTHER}.tar`, PROFILE),
+      ).rejects.toThrow(NotFoundException);
+      await expect(
+        service.getBackupFileStream('backup_2025-01-01.tar', PROFILE),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  // ============================================
+  // Settings in a backup
+  // ============================================
+  describe('settings', () => {
+    const own = (key: string) => `profile_${PROFILE}:${key}`;
+
+    it('exports only what belongs to the profile, without its prefix', () => {
+      const exported = (service as any).exportSettings(
+        [
+          { key: own('goals_total_savings'), value: '500' },
+          { key: `profile_${OTHER}:goals_total_savings`, value: '9' },
+          { key: 'balance_verified_account_acc1', value: '10' },
+          { key: 'balance_verified_account_foreign', value: '11' },
+          { key: 'enable_banking_key', value: 'secret' },
+          { key: 'currency', value: 'EUR' },
+        ],
+        new Set(['acc1']),
+        PROFILE,
+      );
+
+      expect(exported).toEqual([
+        { key: 'goals_total_savings', value: '500' },
+        { key: 'balance_verified_account_acc1', value: '10' },
+      ]);
+    });
+
+    it('restores nothing but the figures a backup is meant to hold', async () => {
+      const setting = { deleteMany: jest.fn(), upsert: jest.fn() };
+      // Every other table: accept anything.
+      const tx = new Proxy(
+        { setting },
+        {
+          get: (target: any, name: string) =>
+            target[name] ??
+            (target[name] = {
+              deleteMany: jest.fn(),
+              updateMany: jest.fn(),
+              createMany: jest.fn(),
+            }),
+        },
+      );
+      (prismaMock as any).$transaction = jest.fn((fn: any) => fn(tx));
+
+      await service.importProfileData(
+        {
+          version: 2,
+          accounts: [{ id: 'acc1' }],
+          settings: [
+            { key: 'goals_total_savings', value: '500' },
+            { key: 'starting_balance_all_2026-12', value: '1234' },
+            { key: 'balance_verified_account_acc1', value: '10' },
+            { key: 'balance_verified_account_foreign', value: '11' },
+            { key: `pin_reset_profile_${OTHER}`, value: '1' },
+            { key: `pin_length_profile_${PROFILE}`, value: '4' },
+            { key: `profile_${OTHER}:goals_total_savings`, value: '0' },
+            { key: 'enable_banking_app_id', value: 'x' },
+            { key: 'currency', value: 'USD' },
+          ],
+        },
+        PROFILE,
+      );
+
+      expect(setting.upsert.mock.calls.map(([args]) => args.where.key)).toEqual(
+        [
+          own('goals_total_savings'),
+          own('starting_balance_all_2026-12'),
+          'balance_verified_account_acc1',
+        ],
+      );
+      expect(setting.deleteMany).toHaveBeenCalledWith({
+        where: { key: { startsWith: `profile_${PROFILE}:` } },
       });
     });
   });

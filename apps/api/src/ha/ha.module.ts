@@ -5,6 +5,7 @@ import { TransactionsModule } from '../transactions/transactions.module';
 import { ReportsModule } from '../reports/reports.module';
 import { SavingsGoalsModule } from '../savings-goals/savings-goals.module';
 import { BankSyncModule } from '../bank-sync/bank-sync.module';
+import { RecurringModule } from '../recurring/recurring.module';
 import { HaController } from './ha.controller';
 import { HaSummaryService } from './ha-summary.service';
 
@@ -16,6 +17,7 @@ import { HaSummaryService } from './ha-summary.service';
     ReportsModule,
     SavingsGoalsModule,
     BankSyncModule,
+    RecurringModule,
   ],
   controllers: [HaController],
   providers: [HaSummaryService],

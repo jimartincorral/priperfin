@@ -12,11 +12,12 @@ A comprehensive personal finance management system for Home Assistant.
   - Category breakdown charts
   - Sankey diagrams for cash flow visualization
   - Monthly and yearly summaries
-- **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
+- **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
+- **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, a cancelled subscription, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
 - **CSV Import**: Bulk import transactions from CSV files
 - **Backup & Restore**: Encrypted backup and restore functionality
 - **Bank Sync**: Optional automatic import from European banks via Enable Banking (PSD2), see [Bank sync](#bank-sync-enable-banking)
-- **Home Assistant entities**: A HACS integration exposes each profile as a device with finance sensors and an import event, see [Home Assistant integration](#home-assistant-integration)
+- **Home Assistant entities**: A HACS integration exposes each profile as a device with finance sensors, a calendar of bills, and events for imports and bills, see [Home Assistant integration](#home-assistant-integration)
 - **Responsive UI**: Modern web interface built with Lit web components
 
 ## Installation
@@ -163,6 +164,30 @@ The app runs its own server on a loopback port that is chosen at startup, so it
 never listens on your local network and does not conflict with a Home Assistant
 add-on or a development server on port 3000.
 
+## Recurring payments
+
+The **Recurring** screen (on a phone, the line under the month on the Expenses
+screen) follows bills and subscriptions:
+
+- **Suggestions.** Payments that repeat in your transactions, weekly to yearly,
+  are listed under *Found in your transactions*. **Track** the ones that are
+  bills; **Not recurring** turns one down for good.
+- **By hand.** Use **Add payment**, or open an expense on the Expenses screen
+  and choose **Mark as recurring**.
+- **Late.** A payment is only called late once a few days have passed *and* your
+  transactions reach past them, so a bank that has not been synced does not
+  raise false alarms. **Skip this one** if it will not come this time; **Mark as
+  ended** if you cancelled it.
+- **Price changes.** Shown with the old and the new price until you accept the
+  new one. For bills that are different every time, such as electricity, tick
+  *The amount changes from one payment to the next*.
+- **Charged again.** One you marked as ended says so if it is charged later.
+
+Payments are recognised by the words their description has in common, or by the
+account they are paid to; **Edit** shows and changes the words. What is due next
+also appears on the Expenses screen, and the Simulator has **Cancel a payment**
+to see what you would save.
+
 ## Home Assistant integration
 
 Besides running as an add-on, PriPerFin can feed **entities** into Home
@@ -171,8 +196,11 @@ pending rule suggestions, this month's income, expenses and net, the total
 balance and one balance sensor per account, categories over budget and budget
 remaining, savings goals (saved, left, behind schedule), the last bank sync, a
 "bank consent expired" problem sensor and the days until the earliest consent
-expires. It also fires a `priperfin_import` event whenever an import or bank
-sync brings in new transactions, so automations can react.
+expires. For [recurring payments](#recurring-payments) there are the next bill,
+what is still due this month, the monthly cost, late bills and a calendar. It
+also fires a `priperfin_import` event whenever an import or bank sync brings in
+new transactions, and a `priperfin_bill` event when a bill needs attention, so
+automations can react.
 
 The integration is a custom component installed through
 [HACS](https://hacs.xyz). It polls the PriPerFin server with a read-only API
@@ -213,6 +241,13 @@ itself by default, so publish it on your network first (see the comment in
 | `sensor.<profile>_goals_saved`, `..._left_to_reach_goals`, `..._goals_behind_schedule` | As the Goals screen shows them |
 | `sensor.<profile>_last_bank_sync`, `..._bank_consent_days_left`, `binary_sensor.<profile>_bank_consent_expired` | Bank sync state; unavailable until a bank is connected |
 | `sensor.<profile>_last_import` | When the last import or sync ran, with `new_count` and `uncategorized_count` attributes |
+| `sensor.<profile>_next_bill` | The day the next recurring payment is due, with `bill` and `amount` attributes |
+| `sensor.<profile>_bills_due_this_month`, `..._recurring_payments_per_month` | What is still to be paid this month (`paid` has what already was), and what all of them cost per month with yearly bills spread out |
+| `sensor.<profile>_late_bills` | How many are late, with their names in `bills` |
+| `calendar.<profile>_bills` | Recurring payments as all-day events, with the amount in the description; those already paid start with ✓ |
+
+The bill entities need PriPerFin 1.34 or later and appear by themselves once it
+is updated.
 
 ### Events
 
@@ -237,6 +272,37 @@ automation:
             PriPerFin need a category.
 ```
 
+`priperfin_bill` fires once for each thing to know about a recurring payment,
+with `profile_id`, `profile_name`, `kind`, `name`, `amount`, `previous_amount`
+and `date`. `kind` is one of:
+
+| `kind` | When |
+| --- | --- |
+| `due_soon` | It is due within 3 days |
+| `late` | It should have been paid by now and has not been seen |
+| `price_change` | It cost `amount` instead of `previous_amount` |
+| `charged_again` | It was charged after you marked it as ended |
+
+One raised while Home Assistant was off is sent when it is back.
+
+```yaml
+automation:
+  - alias: Bills that need a look
+    triggers:
+      - trigger: event
+        event_type: priperfin_bill
+    actions:
+      - action: notify.mobile_app_phone
+        data:
+          title: "{{ trigger.event.data.name }}"
+          message: >
+            {% set bill = trigger.event.data %}
+            {% if bill.kind == 'due_soon' %}{{ bill.amount }} due on {{ bill.date }}
+            {% elif bill.kind == 'late' %}Expected on {{ bill.date }}, not paid yet
+            {% elif bill.kind == 'price_change' %}Now {{ bill.amount }}, was {{ bill.previous_amount }}
+            {% else %}Charged {{ bill.amount }} on {{ bill.date }} after you ended it{% endif %}
+```
+
 ### Signing in from the Home Assistant sidebar
 
 When you open the add-on from the sidebar, PriPerFin knows which Home
@@ -246,11 +312,13 @@ every time. The PIN is still required; this only saves picking the profile.
 
 ### Security notes
 
-- A token can read that profile's summary and nothing else. Revoke it in
+- A token can read that profile's summary and its recurring payments, and
+  nothing else. Revoke it in
   Settings if it leaks; the integration then asks for a new one.
-- The summary endpoint is the only part of the API reachable from Home
-  Assistant Core without going through Ingress, and it always requires the
+- Those two endpoints are the only part of the API reachable from Home
+  Assistant Core without going through Ingress, and they always require the
   token.
+- Each profile only sees its own figures and the backups made from it.
 
 ## Bank sync (Enable Banking)
 

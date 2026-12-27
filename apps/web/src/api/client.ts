@@ -421,3 +421,115 @@ export const simulatorApi = {
         return api.delete(`/simulator/scenarios/${id}`);
     },
 };
+
+// Recurring payments: bills and subscriptions
+export type RecurringCadence =
+    | 'WEEKLY'
+    | 'BIWEEKLY'
+    | 'MONTHLY'
+    | 'BIMONTHLY'
+    | 'QUARTERLY'
+    | 'SEMIANNUAL'
+    | 'YEARLY';
+
+export interface RecurringCategory {
+    id: string;
+    name: string;
+    icon: string;
+    type: 'INCOME' | 'EXPENSE' | 'GOAL';
+    /** Set when it is a subcategory: the top-level one it belongs to. */
+    parentName: string | null;
+}
+
+/** Days are 'YYYY-MM-DD'; amounts are what is paid, always positive. */
+export interface RecurringPayment {
+    id: string;
+    name: string;
+    status: 'ACTIVE' | 'ENDED';
+    cadence: RecurringCadence;
+    amount: number;
+    amountVaries: boolean;
+    matchText: string | null;
+    matchIban: string | null;
+    state: 'upcoming' | 'due' | 'late' | 'stopped';
+    /** The payment `state` is about. */
+    dueDate: string;
+    /** The next one from today on. */
+    nextDate: string;
+    /** What the next one should be. */
+    expected: number;
+    monthlyCost: number;
+    priceChange: { from: number; to: number; date: string } | null;
+    chargedAfterEnd: { date: string; amount: number } | null;
+    endedAt: string | null;
+    category: RecurringCategory | null;
+    accountId: string | null;
+    /** Newest first. */
+    payments: Array<{ id: string; date: string; amount: number }>;
+}
+
+export interface RecurringSuggestion {
+    name: string;
+    cadence: RecurringCadence;
+    amount: number;
+    amountVaries: boolean;
+    anchorDate: string;
+    nextDate: string;
+    monthlyCost: number;
+    matchText: string | null;
+    matchIban: string | null;
+    category: RecurringCategory | null;
+    accountId: string | null;
+    payments: Array<{ id: string; date: string; amount: number }>;
+}
+
+export interface RecurringOverview {
+    today: string;
+    summary: {
+        activeCount: number;
+        monthlyCost: number;
+        dueThisMonth: number;
+        paidThisMonth: number;
+        lateCount: number;
+        next: { id: string; name: string; amount: number; date: string } | null;
+    };
+    payments: RecurringPayment[];
+    suggestions: RecurringSuggestion[];
+}
+
+export interface RecurringInput {
+    name: string;
+    cadence: RecurringCadence;
+    amount: number;
+    amountVaries?: boolean;
+    /** One of its due dates. */
+    anchorDate: string;
+    matchText?: string | null;
+    matchIban?: string | null;
+}
+
+export const recurringApi = {
+    async getOverview(): Promise<RecurringOverview> {
+        return api.get('/recurring');
+    },
+    async create(data: RecurringInput): Promise<RecurringPayment> {
+        return api.post('/recurring', data);
+    },
+    /** Turns a suggestion down for good. */
+    async dismiss(data: RecurringInput) {
+        return api.post('/recurring/dismiss', data);
+    },
+    async update(
+        id: string,
+        data: Partial<Omit<RecurringInput, 'matchIban'>> & { status?: 'ACTIVE' | 'ENDED' },
+    ): Promise<RecurringPayment> {
+        return api.patch(`/recurring/${id}`, data);
+    },
+    /** The payment it is waiting for will not come: move on to the next one. */
+    async skip(id: string): Promise<RecurringPayment> {
+        return api.post(`/recurring/${id}/skip`, {});
+    },
+    async remove(id: string) {
+        return api.delete(`/recurring/${id}`);
+    },
+};

@@ -16,14 +16,15 @@ const baselineFor = (ids: string[] = []): Baseline => ({
   goals: [],
 });
 
-const { simulatorApi } = vi.hoisted(() => ({
+const { recurringApi, simulatorApi } = vi.hoisted(() => ({
+  recurringApi: { getOverview: vi.fn() },
   simulatorApi: {
     getBaseline: vi.fn(),
     listScenarios: vi.fn(),
     deleteScenario: vi.fn(),
   },
 }));
-vi.mock('../api/client', () => ({ simulatorApi }));
+vi.mock('../api/client', () => ({ recurringApi, simulatorApi }));
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
@@ -40,6 +41,7 @@ describe('view-simulator accounts', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     simulatorApi.getBaseline.mockReset();
+    recurringApi.getOverview.mockReset().mockResolvedValue({ payments: [] });
     simulatorApi.listScenarios.mockReset().mockResolvedValue([]);
     simulatorApi.deleteScenario.mockReset().mockResolvedValue({});
     // A filtered baseline takes a while; the full one comes back at once.

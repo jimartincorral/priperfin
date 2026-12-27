@@ -260,6 +260,7 @@ model Profile {
   bankConnections     BankConnection[]
   apiTokens           ApiToken[]
   scenarios           Scenario[]
+  recurringPayments   RecurringPayment[]
 
   @@index([name])
 }
@@ -293,6 +294,58 @@ model Scenario {
   updatedAt   DateTime @updatedAt
 
   @@index([profileId])
+}
+
+/// A bill or subscription: money that goes out on a schedule. Only what the
+/// user decided is stored; whether it is paid, late or changed in price is
+/// worked out from the transactions each time (see recurring-engine.ts).
+model RecurringPayment {
+  id            String           @id @default(uuid())
+  name          String
+  status        RecurringStatus  @default(ACTIVE)
+  cadence       RecurringCadence
+  /// The price the user knows about, always positive. When a payment arrives
+  /// with another amount the difference is shown until they accept it.
+  amount        Decimal
+  /// The last payment the user had seen when they set `amount`: only a later
+  /// one can report a change in price.
+  amountKnownOn DateTime?
+  /// The amount is different every time (electricity), so it is an estimate
+  /// and never reported as a change in price.
+  amountVaries  Boolean          @default(false)
+  /// One of its due dates; every other one is counted from it.
+  anchorDate    DateTime
+  /// How its transactions are recognised: words their description contains
+  /// (normalised) or, when descriptions change every time, the payee's IBAN.
+  matchText     String?
+  matchIban     String?
+  /// Due dates up to this one are settled without a payment ("skip").
+  skippedUntil  DateTime?
+  endedAt       DateTime?
+  profileId     String
+  profile       Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([profileId])
+}
+
+enum RecurringStatus {
+  ACTIVE
+  /// Cancelled by the user. Kept to notice if it is charged again.
+  ENDED
+  /// A suggestion the user turned down, kept so it is not suggested again.
+  DISMISSED
+}
+
+enum RecurringCadence {
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  BIMONTHLY
+  QUARTERLY
+  SEMIANNUAL
+  YEARLY
 }
 
 model BankConnection {
