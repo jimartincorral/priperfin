@@ -10,7 +10,6 @@ A comprehensive personal finance management system for Home Assistant.
 - **Monthly Balances**: Set starting balances for each month
 - **Reports & Analytics**: 
   - Category breakdown charts
-  - Sankey diagrams for cash flow visualization
   - Monthly and yearly summaries
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)

@@ -604,7 +604,7 @@ export class ViewCategories extends LitElement {
 
   getParentCategoryOptions(): SelectOption[] {
     const options: SelectOption[] = [
-      { value: '', label: 'None (Top Level)' }
+      { value: '', label: i18n.t('desktop.top_level') }
     ];
     
     const filtered = this.categories.filter(c => 
@@ -655,7 +655,7 @@ export class ViewCategories extends LitElement {
       }
     } catch (e) {
       console.error(e);
-      this.notify('Failed to load categories');
+      this.notify(i18n.t('categories.load_failed'));
     } finally {
       this.loading = false;
     }
@@ -797,7 +797,7 @@ export class ViewCategories extends LitElement {
       this.reloadSuggestions();
     } catch (e: any) {
       console.error('Failed to save category', e);
-      this.notify('Failed to save category: ' + (e.message || 'Unknown error'));
+      this.notify(`${i18n.t('categories.save_failed')}: ${e.message || i18n.t('common.unknown_error')}`);
     }
   }
 
@@ -1010,7 +1010,7 @@ export class ViewCategories extends LitElement {
       this.categoryToDelete = null;
     } catch (e: any) {
       console.error('Failed to delete category', e);
-      this.notify('Failed to delete category: ' + (e.message || 'Unknown error'));
+      this.notify(`${i18n.t('categories.delete_failed')}: ${e.message || i18n.t('common.unknown_error')}`);
     }
   }
 
@@ -1145,7 +1145,7 @@ export class ViewCategories extends LitElement {
           <input
             class="m-field form"
             type="text"
-            placeholder="e.g. Groceries"
+            placeholder="${i18n.t('categories.name_placeholder')}"
             .value="${this.categoryForm.name}"
             @input="${(e: any) => {
               this.categoryForm = { ...this.categoryForm, name: e.target.value };
@@ -1157,7 +1157,7 @@ export class ViewCategories extends LitElement {
           <filterable-select
             .value="${this.categoryForm.parentId}"
             .options="${this.getParentCategoryOptions()}"
-            .placeholder="None (Top Level)"
+            .placeholder="${i18n.t('desktop.top_level')}"
             @change="${(e: CustomEvent) => {
               this.categoryForm = { ...this.categoryForm, parentId: e.detail.value };
             }}">
@@ -1248,7 +1248,7 @@ export class ViewCategories extends LitElement {
           <h1 class="m-title">${i18n.t('settings.categories')}</h1>
         </div>
         <p class="m-subtitle">
-          Organize your transactions with categories and subcategories. Set budgets for expense categories.
+          ${i18n.t('categories.intro')}
         </p>
 
         <div class="m-tabs" role="tablist">
