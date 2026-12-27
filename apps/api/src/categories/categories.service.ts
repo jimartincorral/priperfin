@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { CreateCategoryDto } from './create-category.dto';
 import { UpdateCategoryDto } from './update-category.dto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -61,7 +61,7 @@ export class CategoriesService {
     });
 
     if (!category) {
-      throw new Error('Category not found or access denied');
+      throw new NotFoundException('Category not found or access denied');
     }
 
     const { budget, ...fields } = dto;
@@ -103,7 +103,7 @@ export class CategoriesService {
       });
 
       if (result.count === 0) {
-        throw new Error('Category not found or access denied');
+        throw new NotFoundException('Category not found or access denied');
       }
 
       this.logger.log(`Removed category ${id}`);

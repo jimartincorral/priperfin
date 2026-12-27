@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSavingsGoalDto } from './create-savings-goal.dto';
 import { UpdateSavingsGoalDto } from './update-savings-goal.dto';
@@ -35,7 +35,7 @@ export class SavingsGoalsService {
       });
 
       if (!goal) {
-        throw new Error('Savings goal not found or access denied');
+        throw new NotFoundException('Savings goal not found or access denied');
       }
 
       return await this.prisma.savingsGoal.update({
@@ -131,7 +131,7 @@ export class SavingsGoalsService {
     });
 
     if (result.count === 0) {
-      throw new Error('Savings goal not found or access denied');
+      throw new NotFoundException('Savings goal not found or access denied');
     }
 
     return { success: true };

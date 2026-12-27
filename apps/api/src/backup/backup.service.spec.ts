@@ -25,6 +25,7 @@ jest.mock('fs', () => ({
     unlink: jest.fn(),
     stat: jest.fn(),
     rm: jest.fn(),
+    open: jest.fn(),
   },
 }));
 
@@ -62,6 +63,9 @@ jest.mock('stream/promises', () => ({
 
 import { promises as fs } from 'fs';
 import * as path from 'path';
+import { pipeline } from 'stream/promises';
+// @ts-expect-error - tar package has incomplete type definitions
+import * as tar from 'tar';
 
 const PROFILE = 'aaaaaaaa-0000-0000-0000-000000000001';
 const OTHER = 'aaaaaaaa-0000-0000-0000-000000000002';
@@ -408,6 +412,37 @@ describe('BackupService', () => {
       await expect(
         service.restoreBackup('/path/to/backup.tar.enc', true, 'profile-1'),
       ).rejects.toThrow('Decryption key required.');
+    });
+
+    it('should say that the password is wrong when decryption fails', async () => {
+      const read = jest.fn((header: Buffer) => {
+        header[0] = 0x02;
+        return Promise.resolve();
+      });
+      (fs.open as jest.Mock).mockResolvedValue({ read, close: jest.fn() });
+      (pipeline as jest.Mock).mockRejectedValueOnce(new Error('bad decrypt'));
+
+      const restore = service.restoreBackup(
+        '/path/to/backup.tar.enc',
+        true,
+        'profile-1',
+        'wrong',
+      );
+
+      await expect(restore).rejects.toThrow(BadRequestException);
+      await expect(restore).rejects.toThrow('The password is wrong');
+      expect(tar.extract).not.toHaveBeenCalled();
+    });
+
+    it('should say so when the file is not a backup', async () => {
+      (tar.extract as jest.Mock).mockRejectedValueOnce(
+        new Error('TAR_BAD_ARCHIVE'),
+      );
+
+      const restore = service.restoreBackup('/photo.jpg', true, 'profile-1');
+
+      await expect(restore).rejects.toThrow(BadRequestException);
+      await expect(restore).rejects.toThrow('not a PriPerFin backup');
     });
   });
 

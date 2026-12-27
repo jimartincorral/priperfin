@@ -1,7 +1,8 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api, getApiBaseUrl, authApi, bankSyncApi, haApi } from '../api/client';
+import { api, getApiBaseUrl, authApi, bankSyncApi, haApi, readApiError, request } from '../api/client';
 import { i18n } from '../i18n/i18n';
+import { translateServerError } from '../i18n/server-errors';
 import { getAppBasePath } from '../utils/router-paths';
 import {
   appBar,
@@ -1371,43 +1372,14 @@ export class ViewSettings extends LitElement {
                 headers['X-Session-Token'] = token;
             }
 
-            const response = await fetch(`${getApiBaseUrl()}/backup/restore`, {
+            const response = await request(`${getApiBaseUrl()}/backup/restore`, {
                 method: 'POST',
                 headers: headers,
                 body: formData,
                 credentials: 'same-origin',
             });
 
-            if (!response.ok) {
-                let errorMessage;
-                try {
-                    const resJson = await response.json();
-                    const extractMessage = (obj: any): string | null => {
-                        if (!obj) return null;
-                        if (typeof obj === 'string') return obj;
-                        if (obj.message) {
-                            if (typeof obj.message === 'string') return obj.message;
-                            if (Array.isArray(obj.message)) return obj.message.join(', ');
-                            return JSON.stringify(obj.message);
-                        }
-                        if (obj.error && typeof obj.error === 'string') return obj.error;
-                        return null;
-                    };
-
-                    errorMessage = extractMessage(resJson);
-                    if (!errorMessage && resJson.error) {
-                        errorMessage = extractMessage(resJson.error);
-                    }
-                    if (!errorMessage) {
-                        errorMessage = typeof resJson.error === 'string' ? resJson.error : i18n.t('settings.restore_failed');
-                    }
-                } catch (e) {
-                    console.warn('Failed to parse error JSON:', e);
-                    const text = await response.text();
-                    errorMessage = text || `HTTP ${response.status}`;
-                }
-                throw new Error(errorMessage);
-            }
+            if (!response.ok) throw await readApiError(response);
 
             this.notify(i18n.t('settings.backup_restored'));
             this.decryptionKey = '';
@@ -1672,7 +1644,7 @@ export class ViewSettings extends LitElement {
             if (expiredAcc) {
                 this.notify(`⚠️ ${expiredAcc.accountName}: ${i18n.t(expiredAcc.reason === 'REVOKED' ? 'bank_sync.sync_revoked_warning' : 'bank_sync.sync_expired_warning')}`);
             } else if (errorAcc && (result?.newCount ?? 0) === 0 && (result?.duplicateCount ?? 0) === 0) {
-                this.notify(`⚠️ ${errorAcc.accountName}: ${errorAcc.message || i18n.t('bank_sync.sync_failed')}`);
+                this.notify(`⚠️ ${errorAcc.accountName}: ${errorAcc.message ? translateServerError(errorAcc.message) : i18n.t('bank_sync.sync_failed')}`);
             } else {
                 const msg = i18n.t('bank_sync.sync_success')
                     .replace('{newCount}', String(result?.newCount || '0'))

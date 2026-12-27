@@ -121,7 +121,7 @@ export const en = {
         collapse: 'Collapse',
         date_format: 'yyyy-mm-dd',
         session_expired: 'Session expired. Please log in again.',
-        download_failed: 'Download failed',
+        server_unreachable: 'No answer from the PriPerFin server. Check that it is running and that you are connected.',
     },
     transfers: {
         transfer: 'Transfer',

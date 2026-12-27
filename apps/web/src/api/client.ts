@@ -1,7 +1,41 @@
 import { i18n } from '../i18n/i18n';
+import { translateServerError } from '../i18n/server-errors';
 
 // Cache the API base URL on first call to prevent it from changing during SPA navigation
 let cachedApiBaseUrl: string | null = null;
+
+/** A refusal from the API: `message` is for the user, `serverMessage` for code to recognise it by. */
+export class ApiError extends Error {
+    constructor(readonly status: number, readonly serverMessage: string, message: string) {
+        super(message);
+        this.name = 'ApiError';
+    }
+}
+
+/** What a failed response says went wrong, in the user's language. */
+export async function readApiError(response: Response): Promise<ApiError> {
+    const body = await response.json().catch(() => null);
+    // The API answers { error: { message } }, { error: 'text' } or { message };
+    // the validator sends several messages at once. A proxy sends no JSON.
+    const sent = body?.error?.message ?? (typeof body?.error === 'string' ? body.error : body?.message);
+    const messages: string[] = [sent ?? []].flat().filter(m => typeof m === 'string' && m);
+    if (messages.length === 0) messages.push(response.statusText || `HTTP ${response.status}`);
+    return new ApiError(
+        response.status,
+        messages.join(', '),
+        [...new Set(messages.map(translateServerError))].join(', '),
+    );
+}
+
+/** `fetch`, with words of our own when the server cannot be reached at all. */
+export async function request(url: string, init?: RequestInit): Promise<Response> {
+    try {
+        return await fetch(url, init);
+    } catch (e) {
+        console.error('[ApiClient] No answer from the server:', e);
+        throw new Error(i18n.t('common.server_unreachable'));
+    }
+}
 
 // Session management
 class SessionManager {
@@ -131,21 +165,7 @@ export class ApiClient {
             throw new Error(i18n.t('common.session_expired'));
         }
 
-        if (!response.ok) {
-            const error = await response.json().catch(() => ({ message: response.statusText }));
-            // Handle nested error structure from NestJS validation
-            let message = response.statusText;
-            if (error.error && error.error.message) {
-                // NestJS validation errors
-                const messages = Array.isArray(error.error.message) ? error.error.message : [error.error.message];
-                message = messages.join(', ');
-            } else if (error.message) {
-                message = Array.isArray(error.message) ? error.message.join(', ') : error.message;
-            } else if (typeof error === 'string') {
-                message = error;
-            }
-            throw new Error(message);
-        }
+        if (!response.ok) throw await readApiError(response);
         const text = await response.text();
         try {
             return text ? JSON.parse(text) : {};
@@ -161,7 +181,7 @@ export class ApiClient {
         const url = new URL(`${this.baseUrl}${endpoint}`, window.location.origin);
         Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
 
-        const response = await fetch(url.toString(), {
+        const response = await request(url.toString(), {
             headers: this.getHeaders(),
             credentials: 'same-origin',
         });
@@ -169,7 +189,7 @@ export class ApiClient {
     }
 
     async post(endpoint: string, data: any) {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await request(`${this.baseUrl}${endpoint}`, {
             method: 'POST',
             headers: { ...this.getHeaders(), 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
@@ -179,7 +199,7 @@ export class ApiClient {
     }
 
     async put(endpoint: string, data: any) {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await request(`${this.baseUrl}${endpoint}`, {
             method: 'PUT',
             headers: { ...this.getHeaders(), 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
@@ -192,7 +212,7 @@ export class ApiClient {
         const formData = new FormData();
         formData.append('file', file);
 
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await request(`${this.baseUrl}${endpoint}`, {
             method: 'POST',
             headers: this.getHeaders(),
             body: formData,
@@ -202,7 +222,7 @@ export class ApiClient {
     }
 
     async patch(endpoint: string, data: any) {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await request(`${this.baseUrl}${endpoint}`, {
             method: 'PATCH',
             headers: { ...this.getHeaders(), 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
@@ -223,12 +243,12 @@ export class ApiClient {
             options.body = JSON.stringify(data);
         }
         
-        const response = await fetch(`${this.baseUrl}${endpoint}`, options);
+        const response = await request(`${this.baseUrl}${endpoint}`, options);
         return this.parseResponse(response);
     }
 
     async download(endpoint: string): Promise<Blob> {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await request(`${this.baseUrl}${endpoint}`, {
             method: 'GET',
             headers: this.getHeaders(),
             credentials: 'same-origin',
@@ -239,10 +259,7 @@ export class ApiClient {
             throw new Error(i18n.t('common.session_expired'));
         }
         
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`${i18n.t('common.download_failed')}: ${response.statusText}. ${errorText}`);
-        }
+        if (!response.ok) throw await readApiError(response);
         
         return response.blob();
     }
