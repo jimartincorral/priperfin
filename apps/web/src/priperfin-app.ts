@@ -305,6 +305,7 @@ export class PriPerFinApp extends LitElement {
       main:has(> view-reports),
       main:has(> view-goals),
       main:has(> view-recurring),
+      main:has(> view-suggestions),
       main:has(> view-categories),
       main:has(> view-settings) {
         padding: 0;
@@ -555,6 +556,15 @@ export class PriPerFinApp extends LitElement {
         component: 'view-recurring',
       },
       {
+        path: '/suggestions',
+        action: async (context, commands) => {
+          const auth = this.authGuard(context, commands);
+          if (auth) return auth;
+          await import('./views/view-suggestions');
+        },
+        component: 'view-suggestions',
+      },
+      {
         path: '/categories',
         action: async (context, commands) => {
           const auth = this.authGuard(context, commands);
@@ -600,7 +610,7 @@ export class PriPerFinApp extends LitElement {
     return html`
       ${showNav ? html`
         <nav>
-          <a href="./${this.getCurrentQueryParams()}" class="nav-item ${this.currentPath === '/' ? 'active' : ''} ${this.currentPath === '/recurring' ? 'active-on-phone' : ''}">
+          <a href="./${this.getCurrentQueryParams()}" class="nav-item ${this.currentPath === '/' || this.currentPath === '/suggestions' ? 'active' : ''} ${this.currentPath === '/recurring' ? 'active-on-phone' : ''}">
               <div class="icon-container"><span class="material-symbols-outlined">receipt_long</span></div>
               <span class="nav-label">${i18n.t('nav.expenses')}</span>
           </a>

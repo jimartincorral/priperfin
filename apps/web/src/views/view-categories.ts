@@ -23,6 +23,8 @@ import {
 import { i18n } from '../i18n/i18n';
 import { getAppBasePath } from '../utils/router-paths';
 import '../components/filterable-select';
+import '../components/suggestion-list';
+import type { SuggestionList, SuggestionSection } from '../components/suggestion-list';
 import type { SelectOption } from '../components/filterable-select';
 import {
   bottomSheet,
@@ -65,6 +67,8 @@ const emptyForm = () => ({
   type: 'EXPENSE',
   parentId: '',
 });
+
+const SECTIONS: SuggestionSection[] = ['budgets', 'categories'];
 
 @customElement('view-categories')
 export class ViewCategories extends LitElement {
@@ -497,6 +501,9 @@ export class ViewCategories extends LitElement {
       color: var(--md-sys-color-outline);
     }
 
+    .d-content { align-content: start; }
+    .d-content > suggestion-list { grid-column: 1 / -1; }
+
     .dc-unbudgeted {
       display: flex;
       align-items: center;
@@ -787,6 +794,7 @@ export class ViewCategories extends LitElement {
       if (budget) await budgetsApi.set(saved.id, budget);
       this.resetForm();
       await this.loadData();
+      this.reloadSuggestions();
     } catch (e: any) {
       console.error('Failed to save category', e);
       this.notify('Failed to save category: ' + (e.message || 'Unknown error'));
@@ -799,6 +807,7 @@ export class ViewCategories extends LitElement {
     try {
       await change();
       await this.loadData();
+      this.reloadSuggestions();
       const cat = this.categories.find(c => c.id === id);
       if (cat && this.editModeId === id) {
         this.categoryForm = { ...this.categoryForm, ...this.budgetForm(cat) };
@@ -997,6 +1006,7 @@ export class ViewCategories extends LitElement {
     try {
       await api.delete(`/categories/${id}`);
       await this.loadData();
+      this.reloadSuggestions();
       this.categoryToDelete = null;
     } catch (e: any) {
       console.error('Failed to delete category', e);
@@ -1256,6 +1266,8 @@ export class ViewCategories extends LitElement {
           `)}
         </div>
 
+        ${this.renderSuggestions()}
+
         <div class="c-list">
           ${this.loading
             ? html`<div class="m-progress-bar"></div>`
@@ -1442,6 +1454,23 @@ export class ViewCategories extends LitElement {
       `${getAppBasePath(document.baseURI)}?${params.toString()}`;
   }
 
+  /** A change made here can settle a suggestion, or give rise to one. */
+  private reloadSuggestions() {
+    void this.renderRoot?.querySelector<SuggestionList>('suggestion-list')?.load();
+  }
+
+  /** What PriPerFin suggests about the kind of category shown. */
+  private renderSuggestions() {
+    if (!this.isExpenseTab) return nothing;
+    return html`
+      <suggestion-list
+        folded
+        .sections="${SECTIONS}"
+        @changed="${() => this.loadData()}">
+      </suggestion-list>
+    `;
+  }
+
   private renderDesktop() {
     const showSide = this.showSideColumn;
 
@@ -1455,6 +1484,7 @@ export class ViewCategories extends LitElement {
           style="grid-template-columns: ${showSide && this.isExpenseTab
             ? 'minmax(0, 1fr) 340px'
             : 'minmax(0, 1fr)'}">
+          ${this.renderSuggestions()}
           ${this.renderTreePanel()}
           ${showSide && this.isExpenseTab ? this.renderDesktopSide() : nothing}
         </div>

@@ -25,6 +25,12 @@ export function monthName(month: string): string {
     .toLocaleString(i18n.getLocale(), { month: 'long', year: 'numeric' });
 }
 
+/** "January", for a month too near to be mistaken. */
+export function monthOnly(month: string): string {
+  const [year, m] = month.split('-').map(Number);
+  return new Date(year, m - 1, 1).toLocaleString(i18n.getLocale(), { month: 'long' });
+}
+
 /** "€100.00 a month", "€600.00 a year" or "no budget". */
 export function budgetLabel(
   amount: number | null,

@@ -146,7 +146,8 @@ export class RuleEditor extends LitElement {
       { value: '', label: i18n.t('rules.select_category') }
     ];
     
-    const expenseCategories = this.categories.filter(c => c.type === 'EXPENSE' || !c.type);
+    const expenseCategories = this.categories.filter(c =>
+      c.type === 'EXPENSE' || !c.type || c.id === this.rule?.categoryId);
     const parents = expenseCategories.filter(c => !c.parentId).sort((a, b) => a.name.localeCompare(b.name));
     
     parents.forEach(parent => {

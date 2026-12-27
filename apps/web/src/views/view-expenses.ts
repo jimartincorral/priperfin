@@ -5,6 +5,7 @@ import {
   bankSyncApi,
   budgetsApi,
   recurringApi,
+  suggestionsApi,
   type BudgetItem,
   type BudgetReport,
   type RecurringOverview,
@@ -14,6 +15,7 @@ import '../components/split-transaction-modal';
 import '../components/rule-editor';
 import '../components/filterable-select';
 import '../components/recurring-editor';
+import '../components/suggestion-teaser';
 import '../components/upcoming-payments';
 import 'emoji-picker-element';
 import type { SelectOption } from '../components/filterable-select';
@@ -45,6 +47,7 @@ import { getAppBasePath } from '../utils/router-paths';
 import { currencySymbol } from '../utils/currency';
 import { draftFromTransaction, type RecurringDraft } from '../utils/recurring';
 import { budgetBarPercent, budgetHint, usedPercent } from '../utils/budgets';
+import { byTransaction, countText } from '../utils/suggestions';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 
@@ -457,7 +460,8 @@ export class ViewExpenses extends LitElement {
     this.snack = action
       ? { message, actionLabel: action.label, onAction: () => { this.snack = null; action.run(); } }
       : { message };
-    this.snackTimer = window.setTimeout(() => { this.snack = null; }, 4000);
+    // Long enough to read what the button does.
+    this.snackTimer = window.setTimeout(() => { this.snack = null; }, action ? 8000 : 4000);
   }
 
   @state() private pendingConfirm: { message: string; confirmLabel: string } | null = null;
@@ -560,6 +564,74 @@ export class ViewExpenses extends LitElement {
       this.recurring = await recurringApi.getOverview();
     } catch (e) {
       console.error('Failed to load recurring payments', e);
+    }
+  }
+
+  /** How many suggestions wait, for the way to the Suggestions screen. */
+  @state() private suggestionCount = 0;
+  /** The suggested category of each transaction that has none. */
+  @state() private suggested = byTransaction(null);
+
+  private async loadSuggestions() {
+    try {
+      const suggestions = await suggestionsApi.getAll();
+      this.suggestionCount = suggestions.total;
+      this.suggested = byTransaction(suggestions);
+    } catch (e) {
+      console.error('Failed to load suggestions', e);
+    }
+  }
+
+  /** What a row without a category would get, and why. */
+  private suggestionFor(tx: any) {
+    const found = tx.categoryId ? undefined : this.suggested.get(tx.id);
+    const category = found && this.categories.find(c => c.id === found.categoryId);
+    return found && category ? { ...found, category } : null;
+  }
+
+  /** Turns it down for this payee, not only for the row it was shown on. */
+  private async rejectSuggestion(key: string) {
+    const send = async (undo: boolean) => {
+      try {
+        await suggestionsApi.dismiss(key, undo);
+      } catch (e: any) {
+        this.notify(`${i18n.t('suggestions.save_failed')}: ${e.message}`);
+      }
+      await this.loadSuggestions();
+    };
+    await send(false);
+    this.notify(i18n.t('suggestions.dismissed'), {
+      label: i18n.t('suggestions.undo'),
+      run: () => void send(true),
+    });
+  }
+
+  /** After a category was chosen: offers it for the rest from that payee. */
+  private async offerSimilar(txId: string) {
+    const change = async (send: () => Promise<unknown>) => {
+      try {
+        await send();
+      } catch (e: any) {
+        this.notify(`${i18n.t('suggestions.save_failed')}: ${e.message}`);
+      }
+      await this.loadData(true, true);
+    };
+    const apply = () => change(async () => {
+      const done = await suggestionsApi.applyToSimilar(txId);
+      this.notify(countText('done_categorised', done.transactionIds.length), {
+        label: i18n.t('suggestions.undo'),
+        run: () => void change(() => suggestionsApi.undoCategories([done])),
+      });
+    });
+    try {
+      const { payee, transactionIds } = await suggestionsApi.similar(txId);
+      if (!transactionIds.length) return;
+      this.notify(countText('apply_similar', transactionIds.length, { payee }), {
+        label: i18n.t('suggestions.apply'),
+        run: () => void apply(),
+      });
+    } catch (e) {
+      console.error('Failed to look for similar transactions', e);
     }
   }
 
@@ -851,9 +923,10 @@ export class ViewExpenses extends LitElement {
     if (!desc || this.newTransaction.categoryId) return; // Don't overwrite if set
 
     try {
-      const suggestion = await api.get('/transactions/suggest', { description: desc });
-      if (suggestion && suggestion.categoryId) {
-        this.newTransaction = { ...this.newTransaction, categoryId: suggestion.categoryId };
+      const { categoryId } = await suggestionsApi.forDescription(desc);
+      // Something may have been picked while this was on its way.
+      if (categoryId && !this.newTransaction.categoryId) {
+        this.newTransaction = { ...this.newTransaction, categoryId };
       }
     } catch (e) {
       console.error('Failed to get suggestion', e);
@@ -1620,30 +1693,12 @@ export class ViewExpenses extends LitElement {
       `;
   }
 
-  computeSuggestions() {
-    console.log('[ViewExpenses] Computing suggestions for', this.transactions.length, 'transactions');
-    // Apply suggestions to uncategorized items based on Backend Rules
-    this.transactions = this.transactions.map(t => {
-      if (t.suggestedRule && (!t.categoryId || t.categoryId === 'uncategorized')) {
-         console.log(`[ViewExpenses] Suggestion found for "${t.description}": ${t.suggestedRule.name} -> ${t.suggestedRule.categoryId}`);
-         return { 
-             ...t, 
-             _suggestion: t.suggestedRule.categoryId,
-             _suggestionRuleName: t.suggestedRule.name,
-             _suggestionConditionsJson: t.suggestedRule.conditionsJson,
-             _suggestionRuleId: t.suggestedRule.id
-         };
-      }
-      return t;
-    });
-  }
-
-
   async loadData(preserveScroll = false, isBackground = false) {
     const scrollPos = window.scrollY;
     if (!isBackground) this.loading = true;
     this.updateURL(); // Save filters to URL
     this.loadRecurring();
+    void this.loadSuggestions();
     try {
       // Build query params based on filter mode
       const txQuery: any = { filterMode: this.dateFilterMode };
@@ -1734,7 +1789,6 @@ export class ViewExpenses extends LitElement {
           });
         });
       }
-      this.computeSuggestions();
     } catch (e) {
       console.error('Failed to load data', e);
     } finally {
@@ -1764,101 +1818,13 @@ export class ViewExpenses extends LitElement {
   }
 
   async updateCategory(txId: string, categoryId: string) {
-    console.log('[ViewExpenses] updateCategory called:', txId, categoryId);
     try {
       await api.patch(`/transactions/${txId}`, { categoryId });
-      console.log('[ViewExpenses] Category updated via API');
-
-      // Check for potential bulk update
-      let tx = this.transactions.find(t => t.id === txId);
-      console.log('[ViewExpenses] Found transaction:', tx ? 'yes' : 'no', 'categoryId check:', categoryId !== 'uncategorized');
-      if (tx && categoryId !== 'uncategorized') {
-        console.log('[ViewExpenses] Inside bulk update check');
-        // Update local transaction object with new category
-        tx = { ...tx, categoryId };
-        const others = this.transactions.filter(t =>
-          t.description.toLowerCase() === tx.description.toLowerCase() &&
-          // Check if category is null (uncategorized) or explicitly 'uncategorized' if that ID exists
-          (!t.categoryId || t.categoryId === 'uncategorized') &&
-          t.id !== txId
-        );
-
-        if (others.length > 0) {
-          console.log('[ViewExpenses] Found similar transactions:', others.length);
-          const propagate = await this.askConfirm(
-            `Found ${others.length} other uncategorized transactions for "${tx.description}".Apply "${this.categories.find(c => c.id === categoryId)?.name}" to them too ? `,
-            i18n.t('mobile.apply'),
-          );
-          if (propagate) {
-            await api.post('/transactions/propagate', { description: tx.description, categoryId });
-          }
-        }
-        
-        // NEW: Offer to create a rule for this pattern
-        // Check if a rule already exists or was rejected for this transaction
-        console.log('[ViewExpenses] About to check for suggestions');
-        try {
-          console.log('[ViewExpenses] Calling suggestions API for:', txId);
-          const suggestion = await api.get(`/rules/suggestions/for-transaction/${txId}`);
-          console.log('[ViewExpenses] Suggestion response:', suggestion);
-          
-          // Check if suggestion has actual data (not just empty object)
-          if (suggestion && suggestion.conditionsJson && Object.keys(suggestion).length > 0) {
-            // Pattern detected and no existing rule - ask if user wants to create a rule
-            const categoryName = this.categories.find(c => c.id === categoryId)?.name;
-            const shouldCreateRule = await this.askConfirm(
-              i18n.t('rules.create_rule_prompt').replace('{category}', categoryName || ''),
-              i18n.t('mobile.rule'),
-            );
-
-            if (shouldCreateRule) {
-              // Pre-fill the rule editor with suggestion data
-              this.ruleTransaction = {
-                ...tx,
-                _suggestionData: suggestion
-              };
-              this.showRuleModal = true;
-            } else {
-              // User declined - persist rejection
-              await api.post('/rules/suggestions/reject-prompt', {
-                conditionsJson: suggestion.conditionsJson,
-                categoryId: categoryId
-              });
-            }
-          } else if (!suggestion) {
-          // No suggestion - either not enough data OR rule already exists
-          // Let's check if a rule exists for this category
-          try {
-            const allRules = await api.get('/rules');
-            const existingRulesForCategory = allRules.filter((r: any) => r.categoryId === categoryId);
-            
-            if (existingRulesForCategory.length > 0) {
-              const categoryName = this.categories.find(c => c.id === categoryId)?.name;
-              const ruleNames = existingRulesForCategory.map((r: any) => r.name).join(', ');
-              
-              const viewRules = await this.askConfirm(
-                i18n.t('rules.rule_exists').replace('{category}', categoryName || '').replace('{rules}', ruleNames),
-                i18n.t('rules.title'),
-              );
-              if (viewRules) {
-                // Navigate to rules page
-                window.location.hash = '#/rules';
-              }
-            }
-          } catch (err) {
-            console.error('Failed to check existing rules:', err);
-          }
-        } else {
-          console.log('[ViewExpenses] No suggestion and no conditions (not enough similar transactions)');
-        }
-        } catch (err) {
-          console.error('[ViewExpenses] Failed to get suggestion:', err);
-        }
-      }
-
       await this.loadData(true, true);
-    } catch (e) {
+      if (categoryId !== 'uncategorized') await this.offerSimilar(txId);
+    } catch (e: any) {
       console.error('Failed to update category', e);
+      this.notify(`${i18n.t('suggestions.save_failed')}: ${e.message}`);
     }
   }
 
@@ -2075,42 +2041,9 @@ export class ViewExpenses extends LitElement {
         void this.loadBudgets();
       }
 
-      // If category was changed, check for rule suggestions
-      if (field === 'categoryId' && localValue && localValue !== 'uncategorized') {
-        console.log('[ViewExpenses] saveField: category changed, checking for suggestions');
-        try {
-          const suggestion = await api.get(`/rules/suggestions/for-transaction/${id}`);
-          console.log('[ViewExpenses] saveField: suggestion response:', suggestion);
-          console.log('[ViewExpenses] saveField: has conditionsJson?', !!suggestion?.conditionsJson);
-          console.log('[ViewExpenses] saveField: keys:', Object.keys(suggestion || {}));
-          
-          // Check if suggestion has conditionsJson (backend returns null as {} when no suggestion)
-          if (suggestion?.conditionsJson) {
-            const categoryName = this.categories.find(c => c.id === localValue)?.name;
-            const shouldCreateRule = await this.askConfirm(
-              i18n.t('rules.create_rule_prompt').replace('{category}', categoryName || ''),
-              i18n.t('mobile.rule'),
-            );
-
-            if (shouldCreateRule) {
-              const tx = this.transactions.find(t => t.id === id);
-              this.ruleTransaction = {
-                ...tx,
-                _suggestionData: suggestion
-              };
-              this.showRuleModal = true;
-            } else {
-              await api.post('/rules/suggestions/reject-prompt', {
-                conditionsJson: suggestion.conditionsJson,
-                categoryId: localValue
-              });
-            }
-          } else {
-            console.log('[ViewExpenses] saveField: No suggestion returned (not enough similar transactions or rule already exists)');
-          }
-        } catch (err) {
-          console.error('[ViewExpenses] saveField: failed to get suggestion:', err);
-        }
+      if (field === 'categoryId') {
+        void this.loadSuggestions();
+        if (localValue) void this.offerSimilar(id);
       }
     } catch (e: any) {
       console.error('Failed to save field', e);
@@ -2264,7 +2197,7 @@ Tables: ${result.tables?.join(', ')}`;
 
   // ---- list data ----
 
-  /** Rows needing attention: uncategorized, whether or not a rule suggested one. */
+  /** Rows needing attention: uncategorized, whether or not one is suggested. */
   private get needsReviewTransactions() {
     return this.transactions.filter(t => (!t.categoryId || t.categoryId === 'uncategorized') && !t.isTransfer);
   }
@@ -2472,15 +2405,13 @@ Tables: ${result.tables?.join(', ')}`;
 
   private renderMobileRow(tx: any) {
     const category = this.categoryLabel(tx);
-    const suggestionCategory = tx._suggestion
-      ? this.categories.find(c => c.id === tx._suggestion)
-      : null;
+    const suggestion = this.suggestionFor(tx);
     const amount = Number(tx.amount) || 0;
     const selected = this.selectedTransactions.has(tx.id);
 
     return html`
       <div
-        class="x-row ${(suggestionCategory && !this.bulkMode) || (this.bulkMode && selected) ? 'highlight' : ''}"
+        class="x-row ${(suggestion && !this.bulkMode) || (this.bulkMode && selected) ? 'highlight' : ''}"
         role="button"
         tabindex="0"
         @click="${() => {
@@ -2496,20 +2427,20 @@ Tables: ${result.tables?.join(', ')}`;
           ? html`<span class="x-check ${selected ? 'on' : ''}">
               ${selected ? icon('check', 22) : nothing}
             </span>`
-          : html`<span class="m-avatar ${suggestionCategory ? 'x-avatar-suggest' : ''}">
-              ${suggestionCategory ? '?' : (category?.icon || '')}
+          : html`<span class="m-avatar ${suggestion ? 'x-avatar-suggest' : ''}">
+              ${suggestion ? '?' : (category?.icon || '')}
             </span>`}
 
         <div class="x-row-main">
           <div class="x-row-desc">${this.pendingChip(tx)}${tx.description}</div>
-          ${suggestionCategory && !this.bulkMode ? html`
+          ${suggestion && !this.bulkMode ? html`
             <div class="x-suggestion">
-              <span class="x-suggestion-name">${suggestionCategory.name}?</span>
+              <span class="x-suggestion-name">${suggestion.category.name}?</span>
               <button
                 class="x-accept"
                 @click="${(e: Event) => {
                   e.stopPropagation();
-                  this.updateCategory(tx.id, tx._suggestion);
+                  this.updateCategory(tx.id, suggestion.categoryId);
                 }}">
                 ${icon('check', 16)} ${i18n.t('mobile.accept')}
               </button>
@@ -3333,6 +3264,7 @@ Tables: ${result.tables?.join(', ')}`;
           ${this.renderMobileHeader()}
           ${this.renderMobileSummary()}
           <upcoming-payments compact .overview="${this.recurring}"></upcoming-payments>
+          <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
           ${this.renderMobileChips()}
         `}
 
@@ -3422,10 +3354,10 @@ Tables: ${result.tables?.join(', ')}`;
       ${this.showRuleModal ? html`
         <rule-editor
           .rule="${this.ruleTransaction ? {
-            name: this.ruleTransaction._suggestionData?.name || `Rule for ${this.ruleTransaction.description}`,
+            name: `Rule for ${this.ruleTransaction.description}`,
             mode: 'SUGGEST',
-            categoryId: this.ruleTransaction._suggestionData?.categoryId || this.ruleTransaction.categoryId,
-            conditionsJson: this.ruleTransaction._suggestionData?.conditionsJson || JSON.stringify({
+            categoryId: this.ruleTransaction.categoryId,
+            conditionsJson: JSON.stringify({
               operator: 'AND',
               conditions: [
                 { field: 'description', operator: 'contains', value: this.ruleTransaction.description }
@@ -3803,13 +3735,6 @@ Tables: ${result.tables?.join(', ')}`;
     };
   }
 
-  /** Rows a rule already matched, and how many distinct rules that involves. */
-  private get pendingSuggestions() {
-    const rows = this.transactions.filter(t => t._suggestion);
-    const ruleIds = new Set(rows.map(t => t._suggestionRuleId).filter(Boolean));
-    return { rows: rows.length, rules: ruleIds.size || (rows.length ? 1 : 0) };
-  }
-
   /** Every popover on the screen closes on a click that isn't one of theirs. */
   private closeDesktopMenus() {
     this.showAccountMenu = false;
@@ -3878,22 +3803,6 @@ Tables: ${result.tables?.join(', ')}`;
     this.openRowId = null;
     this.rowDraft = null;
     this.rowCatMenu = false;
-  }
-
-  /** Declines a rule's suggestion, remembering the rejection server-side. */
-  private async rejectSuggestion(tx: any) {
-    if (tx._suggestionConditionsJson) {
-      try {
-        await api.post('/rules/suggestions/reject-prompt', {
-          conditionsJson: tx._suggestionConditionsJson,
-          categoryId: tx._suggestion,
-        });
-      } catch (err) {
-        console.error('Failed to reject suggestion:', err);
-      }
-    }
-    this.transactions = this.transactions.map(t =>
-      t.id === tx.id ? { ...t, _suggestion: null } : t);
   }
 
   private clearAllFilters() {
@@ -4620,9 +4529,7 @@ Tables: ${result.tables?.join(', ')}`;
     }
 
     const category = this.categories.find(c => c.id === tx.categoryId);
-    const suggestion = tx._suggestion
-      ? this.categories.find(c => c.id === tx._suggestion)
-      : null;
+    const suggestion = this.suggestionFor(tx);
     const editing = this.catCellFor === tx.id;
 
     return html`
@@ -4659,21 +4566,21 @@ Tables: ${result.tables?.join(', ')}`;
               `
               : suggestion
                 ? html`
-                  <span class="dx-suggestion">
-                    <span>${suggestion.name}?</span>
+                  <span class="dx-suggestion" title="${suggestion.reason}">
+                    <span>${suggestion.category.name}?</span>
                     <button
                       class="dx-accept"
                       title="${i18n.t('mobile.accept')}"
                       @click="${(e: Event) => {
                         e.stopPropagation();
-                        this.updateCategory(tx.id, tx._suggestion);
+                        this.updateCategory(tx.id, suggestion.categoryId);
                       }}">
                       ${icon('check_circle', 16)}
                     </button>
                     <button
                       class="dx-reject"
-                      title="${i18n.t('rules.reject')}"
-                      @click="${(e: Event) => { e.stopPropagation(); this.rejectSuggestion(tx); }}">
+                      title="${i18n.t('suggestions.dismiss')}"
+                      @click="${(e: Event) => { e.stopPropagation(); this.rejectSuggestion(suggestion.key); }}">
                       ${icon('cancel', 16)}
                     </button>
                   </span>
@@ -4975,7 +4882,6 @@ Tables: ${result.tables?.join(', ')}`;
     const { rows, sum, budgetedSpent, budgetTotal, overCount } = this.budgetPanel;
     const compare = this.canCompareBudget;
     const bySub = this.budgetGroupLevel === 'sub';
-    const suggestions = this.pendingSuggestions;
 
     const acrossKey = bySub
       ? (rows.length === 1 ? 'desktop.across_subcategory_one' : 'desktop.across_subcategories')
@@ -4987,6 +4893,7 @@ Tables: ${result.tables?.join(', ')}`;
     return html`
       <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
         <upcoming-payments .overview="${this.recurring}"></upcoming-payments>
+        <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
         <div class="d-panel pad grow">
           <div class="d-panel-head">
             <span class="d-panel-title small">${i18n.t('desktop.where_it_went')}</span>
@@ -5046,25 +4953,6 @@ Tables: ${result.tables?.join(', ')}`;
           </div>
         </div>
 
-        ${suggestions.rows > 0 ? html`
-          <div class="d-nudge">
-            <div class="d-nudge-head">
-              ${icon('auto_awesome', 20)}
-              <span>${i18n.t(
-                suggestions.rules === 1 ? 'desktop.rule_ready_one' : 'desktop.rules_ready',
-                { count: suggestions.rules })}</span>
-            </div>
-            <div class="d-nudge-body">
-              ${i18n.t('desktop.rules_ready_body', {
-                rows: suggestions.rows,
-                total: this.transactions.length,
-              })}
-            </div>
-            <button class="d-btn tiny plain" @click="${() => this.navigateToRules()}">
-              ${i18n.t('desktop.review_rules')}
-            </button>
-          </div>
-        ` : nothing}
       </div>
     `;
   }
@@ -5144,11 +5032,6 @@ Tables: ${result.tables?.join(', ')}`;
       ].filter(Boolean).join(' · '),
       captionTone: budget.over ? 'error' : 'muted',
     });
-  }
-
-  private navigateToRules() {
-    const basePath = getAppBasePath(document.baseURI);
-    window.location.href = new URL(`${basePath}rules`, window.location.origin).href;
   }
 
   /** Opens Categories with the search seeded, so the row to budget is right there. */

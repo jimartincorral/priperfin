@@ -1,0 +1,166 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '../i18n/i18n';
+
+const { api, suggestionsApi } = vi.hoisted(() => ({
+  api: { get: vi.fn(), post: vi.fn() },
+  suggestionsApi: { getAll: vi.fn(), accept: vi.fn(), dismiss: vi.fn(), undoCategories: vi.fn() },
+}));
+vi.mock('../api/client', () => ({ api, suggestionsApi }));
+
+const group = {
+  key: 'categorise|bar|food',
+  kind: 'categorise',
+  payee: 'BAR PEPE',
+  categoryId: 'food',
+  because: { kind: 'payee', text: 'bar pepe', agree: 4, total: 4 },
+  transactions: ['a', 'b'].map((id) => ({ id, date: '2026-12-01', amount: -9, description: `BAR ${id}` })),
+};
+const budget = {
+  key: 'budget-new|food', kind: 'budget-new', categoryId: 'food', amount: 170, period: 'MONTHLY',
+  current: null, typical: 163, count: 6, months: 6,
+};
+const merge = {
+  key: 'category-merge|fun', kind: 'category-merge', basis: null, name: null, fromId: 'fun', intoId: 'food',
+  transactionIds: [], amount: 0, share: null,
+};
+const split = {
+  key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
+  fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
+};
+const waiting = (over: object = {}) => ({ categorise: [], rules: [], budgets: [], categories: [], total: 0, ...over });
+
+const settle = async (el: any) => {
+  await new Promise((r) => setTimeout(r, 10));
+  await el.updateComplete;
+};
+const text = (el: any) => el.renderRoot.textContent.replace(/\s+/g, ' ').trim();
+const button = (el: any, label: string) =>
+  [...el.renderRoot.querySelectorAll('button')].find((b: any) => b.textContent.trim() === label) as HTMLButtonElement;
+
+describe('suggestion-list', () => {
+  let toasts: any[];
+  const onToast = (e: any) => toasts.push(e.detail);
+
+  const mount = async (props: object = {}) => {
+    await import('./suggestion-list');
+    const el: any = Object.assign(document.createElement('suggestion-list'), props);
+    document.body.append(el);
+    await settle(el);
+    return el;
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    i18n.setLocale('en');
+    toasts = [];
+    window.addEventListener('priperfin-notify', onToast);
+    api.get.mockResolvedValue([{ id: 'food', name: 'Food', icon: '🍎' }, { id: 'fun', name: 'Fun' }]);
+    suggestionsApi.accept.mockResolvedValue({ accepted: 1, categorised: [] });
+  });
+  afterEach(() => {
+    window.removeEventListener('priperfin-notify', onToast);
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  it('accepts a whole group, and can take it back', async () => {
+    suggestionsApi.getAll.mockResolvedValue(waiting({ categorise: [group] }));
+    const categorised = [{ categoryId: 'food', transactionIds: ['a', 'b'] }];
+    suggestionsApi.accept.mockResolvedValue({ accepted: 1, categorised });
+    const el = await mount();
+    const changed = vi.fn();
+    el.addEventListener('changed', changed);
+
+    button(el, 'Accept').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: group.key }]);
+    expect(toasts[0].message).toBe('2 transactions now have a category.');
+    toasts[0].action.run();
+    await settle(el);
+    expect(suggestionsApi.undoCategories).toHaveBeenCalledWith(categorised);
+    expect(changed).toHaveBeenCalledTimes(2);
+  });
+
+  it('accepts only the transactions left ticked', async () => {
+    suggestionsApi.getAll.mockResolvedValue(waiting({ categorise: [group] }));
+    const el = await mount();
+    el.renderRoot.querySelector('.toggle').click();
+    await el.updateComplete;
+    el.renderRoot.querySelector('input[type=checkbox]').dispatchEvent(new Event('change'));
+    await el.updateComplete;
+    button(el, 'Accept 1').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: group.key, transactionIds: ['b'] }]);
+  });
+
+  it('lets the user say which month a budget starts in, or turn it down', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-27T12:00:00Z'), toFake: ['Date'] });
+    suggestionsApi.getAll.mockResolvedValue(waiting({ budgets: [budget] }));
+    const el = await mount();
+    button(el, 'From January').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: budget.key, from: 'next' }]);
+    button(el, 'No, thanks').click();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenLastCalledWith(budget.key);
+    toasts.at(-1).action.run();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenLastCalledWith(budget.key, true);
+    vi.useRealTimers();
+  });
+
+  it('merges only after asking, because that cannot be undone', async () => {
+    suggestionsApi.getAll.mockResolvedValue(waiting({ categories: [merge] }));
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const el = await mount();
+    button(el, 'Merge').click();
+    await settle(el);
+    expect(ask).toHaveBeenCalledWith('Merge Fun into Food? This cannot be undone.');
+    expect(suggestionsApi.accept).not.toHaveBeenCalled();
+    ask.mockReturnValue(true);
+    button(el, 'Merge').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: merge.key }]);
+  });
+
+  it('creates a category under the name typed, never without one', async () => {
+    suggestionsApi.getAll.mockResolvedValue(waiting({ categories: [split] }));
+    const el = await mount();
+    const input = el.renderRoot.querySelector('.name-input');
+    expect(input.value).toBe('Repsol');
+    input.value = ' ';
+    input.dispatchEvent(new Event('input'));
+    await el.updateComplete;
+    expect(button(el, 'Create it').disabled).toBe(true);
+    input.value = 'Fuel ';
+    input.dispatchEvent(new Event('input'));
+    await el.updateComplete;
+    button(el, 'Create it').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: split.key, name: 'Fuel' }]);
+  });
+
+  it('shows what is left after an answer that came too late', async () => {
+    suggestionsApi.getAll.mockResolvedValueOnce(waiting({ categorise: [group] })).mockResolvedValue(waiting());
+    suggestionsApi.accept.mockRejectedValue(new Error('This suggestion no longer applies'));
+    const el = await mount();
+    button(el, 'Accept').click();
+    await settle(el);
+    expect(toasts[0].message).toContain('This suggestion no longer applies');
+    expect(text(el)).toContain('Nothing to suggest right now');
+  });
+
+  it('is one line on another screen, and not there at all when empty', async () => {
+    suggestionsApi.getAll.mockResolvedValueOnce(waiting({ budgets: [budget], categorise: [group] })).mockResolvedValue(waiting());
+    const el = await mount({ folded: true, sections: ['budgets', 'categories'] });
+    expect(text(el)).toContain('1 suggestion');
+    expect(text(el)).not.toContain('Set a budget');
+    el.renderRoot.querySelector('.bar').click();
+    await el.updateComplete;
+    expect(text(el)).toContain('Set a budget for Food');
+    await el.load();
+    await el.updateComplete;
+    expect(el.hidden).toBe(true);
+    expect(text(el)).toBe('');
+  });
+});
