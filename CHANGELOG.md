@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.36.1 - 2026-12-27
+
+PriPerFin in Spanish, all the way through.
+
+- **No more English on Spanish screens.** Error messages, confirmations, hints and the whole **Split transaction** window are now translated, as is the comparison shown when an import matches a transaction you added by hand. **Uncategorized** and **Unassigned** are translated in Reports and the Simulator too. A few bank sync texts that were always in Spanish now follow your language.
+- **Categories and Rules** are fully translated, including dates such as "2 weeks ago". Missing accents and mixed terms in other Spanish texts are corrected.
+- **When an import matches one of your transactions**, the comparison now shows the category's name instead of an internal code.
+- **In the Split transaction window**, the amount box no longer runs into the category next to it.
+- **Behind the scenes**, the server part and the chart library of the Sankey chart, which left Reports a while ago, are gone.
+
 ## v1.36.0 - 2026-12-27
 
 PriPerFin now suggests categories, rules and budgets, and leaves the decision to you.
