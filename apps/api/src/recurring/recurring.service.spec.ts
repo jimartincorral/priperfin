@@ -75,6 +75,24 @@ function setup(
     account: {
       findMany: async () => [{ id: 'acc', bankAccountUid: 'uid', ...account }],
     },
+    category: {
+      findMany: async () => [
+        {
+          id: 'home',
+          name: 'Home',
+          icon: '🏠',
+          type: 'EXPENSE',
+          parentId: null,
+        },
+        {
+          id: 'fun',
+          name: 'Streaming',
+          icon: '🎬',
+          type: 'EXPENSE',
+          parentId: 'home',
+        },
+      ],
+    },
   };
   return { service: new RecurringService(prisma), table, rows };
 }
@@ -101,7 +119,7 @@ describe('RecurringService', () => {
       name: 'NETFLIX.COM',
       amount: 12.99,
       nextDate: '2027-01-05',
-      categoryId: 'fun',
+      category: { id: 'fun' },
       monthlyCost: 12.99,
     });
 
@@ -153,6 +171,20 @@ describe('RecurringService', () => {
     expect(overview.suggestions).toEqual([]);
     expect(overview.payments).toEqual([]);
     expect(overview.summary.monthlyCost).toBe(0);
+  });
+
+  it('names the category of the last payment, with its parent', async () => {
+    const { service } = setup(netflix(AUTUMN), synced);
+    const category = {
+      id: 'fun',
+      name: 'Streaming',
+      icon: '🎬',
+      type: 'EXPENSE',
+      parentName: 'Home',
+    };
+    const { suggestions } = await service.getOverview('p1', now);
+    expect(suggestions[0].category).toEqual(category);
+    expect((await service.create(base, 'p1', now)).category).toEqual(category);
   });
 
   it('announces a payment that is close, then one that is late', async () => {

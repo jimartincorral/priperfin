@@ -456,3 +456,51 @@ describe('subcategories', () => {
     ).toMatchObject({ category: 'Housing', subcategory: 'Rent', to: 1 });
   });
 });
+
+describe('cancelling a payment', () => {
+  const withSubs = () => {
+    const b = makeBaseline();
+    for (const m of b.months) m.subcategories = { Leisure: { Streaming: 30, Sport: 100 } };
+    return b;
+  };
+  const cancel = (c: Partial<ScenarioChange>) => change({ kind: 'cancel', ...c });
+  const saved = (b: Baseline, changes: ScenarioChange[]) => {
+    const p = project(b, basis(), changes);
+    return p.endNet - p.baseNet;
+  };
+
+  it('frees its amount from its start month, in its category', () => {
+    const p = project(withSubs(), basis(), [
+      cancel({ amount: 12, category: 'Leisure', subcategory: 'Streaming', startMonth: '2027-02' }),
+    ]);
+    expect(p.scenarioNet[2]).toBeCloseTo(p.baseNet);
+    expect(p.scenarioNet[3]).toBeCloseTo(p.baseNet + 12);
+    const row = (key: string) => p.endBreakdown.find((r) => r.key === key)!.scenario;
+    expect(row('cat:Leisure')).toBeCloseTo(388);
+    expect(row('sub:Leisure/Streaming')).toBeCloseTo(18);
+  });
+
+  it('adds up several, never freeing more than the category costs', () => {
+    const one = cancel({ id: 'a', amount: 12, category: 'Leisure', subcategory: 'Streaming' });
+    const two = cancel({ id: 'b', amount: 25, category: 'Leisure', subcategory: 'Streaming' });
+    expect(saved(withSubs(), [one])).toBeCloseTo(12);
+    expect(saved(withSubs(), [one, two])).toBeCloseTo(30);
+  });
+
+  it('frees nothing the averaged months do not include', () => {
+    expect(saved(withSubs(), [cancel({ amount: 50, category: 'Insurance' })])).toBeCloseTo(0);
+    expect(saved(withSubs(), [cancel({ amount: 50, category: 'Leisure', subcategory: 'Magazines' })])).toBeCloseTo(0);
+  });
+
+  it('leaves a category that is given a new amount at that amount', () => {
+    const target = change({ id: 't', kind: 'category', category: 'Leisure', to: 300 });
+    const sub = cancel({ amount: 12, category: 'Leisure', subcategory: 'Streaming' });
+    const whole = cancel({ amount: 12, category: 'Leisure' });
+    expect(saved(withSubs(), [target, sub, whole])).toBeCloseTo(100);
+  });
+
+  it('is kept when a scenario is saved and opened again', () => {
+    const c = cancel({ amount: 12, category: 'Leisure', subcategory: 'Streaming' });
+    expect(normalizeChanges([c])).toEqual([c]);
+  });
+});

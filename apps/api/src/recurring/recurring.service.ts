@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Prisma, RecurringPayment } from '../generated/client';
+import { CategoryType, Prisma, RecurringPayment } from '../generated/client';
 import { normalizeIban } from '../bank-sync/iban';
 import { CreateRecurringDto, UpdateRecurringDto } from './recurring.dto';
 import {
@@ -47,6 +47,15 @@ export interface RecurringAlert {
   amount: number;
   previousAmount: number | null;
   date: string;
+}
+
+export interface CategoryView {
+  id: string;
+  name: string;
+  icon: string;
+  type: CategoryType;
+  /** Set when it is a subcategory: the top-level one it belongs to. */
+  parentName: string | null;
 }
 
 /** Days before a due date it is announced. */
@@ -137,7 +146,35 @@ export class RecurringService {
     return { today, rows, tracked, ledger, options, states, used };
   }
 
-  private toView(row: RecurringPayment, state: TrackedState) {
+  /**
+   * The categories by id, named the way the reports and the Simulator name
+   * them: the top-level one, and the subcategory of it if there is one.
+   */
+  private async loadCategories(profileId: string) {
+    const rows = await this.prisma.category.findMany({
+      where: { profileId },
+      select: { id: true, name: true, icon: true, type: true, parentId: true },
+    });
+    const byId = new Map(rows.map((c) => [c.id, c]));
+    return new Map<string, CategoryView>(
+      rows.map((c) => [
+        c.id,
+        {
+          id: c.id,
+          name: c.name,
+          icon: c.icon,
+          type: c.type,
+          parentName: (c.parentId && byId.get(c.parentId)?.name) || null,
+        },
+      ]),
+    );
+  }
+
+  private toView(
+    row: RecurringPayment,
+    state: TrackedState,
+    categories: Map<string, CategoryView>,
+  ) {
     const last = state.payments[state.payments.length - 1] ?? null;
     return {
       id: row.id,
@@ -162,7 +199,7 @@ export class RecurringService {
         amount: state.chargedAfterEnd.amount,
       },
       endedAt: row.endedAt ? isoDay(row.endedAt) : null,
-      categoryId: last?.categoryId ?? null,
+      category: categories.get(last?.categoryId ?? '') ?? null,
       accountId: last?.accountId ?? null,
       // Newest first
       payments: state.payments
@@ -173,10 +210,13 @@ export class RecurringService {
 
   /** Everything the app shows: tracked payments, suggestions and totals. */
   async getOverview(profileId: string, now = new Date()) {
-    const data = await this.load(profileId, now);
+    const [data, categories] = await Promise.all([
+      this.load(profileId, now),
+      this.loadCategories(profileId),
+    ]);
     const payments = data.rows
       .filter((r) => r.status !== 'DISMISSED')
-      .map((r) => this.toView(r, data.states.get(r.id)!));
+      .map((r) => this.toView(r, data.states.get(r.id)!, categories));
     const suggestions = suggest(
       data.tracked,
       data.ledger,
@@ -194,7 +234,7 @@ export class RecurringService {
         monthlyCost: round2(monthlyCost(s.amount, s.cadence)),
         matchText: s.matchText,
         matchIban: s.matchIban,
-        categoryId: last.categoryId,
+        category: categories.get(last.categoryId ?? '') ?? null,
         accountId: last.accountId,
         payments: s.payments
           .map((p) => ({ id: p.id, date: isoDay(p.date), amount: p.amount }))
@@ -447,8 +487,15 @@ export class RecurringService {
   }
 
   private async getOne(id: string, profileId: string, now: Date) {
-    const { rows, states } = await this.load(profileId, now);
-    return this.toView(rows.find((r) => r.id === id)!, states.get(id)!);
+    const [{ rows, states }, categories] = await Promise.all([
+      this.load(profileId, now),
+      this.loadCategories(profileId),
+    ]);
+    return this.toView(
+      rows.find((r) => r.id === id)!,
+      states.get(id)!,
+      categories,
+    );
   }
 
   /**

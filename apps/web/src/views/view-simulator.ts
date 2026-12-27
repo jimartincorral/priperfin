@@ -1,8 +1,9 @@
 import { LitElement, html, css, nothing, svg, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { simulatorApi, type SavedScenario } from '../api/client';
+import { recurringApi, simulatorApi, type RecurringPayment, type SavedScenario } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { currencySymbol, getStoredCurrency } from '../utils/currency';
+import { cadenceLabel, simulatorCategory } from '../utils/recurring';
 import { icon } from '../styles/mobile-ui';
 import { NOTIFY_EVENT } from '../components/app-toast';
 import {
@@ -42,6 +43,8 @@ interface Draft {
 interface Editor {
   change: ScenarioChange;
   isNew: boolean;
+  /** cancel: the payment picked to stop. */
+  paymentId?: string;
 }
 
 const KINDS: Array<{ kind: ChangeKind; cadence: 'every' | 'months' | 'once' }> = [
@@ -50,6 +53,7 @@ const KINDS: Array<{ kind: ChangeKind; cadence: 'every' | 'months' | 'once' }> =
   { kind: 'oneoff', cadence: 'once' },
   { kind: 'income', cadence: 'every' },
   { kind: 'category', cadence: 'every' },
+  { kind: 'cancel', cadence: 'every' },
 ];
 
 const CHART_W = 1000;
@@ -70,6 +74,8 @@ export class ViewSimulator extends LitElement {
   @state() private mode: 'build' | 'compare' = 'build';
   @state() private editor: Editor | null = null;
   @state() private saving = false;
+  /** The recurring payments that can be cancelled in a scenario. */
+  @state() private payments: RecurringPayment[] = [];
   /** Bumped per baseline request so a slow, older response cannot win. */
   private baselineRequest = 0;
 
@@ -86,7 +92,20 @@ export class ViewSimulator extends LitElement {
     i18n.removeEventListener('lang-change', this.onLangChange);
   }
 
+  private async loadPayments() {
+    try {
+      const { payments } = await recurringApi.getOverview();
+      this.payments = payments
+        .filter((p) => p.status === 'ACTIVE' && p.state !== 'stopped')
+        .sort((a, b) => b.monthlyCost - a.monthlyCost);
+    } catch (e) {
+      // Everything else works without them.
+      console.error('[Simulator] recurring payments failed to load', e);
+    }
+  }
+
   private async load() {
+    this.loadPayments();
     try {
       const [baseline, saved] = await Promise.all([
         simulatorApi.getBaseline(),
@@ -388,7 +407,24 @@ export class ViewSimulator extends LitElement {
         return c.to !== undefined && Number.isFinite(c.to) && c.to >= 0;
       case 'category':
         return !!c.category && c.to !== undefined && Number.isFinite(c.to) && c.to >= 0;
+      case 'cancel':
+        return !!c.category && Number.isFinite(c.amount) && c.amount > 0;
     }
+  }
+
+  private pickPayment(id: string) {
+    const payment = this.payments.find((p) => p.id === id);
+    this.editChange(
+      payment
+        ? {
+            name: i18n.t('simulator.name_cancel', { name: payment.name }).slice(0, 100),
+            amount: payment.monthlyCost,
+            subcategory: undefined,
+            ...simulatorCategory(payment.category),
+          }
+        : { amount: 0, category: undefined, subcategory: undefined },
+    );
+    if (this.editor) this.editor = { ...this.editor, paymentId: payment?.id };
   }
 
   private commitEditor() {
@@ -397,7 +433,7 @@ export class ViewSimulator extends LitElement {
     if (!this.editorValid(c)) return;
     if (c.kind !== 'temporary') delete c.months;
     if (c.kind !== 'oneoff') delete c.direction;
-    if (c.kind !== 'recurring' && c.kind !== 'category') delete c.category;
+    if (c.kind !== 'recurring' && c.kind !== 'category' && c.kind !== 'cancel') delete c.category;
     if (!c.category || !c.subcategory) delete c.subcategory;
     if (c.kind === 'income' || c.kind === 'category') c.amount = 0;
     else delete c.to;
@@ -513,6 +549,39 @@ export class ViewSimulator extends LitElement {
           note,
           main: t('effect_monthly', { amount: this.money(effect, true), month: from }),
           sub: t('sub_category', { category: label, from: this.money(base), to: this.money(to) }),
+        };
+      }
+      case 'cancel': {
+        if (!c.category) return { effect: 0, main: t('effect_none'), sub: t('sub_pick_payment') };
+        const label = this.categoryName(c);
+        const by = replacedBy(c.category, c.subcategory, false);
+        if (by) {
+          return { effect: 0, main: t('effect_none'), sub: t('sub_category_replaced', { category: label, name: by.name }) };
+        }
+        const set = others.find(
+          (x) =>
+            x.kind === 'category' &&
+            x.to !== undefined &&
+            x.category === c.category &&
+            (!x.subcategory || x.subcategory === c.subcategory),
+        );
+        if (set) return { effect: 0, main: t('effect_none'), sub: t('sub_cancel_set', { category: label, name: set.name }) };
+        // Others cancelled in the same category have already taken their part.
+        const index = this.draft.changes.findIndex((x) => x.id === c.id);
+        const earlier = this.draft.changes
+          .slice(0, index < 0 ? undefined : index)
+          .filter((x) => x.kind === 'cancel' && x.enabled && x.category === c.category && x.subcategory === c.subcategory)
+          .reduce((sum, x) => sum + x.amount, 0);
+        const base = Math.max(0, categoryAverage(avg, c.category, c.subcategory) - earlier);
+        if (base <= 0) {
+          return { effect: 0, main: t('effect_none'), sub: t('sub_cancel_not_in_average', { category: label }) };
+        }
+        const effect = Math.min(c.amount, base);
+        return {
+          effect,
+          note,
+          main: t('effect_monthly', { amount: this.money(effect, true), month: from }),
+          sub: t('sub_cancel', { category: label, from: this.money(base), to: this.money(base - effect) }),
         };
       }
     }
@@ -1003,6 +1072,21 @@ export class ViewSimulator extends LitElement {
           `)}
         </div>
         <div class="form">
+          ${c.kind === 'cancel' && editor.isNew ? html`
+            <label class="field">
+              <span>${t('field_payment')}</span>
+              <select ?disabled="${this.payments.length === 0}"
+                @change="${(e: Event) => this.pickPayment((e.target as HTMLSelectElement).value)}">
+                <option value="" ?selected="${!editor.paymentId}">—</option>
+                ${this.payments.map((p) => html`
+                  <option value="${p.id}" ?selected="${p.id === editor.paymentId}">
+                    ${p.name} (${this.money(p.expected)}, ${cadenceLabel(p.cadence).toLowerCase()})
+                  </option>
+                `)}
+              </select>
+              ${this.payments.length === 0 ? html`<span class="hint">${t('no_recurring')}</span>` : nothing}
+            </label>
+          ` : nothing}
           <label class="field">
             <span>${t('field_name')}</span>
             <input name="name" .value="${c.name}" maxlength="100"
@@ -1020,7 +1104,7 @@ export class ViewSimulator extends LitElement {
           <label class="field">
             <span>${amountLabel}</span>
             <input type="number" inputmode="decimal" step="10" min="0"
-              ?disabled="${c.kind === 'category' && !c.category}"
+              ?disabled="${(c.kind === 'category' || c.kind === 'cancel') && !c.category}"
               .value="${String(usesTarget ? c.to ?? '' : c.amount)}"
               @input="${(e: Event) => this.editChange(usesTarget ? { to: Math.max(0, num(e)) } : { amount: Math.max(0, num(e)) })}" />
           </label>

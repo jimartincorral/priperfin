@@ -304,6 +304,7 @@ export class PriPerFinApp extends LitElement {
       main:has(> view-expenses),
       main:has(> view-reports),
       main:has(> view-goals),
+      main:has(> view-recurring),
       main:has(> view-categories),
       main:has(> view-settings) {
         padding: 0;
@@ -343,6 +344,14 @@ export class PriPerFinApp extends LitElement {
         height: auto;
       }
       
+      /* An eighth would not fit: phones reach it from the Expenses screen. */
+      .nav-item.rail-only { display: none; }
+      .nav-item.active-on-phone { color: var(--md-sys-color-on-surface); }
+      .nav-item.active-on-phone .icon-container {
+        background-color: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
+
       .icon-container {
         width: 100%;
         max-width: 56px;
@@ -537,6 +546,15 @@ export class PriPerFinApp extends LitElement {
         component: 'view-simulator',
       },
       {
+        path: '/recurring',
+        action: async (context, commands) => {
+          const auth = this.authGuard(context, commands);
+          if (auth) return auth;
+          await import('./views/view-recurring');
+        },
+        component: 'view-recurring',
+      },
+      {
         path: '/categories',
         action: async (context, commands) => {
           const auth = this.authGuard(context, commands);
@@ -582,9 +600,13 @@ export class PriPerFinApp extends LitElement {
     return html`
       ${showNav ? html`
         <nav>
-          <a href="./${this.getCurrentQueryParams()}" class="nav-item ${this.currentPath === '/' ? 'active' : ''}">
+          <a href="./${this.getCurrentQueryParams()}" class="nav-item ${this.currentPath === '/' ? 'active' : ''} ${this.currentPath === '/recurring' ? 'active-on-phone' : ''}">
               <div class="icon-container"><span class="material-symbols-outlined">receipt_long</span></div>
               <span class="nav-label">${i18n.t('nav.expenses')}</span>
+          </a>
+          <a href="recurring" class="nav-item rail-only ${this.currentPath === '/recurring' ? 'active' : ''}">
+              <div class="icon-container"><span class="material-symbols-outlined">event_repeat</span></div>
+              <span class="nav-label">${i18n.t('nav.recurring')}</span>
           </a>
           <a href="goals" class="nav-item ${this.currentPath === '/goals' ? 'active' : ''}">
               <div class="icon-container"><span class="material-symbols-outlined">savings</span></div>
