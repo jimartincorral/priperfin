@@ -26,15 +26,6 @@ export class ReportsController {
     return this.reportsService.getCategoryBreakdown(query, profile.id);
   }
 
-  @Get('sankey')
-  @UsePipes(new ValidationPipe({ transform: true }))
-  getSankeyData(
-    @Query() query: GetReportsDto,
-    @CurrentProfile() profile: Profile,
-  ) {
-    return this.reportsService.getSankeyData(query, profile.id);
-  }
-
   @Get('cost-object-breakdown')
   @UsePipes(new ValidationPipe({ transform: true }))
   getCostObjectBreakdown(

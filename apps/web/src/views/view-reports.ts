@@ -866,7 +866,7 @@ export class ViewReports extends LitElement {
 
   getAccountOptions(): SelectOption[] {
     const options: SelectOption[] = [
-      { value: '', label: '🏦 All Accounts' }
+      { value: '', label: `🏦 ${i18n.t('reports.all_accounts')}` }
     ];
     
     this.accounts.forEach(account => {
@@ -941,8 +941,12 @@ export class ViewReports extends LitElement {
         budgetsApi.getReport(params).catch(() => null),
       ]);
 
-      this.breakdownData = breakdown;
-      this.costObjectData = costObjects;
+      // The API names its catch-all buckets in English
+      const uncategorized = i18n.t('common.uncategorized');
+      this.breakdownData = breakdown.map((c: any) =>
+        c.id === 'uncategorized' ? { ...c, name: uncategorized, familyName: uncategorized } : c);
+      this.costObjectData = costObjects.map((c: any) =>
+        c.id === null ? { ...c, name: i18n.t('cost_objects.unassigned') } : c);
       this.budgetReport = budgets;
       this.periodMonths = periodMonths?.months || 1;
       this.previousTotal = Array.isArray(previousBreakdown)
@@ -956,7 +960,7 @@ export class ViewReports extends LitElement {
       this.renderDoughnut();
     } catch (e: any) {
       console.error(e);
-      this.notify('Failed to load reports: ' + (e.message || e));
+      this.notify(i18n.t('reports.load_failed') + ': ' + (e.message || e));
     } finally {
       this.loading = false;
     }
@@ -1212,7 +1216,7 @@ export class ViewReports extends LitElement {
       await this.loadData();
     } catch (e: any) {
       console.error('Failed to update category color:', e);
-      this.notify('Failed to update color: ' + (e.message || e));
+      this.notify(i18n.t('reports.color_failed') + ': ' + (e.message || e));
     }
   }
 
@@ -1253,7 +1257,7 @@ export class ViewReports extends LitElement {
       await this.loadData();
     } catch (e: any) {
       console.error('Failed to update category color:', e);
-      this.notify('Failed to update color: ' + (e.message || e));
+      this.notify(i18n.t('reports.color_failed') + ': ' + (e.message || e));
     }
   }
 
@@ -1437,10 +1441,10 @@ export class ViewReports extends LitElement {
     }
   }
 
-  /** Short label for the account chip: "🏦 All" or the account's own name. */
+  /** Short label for the account chip: "🏦 All" / "🏦 Todas" or the account's own name. */
   private accountChipLabel(): string {
     const account = this.accounts.find(a => a.id === this.selectedAccountId);
-    if (!account) return '🏦 All';
+    if (!account) return `🏦 ${i18n.t('reports.all_accounts_short')}`;
     return `${account.type === 'CREDIT' ? '💳' : '🏦'} ${account.name}`;
   }
 
@@ -1753,7 +1757,7 @@ export class ViewReports extends LitElement {
                 class="m-field"
                 type="text"
                 inputmode="numeric"
-                placeholder="yyyy-mm-dd"
+                placeholder="${i18n.t('common.date_format')}"
                 .value="${this.sheetStartDate}"
                 @input="${(e: any) => { this.sheetStartDate = e.target.value; }}" />
               ${icon('calendar_month', 20)}
@@ -1763,7 +1767,7 @@ export class ViewReports extends LitElement {
                 class="m-field"
                 type="text"
                 inputmode="numeric"
-                placeholder="yyyy-mm-dd"
+                placeholder="${i18n.t('common.date_format')}"
                 .value="${this.sheetEndDate}"
                 @input="${(e: any) => { this.sheetEndDate = e.target.value; }}" />
               ${icon('calendar_month', 20)}

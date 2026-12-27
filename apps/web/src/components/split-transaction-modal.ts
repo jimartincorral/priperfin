@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { api } from '../api/client';
+import { i18n } from '../i18n/i18n';
 import './filterable-select';
 import type { SelectOption } from './filterable-select';
 import { currencySymbol, getStoredCurrency } from '../utils/currency';
@@ -106,6 +107,7 @@ export class SplitTransactionModal extends LitElement {
 
     input, select {
       width: 100%;
+      box-sizing: border-box;
       height: 36px;
       padding: 0 12px;
       border: 1px solid var(--md-sys-color-outline);
@@ -284,7 +286,7 @@ export class SplitTransactionModal extends LitElement {
 
   getCategoryOptions(): SelectOption[] {
     const options: SelectOption[] = [
-      { value: '', label: '-- Uncategorized --' }
+      { value: '', label: `-- ${i18n.t('common.uncategorized')} --` }
     ];
     
     const expenseCategories = this.categories.filter(c => c.type === 'EXPENSE' || !c.type);
@@ -314,7 +316,7 @@ export class SplitTransactionModal extends LitElement {
 
   getCostObjectOptions(): SelectOption[] {
     const options: SelectOption[] = [
-      { value: '', label: '-- Unassigned --' }
+      { value: '', label: `-- ${i18n.t('cost_objects.unassigned')} --` }
     ];
     
     this.costObjects.forEach(co => {
@@ -352,7 +354,7 @@ export class SplitTransactionModal extends LitElement {
 
   async saveSplits() {
     if (!this.isValid()) {
-      this.error = 'Splits must sum to the parent transaction amount';
+      this.error = i18n.t('splits.must_sum');
       return;
     }
 
@@ -374,14 +376,14 @@ export class SplitTransactionModal extends LitElement {
       this.dispatchEvent(new CustomEvent('save', { detail: { transactionId: this.transaction.id } }));
       this.close();
     } catch (e: any) {
-      this.error = e.message || 'Failed to save splits';
+      this.error = e.message || i18n.t('splits.save_failed');
     } finally {
       this.loading = false;
     }
   }
 
   async removeSplits() {
-    if (!confirm('Are you sure you want to remove all splits and convert this back to a simple transaction?')) {
+    if (!confirm(i18n.t('splits.remove_all_confirm'))) {
       return;
     }
 
@@ -393,7 +395,7 @@ export class SplitTransactionModal extends LitElement {
       this.dispatchEvent(new CustomEvent('save', { detail: { transactionId: this.transaction.id } }));
       this.close();
     } catch (e: any) {
-      this.error = e.message || 'Failed to remove splits';
+      this.error = e.message || i18n.t('splits.remove_failed');
     } finally {
       this.loading = false;
     }
@@ -414,19 +416,19 @@ export class SplitTransactionModal extends LitElement {
     return html`
       <div class="overlay" @click="${this.close}">
         <div class="modal" @click="${(e: Event) => e.stopPropagation()}">
-          <h2>🔀 Split Transaction</h2>
+          <h2>🔀 ${i18n.t('table.split_transaction')}</h2>
 
           <div class="transaction-summary">
             <div class="summary-row">
-              <span class="summary-label">Date:</span>
+              <span class="summary-label">${i18n.t('common.date')}:</span>
               <span>${new Date(this.transaction.date).toLocaleDateString(undefined, { timeZone: 'UTC' })}</span>
             </div>
             <div class="summary-row">
-              <span class="summary-label">Description:</span>
+              <span class="summary-label">${i18n.t('common.description')}:</span>
               <span>${this.transaction.description}</span>
             </div>
             <div class="summary-row">
-              <span class="summary-label">Total Amount:</span>
+              <span class="summary-label">${i18n.t('splits.total_amount')}:</span>
               <span style="font-weight: 700;">${this.transaction.amount < 0 ? '-' : '+'}${currencySymbol(getStoredCurrency())}${Math.abs(this.transaction.amount).toFixed(2)}</span>
             </div>
           </div>
@@ -438,10 +440,10 @@ export class SplitTransactionModal extends LitElement {
           <table class="splits-table">
             <thead>
               <tr>
-                <th style="width: 120px;">Amount</th>
-                <th>Category</th>
-                <th>Cost Object</th>
-                <th style="width: 150px;">Description</th>
+                <th style="width: 120px;">${i18n.t('common.amount')}</th>
+                <th>${i18n.t('common.category')}</th>
+                <th>${i18n.t('splits.cost_object')}</th>
+                <th style="width: 150px;">${i18n.t('common.description')}</th>
                 <th style="width: 50px;"></th>
               </tr>
             </thead>
@@ -460,7 +462,7 @@ export class SplitTransactionModal extends LitElement {
                     <filterable-select
                       .value="${split.categoryId || ''}"
                       .options="${this.getCategoryOptions()}"
-                      .placeholder="Category"
+                      .placeholder="${i18n.t('common.category')}"
                       .compact="${true}"
                       @change="${(e: CustomEvent) => this.updateSplit(index, 'categoryId', e.detail.value || null)}"
                       width="100%">
@@ -470,7 +472,7 @@ export class SplitTransactionModal extends LitElement {
                     <filterable-select
                       .value="${split.costObjectId || ''}"
                       .options="${this.getCostObjectOptions()}"
-                      .placeholder="Cost Object"
+                      .placeholder="${i18n.t('splits.cost_object')}"
                       .compact="${true}"
                       @change="${(e: CustomEvent) => this.updateSplit(index, 'costObjectId', e.detail.value || null)}"
                       width="100%">
@@ -481,12 +483,12 @@ export class SplitTransactionModal extends LitElement {
                       type="text"
                       .value="${split.description || ''}"
                       @input="${(e: any) => this.updateSplit(index, 'description', e.target.value)}"
-                      placeholder="Notes..."
+                      placeholder="${i18n.t('common.notes')}..."
                     />
                   </td>
                   <td style="text-align: center;">
                     ${this.splits.length > 1 ? html`
-                      <button class="btn-icon" @click="${() => this.removeSplit(index)}" title="Remove split">×</button>
+                      <button class="btn-icon" @click="${() => this.removeSplit(index)}" title="${i18n.t('splits.remove')}">×</button>
                     ` : ''}
                   </td>
                 </tr>
@@ -494,10 +496,10 @@ export class SplitTransactionModal extends LitElement {
             </tbody>
           </table>
 
-          <button class="btn-add" @click="${this.addSplit}">+ Add Split</button>
+          <button class="btn-add" @click="${this.addSplit}">+ ${i18n.t('splits.add')}</button>
 
           <div class="remaining-amount ${isValid ? 'valid' : 'invalid'}">
-            <span>Remaining Amount:</span>
+            <span>${i18n.t('splits.remaining')}:</span>
             <span>${currencySymbol(getStoredCurrency())}${Math.abs(remaining).toFixed(2)}</span>
           </div>
 
@@ -505,16 +507,16 @@ export class SplitTransactionModal extends LitElement {
             <div class="actions-left">
               ${this.transaction.splits && this.transaction.splits.length > 0 ? html`
                 <button class="btn-danger" @click="${this.removeSplits}" ?disabled="${this.loading}">
-                  Remove Splits
+                  ${i18n.t('splits.remove_all')}
                 </button>
               ` : ''}
             </div>
             <div class="actions-right">
               <button class="btn-secondary" @click="${this.close}" ?disabled="${this.loading}">
-                Cancel
+                ${i18n.t('common.cancel')}
               </button>
               <button class="btn-primary" @click="${this.saveSplits}" ?disabled="${!isValid || this.loading}">
-                ${this.loading ? 'Saving...' : 'Save Splits'}
+                ${this.loading ? i18n.t('splits.saving') : i18n.t('splits.save')}
               </button>
             </div>
           </div>

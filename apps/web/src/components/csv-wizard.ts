@@ -18,6 +18,8 @@ const STORAGE_KEYS = {
 export class CsvWizard extends LitElement {
     @property({ type: Boolean }) open = false;
     @property({ type: Array }) accounts: any[] = [];
+    /** To show a match's category by name; the API sends its id. */
+    @property({ type: Array }) categories: any[] = [];
     @state() step = 1; // 1: Upload, 2: Map, 3: Review
     @state() file: File | null = null;
     @state() fileFormat: 'csv' | 'ofx' = 'csv';
@@ -339,7 +341,7 @@ export class CsvWizard extends LitElement {
             this.dispatchEvent(new CustomEvent('import', { detail: { result } }));
             this.close();
         } catch (error: any) {
-            this.error = error.message || 'Import failed';
+            this.error = error.message || i18n.t('csv_wizard.import_failed');
             this.loading = false;
         }
     }
@@ -413,7 +415,7 @@ export class CsvWizard extends LitElement {
             this.dispatchEvent(new CustomEvent('import', { detail: { result } }));
             this.close();
         } catch (error: any) {
-            this.error = error.message || 'Import failed';
+            this.error = error.message || i18n.t('csv_wizard.import_failed');
             this.loading = false;
         }
     }
@@ -443,7 +445,7 @@ export class CsvWizard extends LitElement {
         });
 
         if (duplicateManuals.size > 0) {
-            this.error = 'Cannot merge the same manual transaction multiple times. Please select only one match per manual transaction.';
+            this.error = i18n.t('csv_wizard.merge_once');
             return;
         }
 
@@ -460,9 +462,14 @@ export class CsvWizard extends LitElement {
             this.dispatchEvent(new CustomEvent('import', { detail: { result } }));
             this.close();
         } catch (error: any) {
-            this.error = error.message || 'Import failed';
+            this.error = error.message || i18n.t('csv_wizard.import_failed');
             this.loading = false;
         }
+    }
+
+    private categoryName(id: string | null | undefined): string {
+        if (!id) return i18n.t('common.uncategorized');
+        return this.categories.find(c => c.id === id)?.name ?? id;
     }
 
     toggleMerge(mergeKey: string) {
@@ -563,11 +570,11 @@ export class CsvWizard extends LitElement {
         <div class="mapping-row">
             <label class="mapping-label">${i18n.t('expenses.csv_wizard.date_format')}</label>
             <select class="mapping-select" .value="${this.dateFormat}" @change="${(e: any) => this.dateFormat = e.target.value}">
-                <option value="YYYY-MM-DD">ISO 8601 (YYYY-MM-DD or 2025-12-26T00:00:00+01:00)</option>
-                <option value="DD.MM.YYYY">DD.MM.YYYY (Euro e.g. 31.01.2024)</option>
-                <option value="DD-MM-YYYY">DD-MM-YYYY (e.g. 31-01-2024)</option>
-                <option value="MM/DD/YYYY">MM/DD/YYYY (US e.g. 12/31/2024)</option>
-                <option value="DD/MM/YYYY">DD/MM/YYYY (Intl e.g. 31/12/2024)</option>
+                <option value="YYYY-MM-DD">ISO 8601 (YYYY-MM-DD, 2025-12-26T00:00:00+01:00)</option>
+                <option value="DD.MM.YYYY">DD.MM.YYYY (31.01.2024)</option>
+                <option value="DD-MM-YYYY">DD-MM-YYYY (31-01-2024)</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY (12/31/2024, ${i18n.t('csv_wizard.date_us')})</option>
+                <option value="DD/MM/YYYY">DD/MM/YYYY (31/12/2024)</option>
             </select>
         </div>
 
@@ -735,15 +742,15 @@ export class CsvWizard extends LitElement {
                             <div style="flex: 1;">
                                 <strong>${match.importedDescription}</strong>
                                 <div style="font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant);">
-                                    Manual: ${new Date(match.manualDate).toLocaleDateString(undefined, { timeZone: 'UTC' })} • ${currencySymbol(getStoredCurrency())}${match.manualAmount.toFixed(2)} |
-                                    Imported: ${new Date(match.importedDate).toLocaleDateString(undefined, { timeZone: 'UTC' })} • ${currencySymbol(getStoredCurrency())}${match.importedAmount.toFixed(2)}
+                                    ${i18n.t('csv_wizard.manual')}: ${new Date(match.manualDate).toLocaleDateString(undefined, { timeZone: 'UTC' })} • ${currencySymbol(getStoredCurrency())}${match.manualAmount.toFixed(2)} |
+                                    ${i18n.t('csv_wizard.imported')}: ${new Date(match.importedDate).toLocaleDateString(undefined, { timeZone: 'UTC' })} • ${currencySymbol(getStoredCurrency())}${match.importedAmount.toFixed(2)}
                                 </div>
                                 <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 0.25rem;">
-                                    Match confidence: ${match.matchScore}%
+                                    ${i18n.t('csv_wizard.match_confidence', { score: match.matchScore })}
                                 </div>
                             </div>
                             <button class="secondary" @click="${() => this.toggleMergeDetails(mergeKey)}" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">
-                                ${showDetails ? 'Hide Details' : 'Show Details'}
+                                ${showDetails ? i18n.t('csv_wizard.hide_details') : i18n.t('csv_wizard.show_details')}
                             </button>
                         </div>
 
@@ -751,37 +758,37 @@ export class CsvWizard extends LitElement {
                             <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--md-sys-color-outline-variant);">
                                 <table style="width: 100%; font-size: 0.85rem;">
                                     <thead>
-                                        <tr><th style="text-align: left;">Field</th><th style="text-align: left;">Manual</th><th style="text-align: left;">Imported</th><th style="text-align: left;">Result</th></tr>
+                                        <tr><th style="text-align: left;">${i18n.t('csv_wizard.field')}</th><th style="text-align: left;">${i18n.t('csv_wizard.manual')}</th><th style="text-align: left;">${i18n.t('csv_wizard.imported')}</th><th style="text-align: left;">${i18n.t('csv_wizard.result')}</th></tr>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td>Date</td>
+                                            <td>${i18n.t('common.date')}</td>
                                             <td>${new Date(match.manualDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}</td>
                                             <td style="background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">${new Date(match.importedDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}</td>
-                                            <td><strong>Use Imported</strong></td>
+                                            <td><strong>${i18n.t('csv_wizard.use_imported')}</strong></td>
                                         </tr>
                                         <tr>
-                                            <td>Amount</td>
+                                            <td>${i18n.t('common.amount')}</td>
                                             <td>${currencySymbol(getStoredCurrency())}${match.manualAmount.toFixed(2)}</td>
                                             <td style="background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);">${currencySymbol(getStoredCurrency())}${match.importedAmount.toFixed(2)}</td>
-                                            <td><strong>Use Imported</strong></td>
+                                            <td><strong>${i18n.t('csv_wizard.use_imported')}</strong></td>
                                         </tr>
                                         <tr>
-                                            <td>Category</td>
-                                            <td style="background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);">${match.manualCategoryId || 'None'}</td>
-                                            <td>${match.importedCategoryId || 'None'}</td>
-                                            <td><strong>Use Manual</strong></td>
+                                            <td>${i18n.t('common.category')}</td>
+                                            <td style="background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);">${this.categoryName(match.manualCategoryId)}</td>
+                                            <td>${this.categoryName(match.importedCategoryId)}</td>
+                                            <td><strong>${i18n.t('csv_wizard.use_manual')}</strong></td>
                                         </tr>
                                         <tr>
-                                            <td>Notes</td>
+                                            <td>${i18n.t('common.notes')}</td>
                                             <td>${match.manualNotes || '-'}</td>
                                             <td>${match.importedNotes || '-'}</td>
-                                            <td><strong>Combine both</strong></td>
+                                            <td><strong>${i18n.t('csv_wizard.combine_both')}</strong></td>
                                         </tr>
                                     </tbody>
                                 </table>
                                 <div style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);">
-                                    <strong>What happens:</strong> Manual transaction deleted, imported transaction enriched with manual categorization.
+                                    <strong>${i18n.t('csv_wizard.what_happens')}</strong> ${i18n.t('csv_wizard.what_happens_text')}
                                 </div>
                             </div>
                         ` : ''}

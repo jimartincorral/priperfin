@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { i18n } from '../i18n/i18n';
 
 /** Payload of the `priperfin-notify` window event. */
 export interface ToastDetail {
@@ -164,7 +165,7 @@ export class AppToast extends LitElement {
         ${toast.actionLabel
           ? html`<button class="action" @click="${toast.onAction}">${toast.actionLabel}</button>`
           : nothing}
-        <button class="close" aria-label="Dismiss" @click="${() => this.dismiss()}">×</button>
+        <button class="close" aria-label="${i18n.t('common.close')}" @click="${() => this.dismiss()}">×</button>
       </div>
     `;
   }

@@ -13,7 +13,7 @@ export interface SelectOption {
 export class FilterableSelect extends LitElement {
   @property({ type: String }) value = '';
   @property({ type: Array }) options: SelectOption[] = [];
-  @property({ type: String }) placeholder = 'Select...';
+  @property({ type: String }) placeholder = '';
   @property({ type: Boolean }) disabled = false;
   @property({ type: String }) width = '100%';
   @property({ type: Boolean }) compact = false; // For inline table editing
@@ -335,7 +335,7 @@ export class FilterableSelect extends LitElement {
             ${selected ? html`
               ${selected.icon ? html`<span class="option-icon">${selected.icon}</span>` : ''}
               ${selected.label}
-            ` : this.placeholder}
+            ` : this.placeholder || i18n.t('common.select')}
           </span>
           <span class="arrow ${this.isOpen ? 'open' : ''}">▼</span>
         </div>

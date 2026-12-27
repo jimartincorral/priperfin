@@ -1,3 +1,5 @@
+import { i18n } from '../i18n/i18n';
+
 // Cache the API base URL on first call to prevent it from changing during SPA navigation
 let cachedApiBaseUrl: string | null = null;
 
@@ -126,7 +128,7 @@ export class ApiClient {
     private async parseResponse(response: Response) {
         if (response.status === 401 && !this.isCredentialCheck(response)) {
             this.handleUnauthorized();
-            throw new Error('Session expired. Please log in again.');
+            throw new Error(i18n.t('common.session_expired'));
         }
 
         if (!response.ok) {
@@ -234,12 +236,12 @@ export class ApiClient {
         
         if (response.status === 401) {
             this.handleUnauthorized();
-            throw new Error('Session expired. Please log in again.');
+            throw new Error(i18n.t('common.session_expired'));
         }
         
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(`Download failed: ${response.statusText}. ${errorText}`);
+            throw new Error(`${i18n.t('common.download_failed')}: ${response.statusText}. ${errorText}`);
         }
         
         return response.blob();

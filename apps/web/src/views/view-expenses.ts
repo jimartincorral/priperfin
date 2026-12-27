@@ -205,7 +205,7 @@ export class ViewExpenses extends LitElement {
 
   getAccountOptions(): SelectOption[] {
     const options: SelectOption[] = [
-      { value: '', label: '🏦 All Accounts' }
+      { value: '', label: `🏦 ${i18n.t('reports.all_accounts')}` }
     ];
     
     this.accounts.forEach(account => {
@@ -511,7 +511,10 @@ export class ViewExpenses extends LitElement {
 
   async deleteSelected() {
     const confirmed = await this.askConfirm(
-      `Are you sure you want to delete ${this.selectedTransactions.size} transactions?`,
+      i18n.t(
+        this.selectedTransactions.size === 1 ? 'expenses.delete_selected_confirm_one' : 'expenses.delete_selected_confirm',
+        { n: this.selectedTransactions.size },
+      ),
       i18n.t('common.delete'),
     );
     if (!confirmed) return;
@@ -523,7 +526,7 @@ export class ViewExpenses extends LitElement {
       this.selectedTransactions = new Set();
       await this.loadData(true);
     } catch (e: any) {
-      this.notify('Failed to delete selected: ' + e.message);
+      this.notify(`${i18n.t('expenses.delete_failed')}: ${e.message || i18n.t('common.unknown_error')}`);
     }
   }
 
@@ -536,7 +539,7 @@ export class ViewExpenses extends LitElement {
       this.selectedTransactions = new Set();
       await this.loadData(true);
     } catch (e: any) {
-      this.notify('Failed to update category: ' + e.message);
+      this.notify(`${i18n.t('expenses.save_changes_failed')}: ${e.message || i18n.t('common.unknown_error')}`);
     }
   }
 
@@ -845,7 +848,7 @@ export class ViewExpenses extends LitElement {
 
   async saveNewCategory() {
     if (!this.categoryForm.name) {
-      this.notify('Please enter a category name');
+      this.notify(i18n.t('expenses.category_name_required'));
       return;
     }
 
@@ -863,7 +866,7 @@ export class ViewExpenses extends LitElement {
       await this.loadData(true);
     } catch (e: any) {
       console.error('Failed to save category', e);
-      this.notify('Failed to save category: ' + (e.message || 'Unknown error'));
+      this.notify(i18n.t('categories.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
   }
 
@@ -1644,7 +1647,7 @@ export class ViewExpenses extends LitElement {
 
                     <div class="form-group">
                         <label>${i18n.t('settings.category_name')}</label>
-                        <input type="text" placeholder="e.g. Groceries" .value="${this.categoryForm.name}" 
+                        <input type="text" placeholder="${i18n.t('categories.name_placeholder')}" .value="${this.categoryForm.name}" 
                             @input="${(e: any) => this.categoryForm = { ...this.categoryForm, name: e.target.value }}" />
                     </div>
 
@@ -1652,7 +1655,7 @@ export class ViewExpenses extends LitElement {
                         <label>${i18n.t('settings.parent_group')}</label>
                         <select .value="${this.categoryForm.parentId}" 
                             @change="${(e: any) => this.categoryForm = { ...this.categoryForm, parentId: e.target.value }}">
-                            <option value="">None (Top Level)</option>
+                            <option value="">${i18n.t('desktop.top_level')}</option>
                             ${this.categories.filter(c => !c.parentId && (c.type === this.categoryForm.type || !c.type)).map(c => html`
                                 <option value="${c.id}">${c.icon} ${c.name}</option>
                             `)}
@@ -1666,7 +1669,7 @@ export class ViewExpenses extends LitElement {
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <input type="text" placeholder="Emoji" style="width: 60px; text-align: center;" .value="${this.categoryForm.icon}" 
                                         @input="${(e: any) => this.categoryForm = { ...this.categoryForm, icon: e.target.value }}" />
-                                    <button type="button" @click="${() => this.showEmojiPicker = !this.showEmojiPicker}" title="Pick Emoji">😀</button>
+                                    <button type="button" @click="${() => this.showEmojiPicker = !this.showEmojiPicker}" title="${i18n.t('common.pick_emoji')}">😀</button>
                                 </div>
                                 ${this.showEmojiPicker ? html`
                                     <div style="position: absolute; z-index: 2000; bottom: 100%; left: 0; margin-bottom: 8px;">
@@ -1746,7 +1749,7 @@ export class ViewExpenses extends LitElement {
         }
       } else {
         console.error('Failed to load transactions', txsResult.reason);
-        this.notify('Failed to load transactions. Check console for details.');
+        this.notify(i18n.t('expenses.load_failed'));
       }
 
       if (catsResult.status === 'fulfilled') this.categories = catsResult.value;
@@ -1844,7 +1847,7 @@ export class ViewExpenses extends LitElement {
       this.transactionToDelete = null;
     } catch (e: any) {
       console.error('Failed to delete transaction', e);
-      this.notify('Failed to delete: ' + (e.message || 'Unknown error'));
+      this.notify(i18n.t('expenses.delete_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
   }
 
@@ -1863,7 +1866,7 @@ export class ViewExpenses extends LitElement {
       await this.loadData(true);
     } catch (e: any) {
       console.error('Failed to unlink transfer', e);
-      this.notify('Failed to unlink transfer: ' + (e.message || 'Unknown error'));
+      this.notify(i18n.t('transfers.unlink_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
   }
 
@@ -1887,7 +1890,7 @@ export class ViewExpenses extends LitElement {
     console.log('[View Expenses] Import result:', result);
 
     const count = result.count ?? result.newCount ?? 0;
-    this.notify(`Successfully imported ${count} transactions.`);
+    this.notify(i18n.t(count === 1 ? 'expenses.imported_one' : 'expenses.imported', { n: count }));
     await this.loadData(true);
   }
 
@@ -1913,7 +1916,7 @@ export class ViewExpenses extends LitElement {
       await this.loadData(true);
     } catch (e: any) {
       console.error('Bank sync failed', e);
-      this.notify(i18n.t('bank_sync.sync_failed') + ': ' + (e.message || 'Unknown error'));
+      this.notify(i18n.t('bank_sync.sync_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     } finally {
       this.bankSyncing = false;
     }
@@ -1934,7 +1937,7 @@ export class ViewExpenses extends LitElement {
     try {
       if (this.transactionMode === 'transfer') {
         if (!this.transferForm.fromAccountId || !this.transferForm.toAccountId) {
-          this.notify(i18n.t('transfers.same_account_error') || 'Select valid accounts');
+          this.notify(i18n.t('transfers.choose_accounts'));
           return;
         }
         if (this.transferForm.fromAccountId === this.transferForm.toAccountId) {
@@ -1942,7 +1945,7 @@ export class ViewExpenses extends LitElement {
           return;
         }
         if (!this.transferForm.amount || this.transferForm.amount <= 0) {
-          this.notify(i18n.t('expenses.validation_amount') || 'Enter a valid amount');
+          this.notify(i18n.t('expenses.validation_amount'));
           return;
         }
         await api.post('/transactions/transfer', {
@@ -1988,7 +1991,7 @@ export class ViewExpenses extends LitElement {
       await this.loadData(true);
     } catch (e: any) {
       console.error('Failed to create transaction', e);
-      this.notify('Failed to create transaction: ' + (e.message || ''));
+      this.notify(i18n.t('expenses.create_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
   }
 
@@ -2047,26 +2050,8 @@ export class ViewExpenses extends LitElement {
       }
     } catch (e: any) {
       console.error('Failed to save field', e);
-      this.notify('Failed to save changes: ' + (e.message || JSON.stringify(e)));
+      this.notify(i18n.t('expenses.save_changes_failed') + ': ' + (e.message || JSON.stringify(e)));
       this._preservedScrollY = null;
-    }
-  }
-
-  async checkDatabase() {
-    try {
-      const result = await api.get('/admin/diagnostics');
-      const msg = `Database Diagnostics:
-Transactions: ${result.counts?.transactions}
-Categories: ${result.counts?.categories}
-Accounts: ${result.counts?.accounts}
-Cost Objects: ${result.counts?.costObjects}
-Splits: ${result.counts?.splits}
-
-Tables: ${result.tables?.join(', ')}`;
-      this.notify(msg);
-      console.log('Diagnostics:', result);
-    } catch (e: any) {
-      this.notify('Failed to check database: ' + e.message);
     }
   }
 
@@ -2813,7 +2798,7 @@ Tables: ${result.tables?.join(', ')}`;
           <button
             class="m-icon-btn"
             @click="${() => { this.searchMode = false; this.filterText = ''; }}"
-            aria-label="Back">
+            aria-label="${i18n.t('common.back')}">
             ${icon('arrow_back', 24)}
           </button>
           <label class="m-field-with-icon" style="flex: 1">
@@ -2958,7 +2943,7 @@ Tables: ${result.tables?.join(', ')}`;
                 class="m-field"
                 type="text"
                 inputmode="numeric"
-                placeholder="yyyy-mm-dd"
+                placeholder="${i18n.t('common.date_format')}"
                 .value="${this.sheetStartDate}"
                 @input="${(e: any) => { this.sheetStartDate = this.normalizeDateInput(e.target.value); }}" />
               ${icon('calendar_month', 20)}
@@ -2968,7 +2953,7 @@ Tables: ${result.tables?.join(', ')}`;
                 class="m-field"
                 type="text"
                 inputmode="numeric"
-                placeholder="yyyy-mm-dd"
+                placeholder="${i18n.t('common.date_format')}"
                 .value="${this.sheetEndDate}"
                 @input="${(e: any) => { this.sheetEndDate = this.normalizeDateInput(e.target.value); }}" />
               ${icon('calendar_month', 20)}
@@ -3079,7 +3064,7 @@ Tables: ${result.tables?.join(', ')}`;
                 style="border-radius: 12px"
                 type="text"
                 inputmode="numeric"
-                placeholder="yyyy-mm-dd"
+                placeholder="${i18n.t('common.date_format')}"
                 .value="${this.filterDateFrom}"
                 @input="${(e: any) => { this.filterDateFrom = this.normalizeDateInput(e.target.value); }}" />
               ${icon('calendar_month', 20)}
@@ -3091,7 +3076,7 @@ Tables: ${result.tables?.join(', ')}`;
                 style="border-radius: 12px"
                 type="text"
                 inputmode="numeric"
-                placeholder="yyyy-mm-dd"
+                placeholder="${i18n.t('common.date_format')}"
                 .value="${this.filterDateTo}"
                 @input="${(e: any) => { this.filterDateTo = this.normalizeDateInput(e.target.value); }}" />
               ${icon('calendar_month', 20)}
@@ -3338,6 +3323,7 @@ Tables: ${result.tables?.join(', ')}`;
       <csv-wizard
         ?open="${this.showWizard}"
         .accounts="${this.accounts}"
+        .categories="${this.categories}"
         @close="${() => this.showWizard = false}"
         @import="${this.handleWizardImport}">
       </csv-wizard>
@@ -3354,7 +3340,7 @@ Tables: ${result.tables?.join(', ')}`;
       ${this.showRuleModal ? html`
         <rule-editor
           .rule="${this.ruleTransaction ? {
-            name: `Rule for ${this.ruleTransaction.description}`,
+            name: i18n.t('expenses.rule_name', { description: this.ruleTransaction.description }),
             mode: 'SUGGEST',
             categoryId: this.ruleTransaction.categoryId,
             conditionsJson: JSON.stringify({
@@ -4060,14 +4046,14 @@ Tables: ${result.tables?.join(', ')}`;
               class="d-input mono"
               type="text"
               inputmode="numeric"
-              placeholder="yyyy-mm-dd"
+              placeholder="${i18n.t('common.date_format')}"
               .value="${this.sheetStartDate}"
               @input="${(e: any) => { this.sheetStartDate = this.normalizeDateInput(e.target.value); }}" />
             <input
               class="d-input mono"
               type="text"
               inputmode="numeric"
-              placeholder="yyyy-mm-dd"
+              placeholder="${i18n.t('common.date_format')}"
               .value="${this.sheetEndDate}"
               @input="${(e: any) => { this.sheetEndDate = this.normalizeDateInput(e.target.value); }}" />
           </div>
@@ -4308,7 +4294,7 @@ Tables: ${result.tables?.join(', ')}`;
               class="d-input mono"
               type="text"
               inputmode="numeric"
-              placeholder="yyyy-mm-dd"
+              placeholder="${i18n.t('common.date_format')}"
               .value="${this.filterDateFrom}"
               @input="${(e: any) => {
                 this.filterDateFrom = this.normalizeDateInput(e.target.value);
@@ -4320,7 +4306,7 @@ Tables: ${result.tables?.join(', ')}`;
               class="d-input mono"
               type="text"
               inputmode="numeric"
-              placeholder="yyyy-mm-dd"
+              placeholder="${i18n.t('common.date_format')}"
               .value="${this.filterDateTo}"
               @input="${(e: any) => {
                 this.filterDateTo = this.normalizeDateInput(e.target.value);
@@ -4650,7 +4636,7 @@ Tables: ${result.tables?.join(', ')}`;
                 class="d-input mono"
                 type="text"
                 inputmode="numeric"
-                placeholder="yyyy-mm-dd"
+                placeholder="${i18n.t('common.date_format')}"
                 .value="${draft.date}"
                 @input="${(e: any) => {
                   this.rowDraft = { ...draft, date: this.normalizeDateInput(e.target.value) };
@@ -4749,7 +4735,7 @@ Tables: ${result.tables?.join(', ')}`;
               class="d-input mono"
               type="text"
               inputmode="numeric"
-              placeholder="yyyy-mm-dd"
+              placeholder="${i18n.t('common.date_format')}"
               .value="${draft.date}"
               @input="${(e: any) => {
                 this.rowDraft = { ...draft, date: this.normalizeDateInput(e.target.value) };

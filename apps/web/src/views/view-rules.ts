@@ -529,11 +529,10 @@ export class ViewRules extends LitElement {
     const diffMs = now.getTime() - date.getTime();
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
     
-    if (diffDays === 0) return 'today';
-    if (diffDays === 1) return 'yesterday';
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-    return date.toLocaleDateString();
+    const ago = new Intl.RelativeTimeFormat(i18n.getLocale(), { numeric: 'auto' });
+    if (diffDays < 7) return ago.format(-diffDays, 'day');
+    if (diffDays < 30) return ago.format(-Math.floor(diffDays / 7), 'week');
+    return date.toLocaleDateString(i18n.getLocale());
   }
 
   // ------------------------------------------------------------------
@@ -577,7 +576,7 @@ export class ViewRules extends LitElement {
             <button
               class="m-btn short outlined"
               style="width: 40px; padding: 0"
-              title="${rule.enabled ? i18n.t('rules.disabled') : i18n.t('rules.enabled')}"
+              title="${i18n.t(rule.enabled ? 'rules.switch_off' : 'rules.switch_on')}"
               @click="${() => this.toggleEnabled(rule)}">
               ${icon(rule.enabled ? 'pause' : 'play_arrow', 18)}
             </button>
@@ -693,7 +692,7 @@ export class ViewRules extends LitElement {
       <div class="page-header">
         <h1 class="page-title">${i18n.t('rules.title')}</h1>
         <p class="page-subtitle">
-          Define rules to automatically categorize transactions based on patterns.
+          ${i18n.t('rules.intro')}
           ${i18n.t('rules.priority_explanation')}
         </p>
       </div>
@@ -727,7 +726,7 @@ export class ViewRules extends LitElement {
           ${this.rules.map((rule, index) => html`
             <div class="rule-item" style="opacity: ${rule.enabled ? 1 : 0.5}">
               <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-right: 8px;">
-                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); font-weight: 500;" title="Priority: ${rule.priority} (higher = evaluated first)">
+                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); font-weight: 500;" title="${i18n.t('rules.priority')}: ${rule.priority}">
                   #${index + 1}
                 </div>
               </div>
@@ -736,7 +735,7 @@ export class ViewRules extends LitElement {
                   class="btn-icon" 
                   @click="${() => this.moveRule(index, 'up')}" 
                   ?disabled="${index === 0}"
-                  title="Move up (increase priority)"
+                  title="${i18n.t('rules.move_up')}"
                 >
                   ▲
                 </button>
@@ -744,7 +743,7 @@ export class ViewRules extends LitElement {
                   class="btn-icon" 
                   @click="${() => this.moveRule(index, 'down')}" 
                   ?disabled="${index === this.rules.length - 1}"
-                  title="Move down (decrease priority)"
+                  title="${i18n.t('rules.move_down')}"
                 >
                   ▼
                 </button>
@@ -779,7 +778,7 @@ export class ViewRules extends LitElement {
                 <button 
                   class="btn-icon" 
                   @click="${() => this.toggleEnabled(rule)}" 
-                  title="${rule.enabled ? 'Disable' : 'Enable'}"
+                  title="${i18n.t(rule.enabled ? 'rules.switch_off' : 'rules.switch_on')}"
                 >
                   ${rule.enabled ? '⏸' : '▶'}
                 </button>

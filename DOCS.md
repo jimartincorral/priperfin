@@ -72,9 +72,12 @@ Once the add-on is running, click the "Open Web UI" button in the Home Assistant
 ## Viewing Reports
 
 The "Reports" tab provides:
-- **Category Breakdown**: Pie chart showing expenses by category
-- **Sankey Diagram**: Visual flow of money from income to expenses
-- **Monthly Summaries**: Track spending trends over time
+- **Breakdown**: where the money went, per category, down to the transactions behind it
+- **Budget**: what each category has spent against its budget
+- **Funding**: credit-card spending by who it belongs to (cost objects)
+
+Pick a month, a year, a range of dates or everything, and switch on the monthly
+average to compare periods of different length.
 
 ## Home Assistant entities (optional)
 

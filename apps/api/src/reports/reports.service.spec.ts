@@ -514,10 +514,10 @@ describe('ReportsService', () => {
   });
 
   // ============================================
-  // getSankeyData() Tests
+  // Cash flow (Home Assistant summary and Simulator)
   // ============================================
   describe('getCashFlowTotals', () => {
-    it('should apply the Sankey rules and round to cents', async () => {
+    it('should apply the cash-flow rules and round to cents', async () => {
       const incomeCategory = createMockCategory({
         id: 'cat-salary',
         name: 'Salary',
@@ -569,6 +569,110 @@ describe('ReportsService', () => {
         }),
       );
       expect(totals).toEqual({ income: 3000, expenses: 980.56, net: 2019.44 });
+    });
+
+    describe('rules', () => {
+      const salary = createMockCategory({
+        id: 'cat-salary',
+        name: 'Salary',
+        type: 'INCOME',
+      });
+      const food = createMockCategory({
+        id: 'cat-food',
+        name: 'Food',
+        type: 'EXPENSE',
+      });
+      const restaurants = {
+        ...createMockCategory({
+          id: 'cat-restaurants',
+          name: 'Restaurants',
+          type: 'EXPENSE',
+          parentId: 'cat-food',
+        }),
+        parent: { id: 'cat-food', name: 'Food' },
+      };
+      const line = (amount: number, category: unknown) =>
+        createMockTransaction({
+          amount: new Decimal(amount),
+          category: category as never,
+          splits: [],
+        });
+      const totalsOf = (rows: unknown[]) => {
+        prismaMock.transaction.findMany.mockResolvedValue(rows as never);
+        return service.getCashFlowTotals('profile-1', {
+          gte: new Date('2025-01-01T00:00:00.000Z'),
+          lt: new Date('2025-02-01T00:00:00.000Z'),
+        });
+      };
+
+      it('should go negative when more was spent than came in', async () => {
+        expect(await totalsOf([line(1000, salary), line(-1500, food)])).toEqual(
+          { income: 1000, expenses: 1500, net: -500 },
+        );
+      });
+
+      it('should count lines without a category as income or spending', async () => {
+        expect(await totalsOf([line(200, null), line(-75, null)])).toEqual({
+          income: 200,
+          expenses: 75,
+          net: 125,
+        });
+      });
+
+      it('should not count an expense refunded in full, nor its refund as income', async () => {
+        expect(await totalsOf([line(-100, food), line(100, food)])).toEqual({
+          income: 0,
+          expenses: 0,
+          net: 0,
+        });
+      });
+
+      it('should not let a refund larger than the spending lower other categories', async () => {
+        const rent = createMockCategory({
+          id: 'cat-rent',
+          name: 'Rent',
+          type: 'EXPENSE',
+        });
+        expect(
+          await totalsOf([line(-100, food), line(150, food), line(-900, rent)]),
+        ).toEqual({ income: 0, expenses: 900, net: -900 });
+      });
+
+      it('should net a refund on a subcategory against its parent', async () => {
+        expect(
+          await totalsOf([
+            line(-50, food),
+            line(-400, restaurants),
+            line(420, restaurants),
+          ]),
+        ).toEqual({ income: 0, expenses: 30, net: -30 });
+      });
+
+      it('should take an income reversal off income instead of calling it spending', async () => {
+        expect(
+          await totalsOf([
+            line(3000, salary),
+            line(-300, salary),
+            line(-1000, food),
+          ]),
+        ).toEqual({ income: 2700, expenses: 1000, net: 1700 });
+      });
+
+      it('should count the splits of a transaction, not the transaction', async () => {
+        const split = (amount: number, category: unknown) => ({
+          ...createMockTransactionSplit({ amount: new Decimal(amount) }),
+          category,
+        });
+        expect(
+          await totalsOf([
+            createMockTransaction({
+              amount: new Decimal(-100),
+              category: null,
+              splits: [split(-130, food), split(30, salary)] as never,
+            }),
+          ]),
+        ).toEqual({ income: 30, expenses: 130, net: -100 });
+      });
     });
   });
 
@@ -858,380 +962,6 @@ describe('ReportsService', () => {
       };
       expect(regular[0].where.AND).toEqual([selection]);
       expect(transfers[0].where.AND[0]).toEqual(selection);
-    });
-  });
-
-  describe('getSankeyData', () => {
-    it('should create correct nodes for income and expenses', async () => {
-      const incomeCategory = createMockCategory({
-        id: 'cat-income',
-        name: 'Salary',
-        type: 'INCOME',
-      });
-      const expenseCategory = createMockCategory({
-        id: 'cat-expense',
-        name: 'Groceries',
-        type: 'EXPENSE',
-      });
-
-      const transactions = [
-        createMockTransaction({
-          id: 'tx-income',
-          amount: new Decimal(3000),
-          category: incomeCategory,
-          categoryId: 'cat-income',
-          splits: [],
-        }),
-        createMockTransaction({
-          id: 'tx-expense',
-          amount: new Decimal(-500),
-          category: expenseCategory,
-          categoryId: 'cat-expense',
-          splits: [],
-        }),
-      ];
-
-      prismaMock.transaction.findMany.mockResolvedValue(transactions);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      expect(result.nodes).toContainEqual({ id: 'Income' });
-      expect(result.nodes).toContainEqual({ id: 'Salary' });
-      expect(result.nodes).toContainEqual({ id: 'Groceries' });
-      expect(result.nodes).toContainEqual({ id: 'Savings' });
-    });
-
-    it('should link income sources to Income node', async () => {
-      const incomeCategory = createMockCategory({
-        id: 'cat-salary',
-        name: 'Salary',
-        type: 'INCOME',
-      });
-
-      const transaction = createMockTransaction({
-        id: 'tx-income',
-        amount: new Decimal(5000),
-        category: incomeCategory,
-        categoryId: 'cat-salary',
-        splits: [],
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([transaction]);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      const incomeLink = result.links.find(
-        (l) => l.source === 'Salary' && l.target === 'Income',
-      );
-      expect(incomeLink).toBeDefined();
-      expect(incomeLink?.value).toBe(5000);
-    });
-
-    it('should calculate savings as income minus expenses', async () => {
-      const incomeCategory = createMockCategory({
-        id: 'cat-income',
-        name: 'Salary',
-        type: 'INCOME',
-      });
-      const expenseCategory = createMockCategory({
-        id: 'cat-expense',
-        name: 'Rent',
-        type: 'EXPENSE',
-      });
-
-      const transactions = [
-        createMockTransaction({
-          id: 'tx-income',
-          amount: new Decimal(5000),
-          category: incomeCategory,
-          splits: [],
-        }),
-        createMockTransaction({
-          id: 'tx-expense',
-          amount: new Decimal(-3000),
-          category: expenseCategory,
-          splits: [],
-        }),
-      ];
-
-      prismaMock.transaction.findMany.mockResolvedValue(transactions);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      const savingsLink = result.links.find(
-        (l) => l.source === 'Income' && l.target === 'Savings',
-      );
-      expect(savingsLink).toBeDefined();
-      expect(savingsLink?.value).toBe(2000); // 5000 - 3000
-    });
-
-    it('should not add savings link when expenses exceed income', async () => {
-      const expenseCategory = createMockCategory({
-        id: 'cat-expense',
-        name: 'Rent',
-        type: 'EXPENSE',
-      });
-
-      const transaction = createMockTransaction({
-        id: 'tx-expense',
-        amount: new Decimal(-5000),
-        category: expenseCategory,
-        splits: [],
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([transaction]);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      const savingsLink = result.links.find(
-        (l) => l.source === 'Income' && l.target === 'Savings',
-      );
-      expect(savingsLink).toBeUndefined();
-    });
-
-    it('should net a refund against its expense flow instead of adding income', async () => {
-      const incomeCategory = createMockCategory({
-        id: 'cat-income',
-        name: 'Salary',
-        type: 'INCOME',
-      });
-      const expenseCategory = createMockCategory({
-        id: 'cat-restaurants',
-        name: 'Restaurants',
-        type: 'EXPENSE',
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([
-        createMockTransaction({
-          id: 'tx-income',
-          amount: new Decimal(1000),
-          category: incomeCategory,
-          splits: [],
-        }),
-        createMockTransaction({
-          id: 'tx-meal',
-          amount: new Decimal(-400),
-          category: expenseCategory,
-          splits: [],
-        }),
-        createMockTransaction({
-          id: 'tx-reimbursement',
-          amount: new Decimal(100),
-          category: expenseCategory,
-          splits: [],
-        }),
-      ]);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      const restaurants = result.links.find((l) => l.target === 'Restaurants');
-      const salary = result.links.find((l) => l.source === 'Salary');
-      const savings = result.links.find((l) => l.target === 'Savings');
-
-      expect(restaurants?.value).toBe(300); // 400 - 100 reimbursed
-      expect(salary?.value).toBe(1000); // Reimbursement is not an income source
-      expect(result.nodes).not.toContainEqual({ id: 'Other Income' });
-      expect(savings?.value).toBe(700); // 1000 - 300
-    });
-
-    it('should drop an expense flow that was refunded in full', async () => {
-      const expenseCategory = createMockCategory({
-        id: 'cat-restaurants',
-        name: 'Restaurants',
-        type: 'EXPENSE',
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([
-        createMockTransaction({
-          id: 'tx-meal',
-          amount: new Decimal(-100),
-          category: expenseCategory,
-          splits: [],
-        }),
-        createMockTransaction({
-          id: 'tx-refund',
-          amount: new Decimal(100),
-          category: expenseCategory,
-          splits: [],
-        }),
-      ]);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      expect(
-        result.links.find((l) => l.target === 'Restaurants'),
-      ).toBeUndefined();
-      expect(result.nodes).not.toContainEqual({ id: 'Restaurants' });
-    });
-
-    it('should net a refund on a child category against its parent flow', async () => {
-      const parent = createMockCategory({
-        id: 'cat-food',
-        name: 'Food',
-        type: 'EXPENSE',
-      });
-      const child = createMockCategory({
-        id: 'cat-restaurants',
-        name: 'Restaurants',
-        type: 'EXPENSE',
-        parentId: 'cat-food',
-        parent,
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([
-        createMockTransaction({
-          id: 'tx-meal',
-          amount: new Decimal(-400),
-          category: child,
-          splits: [],
-        }),
-        createMockTransaction({
-          id: 'tx-reimbursement',
-          amount: new Decimal(100),
-          category: child,
-          splits: [],
-        }),
-      ]);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      const food = result.links.find((l) => l.target === 'Food');
-      expect(food?.value).toBe(300);
-    });
-
-    it('should reduce an income source by a reversal instead of drawing an expense flow', async () => {
-      const incomeCategory = createMockCategory({
-        id: 'cat-salary',
-        name: 'Salary',
-        type: 'INCOME',
-      });
-      const expenseCategory = createMockCategory({
-        id: 'cat-rent',
-        name: 'Rent',
-        type: 'EXPENSE',
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([
-        createMockTransaction({
-          amount: new Decimal(3000),
-          category: incomeCategory,
-          splits: [],
-        }),
-        createMockTransaction({
-          amount: new Decimal(-300),
-          category: incomeCategory,
-          splits: [],
-        }),
-        createMockTransaction({
-          amount: new Decimal(-1000),
-          category: expenseCategory,
-          splits: [],
-        }),
-      ]);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      const salaryLink = result.links.find((l: any) => l.source === 'Salary');
-      expect(salaryLink?.value).toBe(2700);
-      expect(
-        result.links.find((l: any) => l.target === 'Salary'),
-      ).toBeUndefined();
-      const savingsLink = result.links.find((l: any) => l.target === 'Savings');
-      expect(savingsLink?.value).toBe(1700);
-    });
-
-    it('should leave goal contributions in the savings remainder', async () => {
-      const incomeCategory = createMockCategory({
-        id: 'cat-salary',
-        name: 'Salary',
-        type: 'INCOME',
-      });
-      const goalCategory = createMockCategory({
-        id: 'cat-holiday',
-        name: 'Holiday fund',
-        type: 'GOAL',
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([
-        createMockTransaction({
-          amount: new Decimal(2000),
-          category: incomeCategory,
-          splits: [],
-        }),
-        createMockTransaction({
-          amount: new Decimal(-500),
-          category: goalCategory,
-          splits: [],
-        }),
-      ]);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      expect(
-        result.nodes.find((n: any) => n.id === 'Holiday fund'),
-      ).toBeUndefined();
-      const savingsLink = result.links.find((l: any) => l.target === 'Savings');
-      expect(savingsLink?.value).toBe(2000);
-    });
-
-    it('should handle split transactions correctly', async () => {
-      const category = createMockCategory({
-        id: 'cat-food',
-        name: 'Food',
-        type: 'EXPENSE',
-      });
-
-      const transaction = createMockTransaction({
-        id: 'tx-1',
-        amount: new Decimal(-100),
-        category: null,
-        splits: [
-          {
-            ...createMockTransactionSplit({ amount: new Decimal(-100) }),
-            category,
-          },
-        ],
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([transaction]);
-
-      const result = await service.getSankeyData(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      const expenseLink = result.links.find(
-        (l) => l.source === 'Income' && l.target === 'Food',
-      );
-      expect(expenseLink).toBeDefined();
-      expect(expenseLink?.value).toBe(100);
     });
   });
 
@@ -1592,44 +1322,6 @@ describe('ReportsService', () => {
       );
 
       expect(result[0].spent).toBe(1200);
-    });
-
-    it('should average sankey flows', async () => {
-      const category = createMockCategory({
-        id: 'cat-1',
-        name: 'Rent',
-        type: 'EXPENSE',
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([
-        createMockTransaction({
-          id: 'tx-income',
-          amount: new Decimal(2400),
-          category: null,
-          categoryId: null,
-          splits: [],
-        }),
-        createMockTransaction({
-          id: 'tx-expense',
-          amount: new Decimal(-1200),
-          category,
-          categoryId: 'cat-1',
-          splits: [],
-        }),
-      ]);
-
-      const result = await service.getSankeyData(
-        { filterMode: 'year' as any, year: 2024, averageMonthly: true },
-        'profile-1',
-      );
-
-      const income = result.links.find((l) => l.target === 'Income');
-      const rent = result.links.find((l) => l.target === 'Rent');
-      const savings = result.links.find((l) => l.target === 'Savings');
-
-      expect(income?.value).toBe(200); // 2400 / 12
-      expect(rent?.value).toBe(100); // 1200 / 12
-      expect(savings?.value).toBe(100); // (2400 - 1200) / 12
     });
 
     it('should average cost object totals and counts', async () => {
