@@ -45,8 +45,15 @@ export type Transaction = $Result.DefaultSelection<Prisma.$TransactionPayload>
  */
 export type CategorizationRule = $Result.DefaultSelection<Prisma.$CategorizationRulePayload>
 /**
+ * Model DismissedSuggestion
+ * A suggestion the user turned down. What is suggested is worked out from the
+ * transactions each time and never stored; see src/suggestions.
+ */
+export type DismissedSuggestion = $Result.DefaultSelection<Prisma.$DismissedSuggestionPayload>
+/**
  * Model RuleSuggestion
- * 
+ * No longer written since v1.36. The REJECTED ones are still respected; the
+ * table stays because dropping it would need --accept-data-loss.
  */
 export type RuleSuggestion = $Result.DefaultSelection<Prisma.$RuleSuggestionPayload>
 /**
@@ -384,6 +391,16 @@ export class PrismaClient<
     * ```
     */
   get categorizationRule(): Prisma.CategorizationRuleDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.dismissedSuggestion`: Exposes CRUD operations for the **DismissedSuggestion** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DismissedSuggestions
+    * const dismissedSuggestions = await prisma.dismissedSuggestion.findMany()
+    * ```
+    */
+  get dismissedSuggestion(): Prisma.DismissedSuggestionDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.ruleSuggestion`: Exposes CRUD operations for the **RuleSuggestion** model.
@@ -944,6 +961,7 @@ export namespace Prisma {
     CostObject: 'CostObject',
     Transaction: 'Transaction',
     CategorizationRule: 'CategorizationRule',
+    DismissedSuggestion: 'DismissedSuggestion',
     RuleSuggestion: 'RuleSuggestion',
     TransactionSplit: 'TransactionSplit',
     SavingsGoal: 'SavingsGoal',
@@ -971,7 +989,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "monthlyBalance" | "accountBalance"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "monthlyBalance" | "accountBalance"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1416,6 +1434,80 @@ export namespace Prisma {
           count: {
             args: Prisma.CategorizationRuleCountArgs<ExtArgs>
             result: $Utils.Optional<CategorizationRuleCountAggregateOutputType> | number
+          }
+        }
+      }
+      DismissedSuggestion: {
+        payload: Prisma.$DismissedSuggestionPayload<ExtArgs>
+        fields: Prisma.DismissedSuggestionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DismissedSuggestionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DismissedSuggestionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>
+          }
+          findFirst: {
+            args: Prisma.DismissedSuggestionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DismissedSuggestionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>
+          }
+          findMany: {
+            args: Prisma.DismissedSuggestionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>[]
+          }
+          create: {
+            args: Prisma.DismissedSuggestionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>
+          }
+          createMany: {
+            args: Prisma.DismissedSuggestionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DismissedSuggestionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>[]
+          }
+          delete: {
+            args: Prisma.DismissedSuggestionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>
+          }
+          update: {
+            args: Prisma.DismissedSuggestionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>
+          }
+          deleteMany: {
+            args: Prisma.DismissedSuggestionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DismissedSuggestionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DismissedSuggestionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>[]
+          }
+          upsert: {
+            args: Prisma.DismissedSuggestionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DismissedSuggestionPayload>
+          }
+          aggregate: {
+            args: Prisma.DismissedSuggestionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDismissedSuggestion>
+          }
+          groupBy: {
+            args: Prisma.DismissedSuggestionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DismissedSuggestionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DismissedSuggestionCountArgs<ExtArgs>
+            result: $Utils.Optional<DismissedSuggestionCountAggregateOutputType> | number
           }
         }
       }
@@ -2421,6 +2513,7 @@ export namespace Prisma {
     costObject?: CostObjectOmit
     transaction?: TransactionOmit
     categorizationRule?: CategorizationRuleOmit
+    dismissedSuggestion?: DismissedSuggestionOmit
     ruleSuggestion?: RuleSuggestionOmit
     transactionSplit?: TransactionSplitOmit
     savingsGoal?: SavingsGoalOmit
@@ -2770,6 +2863,7 @@ export namespace Prisma {
     apiTokens: number
     scenarios: number
     recurringPayments: number
+    dismissedSuggestions: number
   }
 
   export type ProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2785,6 +2879,7 @@ export namespace Prisma {
     apiTokens?: boolean | ProfileCountOutputTypeCountApiTokensArgs
     scenarios?: boolean | ProfileCountOutputTypeCountScenariosArgs
     recurringPayments?: boolean | ProfileCountOutputTypeCountRecurringPaymentsArgs
+    dismissedSuggestions?: boolean | ProfileCountOutputTypeCountDismissedSuggestionsArgs
   }
 
   // Custom InputTypes
@@ -2880,6 +2975,13 @@ export namespace Prisma {
    */
   export type ProfileCountOutputTypeCountRecurringPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RecurringPaymentWhereInput
+  }
+
+  /**
+   * ProfileCountOutputType without action
+   */
+  export type ProfileCountOutputTypeCountDismissedSuggestionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DismissedSuggestionWhereInput
   }
 
 
@@ -9390,6 +9492,7 @@ export namespace Prisma {
     conditionsJson: string | null
     matchCount: number | null
     lastMatched: Date | null
+    changedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -9406,6 +9509,7 @@ export namespace Prisma {
     conditionsJson: string | null
     matchCount: number | null
     lastMatched: Date | null
+    changedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -9422,6 +9526,7 @@ export namespace Prisma {
     conditionsJson: number
     matchCount: number
     lastMatched: number
+    changedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -9450,6 +9555,7 @@ export namespace Prisma {
     conditionsJson?: true
     matchCount?: true
     lastMatched?: true
+    changedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -9466,6 +9572,7 @@ export namespace Prisma {
     conditionsJson?: true
     matchCount?: true
     lastMatched?: true
+    changedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -9482,6 +9589,7 @@ export namespace Prisma {
     conditionsJson?: true
     matchCount?: true
     lastMatched?: true
+    changedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -9585,6 +9693,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount: number
     lastMatched: Date | null
+    changedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: CategorizationRuleCountAggregateOutputType | null
@@ -9620,6 +9729,7 @@ export namespace Prisma {
     conditionsJson?: boolean
     matchCount?: boolean
     lastMatched?: boolean
+    changedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     category?: boolean | CategorizationRule$categoryArgs<ExtArgs>
@@ -9640,6 +9750,7 @@ export namespace Prisma {
     conditionsJson?: boolean
     matchCount?: boolean
     lastMatched?: boolean
+    changedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     category?: boolean | CategorizationRule$categoryArgs<ExtArgs>
@@ -9658,6 +9769,7 @@ export namespace Prisma {
     conditionsJson?: boolean
     matchCount?: boolean
     lastMatched?: boolean
+    changedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     category?: boolean | CategorizationRule$categoryArgs<ExtArgs>
@@ -9676,11 +9788,12 @@ export namespace Prisma {
     conditionsJson?: boolean
     matchCount?: boolean
     lastMatched?: boolean
+    changedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type CategorizationRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "enabled" | "priority" | "categoryId" | "mode" | "profileId" | "conditionsJson" | "matchCount" | "lastMatched" | "createdAt" | "updatedAt", ExtArgs["result"]["categorizationRule"]>
+  export type CategorizationRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "enabled" | "priority" | "categoryId" | "mode" | "profileId" | "conditionsJson" | "matchCount" | "lastMatched" | "changedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["categorizationRule"]>
   export type CategorizationRuleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | CategorizationRule$categoryArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -9715,6 +9828,11 @@ export namespace Prisma {
       conditionsJson: string
       matchCount: number
       lastMatched: Date | null
+      /**
+       * When its conditions, category or mode last changed. What happened to its
+       * transactions before that says nothing about the rule as it is now.
+       */
+      changedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["categorizationRule"]>
@@ -10154,6 +10272,7 @@ export namespace Prisma {
     readonly conditionsJson: FieldRef<"CategorizationRule", 'String'>
     readonly matchCount: FieldRef<"CategorizationRule", 'Int'>
     readonly lastMatched: FieldRef<"CategorizationRule", 'DateTime'>
+    readonly changedAt: FieldRef<"CategorizationRule", 'DateTime'>
     readonly createdAt: FieldRef<"CategorizationRule", 'DateTime'>
     readonly updatedAt: FieldRef<"CategorizationRule", 'DateTime'>
   }
@@ -10608,6 +10727,1062 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: CategorizationRuleInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DismissedSuggestion
+   */
+
+  export type AggregateDismissedSuggestion = {
+    _count: DismissedSuggestionCountAggregateOutputType | null
+    _min: DismissedSuggestionMinAggregateOutputType | null
+    _max: DismissedSuggestionMaxAggregateOutputType | null
+  }
+
+  export type DismissedSuggestionMinAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    key: string | null
+    until: Date | null
+    createdAt: Date | null
+  }
+
+  export type DismissedSuggestionMaxAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    key: string | null
+    until: Date | null
+    createdAt: Date | null
+  }
+
+  export type DismissedSuggestionCountAggregateOutputType = {
+    id: number
+    profileId: number
+    key: number
+    until: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type DismissedSuggestionMinAggregateInputType = {
+    id?: true
+    profileId?: true
+    key?: true
+    until?: true
+    createdAt?: true
+  }
+
+  export type DismissedSuggestionMaxAggregateInputType = {
+    id?: true
+    profileId?: true
+    key?: true
+    until?: true
+    createdAt?: true
+  }
+
+  export type DismissedSuggestionCountAggregateInputType = {
+    id?: true
+    profileId?: true
+    key?: true
+    until?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type DismissedSuggestionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DismissedSuggestion to aggregate.
+     */
+    where?: DismissedSuggestionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DismissedSuggestions to fetch.
+     */
+    orderBy?: DismissedSuggestionOrderByWithRelationInput | DismissedSuggestionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DismissedSuggestionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DismissedSuggestions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DismissedSuggestions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DismissedSuggestions
+    **/
+    _count?: true | DismissedSuggestionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DismissedSuggestionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DismissedSuggestionMaxAggregateInputType
+  }
+
+  export type GetDismissedSuggestionAggregateType<T extends DismissedSuggestionAggregateArgs> = {
+        [P in keyof T & keyof AggregateDismissedSuggestion]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDismissedSuggestion[P]>
+      : GetScalarType<T[P], AggregateDismissedSuggestion[P]>
+  }
+
+
+
+
+  export type DismissedSuggestionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DismissedSuggestionWhereInput
+    orderBy?: DismissedSuggestionOrderByWithAggregationInput | DismissedSuggestionOrderByWithAggregationInput[]
+    by: DismissedSuggestionScalarFieldEnum[] | DismissedSuggestionScalarFieldEnum
+    having?: DismissedSuggestionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DismissedSuggestionCountAggregateInputType | true
+    _min?: DismissedSuggestionMinAggregateInputType
+    _max?: DismissedSuggestionMaxAggregateInputType
+  }
+
+  export type DismissedSuggestionGroupByOutputType = {
+    id: string
+    profileId: string
+    key: string
+    until: Date | null
+    createdAt: Date
+    _count: DismissedSuggestionCountAggregateOutputType | null
+    _min: DismissedSuggestionMinAggregateOutputType | null
+    _max: DismissedSuggestionMaxAggregateOutputType | null
+  }
+
+  type GetDismissedSuggestionGroupByPayload<T extends DismissedSuggestionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DismissedSuggestionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DismissedSuggestionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DismissedSuggestionGroupByOutputType[P]>
+            : GetScalarType<T[P], DismissedSuggestionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DismissedSuggestionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    key?: boolean
+    until?: boolean
+    createdAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["dismissedSuggestion"]>
+
+  export type DismissedSuggestionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    key?: boolean
+    until?: boolean
+    createdAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["dismissedSuggestion"]>
+
+  export type DismissedSuggestionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    key?: boolean
+    until?: boolean
+    createdAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["dismissedSuggestion"]>
+
+  export type DismissedSuggestionSelectScalar = {
+    id?: boolean
+    profileId?: boolean
+    key?: boolean
+    until?: boolean
+    createdAt?: boolean
+  }
+
+  export type DismissedSuggestionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "key" | "until" | "createdAt", ExtArgs["result"]["dismissedSuggestion"]>
+  export type DismissedSuggestionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type DismissedSuggestionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type DismissedSuggestionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $DismissedSuggestionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DismissedSuggestion"
+    objects: {
+      profile: Prisma.$ProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      profileId: string
+      key: string
+      until: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["dismissedSuggestion"]>
+    composites: {}
+  }
+
+  type DismissedSuggestionGetPayload<S extends boolean | null | undefined | DismissedSuggestionDefaultArgs> = $Result.GetResult<Prisma.$DismissedSuggestionPayload, S>
+
+  type DismissedSuggestionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DismissedSuggestionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DismissedSuggestionCountAggregateInputType | true
+    }
+
+  export interface DismissedSuggestionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DismissedSuggestion'], meta: { name: 'DismissedSuggestion' } }
+    /**
+     * Find zero or one DismissedSuggestion that matches the filter.
+     * @param {DismissedSuggestionFindUniqueArgs} args - Arguments to find a DismissedSuggestion
+     * @example
+     * // Get one DismissedSuggestion
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DismissedSuggestionFindUniqueArgs>(args: SelectSubset<T, DismissedSuggestionFindUniqueArgs<ExtArgs>>): Prisma__DismissedSuggestionClient<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DismissedSuggestion that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DismissedSuggestionFindUniqueOrThrowArgs} args - Arguments to find a DismissedSuggestion
+     * @example
+     * // Get one DismissedSuggestion
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DismissedSuggestionFindUniqueOrThrowArgs>(args: SelectSubset<T, DismissedSuggestionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DismissedSuggestionClient<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DismissedSuggestion that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DismissedSuggestionFindFirstArgs} args - Arguments to find a DismissedSuggestion
+     * @example
+     * // Get one DismissedSuggestion
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DismissedSuggestionFindFirstArgs>(args?: SelectSubset<T, DismissedSuggestionFindFirstArgs<ExtArgs>>): Prisma__DismissedSuggestionClient<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DismissedSuggestion that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DismissedSuggestionFindFirstOrThrowArgs} args - Arguments to find a DismissedSuggestion
+     * @example
+     * // Get one DismissedSuggestion
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DismissedSuggestionFindFirstOrThrowArgs>(args?: SelectSubset<T, DismissedSuggestionFindFirstOrThrowArgs<ExtArgs>>): Prisma__DismissedSuggestionClient<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DismissedSuggestions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DismissedSuggestionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DismissedSuggestions
+     * const dismissedSuggestions = await prisma.dismissedSuggestion.findMany()
+     * 
+     * // Get first 10 DismissedSuggestions
+     * const dismissedSuggestions = await prisma.dismissedSuggestion.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const dismissedSuggestionWithIdOnly = await prisma.dismissedSuggestion.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DismissedSuggestionFindManyArgs>(args?: SelectSubset<T, DismissedSuggestionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DismissedSuggestion.
+     * @param {DismissedSuggestionCreateArgs} args - Arguments to create a DismissedSuggestion.
+     * @example
+     * // Create one DismissedSuggestion
+     * const DismissedSuggestion = await prisma.dismissedSuggestion.create({
+     *   data: {
+     *     // ... data to create a DismissedSuggestion
+     *   }
+     * })
+     * 
+     */
+    create<T extends DismissedSuggestionCreateArgs>(args: SelectSubset<T, DismissedSuggestionCreateArgs<ExtArgs>>): Prisma__DismissedSuggestionClient<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DismissedSuggestions.
+     * @param {DismissedSuggestionCreateManyArgs} args - Arguments to create many DismissedSuggestions.
+     * @example
+     * // Create many DismissedSuggestions
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DismissedSuggestionCreateManyArgs>(args?: SelectSubset<T, DismissedSuggestionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DismissedSuggestions and returns the data saved in the database.
+     * @param {DismissedSuggestionCreateManyAndReturnArgs} args - Arguments to create many DismissedSuggestions.
+     * @example
+     * // Create many DismissedSuggestions
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DismissedSuggestions and only return the `id`
+     * const dismissedSuggestionWithIdOnly = await prisma.dismissedSuggestion.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DismissedSuggestionCreateManyAndReturnArgs>(args?: SelectSubset<T, DismissedSuggestionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DismissedSuggestion.
+     * @param {DismissedSuggestionDeleteArgs} args - Arguments to delete one DismissedSuggestion.
+     * @example
+     * // Delete one DismissedSuggestion
+     * const DismissedSuggestion = await prisma.dismissedSuggestion.delete({
+     *   where: {
+     *     // ... filter to delete one DismissedSuggestion
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DismissedSuggestionDeleteArgs>(args: SelectSubset<T, DismissedSuggestionDeleteArgs<ExtArgs>>): Prisma__DismissedSuggestionClient<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DismissedSuggestion.
+     * @param {DismissedSuggestionUpdateArgs} args - Arguments to update one DismissedSuggestion.
+     * @example
+     * // Update one DismissedSuggestion
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DismissedSuggestionUpdateArgs>(args: SelectSubset<T, DismissedSuggestionUpdateArgs<ExtArgs>>): Prisma__DismissedSuggestionClient<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DismissedSuggestions.
+     * @param {DismissedSuggestionDeleteManyArgs} args - Arguments to filter DismissedSuggestions to delete.
+     * @example
+     * // Delete a few DismissedSuggestions
+     * const { count } = await prisma.dismissedSuggestion.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DismissedSuggestionDeleteManyArgs>(args?: SelectSubset<T, DismissedSuggestionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DismissedSuggestions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DismissedSuggestionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DismissedSuggestions
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DismissedSuggestionUpdateManyArgs>(args: SelectSubset<T, DismissedSuggestionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DismissedSuggestions and returns the data updated in the database.
+     * @param {DismissedSuggestionUpdateManyAndReturnArgs} args - Arguments to update many DismissedSuggestions.
+     * @example
+     * // Update many DismissedSuggestions
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DismissedSuggestions and only return the `id`
+     * const dismissedSuggestionWithIdOnly = await prisma.dismissedSuggestion.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DismissedSuggestionUpdateManyAndReturnArgs>(args: SelectSubset<T, DismissedSuggestionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DismissedSuggestion.
+     * @param {DismissedSuggestionUpsertArgs} args - Arguments to update or create a DismissedSuggestion.
+     * @example
+     * // Update or create a DismissedSuggestion
+     * const dismissedSuggestion = await prisma.dismissedSuggestion.upsert({
+     *   create: {
+     *     // ... data to create a DismissedSuggestion
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DismissedSuggestion we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DismissedSuggestionUpsertArgs>(args: SelectSubset<T, DismissedSuggestionUpsertArgs<ExtArgs>>): Prisma__DismissedSuggestionClient<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DismissedSuggestions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DismissedSuggestionCountArgs} args - Arguments to filter DismissedSuggestions to count.
+     * @example
+     * // Count the number of DismissedSuggestions
+     * const count = await prisma.dismissedSuggestion.count({
+     *   where: {
+     *     // ... the filter for the DismissedSuggestions we want to count
+     *   }
+     * })
+    **/
+    count<T extends DismissedSuggestionCountArgs>(
+      args?: Subset<T, DismissedSuggestionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DismissedSuggestionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DismissedSuggestion.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DismissedSuggestionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DismissedSuggestionAggregateArgs>(args: Subset<T, DismissedSuggestionAggregateArgs>): Prisma.PrismaPromise<GetDismissedSuggestionAggregateType<T>>
+
+    /**
+     * Group by DismissedSuggestion.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DismissedSuggestionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DismissedSuggestionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DismissedSuggestionGroupByArgs['orderBy'] }
+        : { orderBy?: DismissedSuggestionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DismissedSuggestionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDismissedSuggestionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DismissedSuggestion model
+   */
+  readonly fields: DismissedSuggestionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DismissedSuggestion.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DismissedSuggestionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DismissedSuggestion model
+   */
+  interface DismissedSuggestionFieldRefs {
+    readonly id: FieldRef<"DismissedSuggestion", 'String'>
+    readonly profileId: FieldRef<"DismissedSuggestion", 'String'>
+    readonly key: FieldRef<"DismissedSuggestion", 'String'>
+    readonly until: FieldRef<"DismissedSuggestion", 'DateTime'>
+    readonly createdAt: FieldRef<"DismissedSuggestion", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DismissedSuggestion findUnique
+   */
+  export type DismissedSuggestionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * Filter, which DismissedSuggestion to fetch.
+     */
+    where: DismissedSuggestionWhereUniqueInput
+  }
+
+  /**
+   * DismissedSuggestion findUniqueOrThrow
+   */
+  export type DismissedSuggestionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * Filter, which DismissedSuggestion to fetch.
+     */
+    where: DismissedSuggestionWhereUniqueInput
+  }
+
+  /**
+   * DismissedSuggestion findFirst
+   */
+  export type DismissedSuggestionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * Filter, which DismissedSuggestion to fetch.
+     */
+    where?: DismissedSuggestionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DismissedSuggestions to fetch.
+     */
+    orderBy?: DismissedSuggestionOrderByWithRelationInput | DismissedSuggestionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DismissedSuggestions.
+     */
+    cursor?: DismissedSuggestionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DismissedSuggestions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DismissedSuggestions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DismissedSuggestions.
+     */
+    distinct?: DismissedSuggestionScalarFieldEnum | DismissedSuggestionScalarFieldEnum[]
+  }
+
+  /**
+   * DismissedSuggestion findFirstOrThrow
+   */
+  export type DismissedSuggestionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * Filter, which DismissedSuggestion to fetch.
+     */
+    where?: DismissedSuggestionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DismissedSuggestions to fetch.
+     */
+    orderBy?: DismissedSuggestionOrderByWithRelationInput | DismissedSuggestionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DismissedSuggestions.
+     */
+    cursor?: DismissedSuggestionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DismissedSuggestions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DismissedSuggestions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DismissedSuggestions.
+     */
+    distinct?: DismissedSuggestionScalarFieldEnum | DismissedSuggestionScalarFieldEnum[]
+  }
+
+  /**
+   * DismissedSuggestion findMany
+   */
+  export type DismissedSuggestionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * Filter, which DismissedSuggestions to fetch.
+     */
+    where?: DismissedSuggestionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DismissedSuggestions to fetch.
+     */
+    orderBy?: DismissedSuggestionOrderByWithRelationInput | DismissedSuggestionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DismissedSuggestions.
+     */
+    cursor?: DismissedSuggestionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DismissedSuggestions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DismissedSuggestions.
+     */
+    skip?: number
+    distinct?: DismissedSuggestionScalarFieldEnum | DismissedSuggestionScalarFieldEnum[]
+  }
+
+  /**
+   * DismissedSuggestion create
+   */
+  export type DismissedSuggestionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DismissedSuggestion.
+     */
+    data: XOR<DismissedSuggestionCreateInput, DismissedSuggestionUncheckedCreateInput>
+  }
+
+  /**
+   * DismissedSuggestion createMany
+   */
+  export type DismissedSuggestionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DismissedSuggestions.
+     */
+    data: DismissedSuggestionCreateManyInput | DismissedSuggestionCreateManyInput[]
+  }
+
+  /**
+   * DismissedSuggestion createManyAndReturn
+   */
+  export type DismissedSuggestionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * The data used to create many DismissedSuggestions.
+     */
+    data: DismissedSuggestionCreateManyInput | DismissedSuggestionCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DismissedSuggestion update
+   */
+  export type DismissedSuggestionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DismissedSuggestion.
+     */
+    data: XOR<DismissedSuggestionUpdateInput, DismissedSuggestionUncheckedUpdateInput>
+    /**
+     * Choose, which DismissedSuggestion to update.
+     */
+    where: DismissedSuggestionWhereUniqueInput
+  }
+
+  /**
+   * DismissedSuggestion updateMany
+   */
+  export type DismissedSuggestionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DismissedSuggestions.
+     */
+    data: XOR<DismissedSuggestionUpdateManyMutationInput, DismissedSuggestionUncheckedUpdateManyInput>
+    /**
+     * Filter which DismissedSuggestions to update
+     */
+    where?: DismissedSuggestionWhereInput
+    /**
+     * Limit how many DismissedSuggestions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DismissedSuggestion updateManyAndReturn
+   */
+  export type DismissedSuggestionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * The data used to update DismissedSuggestions.
+     */
+    data: XOR<DismissedSuggestionUpdateManyMutationInput, DismissedSuggestionUncheckedUpdateManyInput>
+    /**
+     * Filter which DismissedSuggestions to update
+     */
+    where?: DismissedSuggestionWhereInput
+    /**
+     * Limit how many DismissedSuggestions to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DismissedSuggestion upsert
+   */
+  export type DismissedSuggestionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DismissedSuggestion to update in case it exists.
+     */
+    where: DismissedSuggestionWhereUniqueInput
+    /**
+     * In case the DismissedSuggestion found by the `where` argument doesn't exist, create a new DismissedSuggestion with this data.
+     */
+    create: XOR<DismissedSuggestionCreateInput, DismissedSuggestionUncheckedCreateInput>
+    /**
+     * In case the DismissedSuggestion was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DismissedSuggestionUpdateInput, DismissedSuggestionUncheckedUpdateInput>
+  }
+
+  /**
+   * DismissedSuggestion delete
+   */
+  export type DismissedSuggestionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    /**
+     * Filter which DismissedSuggestion to delete.
+     */
+    where: DismissedSuggestionWhereUniqueInput
+  }
+
+  /**
+   * DismissedSuggestion deleteMany
+   */
+  export type DismissedSuggestionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DismissedSuggestions to delete
+     */
+    where?: DismissedSuggestionWhereInput
+    /**
+     * Limit how many DismissedSuggestions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DismissedSuggestion without action
+   */
+  export type DismissedSuggestionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
   }
 
 
@@ -15365,6 +16540,7 @@ export namespace Prisma {
     apiTokens?: boolean | Profile$apiTokensArgs<ExtArgs>
     scenarios?: boolean | Profile$scenariosArgs<ExtArgs>
     recurringPayments?: boolean | Profile$recurringPaymentsArgs<ExtArgs>
+    dismissedSuggestions?: boolean | Profile$dismissedSuggestionsArgs<ExtArgs>
     _count?: boolean | ProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profile"]>
 
@@ -15406,6 +16582,7 @@ export namespace Prisma {
     apiTokens?: boolean | Profile$apiTokensArgs<ExtArgs>
     scenarios?: boolean | Profile$scenariosArgs<ExtArgs>
     recurringPayments?: boolean | Profile$recurringPaymentsArgs<ExtArgs>
+    dismissedSuggestions?: boolean | Profile$dismissedSuggestionsArgs<ExtArgs>
     _count?: boolean | ProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -15426,6 +16603,7 @@ export namespace Prisma {
       apiTokens: Prisma.$ApiTokenPayload<ExtArgs>[]
       scenarios: Prisma.$ScenarioPayload<ExtArgs>[]
       recurringPayments: Prisma.$RecurringPaymentPayload<ExtArgs>[]
+      dismissedSuggestions: Prisma.$DismissedSuggestionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -15839,6 +17017,7 @@ export namespace Prisma {
     apiTokens<T extends Profile$apiTokensArgs<ExtArgs> = {}>(args?: Subset<T, Profile$apiTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ApiTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     scenarios<T extends Profile$scenariosArgs<ExtArgs> = {}>(args?: Subset<T, Profile$scenariosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ScenarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     recurringPayments<T extends Profile$recurringPaymentsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$recurringPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    dismissedSuggestions<T extends Profile$dismissedSuggestionsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$dismissedSuggestionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -16544,6 +17723,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RecurringPaymentScalarFieldEnum | RecurringPaymentScalarFieldEnum[]
+  }
+
+  /**
+   * Profile.dismissedSuggestions
+   */
+  export type Profile$dismissedSuggestionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DismissedSuggestion
+     */
+    select?: DismissedSuggestionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DismissedSuggestion
+     */
+    omit?: DismissedSuggestionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DismissedSuggestionInclude<ExtArgs> | null
+    where?: DismissedSuggestionWhereInput
+    orderBy?: DismissedSuggestionOrderByWithRelationInput | DismissedSuggestionOrderByWithRelationInput[]
+    cursor?: DismissedSuggestionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DismissedSuggestionScalarFieldEnum | DismissedSuggestionScalarFieldEnum[]
   }
 
   /**
@@ -24584,11 +25787,23 @@ export namespace Prisma {
     conditionsJson: 'conditionsJson',
     matchCount: 'matchCount',
     lastMatched: 'lastMatched',
+    changedAt: 'changedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type CategorizationRuleScalarFieldEnum = (typeof CategorizationRuleScalarFieldEnum)[keyof typeof CategorizationRuleScalarFieldEnum]
+
+
+  export const DismissedSuggestionScalarFieldEnum: {
+    id: 'id',
+    profileId: 'profileId',
+    key: 'key',
+    until: 'until',
+    createdAt: 'createdAt'
+  };
+
+  export type DismissedSuggestionScalarFieldEnum = (typeof DismissedSuggestionScalarFieldEnum)[keyof typeof DismissedSuggestionScalarFieldEnum]
 
 
   export const RuleSuggestionScalarFieldEnum: {
@@ -25401,6 +26616,7 @@ export namespace Prisma {
     conditionsJson?: StringFilter<"CategorizationRule"> | string
     matchCount?: IntFilter<"CategorizationRule"> | number
     lastMatched?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
+    changedAt?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
     createdAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     updatedAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
@@ -25420,6 +26636,7 @@ export namespace Prisma {
     conditionsJson?: SortOrder
     matchCount?: SortOrder
     lastMatched?: SortOrderInput | SortOrder
+    changedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     category?: CategoryOrderByWithRelationInput
@@ -25442,6 +26659,7 @@ export namespace Prisma {
     conditionsJson?: StringFilter<"CategorizationRule"> | string
     matchCount?: IntFilter<"CategorizationRule"> | number
     lastMatched?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
+    changedAt?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
     createdAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     updatedAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
@@ -25461,6 +26679,7 @@ export namespace Prisma {
     conditionsJson?: SortOrder
     matchCount?: SortOrder
     lastMatched?: SortOrderInput | SortOrder
+    changedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: CategorizationRuleCountOrderByAggregateInput
@@ -25485,8 +26704,65 @@ export namespace Prisma {
     conditionsJson?: StringWithAggregatesFilter<"CategorizationRule"> | string
     matchCount?: IntWithAggregatesFilter<"CategorizationRule"> | number
     lastMatched?: DateTimeNullableWithAggregatesFilter<"CategorizationRule"> | Date | string | null
+    changedAt?: DateTimeNullableWithAggregatesFilter<"CategorizationRule"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"CategorizationRule"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"CategorizationRule"> | Date | string
+  }
+
+  export type DismissedSuggestionWhereInput = {
+    AND?: DismissedSuggestionWhereInput | DismissedSuggestionWhereInput[]
+    OR?: DismissedSuggestionWhereInput[]
+    NOT?: DismissedSuggestionWhereInput | DismissedSuggestionWhereInput[]
+    id?: StringFilter<"DismissedSuggestion"> | string
+    profileId?: StringFilter<"DismissedSuggestion"> | string
+    key?: StringFilter<"DismissedSuggestion"> | string
+    until?: DateTimeNullableFilter<"DismissedSuggestion"> | Date | string | null
+    createdAt?: DateTimeFilter<"DismissedSuggestion"> | Date | string
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+  }
+
+  export type DismissedSuggestionOrderByWithRelationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    key?: SortOrder
+    until?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    profile?: ProfileOrderByWithRelationInput
+  }
+
+  export type DismissedSuggestionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    profileId_key?: DismissedSuggestionProfileIdKeyCompoundUniqueInput
+    AND?: DismissedSuggestionWhereInput | DismissedSuggestionWhereInput[]
+    OR?: DismissedSuggestionWhereInput[]
+    NOT?: DismissedSuggestionWhereInput | DismissedSuggestionWhereInput[]
+    profileId?: StringFilter<"DismissedSuggestion"> | string
+    key?: StringFilter<"DismissedSuggestion"> | string
+    until?: DateTimeNullableFilter<"DismissedSuggestion"> | Date | string | null
+    createdAt?: DateTimeFilter<"DismissedSuggestion"> | Date | string
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+  }, "id" | "profileId_key">
+
+  export type DismissedSuggestionOrderByWithAggregationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    key?: SortOrder
+    until?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: DismissedSuggestionCountOrderByAggregateInput
+    _max?: DismissedSuggestionMaxOrderByAggregateInput
+    _min?: DismissedSuggestionMinOrderByAggregateInput
+  }
+
+  export type DismissedSuggestionScalarWhereWithAggregatesInput = {
+    AND?: DismissedSuggestionScalarWhereWithAggregatesInput | DismissedSuggestionScalarWhereWithAggregatesInput[]
+    OR?: DismissedSuggestionScalarWhereWithAggregatesInput[]
+    NOT?: DismissedSuggestionScalarWhereWithAggregatesInput | DismissedSuggestionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DismissedSuggestion"> | string
+    profileId?: StringWithAggregatesFilter<"DismissedSuggestion"> | string
+    key?: StringWithAggregatesFilter<"DismissedSuggestion"> | string
+    until?: DateTimeNullableWithAggregatesFilter<"DismissedSuggestion"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"DismissedSuggestion"> | Date | string
   }
 
   export type RuleSuggestionWhereInput = {
@@ -25820,6 +27096,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenListRelationFilter
     scenarios?: ScenarioListRelationFilter
     recurringPayments?: RecurringPaymentListRelationFilter
+    dismissedSuggestions?: DismissedSuggestionListRelationFilter
   }
 
   export type ProfileOrderByWithRelationInput = {
@@ -25840,6 +27117,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenOrderByRelationAggregateInput
     scenarios?: ScenarioOrderByRelationAggregateInput
     recurringPayments?: RecurringPaymentOrderByRelationAggregateInput
+    dismissedSuggestions?: DismissedSuggestionOrderByRelationAggregateInput
   }
 
   export type ProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -25863,6 +27141,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenListRelationFilter
     scenarios?: ScenarioListRelationFilter
     recurringPayments?: RecurringPaymentListRelationFilter
+    dismissedSuggestions?: DismissedSuggestionListRelationFilter
   }, "id" | "name">
 
   export type ProfileOrderByWithAggregationInput = {
@@ -26966,6 +28245,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutCategorizationRulesInput
@@ -26985,6 +28265,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     suggestedTransactions?: TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput
@@ -27000,6 +28281,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutCategorizationRulesNestedInput
@@ -27019,6 +28301,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     suggestedTransactions?: TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput
@@ -27036,6 +28319,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -27050,6 +28334,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -27066,8 +28351,64 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DismissedSuggestionCreateInput = {
+    id?: string
+    key: string
+    until?: Date | string | null
+    createdAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutDismissedSuggestionsInput
+  }
+
+  export type DismissedSuggestionUncheckedCreateInput = {
+    id?: string
+    profileId: string
+    key: string
+    until?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type DismissedSuggestionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutDismissedSuggestionsNestedInput
+  }
+
+  export type DismissedSuggestionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DismissedSuggestionCreateManyInput = {
+    id?: string
+    profileId: string
+    key: string
+    until?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type DismissedSuggestionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DismissedSuggestionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type RuleSuggestionCreateInput = {
@@ -27410,6 +28751,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateInput = {
@@ -27430,6 +28772,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUpdateInput = {
@@ -27450,6 +28793,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateInput = {
@@ -27470,6 +28814,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateManyInput = {
@@ -28708,6 +30053,7 @@ export namespace Prisma {
     conditionsJson?: SortOrder
     matchCount?: SortOrder
     lastMatched?: SortOrder
+    changedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -28729,6 +30075,7 @@ export namespace Prisma {
     conditionsJson?: SortOrder
     matchCount?: SortOrder
     lastMatched?: SortOrder
+    changedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -28745,6 +30092,7 @@ export namespace Prisma {
     conditionsJson?: SortOrder
     matchCount?: SortOrder
     lastMatched?: SortOrder
+    changedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -28778,6 +30126,35 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumRuleModeFilter<$PrismaModel>
     _max?: NestedEnumRuleModeFilter<$PrismaModel>
+  }
+
+  export type DismissedSuggestionProfileIdKeyCompoundUniqueInput = {
+    profileId: string
+    key: string
+  }
+
+  export type DismissedSuggestionCountOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    key?: SortOrder
+    until?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DismissedSuggestionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    key?: SortOrder
+    until?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DismissedSuggestionMinOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    key?: SortOrder
+    until?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type EnumSuggestionStatusFilter<$PrismaModel = never> = {
@@ -29042,6 +30419,12 @@ export namespace Prisma {
     none?: RecurringPaymentWhereInput
   }
 
+  export type DismissedSuggestionListRelationFilter = {
+    every?: DismissedSuggestionWhereInput
+    some?: DismissedSuggestionWhereInput
+    none?: DismissedSuggestionWhereInput
+  }
+
   export type SessionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -29067,6 +30450,10 @@ export namespace Prisma {
   }
 
   export type RecurringPaymentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type DismissedSuggestionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -30307,6 +31694,20 @@ export namespace Prisma {
     deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
   }
 
+  export type ProfileCreateNestedOneWithoutDismissedSuggestionsInput = {
+    create?: XOR<ProfileCreateWithoutDismissedSuggestionsInput, ProfileUncheckedCreateWithoutDismissedSuggestionsInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutDismissedSuggestionsInput
+    connect?: ProfileWhereUniqueInput
+  }
+
+  export type ProfileUpdateOneRequiredWithoutDismissedSuggestionsNestedInput = {
+    create?: XOR<ProfileCreateWithoutDismissedSuggestionsInput, ProfileUncheckedCreateWithoutDismissedSuggestionsInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutDismissedSuggestionsInput
+    upsert?: ProfileUpsertWithoutDismissedSuggestionsInput
+    connect?: ProfileWhereUniqueInput
+    update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutDismissedSuggestionsInput, ProfileUpdateWithoutDismissedSuggestionsInput>, ProfileUncheckedUpdateWithoutDismissedSuggestionsInput>
+  }
+
   export type CategoryCreateNestedOneWithoutRuleSuggestionsInput = {
     create?: XOR<CategoryCreateWithoutRuleSuggestionsInput, CategoryUncheckedCreateWithoutRuleSuggestionsInput>
     connectOrCreate?: CategoryCreateOrConnectWithoutRuleSuggestionsInput
@@ -30509,6 +31910,13 @@ export namespace Prisma {
     connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
   }
 
+  export type DismissedSuggestionCreateNestedManyWithoutProfileInput = {
+    create?: XOR<DismissedSuggestionCreateWithoutProfileInput, DismissedSuggestionUncheckedCreateWithoutProfileInput> | DismissedSuggestionCreateWithoutProfileInput[] | DismissedSuggestionUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: DismissedSuggestionCreateOrConnectWithoutProfileInput | DismissedSuggestionCreateOrConnectWithoutProfileInput[]
+    createMany?: DismissedSuggestionCreateManyProfileInputEnvelope
+    connect?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+  }
+
   export type SessionUncheckedCreateNestedManyWithoutProfileInput = {
     create?: XOR<SessionCreateWithoutProfileInput, SessionUncheckedCreateWithoutProfileInput> | SessionCreateWithoutProfileInput[] | SessionUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutProfileInput | SessionCreateOrConnectWithoutProfileInput[]
@@ -30591,6 +31999,13 @@ export namespace Prisma {
     connectOrCreate?: RecurringPaymentCreateOrConnectWithoutProfileInput | RecurringPaymentCreateOrConnectWithoutProfileInput[]
     createMany?: RecurringPaymentCreateManyProfileInputEnvelope
     connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+  }
+
+  export type DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<DismissedSuggestionCreateWithoutProfileInput, DismissedSuggestionUncheckedCreateWithoutProfileInput> | DismissedSuggestionCreateWithoutProfileInput[] | DismissedSuggestionUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: DismissedSuggestionCreateOrConnectWithoutProfileInput | DismissedSuggestionCreateOrConnectWithoutProfileInput[]
+    createMany?: DismissedSuggestionCreateManyProfileInputEnvelope
+    connect?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
   }
 
   export type SessionUpdateManyWithoutProfileNestedInput = {
@@ -30761,6 +32176,20 @@ export namespace Prisma {
     deleteMany?: RecurringPaymentScalarWhereInput | RecurringPaymentScalarWhereInput[]
   }
 
+  export type DismissedSuggestionUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<DismissedSuggestionCreateWithoutProfileInput, DismissedSuggestionUncheckedCreateWithoutProfileInput> | DismissedSuggestionCreateWithoutProfileInput[] | DismissedSuggestionUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: DismissedSuggestionCreateOrConnectWithoutProfileInput | DismissedSuggestionCreateOrConnectWithoutProfileInput[]
+    upsert?: DismissedSuggestionUpsertWithWhereUniqueWithoutProfileInput | DismissedSuggestionUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: DismissedSuggestionCreateManyProfileInputEnvelope
+    set?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+    disconnect?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+    delete?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+    connect?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+    update?: DismissedSuggestionUpdateWithWhereUniqueWithoutProfileInput | DismissedSuggestionUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: DismissedSuggestionUpdateManyWithWhereWithoutProfileInput | DismissedSuggestionUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: DismissedSuggestionScalarWhereInput | DismissedSuggestionScalarWhereInput[]
+  }
+
   export type SessionUncheckedUpdateManyWithoutProfileNestedInput = {
     create?: XOR<SessionCreateWithoutProfileInput, SessionUncheckedCreateWithoutProfileInput> | SessionCreateWithoutProfileInput[] | SessionUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutProfileInput | SessionCreateOrConnectWithoutProfileInput[]
@@ -30927,6 +32356,20 @@ export namespace Prisma {
     update?: RecurringPaymentUpdateWithWhereUniqueWithoutProfileInput | RecurringPaymentUpdateWithWhereUniqueWithoutProfileInput[]
     updateMany?: RecurringPaymentUpdateManyWithWhereWithoutProfileInput | RecurringPaymentUpdateManyWithWhereWithoutProfileInput[]
     deleteMany?: RecurringPaymentScalarWhereInput | RecurringPaymentScalarWhereInput[]
+  }
+
+  export type DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<DismissedSuggestionCreateWithoutProfileInput, DismissedSuggestionUncheckedCreateWithoutProfileInput> | DismissedSuggestionCreateWithoutProfileInput[] | DismissedSuggestionUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: DismissedSuggestionCreateOrConnectWithoutProfileInput | DismissedSuggestionCreateOrConnectWithoutProfileInput[]
+    upsert?: DismissedSuggestionUpsertWithWhereUniqueWithoutProfileInput | DismissedSuggestionUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: DismissedSuggestionCreateManyProfileInputEnvelope
+    set?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+    disconnect?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+    delete?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+    connect?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+    update?: DismissedSuggestionUpdateWithWhereUniqueWithoutProfileInput | DismissedSuggestionUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: DismissedSuggestionUpdateManyWithWhereWithoutProfileInput | DismissedSuggestionUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: DismissedSuggestionScalarWhereInput | DismissedSuggestionScalarWhereInput[]
   }
 
   export type ProfileCreateNestedOneWithoutApiTokensInput = {
@@ -31595,6 +33038,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCategoriesInput = {
@@ -31614,6 +33058,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCategoriesInput = {
@@ -31754,6 +33199,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutCategorizationRulesInput
@@ -31771,6 +33217,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     suggestedTransactions?: TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput
@@ -31967,6 +33414,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCategoriesInput = {
@@ -31986,6 +33434,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -32126,6 +33575,7 @@ export namespace Prisma {
     conditionsJson?: StringFilter<"CategorizationRule"> | string
     matchCount?: IntFilter<"CategorizationRule"> | number
     lastMatched?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
+    changedAt?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
     createdAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     updatedAt?: DateTimeFilter<"CategorizationRule"> | Date | string
   }
@@ -32282,6 +33732,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutAccountsInput = {
@@ -32301,6 +33752,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutAccountsInput = {
@@ -32535,6 +33987,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutAccountsInput = {
@@ -32554,6 +34007,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type BankConnectionUpsertWithoutAccountsInput = {
@@ -32701,6 +34155,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCostObjectsInput = {
@@ -32720,6 +34175,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCostObjectsInput = {
@@ -32841,6 +34297,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCostObjectsInput = {
@@ -32860,6 +34317,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutCostObjectInput = {
@@ -33024,6 +34482,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutTransactionsInput = {
@@ -33043,6 +34502,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutTransactionsInput = {
@@ -33060,6 +34520,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutCategorizationRulesInput
@@ -33078,6 +34539,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -33314,6 +34776,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutTransactionsInput = {
@@ -33333,6 +34796,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type CategorizationRuleUpsertWithoutSuggestedTransactionsInput = {
@@ -33356,6 +34820,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutCategorizationRulesNestedInput
@@ -33374,6 +34839,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33503,6 +34969,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCategorizationRulesInput = {
@@ -33522,6 +34989,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCategorizationRulesInput = {
@@ -33667,6 +35135,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCategorizationRulesInput = {
@@ -33686,6 +35155,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutSuggestedRuleInput = {
@@ -33702,6 +35172,102 @@ export namespace Prisma {
   export type TransactionUpdateManyWithWhereWithoutSuggestedRuleInput = {
     where: TransactionScalarWhereInput
     data: XOR<TransactionUpdateManyMutationInput, TransactionUncheckedUpdateManyWithoutSuggestedRuleInput>
+  }
+
+  export type ProfileCreateWithoutDismissedSuggestionsInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionCreateNestedManyWithoutProfileInput
+    categories?: CategoryCreateNestedManyWithoutProfileInput
+    accounts?: AccountCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectCreateNestedManyWithoutProfileInput
+    transactions?: TransactionCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileUncheckedCreateWithoutDismissedSuggestionsInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionUncheckedCreateNestedManyWithoutProfileInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutProfileInput
+    accounts?: AccountUncheckedCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectUncheckedCreateNestedManyWithoutProfileInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileCreateOrConnectWithoutDismissedSuggestionsInput = {
+    where: ProfileWhereUniqueInput
+    create: XOR<ProfileCreateWithoutDismissedSuggestionsInput, ProfileUncheckedCreateWithoutDismissedSuggestionsInput>
+  }
+
+  export type ProfileUpsertWithoutDismissedSuggestionsInput = {
+    update: XOR<ProfileUpdateWithoutDismissedSuggestionsInput, ProfileUncheckedUpdateWithoutDismissedSuggestionsInput>
+    create: XOR<ProfileCreateWithoutDismissedSuggestionsInput, ProfileUncheckedCreateWithoutDismissedSuggestionsInput>
+    where?: ProfileWhereInput
+  }
+
+  export type ProfileUpdateToOneWithWhereWithoutDismissedSuggestionsInput = {
+    where?: ProfileWhereInput
+    data: XOR<ProfileUpdateWithoutDismissedSuggestionsInput, ProfileUncheckedUpdateWithoutDismissedSuggestionsInput>
+  }
+
+  export type ProfileUpdateWithoutDismissedSuggestionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileUncheckedUpdateWithoutDismissedSuggestionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUncheckedUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUncheckedUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUncheckedUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type CategoryCreateWithoutRuleSuggestionsInput = {
@@ -33768,6 +35334,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutRuleSuggestionsInput = {
@@ -33787,6 +35354,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutRuleSuggestionsInput = {
@@ -33875,6 +35443,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutRuleSuggestionsInput = {
@@ -33894,6 +35463,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionCreateWithoutSplitsInput = {
@@ -34232,6 +35802,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutSavingsGoalsInput = {
@@ -34251,6 +35822,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutSavingsGoalsInput = {
@@ -34339,6 +35911,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutSavingsGoalsInput = {
@@ -34358,6 +35931,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type SessionCreateWithoutProfileInput = {
@@ -34581,6 +36155,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutCategorizationRulesInput
@@ -34598,6 +36173,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     suggestedTransactions?: TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput
@@ -34818,6 +36394,29 @@ export namespace Prisma {
 
   export type RecurringPaymentCreateManyProfileInputEnvelope = {
     data: RecurringPaymentCreateManyProfileInput | RecurringPaymentCreateManyProfileInput[]
+  }
+
+  export type DismissedSuggestionCreateWithoutProfileInput = {
+    id?: string
+    key: string
+    until?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type DismissedSuggestionUncheckedCreateWithoutProfileInput = {
+    id?: string
+    key: string
+    until?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type DismissedSuggestionCreateOrConnectWithoutProfileInput = {
+    where: DismissedSuggestionWhereUniqueInput
+    create: XOR<DismissedSuggestionCreateWithoutProfileInput, DismissedSuggestionUncheckedCreateWithoutProfileInput>
+  }
+
+  export type DismissedSuggestionCreateManyProfileInputEnvelope = {
+    data: DismissedSuggestionCreateManyProfileInput | DismissedSuggestionCreateManyProfileInput[]
   }
 
   export type SessionUpsertWithWhereUniqueWithoutProfileInput = {
@@ -35119,6 +36718,33 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
   }
 
+  export type DismissedSuggestionUpsertWithWhereUniqueWithoutProfileInput = {
+    where: DismissedSuggestionWhereUniqueInput
+    update: XOR<DismissedSuggestionUpdateWithoutProfileInput, DismissedSuggestionUncheckedUpdateWithoutProfileInput>
+    create: XOR<DismissedSuggestionCreateWithoutProfileInput, DismissedSuggestionUncheckedCreateWithoutProfileInput>
+  }
+
+  export type DismissedSuggestionUpdateWithWhereUniqueWithoutProfileInput = {
+    where: DismissedSuggestionWhereUniqueInput
+    data: XOR<DismissedSuggestionUpdateWithoutProfileInput, DismissedSuggestionUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type DismissedSuggestionUpdateManyWithWhereWithoutProfileInput = {
+    where: DismissedSuggestionScalarWhereInput
+    data: XOR<DismissedSuggestionUpdateManyMutationInput, DismissedSuggestionUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type DismissedSuggestionScalarWhereInput = {
+    AND?: DismissedSuggestionScalarWhereInput | DismissedSuggestionScalarWhereInput[]
+    OR?: DismissedSuggestionScalarWhereInput[]
+    NOT?: DismissedSuggestionScalarWhereInput | DismissedSuggestionScalarWhereInput[]
+    id?: StringFilter<"DismissedSuggestion"> | string
+    profileId?: StringFilter<"DismissedSuggestion"> | string
+    key?: StringFilter<"DismissedSuggestion"> | string
+    until?: DateTimeNullableFilter<"DismissedSuggestion"> | Date | string | null
+    createdAt?: DateTimeFilter<"DismissedSuggestion"> | Date | string
+  }
+
   export type ProfileCreateWithoutApiTokensInput = {
     id?: string
     name: string
@@ -35136,6 +36762,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutApiTokensInput = {
@@ -35155,6 +36782,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutApiTokensInput = {
@@ -35190,6 +36818,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutApiTokensInput = {
@@ -35209,6 +36838,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutScenariosInput = {
@@ -35228,6 +36858,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutScenariosInput = {
@@ -35247,6 +36878,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutScenariosInput = {
@@ -35282,6 +36914,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutScenariosInput = {
@@ -35301,6 +36934,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutRecurringPaymentsInput = {
@@ -35320,6 +36954,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutRecurringPaymentsInput = {
@@ -35339,6 +36974,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutRecurringPaymentsInput = {
@@ -35374,6 +37010,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutRecurringPaymentsInput = {
@@ -35393,6 +37030,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutBankConnectionsInput = {
@@ -35412,6 +37050,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutBankConnectionsInput = {
@@ -35431,6 +37070,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutBankConnectionsInput = {
@@ -35509,6 +37149,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutBankConnectionsInput = {
@@ -35528,6 +37169,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutBankConnectionInput = {
@@ -35563,6 +37205,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutSessionsInput = {
@@ -35582,6 +37225,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutSessionsInput = {
@@ -35617,6 +37261,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutSessionsInput = {
@@ -35636,6 +37281,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AccountCreateWithoutMonthlyBalancesInput = {
@@ -35886,6 +37532,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -36138,6 +37785,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutCategorizationRulesNestedInput
@@ -36155,6 +37803,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     suggestedTransactions?: TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput
@@ -36171,6 +37820,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -36824,6 +38474,7 @@ export namespace Prisma {
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
+    changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -36902,6 +38553,13 @@ export namespace Prisma {
     endedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type DismissedSuggestionCreateManyProfileInput = {
+    id?: string
+    key: string
+    until?: Date | string | null
+    createdAt?: Date | string
   }
 
   export type SessionUpdateWithoutProfileInput = {
@@ -37149,6 +38807,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutCategorizationRulesNestedInput
@@ -37166,6 +38825,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     suggestedTransactions?: TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput
@@ -37182,6 +38842,7 @@ export namespace Prisma {
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -37414,6 +39075,27 @@ export namespace Prisma {
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DismissedSuggestionUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DismissedSuggestionUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DismissedSuggestionUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AccountCreateManyBankConnectionInput = {

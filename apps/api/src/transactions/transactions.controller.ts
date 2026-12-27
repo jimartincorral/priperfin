@@ -137,26 +137,6 @@ export class TransactionsController {
     return this.transactionsService.getBalance(profile.id);
   }
 
-  @Get('suggest')
-  suggestCategory(
-    @Query('description') description: string,
-    @CurrentProfile() profile: Profile,
-  ) {
-    return this.transactionsService.suggestCategory(description, profile.id);
-  }
-
-  @Post('propagate')
-  propagate(
-    @Body() body: { description: string; categoryId: string },
-    @CurrentProfile() profile: Profile,
-  ) {
-    return this.transactionsService.propagateCategory(
-      body.description,
-      body.categoryId,
-      profile.id,
-    );
-  }
-
   @Post('bulk-assign-account')
   bulkAssignAccount(
     @Body() body: { transactionIds: string[]; accountId?: string | null },

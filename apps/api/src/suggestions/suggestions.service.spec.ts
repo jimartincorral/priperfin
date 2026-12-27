@@ -1,0 +1,324 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { Prisma } from '../generated/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { BudgetsService } from '../budgets/budgets.service';
+import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
+import { RulesService } from '../rules/rules.service';
+import { SuggestionsService } from './suggestions.service';
+
+const now = new Date('2026-12-27T12:00:00.000Z');
+
+describe('SuggestionsService', () => {
+  const prisma = {
+    transaction: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      groupBy: jest.fn(),
+      updateMany: jest.fn(),
+    },
+    transactionSplit: { findMany: jest.fn(), updateMany: jest.fn() },
+    categorizationRule: { findMany: jest.fn(), updateMany: jest.fn() },
+    category: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    dismissedSuggestion: {
+      findMany: jest.fn(),
+      upsert: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    ruleSuggestion: { findMany: jest.fn() },
+    $transaction: jest.fn(),
+  };
+  const budgets = {
+    getFacts: jest.fn(),
+    getBudget: jest.fn(),
+    setBudget: jest.fn(),
+  };
+  const rules = { create: jest.fn(), update: jest.fn() };
+  let service: SuggestionsService;
+
+  let next = 0;
+  const transaction = (
+    month: number,
+    description: string,
+    categoryId: string | null,
+    over = {},
+  ) => ({
+    id: `t${++next}`,
+    date: new Date(Date.UTC(2026, month - 1, 10)),
+    amount: new Prisma.Decimal(-20),
+    description,
+    notes: null,
+    account: null,
+    counterpartyIban: null,
+    merchantCategoryCode: null,
+    categoryId,
+    suggestedByRuleId: null,
+    splits: [],
+    ...over,
+  });
+  const netflix = (count: number) =>
+    Array.from({ length: count }, (_, i) =>
+      transaction(11 - i, 'Netflix', 'fun'),
+    );
+  const rule = (over = {}) => ({
+    id: 'r1',
+    name: 'Films',
+    enabled: true,
+    priority: 0,
+    categoryId: 'films',
+    mode: 'SUGGEST',
+    conditionsJson: JSON.stringify({
+      operator: 'AND',
+      conditions: [
+        { field: 'description', operator: 'contains', value: 'netflix' },
+      ],
+    }),
+    createdAt: now,
+    lastMatched: null,
+    changedAt: null,
+    ...over,
+  });
+
+  beforeEach(async () => {
+    jest.resetAllMocks();
+    jest.useFakeTimers({ now, doNotFake: ['nextTick', 'setImmediate'] });
+    for (const table of [
+      prisma.transaction,
+      prisma.transactionSplit,
+      prisma.categorizationRule,
+      prisma.category,
+      prisma.dismissedSuggestion,
+      prisma.ruleSuggestion,
+    ]) {
+      table.findMany.mockResolvedValue([]);
+    }
+    prisma.transaction.groupBy.mockResolvedValue([]);
+    prisma.transaction.updateMany.mockResolvedValue({ count: 1 });
+    prisma.$transaction.mockImplementation((run) => run(prisma));
+    budgets.getFacts.mockResolvedValue([]);
+    const module = await Test.createTestingModule({
+      providers: [
+        SuggestionsService,
+        RuleEvaluatorService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: BudgetsService, useValue: budgets },
+        { provide: RulesService, useValue: rules },
+      ],
+    }).compile();
+    service = module.get(SuggestionsService);
+  });
+  afterEach(() => jest.useRealTimers());
+
+  describe('categories', () => {
+    it('groups what is waiting by payee', async () => {
+      const open = [
+        transaction(12, 'Netflix 0012', null),
+        transaction(11, 'Netflix 0011', null),
+      ];
+      prisma.transaction.findMany.mockResolvedValue([...netflix(3), ...open]);
+      const { categorise, total } = await service.getAll('p1', now);
+      expect(categorise).toMatchObject([
+        {
+          key: 'categorise|netflix|fun',
+          payee: 'Netflix',
+          categoryId: 'fun',
+          because: { kind: 'payee', agree: 3, total: 3 },
+          transactions: open.map(({ id }) => ({ id })),
+        },
+      ]);
+      expect(total).toBe(1);
+    });
+
+    it('puts a rule before the habit, until it is turned down', async () => {
+      prisma.transaction.findMany.mockResolvedValue([
+        ...netflix(3),
+        transaction(12, 'Netflix', null, { suggestedByRuleId: 'r1' }),
+      ]);
+      prisma.categorizationRule.findMany.mockResolvedValue([rule()]);
+      expect((await service.getAll('p1', now)).categorise).toMatchObject([
+        { categoryId: 'films', because: { kind: 'rule', text: 'Films' } },
+      ]);
+      prisma.dismissedSuggestion.findMany.mockResolvedValue([
+        { key: 'categorise|netflix|films' },
+      ]);
+      expect((await service.getAll('p1', now)).categorise).toMatchObject([
+        { categoryId: 'fun', because: { kind: 'payee' } },
+      ]);
+    });
+
+    it('accepts all of a group, or only the ones picked', async () => {
+      const open = [1, 2, 3].map(() => transaction(12, 'Netflix', null));
+      prisma.transaction.findMany.mockResolvedValue([...netflix(3), ...open]);
+      const key = 'categorise|netflix|fun';
+      const picked = [open[1].id];
+      const result = await service.accept(
+        [{ key, transactionIds: [...picked, 'not-in-the-group'] }],
+        'p1',
+      );
+      expect(prisma.transaction.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: picked }, profileId: 'p1', categoryId: null },
+        data: { categoryId: 'fun' },
+      });
+      expect(result.categorised).toEqual([
+        { categoryId: 'fun', transactionIds: picked },
+      ]);
+    });
+
+    it('takes them back only where they still have that category', async () => {
+      await service.undoCategories(
+        [{ categoryId: 'fun', transactionIds: ['a'] }],
+        'p1',
+      );
+      expect(prisma.transaction.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: ['a'] }, profileId: 'p1', categoryId: 'fun' },
+        data: { categoryId: null },
+      });
+    });
+  });
+
+  describe('the same payee, after choosing a category for one', () => {
+    const one = (over = {}) =>
+      prisma.transaction.findFirst.mockResolvedValue({
+        ...transaction(12, 'BAR PEPE 0012', 'fun'),
+        ...over,
+      });
+
+    it('gives the others the category, whatever number the bank adds', async () => {
+      one();
+      const others = [
+        transaction(11, 'BAR PEPE 0007', null),
+        transaction(10, 'Bar Pepe', null),
+        transaction(10, 'Bar Paco', null),
+      ];
+      prisma.transaction.findMany.mockResolvedValue(others);
+      const ids = [others[0].id, others[1].id];
+      expect(await service.similar('t', 'p1')).toMatchObject({
+        transactionIds: ids,
+      });
+      expect(await service.applyToSimilar('t', 'p1')).toEqual({
+        categoryId: 'fun',
+        transactionIds: ids,
+      });
+      expect(prisma.transaction.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: ids }, profileId: 'p1', categoryId: null },
+        data: { categoryId: 'fun' },
+      });
+    });
+
+    it('does nothing without a category, or for another profile', async () => {
+      one({ categoryId: null });
+      await expect(service.applyToSimilar('t', 'p1')).rejects.toThrow(
+        BadRequestException,
+      );
+      prisma.transaction.findFirst.mockResolvedValue(null);
+      await expect(service.applyToSimilar('t', 'p2')).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(prisma.transaction.updateMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('rules', () => {
+    const key = 'rule-new|description:contains:"netflix"|fun';
+
+    it('creates the one that is accepted, as automatic', async () => {
+      prisma.transaction.findMany.mockResolvedValue(netflix(6));
+      prisma.category.findFirst.mockResolvedValue({ name: 'Fun' });
+      await service.accept([{ key }], 'p1');
+      expect(rules.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'netflix → Fun',
+          categoryId: 'fun',
+          mode: 'AUTO_APPLY',
+        }),
+        'p1',
+      );
+    });
+
+    it('still respects those turned down before v1.36', async () => {
+      prisma.transaction.findMany.mockResolvedValue(netflix(6));
+      expect((await service.getAll('p1', now)).rules).toMatchObject([{ key }]);
+      prisma.ruleSuggestion.findMany.mockResolvedValue([
+        { conditionsJson: rule().conditionsJson, categoryId: 'fun' },
+      ]);
+      expect((await service.getAll('p1', now)).rules).toEqual([]);
+    });
+
+    it('stops following a rule the user keeps correcting', async () => {
+      const moved = netflix(4).map((t) => ({ ...t, suggestedByRuleId: 'r1' }));
+      prisma.transaction.findMany.mockResolvedValue([
+        ...moved,
+        transaction(12, 'Netflix', null, { suggestedByRuleId: 'r1' }),
+      ]);
+      prisma.categorizationRule.findMany.mockResolvedValue([rule()]);
+      const all = await service.getAll('p1', now);
+      expect(all.rules).toMatchObject([
+        { kind: 'rule-category', rule: { name: 'Films' }, categoryId: 'fun' },
+      ]);
+      expect(all.categorise).toMatchObject([{ categoryId: 'fun' }]);
+    });
+  });
+
+  it('changes a budget from this month or the next, keeping its rollover', async () => {
+    budgets.getFacts.mockResolvedValue([
+      {
+        categoryId: 'food',
+        parentId: null,
+        timeline: [
+          {
+            amount: 100,
+            period: 'MONTHLY',
+            rolloverFrom: '2026-01',
+            until: null,
+          },
+        ],
+        spentIn: () => 150,
+      },
+    ]);
+    budgets.getBudget.mockResolvedValue({ budgetRollover: true });
+    prisma.transaction.findMany.mockResolvedValue([
+      transaction(1, 'First', null, { date: new Date('2026-01-01') }),
+    ]);
+    const key = 'budget-raise|food';
+    await service.accept([{ key, from: 'next' }], 'p1');
+    expect(budgets.setBudget).toHaveBeenCalledWith(
+      'food',
+      { amount: 150, period: 'MONTHLY', rollover: true, month: '2027-01' },
+      'p1',
+    );
+  });
+
+  it('refuses a suggestion that no longer applies', async () => {
+    await expect(
+      service.accept([{ key: 'budget-raise|gone' }], 'p1'),
+    ).rejects.toThrow(NotFoundException);
+  });
+
+  it('turns budgets down for half a year, everything else for good', async () => {
+    await service.dismiss('budget-raise|food', 'p1');
+    await service.dismiss('categorise|netflix|fun', 'p1');
+    const until = prisma.dismissedSuggestion.upsert.mock.calls.map(
+      ([{ create }]) => create.until,
+    );
+    expect(until).toEqual([new Date('2027-06-01T00:00:00.000Z'), null]);
+    await service.dismiss('categorise|netflix|fun', 'p1', true);
+    expect(prisma.dismissedSuggestion.deleteMany).toHaveBeenCalledWith({
+      where: { profileId: 'p1', key: 'categorise|netflix|fun' },
+    });
+  });
+
+  it('knows the category of a transaction being typed in', async () => {
+    prisma.transaction.findMany.mockResolvedValue(netflix(3));
+    const ask = (description: string) =>
+      service.forDescription({ description }, 'p1', now);
+    expect(await ask('netflix')).toMatchObject({ categoryId: 'fun' });
+    expect(await ask('Bazar')).toEqual({ categoryId: null, because: null });
+    prisma.categorizationRule.findMany.mockResolvedValue([rule()]);
+    expect(await ask('netflix')).toMatchObject({ categoryId: 'films' });
+  });
+});

@@ -13,7 +13,7 @@ import { RulesService } from './rules.service';
 import { CreateRuleDto } from './dto/create-rule.dto';
 import { UpdateRuleDto } from './dto/update-rule.dto';
 import { TestRuleDto } from './dto/test-rule.dto';
-import { SuggestionStatus, Profile } from '../generated/client';
+import { Profile } from '../generated/client';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 
@@ -38,58 +38,6 @@ export class RulesController {
     const isEnabled =
       enabled === 'true' ? true : enabled === 'false' ? false : undefined;
     return this.rulesService.findAll(profile.id, isEnabled);
-  }
-
-  @Get('suggestions')
-  getSuggestions(
-    @CurrentProfile() profile: Profile,
-    @Query('status') status?: SuggestionStatus,
-  ) {
-    return this.rulesService.getSuggestions(profile.id, status);
-  }
-
-  @Get('suggestions/detect')
-  detectPatterns(@CurrentProfile() profile: Profile) {
-    return this.rulesService.detectAndStoreSuggestions(profile.id);
-  }
-
-  @Get('suggestions/for-transaction/:transactionId')
-  suggestRuleForTransaction(
-    @Param('transactionId') transactionId: string,
-    @CurrentProfile() profile: Profile,
-  ) {
-    return this.rulesService.suggestRuleForTransaction(
-      transactionId,
-      profile.id,
-    );
-  }
-
-  @Post('suggestions/reject-prompt')
-  rejectRulePrompt(
-    @Body() body: { conditionsJson: string; categoryId: string },
-    @CurrentProfile() profile: Profile,
-  ) {
-    return this.rulesService.rejectRulePrompt(
-      body.conditionsJson,
-      body.categoryId,
-      profile.id,
-    );
-  }
-
-  @Post('suggestions/:id/accept')
-  acceptSuggestion(
-    @Param('id') id: string,
-    @CurrentProfile() profile: Profile,
-  ) {
-    return this.rulesService.acceptSuggestion(id, profile.id);
-  }
-
-  @Post('suggestions/:id/reject')
-  rejectSuggestion(
-    @Param('id') id: string,
-    @CurrentProfile() profile: Profile,
-  ) {
-    return this.rulesService.rejectSuggestion(id, profile.id);
   }
 
   @Post('test')

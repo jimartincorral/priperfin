@@ -201,8 +201,17 @@ exports.Prisma.CategorizationRuleScalarFieldEnum = {
   conditionsJson: 'conditionsJson',
   matchCount: 'matchCount',
   lastMatched: 'lastMatched',
+  changedAt: 'changedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DismissedSuggestionScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  key: 'key',
+  until: 'until',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.RuleSuggestionScalarFieldEnum = {
@@ -400,6 +409,7 @@ exports.Prisma.ModelName = {
   CostObject: 'CostObject',
   Transaction: 'Transaction',
   CategorizationRule: 'CategorizationRule',
+  DismissedSuggestion: 'DismissedSuggestion',
   RuleSuggestion: 'RuleSuggestion',
   TransactionSplit: 'TransactionSplit',
   SavingsGoal: 'SavingsGoal',

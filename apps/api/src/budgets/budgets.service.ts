@@ -64,6 +64,14 @@ export interface BudgetReport {
   };
 }
 
+/** One category with its budgets, and what was spent in it and below it. */
+export interface BudgetFacts {
+  categoryId: string;
+  parentId: string | null;
+  timeline: TimelineEntry[];
+  spentIn: SpentIn;
+}
+
 /** Net spend per category and month. */
 type SpendMap = Map<string, Map<Month, number>>;
 
@@ -250,6 +258,32 @@ export class BudgetsService {
       }
     }
     return { spent, carried };
+  }
+
+  /** Every expense category's budgets and spending over time. */
+  async getFacts(
+    profileId: string,
+    from: Month,
+    to: Month,
+  ): Promise<BudgetFacts[]> {
+    const [categories, { spent }] = await Promise.all([
+      this.prisma.category.findMany({
+        where: { profileId, type: 'EXPENSE' },
+        select: { id: true, parentId: true, ...BUDGET_SELECT },
+      }),
+      this.loadSpend(profileId, from, to),
+    ]);
+    return categories.map((category) => ({
+      categoryId: category.id,
+      parentId: category.parentId,
+      timeline: toTimeline(category),
+      spentIn: sumOver(spent, [
+        category.id,
+        ...categories
+          .filter((c) => c.parentId === category.id)
+          .map((c) => c.id),
+      ]),
+    }));
   }
 
   /** One category's budget as it stands in a month. */

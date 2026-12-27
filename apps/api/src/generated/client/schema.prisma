@@ -176,6 +176,9 @@ model CategorizationRule {
   // Statistics
   matchCount  Int       @default(0)
   lastMatched DateTime?
+  /// When its conditions, category or mode last changed. What happened to its
+  /// transactions before that says nothing about the rule as it is now.
+  changedAt   DateTime?
 
   // Relations
   suggestedTransactions Transaction[]
@@ -192,6 +195,21 @@ enum RuleMode {
   SUGGEST
 }
 
+/// A suggestion the user turned down. What is suggested is worked out from the
+/// transactions each time and never stored; see src/suggestions.
+model DismissedSuggestion {
+  id        String    @id @default(uuid())
+  profileId String
+  profile   Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  key       String
+  until     DateTime? // It may come back after this; null = never
+  createdAt DateTime  @default(now())
+
+  @@unique([profileId, key])
+}
+
+/// No longer written since v1.36. The REJECTED ones are still respected; the
+/// table stays because dropping it would need --accept-data-loss.
 model RuleSuggestion {
   id String @id @default(uuid())
 
@@ -268,23 +286,24 @@ model Setting {
 }
 
 model Profile {
-  id                  String               @id @default(uuid())
-  name                String               @unique
-  pinHash             String
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  sessions            Session[]
-  categories          Category[]
-  accounts            Account[]
-  costObjects         CostObject[]
-  transactions        Transaction[]
-  categorizationRules CategorizationRule[]
-  ruleSuggestions     RuleSuggestion[]
-  savingsGoals        SavingsGoal[]
-  bankConnections     BankConnection[]
-  apiTokens           ApiToken[]
-  scenarios           Scenario[]
-  recurringPayments   RecurringPayment[]
+  id                   String                @id @default(uuid())
+  name                 String                @unique
+  pinHash              String
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  sessions             Session[]
+  categories           Category[]
+  accounts             Account[]
+  costObjects          CostObject[]
+  transactions         Transaction[]
+  categorizationRules  CategorizationRule[]
+  ruleSuggestions      RuleSuggestion[]
+  savingsGoals         SavingsGoal[]
+  bankConnections      BankConnection[]
+  apiTokens            ApiToken[]
+  scenarios            Scenario[]
+  recurringPayments    RecurringPayment[]
+  dismissedSuggestions DismissedSuggestion[]
 
   @@index([name])
 }
