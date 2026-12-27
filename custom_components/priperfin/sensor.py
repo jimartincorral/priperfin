@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -29,6 +29,7 @@ class PriPerFinSensorDescription(SensorEntityDescription):
 
     value_fn: Callable[[dict[str, Any]], Any]
     monetary: bool = False
+    attributes_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
 
 def _timestamp(value: str | None) -> datetime | None:
@@ -36,6 +37,10 @@ def _timestamp(value: str | None) -> datetime | None:
         return None
     parsed = dt_util.parse_datetime(value)
     return dt_util.as_utc(parsed) if parsed else None
+
+
+def _date(value: str | None) -> date | None:
+    return dt_util.parse_date(value) if value else None
 
 
 SENSORS: tuple[PriPerFinSensorDescription, ...] = (
@@ -144,11 +149,53 @@ SENSORS: tuple[PriPerFinSensorDescription, ...] = (
     ),
 )
 
+# Recurring payments; servers older than 1.34 do not send them.
+BILL_SENSORS: tuple[PriPerFinSensorDescription, ...] = (
+    PriPerFinSensorDescription(
+        key="next_bill",
+        translation_key="next_bill",
+        device_class=SensorDeviceClass.DATE,
+        value_fn=lambda d: _date((d["bills"]["next"] or {}).get("date")),
+        attributes_fn=lambda d: {
+            "bill": (d["bills"]["next"] or {}).get("name"),
+            "amount": (d["bills"]["next"] or {}).get("amount"),
+        },
+    ),
+    PriPerFinSensorDescription(
+        key="bills_due_this_month",
+        translation_key="bills_due_this_month",
+        device_class=SensorDeviceClass.MONETARY,
+        state_class=SensorStateClass.TOTAL,
+        monetary=True,
+        value_fn=lambda d: d["bills"]["dueThisMonth"],
+        attributes_fn=lambda d: {"paid": d["bills"]["paidThisMonth"]},
+    ),
+    PriPerFinSensorDescription(
+        key="recurring_monthly_cost",
+        translation_key="recurring_monthly_cost",
+        device_class=SensorDeviceClass.MONETARY,
+        state_class=SensorStateClass.TOTAL,
+        monetary=True,
+        value_fn=lambda d: d["bills"]["monthlyCost"],
+        attributes_fn=lambda d: {"payments": d["bills"]["activeCount"]},
+    ),
+    PriPerFinSensorDescription(
+        key="late_bills",
+        translation_key="late_bills",
+        icon="mdi:calendar-alert",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d["bills"]["lateCount"],
+        attributes_fn=lambda d: {
+            "bills": [a["name"] for a in d["bills"]["alerts"] if a["kind"] == "late"]
+        },
+    ),
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: PriPerFinConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    """Create the fixed sensors plus one balance sensor per account."""
+    """Create the fixed sensors, those for bills and one balance sensor per account."""
     coordinator = entry.runtime_data
     async_add_entities(PriPerFinSensor(coordinator, description) for description in SENSORS)
 
@@ -168,6 +215,12 @@ async def async_setup_entry(
 
     _sync_accounts()
     entry.async_on_unload(coordinator.async_add_listener(_sync_accounts))
+
+    @callback
+    def _add_bills() -> None:
+        async_add_entities(PriPerFinSensor(coordinator, description) for description in BILL_SENSORS)
+
+    coordinator.async_when_bills(_add_bills)
 
 
 class PriPerFinSensor(PriPerFinEntity, SensorEntity):
@@ -191,6 +244,8 @@ class PriPerFinSensor(PriPerFinEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.attributes_fn:
+            return self.entity_description.attributes_fn(self.coordinator.data)
         if self.entity_description.key == "last_import":
             last = self.coordinator.data.get("lastImport") or {}
             return {

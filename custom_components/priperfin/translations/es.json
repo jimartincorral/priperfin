@@ -54,7 +54,14 @@
       "bank_last_sync": { "name": "Última sincronización bancaria" },
       "bank_days_until_expiry": { "name": "Días de consentimiento bancario restantes" },
       "last_import": { "name": "Última importación" },
+      "next_bill": { "name": "Próximo recibo" },
+      "bills_due_this_month": { "name": "Recibos pendientes este mes" },
+      "recurring_monthly_cost": { "name": "Pagos recurrentes al mes" },
+      "late_bills": { "name": "Recibos retrasados" },
       "account_balance": { "name": "Saldo de {account}" }
+    },
+    "calendar": {
+      "bills": { "name": "Recibos" }
     },
     "binary_sensor": {
       "bank_consent_expired": { "name": "Consentimiento bancario caducado" }

@@ -54,7 +54,14 @@
       "bank_last_sync": { "name": "Last bank sync" },
       "bank_days_until_expiry": { "name": "Bank consent days left" },
       "last_import": { "name": "Last import" },
+      "next_bill": { "name": "Next bill" },
+      "bills_due_this_month": { "name": "Bills due this month" },
+      "recurring_monthly_cost": { "name": "Recurring payments per month" },
+      "late_bills": { "name": "Late bills" },
       "account_balance": { "name": "{account} balance" }
+    },
+    "calendar": {
+      "bills": { "name": "Bills" }
     },
     "binary_sensor": {
       "bank_consent_expired": { "name": "Bank consent expired" }

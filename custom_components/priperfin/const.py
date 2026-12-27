@@ -14,5 +14,6 @@ MIN_SCAN_INTERVAL = 30
 MAX_SCAN_INTERVAL = 3600
 
 EVENT_IMPORT = "priperfin_import"
+EVENT_BILL = "priperfin_bill"
 
 MANUFACTURER = "PriPerFin"

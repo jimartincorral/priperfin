@@ -9,9 +9,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import PriPerFinClient
 from .const import CONF_TOKEN, CONF_URL
-from .coordinator import PriPerFinCoordinator
+from .coordinator import PriPerFinCoordinator, bill_store
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.CALENDAR]
 
 type PriPerFinConfigEntry = ConfigEntry[PriPerFinCoordinator]
 
@@ -38,3 +38,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: PriPerFinConfigEntr
 async def async_unload_entry(hass: HomeAssistant, entry: PriPerFinConfigEntry) -> bool:
     """Unload a profile."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: PriPerFinConfigEntry) -> None:
+    """Forget which bill events were sent for a removed profile."""
+    await bill_store(hass, entry).async_remove()
