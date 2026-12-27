@@ -9,7 +9,6 @@ describe('ReportsController', () => {
   let controller: ReportsController;
   const mockReportsService = {
     getCategoryBreakdown: jest.fn(),
-    getSankeyData: jest.fn(),
     getCostObjectBreakdown: jest.fn(),
     getPeriodMonths: jest.fn(),
   };
@@ -42,16 +41,6 @@ describe('ReportsController', () => {
     controller.getCategoryBreakdown(query, mockProfile);
 
     expect(mockReportsService.getCategoryBreakdown).toHaveBeenCalledWith(
-      query,
-      'profile-1',
-    );
-  });
-
-  it('should delegate getSankeyData to the service with the profile id', () => {
-    const query = { month: 1, year: 2025 };
-    controller.getSankeyData(query, mockProfile);
-
-    expect(mockReportsService.getSankeyData).toHaveBeenCalledWith(
       query,
       'profile-1',
     );

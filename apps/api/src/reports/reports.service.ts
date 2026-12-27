@@ -4,8 +4,8 @@ import { Prisma } from '../generated/client';
 import { GetTransactionsDto } from '../transactions/get-transactions.dto';
 import { GetReportsDto } from './dto/get-reports.dto';
 
-/** The category fields the sankey aggregation reads off each loaded line. */
-type SankeyCategory = {
+/** The category fields the cash-flow rules read off each loaded line. */
+type CashFlowCategory = {
   name: string;
   type: string;
   parent: { name: string } | null;
@@ -215,8 +215,8 @@ export class ReportsService {
     ) => {
       // Lines on INCOME or GOAL categories are never spending: a negative
       // amount on an income category is an income reversal, and an outflow to
-      // a goal category is a savings contribution. The Sankey report applies
-      // the same rule, so both reports agree on what counts as an expense.
+      // a goal category is a savings contribution. `aggregateCashFlow`
+      // applies the same rule, so all agree on what counts as an expense.
       if (category && category.type !== 'EXPENSE') return;
 
       // `categoryMap` only holds this profile's expense categories (plus the
@@ -289,102 +289,19 @@ export class ReportsService {
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   }
 
-  async getSankeyData(query: GetReportsDto, profileId: string) {
-    const { accountId } = query;
-    const { startDate, endDate } = this.getDateRange(query);
-    const divisor = await this.getAveragingDivisor(query, profileId);
-
-    // Build where clause
-    const where: any = { profileId, isTransfer: false };
-
-    // Only add date filter if dates are provided (not all_time mode)
-    if (startDate && endDate) {
-      where.date = { gte: startDate, lt: endDate };
-    }
-
-    if (accountId) {
-      where.accountId = accountId;
-    }
-
-    const transactions = await this.prisma.transaction.findMany({
-      where,
-      // Only what the aggregation reads. Hydrating full category rows (with
-      // parents) for every transaction was ~3x slower on a 30k-row ledger.
-      select: {
-        amount: true,
-        category: { select: REPORT_CATEGORY_SELECT },
-        splits: {
-          select: {
-            amount: true,
-            category: { select: REPORT_CATEGORY_SELECT },
-          },
-        },
-      },
-    });
-
-    const { totalIncome, incomeSources, expenseByCategory } =
-      this.aggregateCashFlow(transactions);
-
-    const nodes = [
-      { id: 'Income' },
-      { id: 'Savings' }, // Target for remainder
-      ...Array.from(incomeSources.keys()).map((id) => ({ id })),
-      ...Array.from(expenseByCategory.keys()).map((id) => ({ id })),
-    ];
-    // Remove duplicates (e.g. if 'Salary' is both input and output? Unlikely for category names)
-    // Set for uniqueness
-    const uniqueNodes = Array.from(new Set(nodes.map((n) => n.id))).map(
-      (id) => ({ id }),
-    );
-
-    const links = [];
-
-    // Income Sources -> "Income" node
-    incomeSources.forEach((val, source) => {
-      links.push({
-        source: source,
-        target: 'Income',
-        value: this.average(val, divisor),
-      });
-    });
-
-    let totalExpenses = 0;
-    // "Income" node -> Expense Categories
-    expenseByCategory.forEach((val, target) => {
-      totalExpenses += val;
-      links.push({
-        source: 'Income',
-        target: target,
-        value: this.average(val, divisor),
-      });
-    });
-
-    // Remainder -> Savings
-    const savings = totalIncome - totalExpenses;
-    if (savings > 0) {
-      links.push({
-        source: 'Income',
-        target: 'Savings',
-        value: this.average(savings, divisor),
-      });
-    }
-
-    return { nodes: uniqueNodes, links };
-  }
-
   /**
-   * The cash-flow rules shared by the Sankey report and the Home Assistant
-   * summary. Transfers are excluded by the caller; outflows to GOAL categories
-   * are savings, not expenses; a negative amount on an INCOME category reduces
-   * that income source; a positive amount on an EXPENSE category is a refund
-   * that nets against the category. Categories whose net is not positive are
-   * dropped, as the diagram has nothing to draw for them.
+   * The cash-flow rules shared by the Home Assistant summary and the
+   * Simulator. Transfers are excluded by the caller; outflows to GOAL
+   * categories are savings, not expenses; a negative amount on an INCOME
+   * category reduces income; a positive amount on an EXPENSE category is a
+   * refund that nets against the category. Categories whose net is not
+   * positive are dropped, and what they brought in is `netInflow`.
    */
   private aggregateCashFlow(
     transactions: Array<{
       amount: Prisma.Decimal;
-      category: SankeyCategory;
-      splits: Array<{ amount: Prisma.Decimal; category: SankeyCategory }>;
+      category: CashFlowCategory;
+      splits: Array<{ amount: Prisma.Decimal; category: CashFlowCategory }>;
     }>,
   ) {
     let totalIncome = 0;
@@ -394,12 +311,10 @@ export class ReportsService {
     let goalIn = 0;
     const expenseBySubcategory = new Map<string, Map<string, number>>();
     const expenseByCategory = new Map<string, number>();
-    const incomeSources = new Map<string, number>();
 
-    const applyLine = (amount: number, category?: SankeyCategory) => {
+    const applyLine = (amount: number, category?: CashFlowCategory) => {
       // An outflow to a goal category is a savings contribution, not an
-      // expense. Leaving it out of the expense flows means it stays in the
-      // "Savings" remainder, which is where the category breakdown puts it too.
+      // expense, which is how the category breakdown treats it too.
       if (amount < 0 && category?.type === 'GOAL') {
         goalOut -= amount;
         return;
@@ -407,27 +322,17 @@ export class ReportsService {
       if (amount > 0 && category?.type === 'GOAL') goalIn += amount;
 
       // A negative amount on an income category is an income reversal (a
-      // clawback, a bounced payment): it shrinks that income source rather
-      // than creating an expense flow named after it.
+      // clawback, a bounced payment): it shrinks income rather than
+      // counting as spending.
       if (amount < 0 && category?.type === 'INCOME') {
         totalIncome += amount;
-        incomeSources.set(
-          category.name,
-          (incomeSources.get(category.name) || 0) + amount,
-        );
         return;
       }
 
       // Money flowing back into an expense category is a refund, not income: it
-      // shrinks that category's outflow instead of adding a new source.
+      // shrinks that category's outflow instead of adding to income.
       if (amount > 0 && category?.type !== 'EXPENSE') {
         totalIncome += amount;
-        // Group income by category if present, else 'Other Income'
-        const sourceName = category ? category.name : 'Other Income';
-        incomeSources.set(
-          sourceName,
-          (incomeSources.get(sourceName) || 0) + amount,
-        );
         return;
       }
 
@@ -462,10 +367,9 @@ export class ReportsService {
       }
     });
 
-    // A category refunded more than it was charged has no outflow left to draw,
-    // so drop it before it becomes an orphan node. What came in beyond what
-    // went out is returned as `netInflow`, for callers that must account for
-    // every euro (the Simulator); the diagrams ignore it.
+    // A category refunded more than it was charged has no spending left, so
+    // drop it. What came in beyond what went out is returned as `netInflow`,
+    // for callers that must account for every euro (the Simulator).
     let netInflow = 0;
     expenseByCategory.forEach((val, target) => {
       if (val <= 0) {
@@ -473,14 +377,9 @@ export class ReportsService {
         expenseByCategory.delete(target);
       }
     });
-    // Likewise an income source reversed in full has nothing left to draw.
-    incomeSources.forEach((val, source) => {
-      if (val <= 0) incomeSources.delete(source);
-    });
 
     return {
       totalIncome,
-      incomeSources,
       expenseByCategory,
       netInflow,
       goalOut,
@@ -490,8 +389,8 @@ export class ReportsService {
   }
 
   /**
-   * Income, expenses and net for a date range, with exactly the rules the
-   * Sankey report uses. Used by the Home Assistant summary.
+   * Income, expenses and net for a date range, with the rules of
+   * aggregateCashFlow. Used by the Home Assistant summary.
    */
   async getCashFlowTotals(
     profileId: string,
