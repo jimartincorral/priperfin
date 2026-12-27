@@ -12,6 +12,7 @@ A comprehensive personal finance management system for Home Assistant.
   - Category breakdown charts
   - Sankey diagrams for cash flow visualization
   - Monthly and yearly summaries
+- **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, a cancelled subscription, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
 - **CSV Import**: Bulk import transactions from CSV files
@@ -188,6 +189,27 @@ account they are paid to; **Edit** shows and changes the words. What is due next
 also appears on the Expenses screen, and the Simulator has **Cancel a payment**
 to see what you would save.
 
+## Budgets
+
+Set a budget on any expense category under **Categories**. A group's budget
+covers all its subcategories. Expenses, Reports, Categories and the Home
+Assistant sensors all show the same figures.
+
+- **For each month or year.** A yearly budget suits insurance or holidays: every
+  month shows what you have spent so far this year against the whole amount, so
+  one large bill does not look like an overspent month.
+- **Roll over to the next month.** Off unless you switch it on for a category.
+  What is left is added to the next month and overspending is taken off, for as
+  long as you like. **Start again from zero** drops the running balance from this
+  month on.
+- **Past months keep their own figures.** When you change an amount, PriPerFin
+  asks whether it applies from this month, from next month, or to all months.
+  Months from before version 1.35 have no history, so they use the budget you had
+  when you updated until you change them.
+
+In a year view, only the months that had a budget are compared, and it says how
+many those were.
+
 ## Home Assistant integration
 
 Besides running as an add-on, PriPerFin can feed **entities** into Home
@@ -237,7 +259,7 @@ itself by default, so publish it on your network first (see the comment in
 | `sensor.<profile>_pending_rule_suggestions` | Rule suggestions waiting for a decision |
 | `sensor.<profile>_income_this_month`, `..._expenses_this_month`, `..._net_this_month` | Same rules as the reports: transfers excluded, refunds netted |
 | `sensor.<profile>_total_balance`, `sensor.<profile>_<account>_balance` | Initial balance plus movements, credit cards subtracted |
-| `sensor.<profile>_categories_over_budget`, `..._budget_remaining` | Against this month's budgets; a parent category counts its children's spend |
+| `sensor.<profile>_categories_over_budget`, `..._budget_remaining` | Against this month's budgets, with what was carried over; a parent category counts its children's spend. Yearly budgets count as over budget once the year's amount is spent, but are not part of what remains this month |
 | `sensor.<profile>_goals_saved`, `..._left_to_reach_goals`, `..._goals_behind_schedule` | As the Goals screen shows them |
 | `sensor.<profile>_last_bank_sync`, `..._bank_consent_days_left`, `binary_sensor.<profile>_bank_consent_expired` | Bank sync state; unavailable until a bank is connected |
 | `sensor.<profile>_last_import` | When the last import or sync ran, with `new_count` and `uncategorized_count` attributes |

@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.35.0 - 2026-12-27
+
+Budgets that roll over, yearly budgets, and past months that keep their own figures.
+
+- **Roll over what is left.** Switch it on for a category under **Categories**, and what you do not spend is added to next month, while overspending is taken off. It keeps running until you choose **Start again from zero**. It is off until you switch it on.
+- **Yearly budgets.** Give insurance or holidays an amount for the whole year. Every month then shows what you have spent so far this year against it, so one large bill does not look like an overspent month.
+- **Changing a budget no longer rewrites the past.** PriPerFin asks whether the new amount applies from this month, from next month, or to all months. Months before this update use the budget you have today.
+- **The same figures everywhere.** Expenses, Reports, Categories and Home Assistant now share one calculation. In Reports, a group's budget counts the spending of its subcategories. In Expenses, split transactions count on each of their parts and refunds are taken off. Totals no longer count a subcategory's budget again when its group has one, so **Budgeted** and Home Assistant's **Budget remaining** can be lower than before.
+- **Fixed in Categories:** removing a budget, moving a subcategory back to the top level, and choosing a colour were not saved.
+
 ## v1.34.0 - 2026-12-27
 
 Recurring payments, and profiles that are properly separate from each other.
