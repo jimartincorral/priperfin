@@ -3,9 +3,15 @@ import {
   Logger,
   InternalServerErrorException,
   BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  profileSettingKey,
+  profileSettingPrefix,
+  settingScope,
+} from '../settings/setting-keys';
 import {
   createReadStream,
   createWriteStream,
@@ -89,27 +95,44 @@ export class BackupService {
     return crypto.pbkdf2Sync(password, salt, 100000, 32, 'sha256');
   }
 
-  private isProfileSettingKey(
-    key: string,
+  /**
+   * The settings that travel in a profile's backup, under the names the app
+   * uses (the per-profile prefix is left out, so the file can be restored
+   * into any profile): its own figures and its accounts' bank balances.
+   */
+  private exportSettings(
+    settings: Array<{ key: string; value: string }>,
     accountIds: Set<string>,
     profileId: string,
-  ): boolean {
-    if (key === 'goals_total_savings') return true;
-    if (key.startsWith('starting_balance_all_')) return true;
-    if (key.startsWith('balance_verified_all_')) return true;
-    if (key === 'balance_verified_account_all') return true;
-    if (key === `pin_length_profile_${profileId}`) return true;
-
-    for (const accountId of accountIds) {
-      if (key.startsWith(`balance_verified_${accountId}_`)) {
-        return true;
+  ) {
+    const prefix = profileSettingPrefix(profileId);
+    return settings.flatMap(({ key, value }) => {
+      if (key.startsWith(prefix)) {
+        return [{ key: key.slice(prefix.length), value }];
       }
-      if (key === `balance_verified_account_${accountId}`) {
-        return true;
-      }
-    }
+      const scope = settingScope(key);
+      return scope.kind === 'account' && accountIds.has(scope.accountId)
+        ? [{ key, value }]
+        : [];
+    });
+  }
 
-    return false;
+  /**
+   * Where a setting from a backup file is stored, or null to leave it out.
+   * The file is whatever was uploaded, so only the keys a backup is meant to
+   * hold are accepted: never a PIN reset, bank credentials or another
+   * profile's figures.
+   */
+  private importedSettingKey(
+    key: unknown,
+    accountIds: Set<string>,
+    profileId: string,
+  ): string | null {
+    if (typeof key !== 'string') return null;
+    const scope = settingScope(key);
+    if (scope.kind === 'profile') return profileSettingKey(profileId, key);
+    if (scope.kind === 'account' && accountIds.has(scope.accountId)) return key;
+    return null;
   }
 
   async exportProfileData(profileId: string) {
@@ -150,9 +173,7 @@ export class BackupService {
     });
     const accountIds = new Set(accounts.map((account) => account.id));
     const settings = await this.prisma.setting.findMany();
-    const scopedSettings = settings.filter((setting) =>
-      this.isProfileSettingKey(setting.key, accountIds, profileId),
-    );
+    const scopedSettings = this.exportSettings(settings, accountIds, profileId);
 
     return {
       version: 2,
@@ -375,16 +396,29 @@ export class BackupService {
         }
 
         // Settings related to balances/reconciliation/goals
-        if (data.settings?.length) {
+        if (Array.isArray(data.settings)) {
+          // Restoring overwrites: a figure the backup does not have must not
+          // survive from before it.
+          await tx.setting.deleteMany({
+            where: {
+              key: { startsWith: profileSettingPrefix(targetProfileId) },
+            },
+          });
+          const accountIds = new Set<string>(
+            (data.accounts ?? []).map((a: any) => a.id),
+          );
           for (const setting of data.settings) {
-            if (!setting?.key) continue;
+            const key = this.importedSettingKey(
+              setting?.key,
+              accountIds,
+              targetProfileId,
+            );
+            if (!key) continue;
+            const value = String(setting.value ?? '');
             await tx.setting.upsert({
-              where: { key: setting.key },
-              update: { value: setting.value ?? '' },
-              create: {
-                key: setting.key,
-                value: setting.value ?? '',
-              },
+              where: { key },
+              update: { value },
+              create: { key, value },
             });
           }
         }
@@ -404,10 +438,16 @@ export class BackupService {
     this.logger.log(`Initiating backup process for profile ${profileId}...`);
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const exportFileName = `export.json`;
-    const exportFilePath = path.join(this.backupDir, exportFileName);
-    const archiveFileName = `backup_${timestamp}.tar`;
+    // The name carries the profile, which is how listing and downloading know
+    // whose backup it is. The working file does too, so two profiles backing
+    // up at the same moment cannot end up in each other's archive.
+    const exportFilePath = path.join(
+      this.backupDir,
+      `export_${profileId}_${timestamp}.json`,
+    );
+    const archiveFileName = `backup_${timestamp}_${profileId}.tar`;
     const archiveFilePath = path.join(this.backupDir, archiveFileName);
-    const encryptedArchiveFileName = `backup_${timestamp}.tar.enc`;
+    const encryptedArchiveFileName = `${archiveFileName}.enc`;
     const encryptedArchiveFilePath = path.join(
       this.backupDir,
       encryptedArchiveFileName,
@@ -551,7 +591,23 @@ export class BackupService {
     }
   }
 
-  async getBackupFileStream(filename: string): Promise<[ReadStream, string]> {
+  /**
+   * Whether a file in the backup directory is this profile's. Backups made
+   * before v1.34 do not name their profile, so they are nobody's here; they
+   * stay in the directory and can still be restored by uploading them.
+   */
+  private isOwnBackup(filename: string, profileId: string): boolean {
+    return (
+      filename.startsWith('backup_') &&
+      (filename.endsWith(`_${profileId}.tar`) ||
+        filename.endsWith(`_${profileId}.tar.enc`))
+    );
+  }
+
+  async getBackupFileStream(
+    filename: string,
+    profileId: string,
+  ): Promise<[ReadStream, string]> {
     // Basic validation
     if (
       !/^[a-zA-Z0-9_.-]+$/.test(filename) ||
@@ -560,6 +616,9 @@ export class BackupService {
     ) {
       throw new BadRequestException('Invalid filename.');
     }
+    if (!this.isOwnBackup(filename, profileId)) {
+      throw new NotFoundException('Backup not found.');
+    }
 
     const filePath = path.join(this.backupDir, filename);
     // ... basic checks ...
@@ -567,13 +626,9 @@ export class BackupService {
     return [fileStream, 'application/octet-stream'];
   }
 
-  async listBackups(): Promise<string[]> {
+  async listBackups(profileId: string): Promise<string[]> {
     return (await fs.readdir(this.backupDir))
-      .filter(
-        (f) =>
-          (f.startsWith('backup_') && f.endsWith('.tar')) ||
-          f.endsWith('.tar.enc'),
-      )
+      .filter((f) => this.isOwnBackup(f, profileId))
       .sort()
       .reverse();
   }

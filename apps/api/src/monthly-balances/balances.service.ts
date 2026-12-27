@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { profileSettingKey } from '../settings/setting-keys';
 
 /**
  * A point in time to work a balance out at. Starting balances set for months
@@ -80,15 +81,15 @@ export class BalancesService {
   }
 
   /**
-   * The all-accounts balance from the latest all-accounts starting balance
-   * (`starting_balance_all_YYYY-MM`) plus every transaction since that month
-   * began. Null when none was ever set.
+   * The all-accounts balance from the profile's latest all-accounts starting
+   * balance (`starting_balance_all_YYYY-MM`, see setting-keys.ts) plus every
+   * transaction since that month began. Null when none was ever set.
    */
   async allAccountsBalance(
     profileId: string,
     moment: BalanceMoment,
   ): Promise<number | null> {
-    const prefix = 'starting_balance_all_';
+    const prefix = profileSettingKey(profileId, 'starting_balance_all_');
     const settings = await this.prisma.setting.findMany({
       where: { key: { startsWith: prefix } },
     });

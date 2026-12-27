@@ -1,5 +1,6 @@
 import { Controller, Delete, Get, UseGuards, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { profileSettingPrefix } from '../settings/setting-keys';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
@@ -76,6 +77,10 @@ export class AdminController {
     });
     await this.prisma.ruleSuggestion.deleteMany({
       where: { profileId: profile.id },
+    });
+    // The savings pot and the all-accounts starting balances
+    await this.prisma.setting.deleteMany({
+      where: { key: { startsWith: profileSettingPrefix(profile.id) } },
     });
     return { message: 'Profile data reset successful' };
   }

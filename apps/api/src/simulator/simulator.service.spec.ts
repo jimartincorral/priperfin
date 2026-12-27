@@ -233,10 +233,10 @@ describe('SimulatorService', () => {
       ]);
       setBalances({ a1: { sum: 999 }, a2: { sum: 999 } });
       prismaMock.setting.findMany.mockResolvedValue([
-        { key: 'starting_balance_all_2026-08', value: '1000' },
-        { key: 'starting_balance_all_2026-09', value: '3000' },
+        { key: 'profile_p1:starting_balance_all_2026-08', value: '1000' },
+        { key: 'profile_p1:starting_balance_all_2026-09', value: '3000' },
         // a later month is not "today" yet
-        { key: 'starting_balance_all_2026-11', value: '9999' },
+        { key: 'profile_p1:starting_balance_all_2026-11', value: '9999' },
       ]);
       prismaMock.transaction.aggregate.mockImplementation(({ where }) =>
         Promise.resolve({

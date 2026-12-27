@@ -1192,7 +1192,6 @@ export class ViewSettings extends LitElement {
 
         try {
             await api.delete('/admin/reset');
-            localStorage.removeItem('priperfin_total_savings');
             this.notify(i18n.t('auth.settings.profileDataResetSuccess'));
             const basePath = getAppBasePath(document.baseURI);
             window.location.href = new URL(basePath, window.location.origin).href;
