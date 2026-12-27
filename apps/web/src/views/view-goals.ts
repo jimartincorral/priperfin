@@ -1073,24 +1073,24 @@ export class ViewGoals extends LitElement {
     const goal = this.newGoal;
     const errors: Record<string, string> = {};
 
-    if (!goal.name) errors.name = 'Name is required';
-    if (!goal.targetAmount) errors.targetAmount = 'Target Amount is required';
+    if (!goal.name) errors.name = i18n.t('goals.errors.name_required');
+    if (!goal.targetAmount) errors.targetAmount = i18n.t('goals.errors.target_amount_required');
 
     const isoDate = /^\d{4}-\d{2}-\d{2}$/;
     if (goal.startDate && !isoDate.test(goal.startDate)) {
-      errors.startDate = 'Start date must be yyyy-mm-dd';
+      errors.startDate = i18n.t('goals.errors.start_date_format');
     }
 
     if (goal.isEvergreen) {
       if (!goal.targetMonths || goal.targetMonths <= 0) {
-        errors.targetMonths = 'Target months is required for evergreen goals';
+        errors.targetMonths = i18n.t('goals.errors.target_months_required');
       }
     } else if (goal.targetDate && !isoDate.test(goal.targetDate)) {
-      errors.targetDate = 'Target date must be yyyy-mm-dd';
+      errors.targetDate = i18n.t('goals.errors.target_date_format');
     } else if (!goal.targetDate) {
-      errors.targetDate = 'Target Date is required';
+      errors.targetDate = i18n.t('goals.errors.target_date_required');
     } else if (new Date(goal.targetDate) < new Date(goal.startDate)) {
-      errors.targetDate = 'Target date cannot be before start date.';
+      errors.targetDate = i18n.t('goals.errors.target_before_start');
     }
 
     return errors;
@@ -1129,7 +1129,7 @@ export class ViewGoals extends LitElement {
       await this.loadData();
     } catch (e: any) {
       console.error('Failed to create goal', e);
-      this.notify('Failed to create goal: ' + (e.message || 'Unknown error'));
+      this.notify(i18n.t('goals.errors.create_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
   }
 
@@ -1150,7 +1150,7 @@ export class ViewGoals extends LitElement {
       if (this.detailGoalId === id) this.detailGoalId = null;
       await this.loadData();
     } catch (e: any) {
-      this.notify('Failed to delete: ' + (e.message || 'Error'));
+      this.notify(i18n.t('goals.errors.delete_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
   }
 
@@ -1424,7 +1424,7 @@ export class ViewGoals extends LitElement {
       this.notify(i18n.t('goals.distribute.success'));
     } catch (e) {
       console.error('Distribution failed:', e);
-      this.notify('Distribution failed');
+      this.notify(i18n.t('goals.errors.distribute_failed'));
     }
   }
 
@@ -1561,7 +1561,7 @@ export class ViewGoals extends LitElement {
       this.contributeAmount = '';
       await this.loadData();
     } catch (e: any) {
-      this.notify('Update failed: ' + (e.message || 'Unknown error'));
+      this.notify(i18n.t('goals.errors.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
   }
 
@@ -1907,7 +1907,7 @@ export class ViewGoals extends LitElement {
       this.openGoalId = null;
       await this.loadData();
     } catch (e: any) {
-      this.notify('Update failed: ' + (e.message || 'Unknown error'));
+      this.notify(i18n.t('goals.errors.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
   }
 
@@ -1988,7 +1988,7 @@ export class ViewGoals extends LitElement {
                   class="m-field form"
                   type="text"
                   inputmode="numeric"
-                  placeholder="yyyy-mm-dd"
+                  placeholder="${i18n.t('common.date_format')}"
                   .value="${this.newGoal.startDate || ''}"
                   @input="${(e: any) => {
                     this.newGoal = { ...this.newGoal, startDate: e.target.value };
@@ -2017,7 +2017,7 @@ export class ViewGoals extends LitElement {
                     class="m-field form"
                     type="text"
                     inputmode="numeric"
-                    placeholder="yyyy-mm-dd"
+                    placeholder="${i18n.t('common.date_format')}"
                     .value="${this.newGoal.targetDate || ''}"
                     @input="${(e: any) => {
                       this.newGoal = { ...this.newGoal, targetDate: e.target.value };
@@ -2590,7 +2590,7 @@ export class ViewGoals extends LitElement {
         <div class="d-strip-cell">
           <div>
             <div class="d-strip-label">${i18n.t('desktop.needed_per_month')}</div>
-            <div class="d-strip-value">${this.money(monthlyTotal, 2)}/mo</div>
+            <div class="d-strip-value">${i18n.t('goals.amount_per_month', { amount: this.money(monthlyTotal, 2) })}</div>
           </div>
         </div>
 
@@ -2779,7 +2779,7 @@ export class ViewGoals extends LitElement {
               class="d-input mono"
               type="text"
               inputmode="numeric"
-              placeholder="yyyy-mm-dd"
+              placeholder="${i18n.t('common.date_format')}"
               .value="${draft.startDate}"
               @input="${(e: any) => { this.newGoal = { ...draft, startDate: e.target.value }; }}" />
           `)}
@@ -2800,7 +2800,7 @@ export class ViewGoals extends LitElement {
                 class="d-input mono"
                 type="text"
                 inputmode="numeric"
-                placeholder="yyyy-mm-dd"
+                placeholder="${i18n.t('common.date_format')}"
                 .value="${draft.targetDate}"
                 @input="${(e: any) => { this.newGoal = { ...draft, targetDate: e.target.value }; }}" />
             `)}
@@ -3002,7 +3002,7 @@ export class ViewGoals extends LitElement {
           <div class="d-panel-head">
             <span class="d-panel-title">${i18n.t('desktop.monthly_commitment')}</span>
             <div class="d-spacer"></div>
-            <span class="dg-monthly">${this.money(paceTotal, 2)}/mo</span>
+            <span class="dg-monthly">${i18n.t('goals.amount_per_month', { amount: this.money(paceTotal, 2) })}</span>
           </div>
           <div class="d-panel-caption">${i18n.t('desktop.monthly_commitment_sub')}</div>
 

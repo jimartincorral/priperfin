@@ -1052,7 +1052,7 @@ export class ViewCategories extends LitElement {
             <button
               class="c-chevron ${collapsed ? 'collapsed' : ''}"
               @click="${() => this.toggleParentCollapse(cat.id)}"
-              title="${collapsed ? 'Expand' : 'Collapse'}">
+              title="${collapsed ? i18n.t('common.expand') : i18n.t('common.collapse')}">
               ${icon('expand_more', 22)}
             </button>
           `

@@ -1,4 +1,5 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
+import { i18n } from '../i18n/i18n';
 
 /**
  * Shared building blocks for the phone layouts (<= 600px).
@@ -49,7 +50,7 @@ export interface MonthStepperOptions {
 export function monthStepper(opts: MonthStepperOptions): TemplateResult {
   return html`
     <div class="m-stepper ${opts.open ? 'open' : ''}">
-      <button class="m-stepper-chevron" @click="${opts.onPrev}" aria-label="Previous">
+      <button class="m-stepper-chevron" @click="${opts.onPrev}" aria-label="${i18n.t('common.previous')}">
         ${icon('chevron_left', 22)}
       </button>
       ${opts.onLabel
@@ -64,7 +65,7 @@ export function monthStepper(opts: MonthStepperOptions): TemplateResult {
         class="m-stepper-chevron"
         ?disabled="${opts.nextDisabled}"
         @click="${opts.onNext}"
-        aria-label="Next">
+        aria-label="${i18n.t('common.next')}">
         ${icon('chevron_right', 22)}
       </button>
     </div>
@@ -109,7 +110,7 @@ export interface AppBarOptions {
 export function appBar(opts: AppBarOptions): TemplateResult {
   return html`
     <div class="m-appbar">
-      <button class="m-icon-btn" @click="${opts.onBack}" aria-label="Back">
+      <button class="m-icon-btn" @click="${opts.onBack}" aria-label="${opts.closeIcon ? i18n.t('common.close') : i18n.t('common.back')}">
         ${icon(opts.closeIcon ? 'close' : 'arrow_back', 24)}
       </button>
       <div class="m-appbar-titles">

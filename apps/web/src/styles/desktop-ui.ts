@@ -1,5 +1,6 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { icon } from './mobile-ui';
+import { i18n } from '../i18n/i18n';
 
 /**
  * Shared building blocks for the desktop layouts (> 600px).
@@ -98,7 +99,7 @@ export interface StepperOptions {
 export function periodStepper(opts: StepperOptions): TemplateResult {
   return html`
     <div class="d-stepper">
-      <button class="d-stepper-btn" @click="${opts.onPrev}" aria-label="${opts.prevLabel ?? 'Previous'}">
+      <button class="d-stepper-btn" @click="${opts.onPrev}" aria-label="${opts.prevLabel ?? i18n.t('common.previous')}">
         ${icon('chevron_left', 20)}
       </button>
       ${opts.onLabel
@@ -113,7 +114,7 @@ export function periodStepper(opts: StepperOptions): TemplateResult {
         class="d-stepper-btn"
         ?disabled="${opts.nextDisabled}"
         @click="${opts.onNext}"
-        aria-label="${opts.nextLabel ?? 'Next'}">
+        aria-label="${opts.nextLabel ?? i18n.t('common.next')}">
         ${icon('chevron_right', 20)}
       </button>
     </div>

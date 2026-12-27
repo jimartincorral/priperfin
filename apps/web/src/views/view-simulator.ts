@@ -23,6 +23,7 @@ import {
   project,
   verdict,
   TRANSFERS_OUT,
+  UNCATEGORIZED,
   type AverageMonth,
   type Baseline,
   type ChangeKind,
@@ -249,6 +250,7 @@ export class ViewSimulator extends LitElement {
   private categoryLabel(name: string): string {
     if (name === TRANSFERS_OUT) return i18n.t('simulator.transfers_out');
     if (name === GOAL_SAVINGS) return i18n.t('simulator.goal_savings');
+    if (name === UNCATEGORIZED) return i18n.t('common.uncategorized');
     return name;
   }
 

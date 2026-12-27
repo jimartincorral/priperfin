@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { I18nService } from './i18n';
+import { en } from './en';
+import { es } from './es';
 
 describe('I18nService', () => {
   let i18n: I18nService;
@@ -203,5 +205,39 @@ describe('I18nService', () => {
       expect(listener1).toHaveBeenCalled();
       expect(listener2).toHaveBeenCalled();
     });
+  });
+});
+
+describe('translations', () => {
+  const flatten = (node: object, prefix = ''): Map<string, string> =>
+    new Map(
+      Object.entries(node).flatMap(([key, value]) =>
+        typeof value === 'string'
+          ? [[prefix + key, value] as [string, string]]
+          : [...flatten(value, `${prefix}${key}.`)],
+      ),
+    );
+  const english = flatten(en);
+  const spanish = flatten(es);
+  const sources = import.meta.glob('../**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+  it('have the same keys and placeholders in both languages', () => {
+    const placeholders = (s?: string) => [...(s ?? '').matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    expect([...spanish.keys()].sort()).toEqual([...english.keys()].sort());
+    for (const [key, text] of english) {
+      expect(new Set(placeholders(spanish.get(key))), key).toEqual(new Set(placeholders(text)));
+    }
+  });
+
+  it('exist for every key the code asks for', () => {
+    const missing = Object.entries(sources)
+      .filter(([file]) => !file.endsWith('.spec.ts'))
+      .flatMap(([file, code]) =>
+        [...code.matchAll(/i18n\.t\(\s*'([\w.]+)'/g)]
+          .map((m) => m[1])
+          .filter((key) => !english.has(key))
+          .map((key) => `${file}: ${key}`),
+      );
+    expect(missing).toEqual([]);
   });
 });

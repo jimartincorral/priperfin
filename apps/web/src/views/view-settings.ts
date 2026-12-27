@@ -27,6 +27,20 @@ import 'emoji-picker-element';
 import { currencySymbol } from '../utils/currency';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
+/** Countries offered when connecting a bank; the browser supplies their names. */
+const BANK_COUNTRIES = [
+  ['ES', '🇪🇸'],
+  ['PT', '🇵🇹'],
+  ['FR', '🇫🇷'],
+  ['DE', '🇩🇪'],
+  ['IT', '🇮🇹'],
+  ['NL', '🇳🇱'],
+  ['IE', '🇮🇪'],
+  ['BE', '🇧🇪'],
+  ['AT', '🇦🇹'],
+  ['PL', '🇵🇱'],
+] as const;
+
 /** The sub-screens the mobile settings list drills into. */
 type SettingsSection =
   | 'profile'
@@ -1325,7 +1339,7 @@ export class ViewSettings extends LitElement {
             this.encryptionKey = '';
         } catch (e: any) {
             console.error('[ViewSettings] Backup creation failed:', e);
-            this.notify(i18n.t('settings.backup_failed') + ': ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('settings.backup_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         } finally {
             this.backupLoading = false;
         }
@@ -1385,12 +1399,12 @@ export class ViewSettings extends LitElement {
                         errorMessage = extractMessage(resJson.error);
                     }
                     if (!errorMessage) {
-                        errorMessage = typeof resJson.error === 'string' ? resJson.error : 'Restore failed';
+                        errorMessage = typeof resJson.error === 'string' ? resJson.error : i18n.t('settings.restore_failed');
                     }
                 } catch (e) {
                     console.warn('Failed to parse error JSON:', e);
                     const text = await response.text();
-                    errorMessage = text || `Restore failed with status ${response.status}`;
+                    errorMessage = text || `HTTP ${response.status}`;
                 }
                 throw new Error(errorMessage);
             }
@@ -1410,7 +1424,7 @@ export class ViewSettings extends LitElement {
     // ============= Bank Sync Management (Enable Banking) =============
     async saveBankCredentials() {
         if (!this.bankAppId && !this.bankKey && !this.bankRedirectUrl) {
-            this.notify('Please fill in at least one field');
+            this.notify(i18n.t('bank_sync.fill_one_field'));
             return;
         }
 
@@ -1427,7 +1441,7 @@ export class ViewSettings extends LitElement {
             this.notify(i18n.t('bank_sync.credentials_saved'));
         } catch (e: any) {
             console.error('Failed to save bank credentials', e);
-            this.notify(i18n.t('bank_sync.save_failed') + ': ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         } finally {
             this.loading = false;
         }
@@ -1442,7 +1456,7 @@ export class ViewSettings extends LitElement {
         } catch (e: any) {
             console.error('Failed to update auto-sync setting', e);
             checkbox.checked = !autoSyncEnabled;
-            this.notify(i18n.t('bank_sync.save_failed') + ': ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1453,7 +1467,7 @@ export class ViewSettings extends LitElement {
             this.bankSyncSettings = { ...this.bankSyncSettings, ...result };
         } catch (e: any) {
             console.error('Failed to update initial lookback setting', e);
-            this.notify(i18n.t('bank_sync.save_failed') + ': ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1472,7 +1486,7 @@ export class ViewSettings extends LitElement {
 
     async openConnectBankModal() {
         if (!this.bankSyncSettings.hasAppId || !this.bankSyncSettings.hasKey) {
-            this.notify('Please configure your Enable Banking Application ID and Private Key first.');
+            this.notify(i18n.t('bank_sync.configure_first'));
             this.showBankCredentialsForm = true;
             return;
         }
@@ -1494,7 +1508,7 @@ export class ViewSettings extends LitElement {
             }
         } catch (e: any) {
             console.error('Failed to load banks', e);
-            this.notify(i18n.t('bank_sync.loading_banks') + ' ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.load_banks_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         } finally {
             this.loadingBanks = false;
         }
@@ -1502,7 +1516,7 @@ export class ViewSettings extends LitElement {
 
     async connectBank() {
         if (!this.selectedBankName) {
-            this.notify('Please select a bank');
+            this.notify(i18n.t('bank_sync.select_bank_required'));
             return;
         }
 
@@ -1533,11 +1547,11 @@ export class ViewSettings extends LitElement {
                     window.location.href = result.url;
                 }
             } else {
-                throw new Error('No authorization URL returned by bank sync API');
+                throw new Error(i18n.t('bank_sync.no_auth_url'));
             }
         } catch (e: any) {
             console.error('Failed to start bank authorization', e);
-            this.notify(i18n.t('bank_sync.sync_failed') + ': ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.sync_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         } finally {
             this.bankConnecting = false;
         }
@@ -1547,18 +1561,24 @@ export class ViewSettings extends LitElement {
         this.bankSyncLoading = true;
         try {
             const result = await bankSyncApi.handleCallback(code);
-            this.notify(`Bank ${result.aspspName} connected successfully! Detected ${result.accounts?.length || 0} account(s).`);
+            const accountCount = result.accounts?.length || 0;
+            this.notify(
+                i18n.t(accountCount === 1 ? 'bank_sync.connected_one' : 'bank_sync.connected', {
+                    bank: result.aspspName,
+                    n: accountCount,
+                }),
+            );
             await this.loadData();
         } catch (e: any) {
             console.error('Failed to complete bank connection callback', e);
-            this.notify('Bank connection callback failed: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.connect_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         } finally {
             this.bankSyncLoading = false;
         }
     }
 
     async promptManualCode() {
-        const input = prompt(i18n.t('bank_sync.paste_code_prompt') || 'Paste the redirect URL or code here (e.g. https://.../?code=...):');
+        const input = prompt(i18n.t('bank_sync.paste_code_prompt'));
         if (!input) return;
         let code = input.trim();
         if (code.includes('code=')) {
@@ -1580,7 +1600,7 @@ export class ViewSettings extends LitElement {
             await this.loadData();
         } catch (e: any) {
             console.error('Failed to disconnect bank', e);
-            this.notify('Failed to disconnect bank: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.disconnect_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1610,7 +1630,7 @@ export class ViewSettings extends LitElement {
             await this.loadData();
         } catch (e: any) {
             console.error('Failed to create linked account', e);
-            this.notify('Failed to link account: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.link_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1627,7 +1647,7 @@ export class ViewSettings extends LitElement {
             await this.loadData();
         } catch (e: any) {
             console.error('Failed to link account', e);
-            this.notify('Failed to link account: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.link_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1638,7 +1658,7 @@ export class ViewSettings extends LitElement {
             await this.loadData();
         } catch (e: any) {
             console.error('Failed to unlink account', e);
-            this.notify('Failed to unlink account: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.unlink_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1662,7 +1682,7 @@ export class ViewSettings extends LitElement {
             await this.loadData();
         } catch (e: any) {
             console.error('Bank sync failed', e);
-            this.notify(i18n.t('bank_sync.sync_failed') + ': ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('bank_sync.sync_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         } finally {
             this.bankSyncLoading = false;
         }
@@ -1723,7 +1743,7 @@ export class ViewSettings extends LitElement {
             await this.loadData();
         } catch (e: any) {
             console.error('Failed to save category', e);
-            this.notify('Failed to save category: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('categories.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1741,7 +1761,7 @@ export class ViewSettings extends LitElement {
             this.categoryToDelete = null;
         } catch (e: any) {
             console.error('Failed to delete category', e);
-            this.notify('Failed to delete category: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('categories.delete_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1765,7 +1785,7 @@ export class ViewSettings extends LitElement {
     /** Resolves to whether the account was saved. */
     async saveAccount(): Promise<boolean> {
         if (!this.accountForm.name) {
-            this.notify('Please enter an account name');
+            this.notify(i18n.t('accounts.name_required'));
             return false;
         }
 
@@ -1788,7 +1808,7 @@ export class ViewSettings extends LitElement {
             return true;
         } catch (e: any) {
             console.error('Failed to save account', e);
-            this.notify('Failed to save account: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('accounts.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
             return false;
         }
     }
@@ -1802,7 +1822,7 @@ export class ViewSettings extends LitElement {
             this.accountToDelete = null;
         } catch (e: any) {
             console.error('Failed to delete account', e);
-            this.notify('Failed to delete account: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('accounts.delete_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1826,7 +1846,7 @@ export class ViewSettings extends LitElement {
 
     async saveCostObject() {
         if (!this.costObjectForm.name || !this.costObjectForm.icon) {
-            this.notify('Please enter a name and select an icon');
+            this.notify(i18n.t('settings.cost_object_required'));
             return;
         }
 
@@ -1847,7 +1867,7 @@ export class ViewSettings extends LitElement {
             await this.loadData();
         } catch (e: any) {
             console.error('Failed to save cost object', e);
-            this.notify('Failed to save cost object: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('settings.cost_object_save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -1860,7 +1880,7 @@ export class ViewSettings extends LitElement {
             this.costObjectToDelete = null;
         } catch (e: any) {
             console.error('Failed to delete cost object', e);
-            this.notify('Failed to delete cost object: ' + (e.message || 'Unknown error'));
+            this.notify(i18n.t('settings.cost_object_delete_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
         }
     }
 
@@ -2214,18 +2234,8 @@ export class ViewSettings extends LitElement {
 
     /** Dialogs shared by both layouts. */
     renderModals() {
-        const countryOptions = [
-            { code: 'ES', name: '🇪🇸 Spain' },
-            { code: 'PT', name: '🇵🇹 Portugal' },
-            { code: 'FR', name: '🇫🇷 France' },
-            { code: 'DE', name: '🇩🇪 Germany' },
-            { code: 'IT', name: '🇮🇹 Italy' },
-            { code: 'NL', name: '🇳🇱 Netherlands' },
-            { code: 'IE', name: '🇮🇪 Ireland' },
-            { code: 'BE', name: '🇧🇪 Belgium' },
-            { code: 'AT', name: '🇦🇹 Austria' },
-            { code: 'PL', name: '🇵🇱 Poland' },
-        ];
+        const countryNames = new Intl.DisplayNames([i18n.getLocale()], { type: 'region' });
+        const countryOptions = BANK_COUNTRIES.map(([code, flag]) => ({ code, name: `${flag} ${countryNames.of(code)}` }));
 
         return html`
             <!-- Modals -->
@@ -2459,8 +2469,8 @@ export class ViewSettings extends LitElement {
                 ? html`
                       <div class="modal-overlay" @click="${() => (this.costObjectToDelete = null)}">
                           <div class="modal" @click="${(e: Event) => e.stopPropagation()}">
-                              <h3>Delete Cost Object?</h3>
-                              <p>This will remove the cost object. Transactions using it will become unassigned.</p>
+                              <h3>${i18n.t('settings.delete_cost_object')}</h3>
+                              <p>${i18n.t('settings.delete_cost_object_warning')}</p>
                               <div class="modal-actions">
                                   <button class="btn-secondary" @click="${() => (this.costObjectToDelete = null)}">
                                       ${i18n.t('common.cancel')}
@@ -2579,7 +2589,7 @@ export class ViewSettings extends LitElement {
                                                     class="btn-secondary"
                                                     style="display: inline-block; text-decoration: none; padding: 8px 16px; font-weight: 500;"
                                                 >
-                                                    ↗️ Abrir en Nueva Pestaña
+                                                    ↗️ ${i18n.t('bank_sync.open_new_tab')}
                                                 </a>
                                             </div>
                                         </div>
@@ -2599,7 +2609,7 @@ export class ViewSettings extends LitElement {
                                       ?disabled="${this.bankConnecting || this.loadingBanks || !this.selectedBankName}"
                                   >
                                       ${this.bankConnecting
-                                          ? '⏳ Conectando...'
+                                          ? `⏳ ${i18n.t('bank_sync.connecting')}`
                                           : i18n.t('bank_sync.start_auth_btn')}
                                   </button>
                               </div>
@@ -2717,9 +2727,9 @@ export class ViewSettings extends LitElement {
                                                                 <div
                                                                     style="font-size: 0.75rem; color: var(--md-sys-color-primary); margin-top: 2px;"
                                                                 >
-                                                                    🔗 Sincronizado con banco
+                                                                    🔗 ${i18n.t('bank_sync.synced_with_bank')}
                                                                     ${acc.lastSyncedAt
-                                                                        ? `(Última sync: ${new Date(acc.lastSyncedAt).toLocaleDateString()})`
+                                                                        ? `(${i18n.t('bank_sync.last_synced', { date: new Date(acc.lastSyncedAt).toLocaleDateString() })})`
                                                                         : ''}
                                                                 </div>
                                                             `
@@ -2739,7 +2749,9 @@ export class ViewSettings extends LitElement {
                                                               : 'var(--md-sys-color-on-secondary-container)'};
                           "
                                                       >
-                                                          ${acc.type === 'CREDIT' ? '💳 Credit' : '🏦 Debit'}
+                                                          ${acc.type === 'CREDIT'
+                                                              ? `💳 ${i18n.t('accounts.credit')}`
+                                                              : `🏦 ${i18n.t('accounts.debit')}`}
                                                       </span>
                                                   </td>
                                                   <td>
@@ -2774,7 +2786,7 @@ export class ViewSettings extends LitElement {
                               style="margin-top: 16px;"
                               @click="${() => (this.showAccountForm = true)}"
                           >
-                              + Add Account
+                              + ${i18n.t('accounts.new_account')}
                           </button>
                       `
                     : html`
@@ -2793,7 +2805,7 @@ export class ViewSettings extends LitElement {
                                       .value="${this.accountForm.name}"
                                       @input="${(e: any) =>
                                           (this.accountForm = { ...this.accountForm, name: e.target.value })}"
-                                      placeholder="e.g. Checking, Savings, Chase Sapphire"
+                                      placeholder="${i18n.t('accounts.name_placeholder')}"
                                   />
                               </div>
                               <div class="form-group">
@@ -2861,7 +2873,7 @@ export class ViewSettings extends LitElement {
                     style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: var(--md-sys-color-surface-container); border-radius: 8px;"
                 >
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="font-weight: 500; font-size: 0.9rem;">Status API:</span>
+                        <span style="font-weight: 500; font-size: 0.9rem;">${i18n.t('bank_sync.api_status')}:</span>
                         <span
                             class="status-pill"
                             style="
@@ -2896,7 +2908,7 @@ export class ViewSettings extends LitElement {
                             class="btn-secondary"
                             @click="${this.promptManualCode}"
                             ?disabled="${!this.bankSyncSettings.hasAppId || !this.bankSyncSettings.hasKey}"
-                            title="Paste callback URL or code if redirected elsewhere"
+                            title="${i18n.t('bank_sync.paste_callback_hint')}"
                         >
                             ${i18n.t('bank_sync.paste_callback_btn')}
                         </button>
@@ -2993,7 +3005,7 @@ export class ViewSettings extends LitElement {
                                       .value="${this.bankKey}"
                                       @input="${(e: any) => (this.bankKey = e.target.value)}"
                                       placeholder="${this.bankSyncSettings.hasKey
-                                          ? '••••• Clave RSA Guardada en Base de Datos •••••'
+                                          ? `••••• ${i18n.t('bank_sync.key_saved')} •••••`
                                           : i18n.t('bank_sync.key_placeholder')}"
                                   ></textarea>
                                   <div style="margin-top: 6px;">
@@ -3267,7 +3279,7 @@ export class ViewSettings extends LitElement {
             <div class="section-title">💼 ${i18n.t('settings.cost_objects')}</div>
             <div class="settings-group">
                 <p style="color: var(--md-sys-color-on-surface-variant); margin-bottom: 16px; font-size: 0.875rem;">
-                    Track funding sources for credit card expenses (e.g., Work, Personal, Shared).
+                    ${i18n.t('settings.cost_objects_intro')}
                 </p>
                 ${this.costObjects.length === 0 && !this.showCostObjectForm
                     ? html`
@@ -3351,7 +3363,7 @@ export class ViewSettings extends LitElement {
                                       .value="${this.costObjectForm.name}"
                                       @input="${(e: any) =>
                                           (this.costObjectForm = { ...this.costObjectForm, name: e.target.value })}"
-                                      placeholder="e.g. Work, Personal, Shared"
+                                      placeholder="${i18n.t('settings.cost_object_placeholder')}"
                                   />
                               </div>
                               <div class="form-group">
@@ -3372,7 +3384,7 @@ export class ViewSettings extends LitElement {
                                           <button
                                               @click="${() =>
                                                   (this.showCostObjectEmojiPicker = !this.showCostObjectEmojiPicker)}"
-                                              title="Pick Emoji"
+                                              title="${i18n.t('common.pick_emoji')}"
                                           >
                                               😀
                                           </button>
@@ -4184,8 +4196,8 @@ export class ViewSettings extends LitElement {
                             { value: 30, label: '30d' },
                             { value: 90, label: '90d' },
                             { value: 180, label: '180d' },
-                            { value: 365, label: '1y' },
-                            { value: 730, label: '2y' },
+                            { value: 365, label: i18n.t('bank_sync.lookback_1y_short') },
+                            { value: 730, label: i18n.t('bank_sync.lookback_2y_short') },
                         ],
                         this.initialLookbackDays,
                         value => this.updateInitialLookback(value),
@@ -4539,7 +4551,7 @@ export class ViewSettings extends LitElement {
                         <input
                             class="d-input"
                             type="text"
-                            placeholder="e.g. Work, Personal, Shared"
+                            placeholder="${i18n.t('settings.cost_object_placeholder')}"
                             .value="${form.name}"
                             @input="${(e: any) => {
                                 this.costObjectForm = { ...this.costObjectForm, name: e.target.value };
@@ -4561,7 +4573,7 @@ export class ViewSettings extends LitElement {
                                 }}" />
                             <button
                                 class="d-icon-btn"
-                                title="Pick Emoji"
+                                title="${i18n.t('common.pick_emoji')}"
                                 @click="${() => { this.showCostObjectEmojiPicker = !this.showCostObjectEmojiPicker; }}">
                                 ${icon('mood', 20)}
                             </button>
