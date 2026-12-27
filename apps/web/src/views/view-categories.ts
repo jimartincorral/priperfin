@@ -1,6 +1,13 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api } from '../api/client';
+import {
+  api,
+  budgetsApi,
+  type BudgetInput,
+  type BudgetItem,
+  type BudgetPeriod,
+  type BudgetReport,
+} from '../api/client';
 import {
   CHART_PALETTE,
   contentWidth,
@@ -29,7 +36,35 @@ import {
 // Load emoji picker  
 import 'emoji-picker-element';
 import { currencySymbol } from '../utils/currency';
+import {
+  budgetBarPercent,
+  budgetLabel,
+  budgetNote,
+  monthName,
+  nextMonth,
+  perMonth,
+  plannedPerMonth,
+  toMonth,
+} from '../utils/budgets';
 import { NOTIFY_EVENT } from '../components/app-toast';
+
+/** A question with a few answers, each saying what it will do. */
+interface Choice {
+  title: string;
+  body?: string;
+  options: { label: string; hint?: string; run: () => Promise<void> }[];
+}
+
+const emptyForm = () => ({
+  name: '',
+  icon: '',
+  color: '#000000',
+  budget: null as number | null,
+  budgetPeriod: 'MONTHLY' as BudgetPeriod,
+  budgetRollover: false,
+  type: 'EXPENSE',
+  parentId: '',
+});
 
 @customElement('view-categories')
 export class ViewCategories extends LitElement {
@@ -41,14 +76,11 @@ export class ViewCategories extends LitElement {
   @state() showEmojiPicker = false;
   @state() currency = 'USD';
   
-  @state() categoryForm = {
-    name: '',
-    icon: '',
-    color: '#000000',
-    budget: null as number | null,
-    type: 'EXPENSE',
-    parentId: ''
-  };
+  @state() categoryForm = emptyForm();
+  /** The question on screen: when a budget applies, or restarting one. */
+  @state() private choice: Choice | null = null;
+  /** This month's budgets, with what was carried into each. */
+  @state() private budgetReport: BudgetReport | null = null;
 
   @state() collapsedParents: Set<string> = new Set();
 
@@ -448,6 +480,9 @@ export class ViewCategories extends LitElement {
       font: 400 12px/16px 'Roboto', sans-serif;
       color: var(--md-sys-color-outline);
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .dc-budget {
       font: 500 14px/20px 'Roboto Mono', ui-monospace, monospace;
@@ -488,6 +523,47 @@ export class ViewCategories extends LitElement {
       font: 400 11px/14px 'Roboto', sans-serif;
       color: var(--md-sys-color-outline);
     }
+
+    /* Budget options, on both layouts */
+    .bf-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+    .d-expand .bf-options, .modal .bf-options { margin-top: 14px; }
+    .bf-row { display: flex; align-items: center; gap: 16px; }
+    .bf-main { flex: 1; min-width: 0; }
+    .bf-label { font: 500 14px/20px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface); }
+    .bf-hint { font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
+    .bf-link {
+      flex-shrink: 0;
+      max-width: 45%;
+      padding: 4px 0;
+      border: none;
+      background: none;
+      font: 500 13px/18px 'Roboto', sans-serif;
+      color: var(--md-sys-color-primary);
+      text-align: right;
+      cursor: pointer;
+    }
+    .bf-choices { display: flex; flex-direction: column; gap: 8px; }
+    .bf-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 12px 16px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+    }
+    .bf-choice:hover { background: var(--md-sys-color-surface-container-high); }
+    .bf-choice-label { font: 500 14px/20px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface); }
   `, mobileUI, desktopUI];
 
   async connectedCallback() {
@@ -544,7 +620,14 @@ export class ViewCategories extends LitElement {
   async loadData() {
     this.loading = true;
     try {
-      this.categories = await api.get('/categories');
+      const [categories, budgets] = await Promise.all([
+        api.get('/categories', { month: this.currentMonth }),
+        budgetsApi
+          .getReport({ filterMode: 'month', month: this.month, year: this.year })
+          .catch(() => null),
+      ]);
+      this.categories = categories;
+      this.budgetReport = budgets;
 
       // /settings/:key answers with a bare string, which the client's
       // JSON.parse rejects — so this must not be allowed to fail the whole
@@ -572,14 +655,7 @@ export class ViewCategories extends LitElement {
   }
 
   resetForm() {
-    this.categoryForm = {
-      name: '',
-      icon: '',
-      color: '#000000',
-      budget: null,
-      type: 'EXPENSE',
-      parentId: ''
-    };
+    this.categoryForm = emptyForm();
     this.editModeId = null;
     this.showAddForm = false;
     this.showEmojiPicker = false;
@@ -599,7 +675,7 @@ export class ViewCategories extends LitElement {
       name: cat.name || '',
       icon: cat.icon || '',
       color: cat.color || '#000000',
-      budget: cat.budget !== undefined ? cat.budget : null,
+      ...this.budgetForm(cat),
       type: cat.type || 'EXPENSE',
       parentId: cat.parentId || ''
     };
@@ -614,45 +690,300 @@ export class ViewCategories extends LitElement {
     }
   }
 
+  /** The month every figure on this screen is for (YYYY-MM). */
+  private get currentMonth(): string {
+    return toMonth(this.year, this.month);
+  }
+
+  private budgetForm(cat: any) {
+    return {
+      budget: cat.budget || null,
+      budgetPeriod: (cat.budgetPeriod || 'MONTHLY') as BudgetPeriod,
+      budgetRollover: !!cat.budgetRollover,
+    };
+  }
+
+  /** Saves the form, first asking when a changed budget should apply. */
   async saveCategory() {
+    if (!this.categoryForm.name.trim()) {
+      this.notify(i18n.t('settings.category_name') + ' is required');
+      return;
+    }
+    if (!this.categoryForm.icon.trim()) {
+      this.notify(i18n.t('settings.icon') + ' is required');
+      return;
+    }
+
+    const form = this.categoryForm;
+    const existing = this.categories.find(c => c.id === this.editModeId);
+    const amount = form.budget && form.budget > 0 ? Math.round(form.budget * 100) / 100 : null;
+    const input: BudgetInput = {
+      amount,
+      period: form.budgetPeriod,
+      rollover: !!amount && form.budgetPeriod === 'MONTHLY' && form.budgetRollover,
+      month: this.currentMonth,
+    };
+
+    if (form.type !== 'EXPENSE') return this.persistCategory(null);
+    if (!existing) {
+      // Nobody has seen this budget before, so there is nothing to keep
+      return this.persistCategory(amount ? { ...input, allMonths: true } : null);
+    }
+
+    const before = this.budgetForm(existing);
+    const changed = amount !== before.budget
+      || (!!amount && input.period !== before.budgetPeriod);
+    if (!changed) {
+      return this.persistCategory(input.rollover === before.budgetRollover ? null : input);
+    }
+
+    const next = nextMonth(this.currentMonth);
+    const label = (value: number | null, period: BudgetPeriod) =>
+      budgetLabel(value, period, v => this.money(v));
+    this.choice = {
+      title: i18n.t('budgets.when_title'),
+      body: `${form.icon} ${form.name.trim()}: ${label(before.budget, before.budgetPeriod)} → ${
+        label(amount, input.period)}`,
+      options: [
+        {
+          label: i18n.t('budgets.when_from', { month: monthName(this.currentMonth) }),
+          hint: i18n.t('budgets.when_this_hint'),
+          run: () => this.persistCategory(input),
+        },
+        {
+          label: i18n.t('budgets.when_from', { month: monthName(next) }),
+          hint: i18n.t('budgets.when_next_hint', { month: this.periodName() }),
+          run: () => this.persistCategory({ ...input, month: next }),
+        },
+        {
+          label: i18n.t('budgets.when_all'),
+          hint: i18n.t('budgets.when_all_hint'),
+          run: () => this.persistCategory({ ...input, allMonths: true }),
+        },
+      ],
+    };
+  }
+
+  private async persistCategory(budget: BudgetInput | null) {
+    const form = this.categoryForm;
+    const existing = this.categories.find(c => c.id === this.editModeId);
     try {
-      // Validation
-      if (!this.categoryForm.name.trim()) {
-        this.notify(i18n.t('settings.category_name') + ' is required');
-        return;
-      }
-      if (!this.categoryForm.icon.trim()) {
-        this.notify(i18n.t('settings.icon') + ' is required');
-        return;
-      }
-
       const payload: any = {
-        name: this.categoryForm.name.trim(),
-        icon: this.categoryForm.icon.trim(),
-        type: this.categoryForm.type,
+        name: form.name.trim(),
+        icon: form.icon.trim(),
+        type: form.type,
+        parentId: form.parentId?.trim() || null,
       };
-
-      // Only include budget for EXPENSE categories
-      if (this.categoryForm.type === 'EXPENSE' && this.categoryForm.budget !== null) {
-        payload.budget = this.categoryForm.budget;
+      // A category without a colour of its own gets one from its group; the
+      // form only shows a stand-in, which must not be saved as a choice.
+      const shown = [existing?.color || CHART_PALETTE[0], '#000000'];
+      if (form.color && !shown.includes(form.color)) {
+        payload.color = form.color;
       }
 
-      // Only include parentId if it's not empty
-      if (this.categoryForm.parentId && this.categoryForm.parentId.trim()) {
-        payload.parentId = this.categoryForm.parentId.trim();
-      }
-
-      if (this.editModeId) {
-        await api.patch(`/categories/${this.editModeId}`, payload);
-      } else {
-        await api.post('/categories', payload);
-      }
+      const saved = this.editModeId
+        ? await api.patch(`/categories/${this.editModeId}`, payload)
+        : await api.post('/categories', payload);
+      if (budget) await budgetsApi.set(saved.id, budget);
       this.resetForm();
       await this.loadData();
     } catch (e: any) {
       console.error('Failed to save category', e);
       this.notify('Failed to save category: ' + (e.message || 'Unknown error'));
     }
+  }
+
+  /** Changes only the budget of the category being edited, and stays there. */
+  private async changeBudget(change: () => Promise<unknown>) {
+    const id = this.editModeId;
+    try {
+      await change();
+      await this.loadData();
+      const cat = this.categories.find(c => c.id === id);
+      if (cat && this.editModeId === id) {
+        this.categoryForm = { ...this.categoryForm, ...this.budgetForm(cat) };
+      }
+    } catch (e) {
+      console.error('Failed to change the budget', e);
+      this.notify(i18n.t('budgets.save_failed'));
+    }
+  }
+
+  private askRestart(cat: any) {
+    this.choice = {
+      title: i18n.t('budgets.restart'),
+      body: i18n.t('budgets.restart_body', { month: this.periodName() }),
+      options: [{
+        label: i18n.t('budgets.restart'),
+        run: () => this.changeBudget(() => budgetsApi.restart(cat.id, this.currentMonth)),
+      }],
+    };
+  }
+
+  /** Keeps this month's budget instead of the one planned for later. */
+  private cancelPlanned(cat: any) {
+    return this.changeBudget(() => budgetsApi.set(cat.id, {
+      amount: cat.budget || null,
+      period: cat.budgetPeriod,
+      rollover: cat.budgetRollover,
+      month: this.currentMonth,
+    }));
+  }
+
+  private renderChoice() {
+    const { choice } = this;
+    const close = () => { this.choice = null; };
+    const options = (choice?.options ?? []).map(option => html`
+      <button
+        class="bf-choice"
+        @click="${async () => { close(); await option.run(); }}">
+        <span class="bf-choice-label">${option.label}</span>
+        ${option.hint ? html`<span class="bf-hint">${option.hint}</span>` : nothing}
+      </button>
+    `);
+
+    if (this.isMobile) {
+      return bottomSheet({
+        open: !!choice,
+        onDismiss: close,
+        content: html`
+          <div class="m-sheet-title">${choice?.title}</div>
+          <div class="m-subtitle">${choice?.body}</div>
+          <div class="bf-choices">${options}</div>
+          <button class="m-btn form outlined" @click="${close}">${i18n.t('common.cancel')}</button>
+        `,
+      });
+    }
+    if (!choice) return nothing;
+    return html`
+      <div class="modal-overlay" @click="${close}">
+        <div class="modal" style="max-width: 440px" @click="${(e: Event) => e.stopPropagation()}">
+          <h3 style="margin: 0 0 4px">${choice.title}</h3>
+          <div class="bf-hint">${choice.body}</div>
+          <div class="bf-choices" style="margin: 16px 0">${options}</div>
+          <div class="d-actions">
+            <div class="d-spacer"></div>
+            <button class="d-btn-text" @click="${close}">${i18n.t('common.cancel')}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * Everything about a budget below its amount: per month or year, rollover,
+   * and what is already running or planned for the category being edited.
+   */
+  private renderBudgetOptions() {
+    const form = this.categoryForm;
+    if (!form.budget) return nothing;
+    const monthly = form.budgetPeriod === 'MONTHLY';
+    const cat = this.categories.find(c => c.id === this.editModeId);
+    const item = this.budgetReport?.items.find(i => i.id === cat?.id);
+    const planned = cat?.budgetNext;
+
+    return html`
+      <div class="bf-options">
+        <div class="bf-row">
+          <div class="bf-main">
+            <div class="bf-label">${i18n.t('budgets.for_each')}</div>
+            ${monthly ? nothing : html`<div class="bf-hint">${i18n.t('budgets.yearly_hint')}</div>`}
+          </div>
+          ${this.renderPeriodPicker()}
+        </div>
+        ${monthly ? html`
+          <div class="bf-row">
+            <div class="bf-main">
+              <div class="bf-label">${i18n.t('budgets.rollover')}</div>
+              <div class="bf-hint">${i18n.t('budgets.rollover_hint')}</div>
+            </div>
+            <button
+              class="${this.isMobile ? 'm-switch' : 'd-switch'}"
+              role="switch"
+              aria-checked="${form.budgetRollover}"
+              aria-label="${i18n.t('budgets.rollover')}"
+              @click="${() => {
+                this.categoryForm = { ...this.categoryForm, budgetRollover: !form.budgetRollover };
+              }}"></button>
+          </div>
+          ${form.budgetRollover && cat?.budgetRollover && item ? html`
+            <div class="bf-row">
+              <div class="bf-main bf-hint">
+                ${i18n.t('budgets.running_since', { since: monthName(cat.budgetRolloverFrom) })}
+                ${item.carry !== 0
+                  ? i18n.t(item.carry > 0 ? 'budgets.carried_into' : 'budgets.overspent_into', {
+                      amount: this.money(item.carry),
+                      month: this.periodName(),
+                    })
+                  : nothing}
+              </div>
+              ${cat.budgetRolloverFrom < this.currentMonth ? html`
+                <button class="bf-link" @click="${() => this.askRestart(cat)}">
+                  ${i18n.t('budgets.restart')}
+                </button>
+              ` : nothing}
+            </div>
+          ` : nothing}
+        ` : nothing}
+        ${planned ? html`
+          <div class="bf-row">
+            <div class="bf-main bf-hint">
+              ${i18n.t('budgets.planned', {
+                budget: budgetLabel(planned.budget, planned.period, v => this.money(v)),
+                month: monthName(planned.from),
+              })}
+            </div>
+            <button class="bf-link" @click="${() => this.cancelPlanned(cat)}">
+              ${i18n.t('budgets.planned_cancel')}
+            </button>
+          </div>
+        ` : nothing}
+      </div>
+    `;
+  }
+
+  private renderPeriodPicker() {
+    const { budgetPeriod } = this.categoryForm;
+    const options: { value: BudgetPeriod; label: string }[] = [
+      { value: 'MONTHLY', label: i18n.t('budgets.month') },
+      { value: 'YEARLY', label: i18n.t('budgets.year') },
+    ];
+    const pick = (value: BudgetPeriod) => {
+      this.categoryForm = { ...this.categoryForm, budgetPeriod: value };
+    };
+    if (!this.isMobile) return segmented(options, budgetPeriod, pick, true);
+    return html`
+      <div style="display: flex; gap: 8px">
+        ${options.map(option => html`
+          <button
+            class="m-filter-chip ${option.value === budgetPeriod ? 'selected' : ''}"
+            @click="${() => pick(option.value)}">
+            ${option.label}
+          </button>
+        `)}
+      </div>
+    `;
+  }
+
+  private setBudgetAmount(e: Event) {
+    const { value } = e.target as HTMLInputElement;
+    this.categoryForm = {
+      ...this.categoryForm,
+      budget: value === '' ? null : parseFloat(value),
+    };
+  }
+
+  private renderBudgetField() {
+    return formField(i18n.t('budgets.title'), html`
+      <input
+        class="d-input amount"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="0.00"
+        .value="${this.categoryForm.budget ?? ''}"
+        @input="${this.setBudgetAmount}" />
+    `);
   }
 
   deleteCategory(id: string) {
@@ -726,7 +1057,11 @@ export class ViewCategories extends LitElement {
         <span class="c-name ${isChild ? 'child' : ''}">${cat.name}</span>
 
         ${showBudget
-          ? html`<span class="c-budget">${cat.budget ? `${symbol}${cat.budget}` : '–'}</span>`
+          ? html`<span class="c-budget">${cat.budget
+              ? cat.budgetPeriod === 'YEARLY'
+                ? i18n.t('budgets.a_year', { amount: `${symbol}${cat.budget}` })
+                : `${symbol}${cat.budget}`
+              : '–'}</span>`
           : nothing}
 
         <button
@@ -850,21 +1185,17 @@ export class ViewCategories extends LitElement {
 
         ${this.categoryForm.type === 'EXPENSE' ? html`
           <div class="m-field-group">
-            <span class="m-section-label">${i18n.t('settings.monthly_budget')}</span>
+            <span class="m-section-label">${i18n.t('budgets.title')}</span>
             <input
               class="m-field form"
               type="number"
               inputmode="decimal"
+              min="0"
               placeholder="0.00"
               .value="${this.categoryForm.budget ?? ''}"
-              @input="${(e: any) => {
-                const val = e.target.value;
-                this.categoryForm = {
-                  ...this.categoryForm,
-                  budget: val === '' ? null : parseFloat(val),
-                };
-              }}" />
+              @input="${this.setBudgetAmount}" />
           </div>
+          ${this.renderBudgetOptions()}
         ` : nothing}
 
         <div style="display: flex; gap: 12px;">
@@ -959,6 +1290,7 @@ export class ViewCategories extends LitElement {
         ${this.renderCategoryFormSheet()}
         ${this.renderCategoryMenu()}
         ${this.renderDeleteSheet()}
+        ${this.renderChoice()}
         ${snackbar(this.snack)}
       </div>
     `;
@@ -1068,7 +1400,7 @@ export class ViewCategories extends LitElement {
       name: cat.name || '',
       icon: cat.icon || '',
       color: cat.color || CHART_PALETTE[0],
-      budget: cat.budget ?? null,
+      ...this.budgetForm(cat),
       type: cat.type || 'EXPENSE',
       parentId: cat.parentId || '',
     };
@@ -1128,6 +1460,7 @@ export class ViewCategories extends LitElement {
         </div>
 
         ${this.showAddForm ? this.renderDesktopFormModal() : nothing}
+        ${this.renderChoice()}
         ${this.categoryToDelete ? html`
           <div class="modal-overlay" @click="${() => { this.categoryToDelete = null; }}">
             <div class="modal" @click="${(e: Event) => e.stopPropagation()}">
@@ -1210,7 +1543,7 @@ export class ViewCategories extends LitElement {
       : this.categories.filter(c => c.type === 'GOAL');
     const spend = this.spendByCategory;
 
-    const budgetTotal = scope.reduce((sum, cat) => sum + (Number(cat.budget) || 0), 0);
+    const budgetTotal = plannedPerMonth(scope);
     const spentTotal = scope.reduce((sum, cat) => sum + (spend.get(cat.id)?.spent ?? 0), 0);
     const unbudgeted = scope.filter(cat => !(Number(cat.budget) > 0)).length;
     const uncategorised = spend.get('uncategorized')?.count ?? 0;
@@ -1241,7 +1574,9 @@ export class ViewCategories extends LitElement {
           <div class="d-strip-cell">
             <div>
               <div class="d-strip-label">${i18n.t('desktop.budgeted')}</div>
-              <div class="d-strip-value">${this.money(budgetTotal)}/mo</div>
+              <div class="d-strip-value">
+                ${i18n.t('budgets.a_month', { amount: this.money(budgetTotal) })}
+              </div>
             </div>
           </div>
 
@@ -1302,7 +1637,7 @@ export class ViewCategories extends LitElement {
             <div class="d-th plain">
               ${i18n.t('desktop.spent_vs_budget', { period: this.periodName() })}
             </div>
-            <div class="d-th plain right">${i18n.t('desktop.monthly_budget')}</div>
+            <div class="d-th plain right">${i18n.t('budgets.title')}</div>
           ` : nothing}
           <div></div>
         </div>
@@ -1339,11 +1674,13 @@ export class ViewCategories extends LitElement {
     const editing = this.editModeId === cat.id;
 
     const spend = this.spendByCategory;
-    const spent = hasChildren || !isChild
+    // With a budget, the figure that counts against it: a yearly one is
+    // measured on the year so far, not on this month
+    const item = this.budgetReport?.items.find(i => i.id === cat.id);
+    const spent = item?.spent ?? (hasChildren || !isChild
       ? this.groupSpend(cat, children)
-      : (spend.get(cat.id)?.spent ?? 0);
-    const budget = Number(cat.budget) || 0;
-    const over = budget > 0 && spent > budget;
+      : (spend.get(cat.id)?.spent ?? 0));
+    const over = !!item?.over;
     const parentColor = isChild
       ? (this.categories.find(c => c.id === cat.parentId)?.color || cat.color)
       : cat.color;
@@ -1384,28 +1721,24 @@ export class ViewCategories extends LitElement {
             <div style="min-width: 0">
               <div style="display: flex; align-items: baseline; gap: 6px">
                 <span class="dc-spent ${over ? 'over' : ''}">${this.money(spent)}</span>
-                <span class="dc-note">
-                  ${budget <= 0
-                    ? i18n.t('desktop.no_budget')
-                    : over
-                      ? i18n.t('desktop.over_by_short', { amount: this.money(spent - budget) })
-                      : i18n.t('mobile.left_over', { amount: this.money(budget - spent) })}
+                <span class="dc-note" title="${item ? this.budgetStatus(item) : ''}">
+                  ${item ? this.budgetStatus(item) : i18n.t('desktop.no_budget')}
                 </span>
               </div>
               <div class="d-bar" style="margin-top: 4px">
                 <div
-                  class="d-bar-fill ${over ? 'over' : budget <= 0 ? 'none' : ''}"
-                  style="width: ${budget > 0
-                    ? Math.min(100, (spent / budget) * 100)
-                    : spent > 0 ? 100 : 0}%${budget > 0 && !over
+                  class="d-bar-fill ${over ? 'over' : item ? '' : 'none'}"
+                  style="width: ${item
+                    ? budgetBarPercent(item)
+                    : spent > 0 ? 100 : 0}%${item && !over
                       ? `; background: ${cat.color || CHART_PALETTE[0]}`
                       : ''}"></div>
               </div>
             </div>
 
             <div style="text-align: right; min-width: 0">
-              ${budget > 0
-                ? html`<span class="dc-budget">${this.money(budget, 0)}</span>`
+              ${item
+                ? html`<span class="dc-budget">${budgetLabel(item.budget, item.period, v => this.money(v, 0))}</span>`
                 : html`<span class="d-link small">${i18n.t('desktop.set_budget')}</span>`}
             </div>
           ` : nothing}
@@ -1429,19 +1762,29 @@ export class ViewCategories extends LitElement {
           </div>
         </div>
 
-        ${editing ? this.renderRowExpand(cat, hasChildren, budget) : nothing}
+        ${editing ? this.renderRowExpand(cat, hasChildren) : nothing}
       </div>
     `;
   }
 
-  private renderRowExpand(cat: any, hasChildren: boolean, budget: number) {
+  /** "€20.00 left · €5.00 carried over" */
+  private budgetStatus(item: BudgetItem): string {
+    return [
+      i18n.t(item.over ? 'desktop.over_by_short' : 'mobile.left_over', {
+        amount: this.money(item.remaining),
+      }),
+      budgetNote(item, this.budgetReport!, v => this.money(v)),
+    ].filter(Boolean).join(' · ');
+  }
+
+  private renderRowExpand(cat: any, hasChildren: boolean) {
     const form = this.categoryForm;
     const parent = this.categories.find(c => c.id === form.parentId);
     const txCount = this.spendByCategory.get(cat.id)?.count ?? 0;
 
     const note = hasChildren
       ? i18n.t('desktop.note_group')
-      : budget <= 0 && this.isExpenseTab
+      : !cat.budget && this.isExpenseTab
         ? i18n.t('desktop.note_unbudgeted')
         : i18n.t('desktop.note_rename');
 
@@ -1522,24 +1865,9 @@ export class ViewCategories extends LitElement {
             </div>
           `)}
 
-          ${this.isExpenseTab
-            ? formField(i18n.t('desktop.monthly_budget'), html`
-              <input
-                class="d-input amount"
-                type="number"
-                step="0.01"
-                placeholder="0.00"
-                .value="${form.budget ?? ''}"
-                @input="${(e: any) => {
-                  const value = e.target.value;
-                  this.categoryForm = {
-                    ...this.categoryForm,
-                    budget: value === '' ? null : parseFloat(value),
-                  };
-                }}" />
-            `)
-            : nothing}
+          ${this.isExpenseTab ? this.renderBudgetField() : nothing}
         </div>
+        ${this.isExpenseTab ? this.renderBudgetOptions() : nothing}
 
         <div class="d-actions">
           <button class="d-btn small plain" @click="${() => this.saveCategory()}">
@@ -1580,7 +1908,7 @@ export class ViewCategories extends LitElement {
     const groups = tree
       .map(({ parent, children }) => ({
         parent,
-        budget: Number(parent.budget) || 0,
+        budget: perMonth(parent),
         children,
       }))
       .filter(entry => entry.budget > 0)
@@ -1701,24 +2029,9 @@ export class ViewCategories extends LitElement {
                 </filterable-select>
               `)}
 
-              ${form.type === 'EXPENSE'
-                ? formField(i18n.t('desktop.monthly_budget'), html`
-                  <input
-                    class="d-input amount"
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    .value="${form.budget ?? ''}"
-                    @input="${(e: any) => {
-                      const value = e.target.value;
-                      this.categoryForm = {
-                        ...this.categoryForm,
-                        budget: value === '' ? null : parseFloat(value),
-                      };
-                    }}" />
-                `)
-                : nothing}
+              ${form.type === 'EXPENSE' ? this.renderBudgetField() : nothing}
             </div>
+            ${form.type === 'EXPENSE' ? this.renderBudgetOptions() : nothing}
 
             ${parent ? html`
               ${footnote('info', i18n.t('desktop.adding_under', { name: parent.name }))}

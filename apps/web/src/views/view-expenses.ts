@@ -1,6 +1,14 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api, bankSyncApi, recurringApi, type RecurringOverview } from '../api/client';
+import {
+  api,
+  bankSyncApi,
+  budgetsApi,
+  recurringApi,
+  type BudgetItem,
+  type BudgetReport,
+  type RecurringOverview,
+} from '../api/client';
 import '../components/csv-wizard';
 import '../components/split-transaction-modal';
 import '../components/rule-editor';
@@ -36,6 +44,7 @@ import { calculateMonthlyStats } from '../utils/expense-utils';
 import { getAppBasePath } from '../utils/router-paths';
 import { currencySymbol } from '../utils/currency';
 import { draftFromTransaction, type RecurringDraft } from '../utils/recurring';
+import { budgetBarPercent, budgetHint, usedPercent } from '../utils/budgets';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 
@@ -282,6 +291,8 @@ export class ViewExpenses extends LitElement {
   @state() private density: 'comfortable' | 'compact' = 'comfortable';
   /** Grouping level of the "Where it went" panel. Remembered per device. */
   @state() private budgetGroupLevel: 'parent' | 'sub' = 'parent';
+  /** The period's budgets, or null where a budget cannot be compared. */
+  @state() private budgetReport: BudgetReport | null = null;
   /** Drives the responsive drop of the side column; kept in sync on resize. */
   @state() viewportWidth = window.innerWidth;
 
@@ -1687,7 +1698,7 @@ export class ViewExpenses extends LitElement {
       if (acctsResult.status === 'fulfilled') this.accounts = acctsResult.value;
       if (costObjsResult.status === 'fulfilled') this.costObjects = costObjsResult.value;
 
-      await this.loadBalances();
+      await Promise.all([this.loadBalances(), this.loadBudgets()]);
 
       // Load cost object breakdown for credit accounts
       if (this.selectedAccountId && this.isCredit) {
@@ -1724,7 +1735,6 @@ export class ViewExpenses extends LitElement {
         });
       }
       this.computeSuggestions();
-      this.computeBudgetBalances();
     } catch (e) {
       console.error('Failed to load data', e);
     } finally {
@@ -1732,50 +1742,25 @@ export class ViewExpenses extends LitElement {
     }
   }
 
-  computeBudgetBalances() {
-    // Group tx by category (with split support)
-    const byCat: { [key: string]: any[] } = {};
-
-    this.transactions.forEach(t => {
-      // If transaction has splits, create pseudo-transactions for each split
-      if (t.splits && t.splits.length > 0) {
-        t.splits.forEach((split: any) => {
-          if (!split.categoryId) return;
-          if (!byCat[split.categoryId]) byCat[split.categoryId] = [];
-          byCat[split.categoryId].push({
-            ...t,
-            amount: split.amount,
-            categoryId: split.categoryId,
-            _isSplit: true,
-          });
-        });
-      } else {
-        // No splits, use parent transaction
-        if (!t.categoryId) return;
-        if (!byCat[t.categoryId]) byCat[t.categoryId] = [];
-        byCat[t.categoryId].push(t);
-      }
-    });
-
-    Object.keys(byCat).forEach(catId => {
-      const cat = this.categories.find(c => c.id === catId);
-      if (!cat || !cat.budget || Number(cat.budget) === 0) return;
-
-      const budget = Number(cat.budget);
-      // Sort asc by date for calculation
-      // We clone to sort so we don't mess up original order if it matters,
-      // though typically we just need the logic to be chronological
-      const sorted = [...byCat[catId]].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-      let currentBalance = budget;
-      sorted.forEach(t => {
-        // Add signed amount (Expense is negative, so it subtracts from budget. Income adds to it)
-        currentBalance += Number(t.amount);
-        t._budgetRemaining = currentBalance;
-      });
-    });
-
-    this.requestUpdate();
+  /**
+   * The period's budgets. The server works them out because they depend on more
+   * than the transactions on screen: what earlier months left over, and for a
+   * yearly budget the rest of the year.
+   */
+  private async loadBudgets() {
+    if (!this.canCompareBudget) {
+      this.budgetReport = null;
+      return;
+    }
+    const params: Record<string, unknown> = { filterMode: this.dateFilterMode, year: this.year };
+    if (this.dateFilterMode === 'month') params.month = this.month;
+    if (this.selectedAccountId) params.accountId = this.selectedAccountId;
+    try {
+      this.budgetReport = await budgetsApi.getReport(params);
+    } catch (e) {
+      console.error('Failed to load budgets', e);
+      this.budgetReport = null;
+    }
   }
 
   async updateCategory(txId: string, categoryId: string) {
@@ -2086,9 +2071,8 @@ export class ViewExpenses extends LitElement {
 
       this._preservedScrollY = null;
 
-      // Recompute budget balances if needed
-      if (field === 'categoryId' || field === 'amount') {
-        this.computeBudgetBalances();
+      if (field === 'categoryId' || field === 'amount' || field === 'date') {
+        void this.loadBudgets();
       }
 
       // If category was changed, check for rule suggestions
@@ -3726,37 +3710,39 @@ Tables: ${result.tables?.join(', ')}`;
    */
   private get filteredSpendByCategory(): Map<string, number> {
     const spend = new Map<string, number>();
-    const known = new Set(this.categories.map(c => c.id));
+    const types = new Map(this.categories.map(c => [c.id, c.type || 'EXPENSE']));
 
     this.filteredTransactions.forEach(tx => {
       if (tx.isTransfer) return;
-      const amount = Number(tx.amount) || 0;
-      if (amount >= 0) return;
-      const key = known.has(tx.categoryId) ? tx.categoryId : 'uncategorized';
-      spend.set(key, (spend.get(key) ?? 0) + Math.abs(amount));
+      // As in the reports: a split counts on each of its parts, and money that
+      // comes back into an expense category offsets what was spent there.
+      const lines = tx.splits?.length > 0 ? tx.splits : [tx];
+      lines.forEach((line: any) => {
+        const amount = Number(line.amount) || 0;
+        const type = types.get(line.categoryId);
+        if (amount > 0 && type !== 'EXPENSE') return;
+        const key = type ? line.categoryId : 'uncategorized';
+        spend.set(key, (spend.get(key) ?? 0) - amount);
+      });
     });
 
     return spend;
   }
 
-  /**
-   * Budgets are monthly amounts, so they only line up with the filtered set in
-   * the periods that map onto a whole number of months. Mirrors the guard
-   * `view-reports.ts` puts on its own budget panel.
-   */
+  /** Budgets are for whole months, so only these periods can be compared. */
   private get canCompareBudget() {
     return this.dateFilterMode === 'month' || this.dateFilterMode === 'year';
   }
 
   /**
    * Spend across the filtered set at the panel's grouping level, ranked, each
-   * row measured against its budget where there is one to measure against.
+   * row with its budget where there is one. The budget's own figures cover the
+   * whole period, so a search narrows the amounts but not what is left.
    */
   private get budgetPanel() {
     const spend = this.filteredSpendByCategory;
     const bySub = this.budgetGroupLevel === 'sub';
-    // A year of a monthly budget, as `getBudgetItems()` scales it in Reports.
-    const factor = this.dateFilterMode === 'year' ? 12 : 1;
+    const budgets = new Map((this.budgetReport?.items ?? []).map(item => [item.id, item]));
 
     const childrenOf = (id: string) => this.categories.filter(c => c.parentId === id);
     const scope = bySub
@@ -3772,17 +3758,16 @@ Tables: ${result.tables?.join(', ')}`;
         const spent = bySub
           ? spend.get(cat.id) ?? 0
           : [cat, ...childrenOf(cat.id)].reduce((sum, c) => sum + (spend.get(c.id) ?? 0), 0);
-        const monthly = Number(cat.budget) || 0;
         // A group's budget covers the whole family, so it means nothing against
         // the sliver of spend booked directly on the group — and counting it
         // here would double up with the children's own budgets.
-        const budgeted = this.canCompareBudget && monthly > 0 && !(bySub && isGroup);
+        const budget = bySub && isGroup ? null : budgets.get(cat.id) ?? null;
         return {
           id: cat.id,
           icon: cat.icon || '',
           name: cat.name,
           spent,
-          budget: budgeted ? monthly * factor : null,
+          budget,
           groupOwnSpend: bySub && isGroup,
           unknown: false,
         };
@@ -3804,12 +3789,17 @@ Tables: ${result.tables?.join(', ')}`;
 
     rows.sort((a, b) => b.spent - a.spent);
 
+    // A yearly budget is not this month's money, so a month's sums skip it
+    const summed = rows
+      .map(row => row.budget)
+      .filter(budget => !!budget
+        && (this.budgetReport?.kind !== 'month' || budget.period === 'MONTHLY')) as BudgetItem[];
     return {
-      rows: rows.map(row => ({ ...row, over: row.budget !== null && row.spent > row.budget })),
+      rows,
       sum: rows.reduce((total, row) => total + row.spent, 0),
-      budgetedSpent: rows.reduce((total, row) => total + (row.budget === null ? 0 : row.spent), 0),
-      budgetTotal: rows.reduce((total, row) => total + (row.budget ?? 0), 0),
-      overCount: rows.filter(row => row.budget !== null && row.spent > row.budget).length,
+      budgetedSpent: summed.reduce((total, budget) => total + budget.spent, 0),
+      budgetTotal: summed.reduce((total, budget) => total + budget.available, 0),
+      overCount: rows.filter(row => row.budget?.over).length,
     };
   }
 
@@ -5090,8 +5080,7 @@ Tables: ${result.tables?.join(', ')}`;
       icon: string;
       name: string;
       spent: number;
-      budget: number | null;
-      over: boolean;
+      budget: BudgetItem | null;
       groupOwnSpend: boolean;
       unknown: boolean;
     },
@@ -5131,23 +5120,29 @@ Tables: ${result.tables?.join(', ')}`;
       });
     }
 
-    const used = row.budget > 0 ? Math.round((row.spent / row.budget) * 100) : 0;
-    const diff = Math.abs(row.budget - row.spent);
+    const { budget } = row;
+    const used = usedPercent(budget);
+    const left = this.money(Math.abs(budget.remaining));
 
     return rankedBar({
       ...base,
       // Over budget the track spans the *spend*, so the overage past the tick is
       // drawn to scale instead of a bar pinned at 100%.
-      percent: row.over ? 100 : (row.budget > 0 ? (row.spent / row.budget) * 100 : 0),
-      tickPercent: row.over ? (row.budget / row.spent) * 100 : undefined,
-      over: row.over,
+      percent: budgetBarPercent(budget),
+      tickPercent: budget.over && budget.available > 0
+        ? (budget.available / budget.spent) * 100
+        : undefined,
+      over: budget.over,
       thick: true,
       divided: true,
-      hint: i18n.t('desktop.of_amount_budget', { amount: this.money(row.budget) }),
-      caption: `${row.over
-        ? i18n.t('desktop.over_by_short', { amount: this.money(diff) })
-        : i18n.t('mobile.left_over', { amount: this.money(diff) })} · ${used}%`,
-      captionTone: row.over ? 'error' : 'muted',
+      hint: budgetHint(budget, this.budgetReport!, value => this.money(value)),
+      caption: [
+        budget.over
+          ? i18n.t('desktop.over_by_short', { amount: left })
+          : i18n.t('mobile.left_over', { amount: left }),
+        used === null ? null : `${used}%`,
+      ].filter(Boolean).join(' · '),
+      captionTone: budget.over ? 'error' : 'muted',
     });
   }
 

@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state, query } from 'lit/decorators.js';
 import { Chart, registerables } from 'chart.js';
-import { api } from '../api/client';
+import { api, budgetsApi, type BudgetItem, type BudgetReport } from '../api/client';
 import '../components/filterable-select';
 import '../components/rule-editor';
 import type { SelectOption } from '../components/filterable-select';
@@ -31,6 +31,7 @@ import { i18n } from '../i18n/i18n';
 import { getAppBasePath } from '../utils/router-paths';
 import { calculateMonthlyStats } from '../utils/expense-utils';
 import { currencySymbol, getStoredCurrency } from '../utils/currency';
+import { budgetBarPercent, budgetHint, budgetNote, usedPercent } from '../utils/budgets';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 Chart.register(...registerables);
@@ -61,6 +62,7 @@ export class ViewReports extends LitElement {
   @state() periodMonths = 1; // Months covered by the current period (for labels)
   @state() breakdownData: any[] = []; // Store raw API response
   @state() costObjectData: any[] = [];
+  @state() budgetReport: BudgetReport | null = null;
 
   // --- Mobile layer (<= 600px). The desktop layout above the breakpoint is untouched. ---
   @state() isMobile = false;
@@ -913,7 +915,14 @@ export class ViewReports extends LitElement {
       // Powers the "vs previous period" delta pill on both layouts
       const previousParams = this.getPreviousPeriodParams();
 
-      const [breakdown, costObjects, periodMonths, previousBreakdown, transactions] = await Promise.all([
+      const [
+        breakdown,
+        costObjects,
+        periodMonths,
+        previousBreakdown,
+        transactions,
+        budgets,
+      ] = await Promise.all([
         api.get('/reports/category-breakdown', params),
         // Backend only computes cost objects for a specific account
         this.selectedAccountId
@@ -929,10 +938,12 @@ export class ViewReports extends LitElement {
         // The breakdown covers spend only; the desktop strip also prints income
         // and net, which come from the period's own transactions.
         this.isMobile ? Promise.resolve([]) : api.get('/transactions', params).catch(() => []),
+        budgetsApi.getReport(params).catch(() => null),
       ]);
 
       this.breakdownData = breakdown;
       this.costObjectData = costObjects;
+      this.budgetReport = budgets;
       this.periodMonths = periodMonths?.months || 1;
       this.previousTotal = Array.isArray(previousBreakdown)
         ? previousBreakdown.reduce((sum: number, d: any) => sum + Math.max(0, Number(d.spent) || 0), 0)
@@ -1178,32 +1189,21 @@ export class ViewReports extends LitElement {
     return ` · ${i18n.t('reports.monthly_average_of')} ${this.periodMonths} ${i18n.t('reports.months')}`;
   }
 
-  // Budget comparison needs spending and budget on the same time scale.
-  private canCompareBudget(): boolean {
-    // Averaged spending is already monthly, so it lines up with the monthly budget in any mode
-    if (this.monthlyAverage) return true;
-    return this.dateFilterMode === 'month' || this.dateFilterMode === 'year';
-  }
-
-  // Budget is a monthly amount; scale it to the selected period.
-  // Only month/year modes map cleanly to a number of months.
-  getBudgetItems(): { id: string; name: string; spent: number; budget: number; color: string }[] {
-    if (!this.canCompareBudget()) return [];
-    // Averaged spending is per month, so the monthly budget needs no scaling
-    const factor = !this.monthlyAverage && this.dateFilterMode === 'year' ? 12 : 1;
-
-    return (this.breakdownData || [])
-      .filter((d: any) => d.budget > 0)
-      .map((d: any, i: number) => ({
-        id: d.id,
-        name: `${d.icon || ''} ${d.name}`.trim(),
-        spent: d.spent,
-        budget: d.budget * factor,
-        color: d.color && d.color !== '#000000' && d.color !== '#000'
-          ? d.color
-          : CHART_PALETTE[i % CHART_PALETTE.length],
-      }))
-      .sort((a: any, b: any) => b.spent / b.budget - a.spent / a.budget);
+  /** The period's budgets, the most used first, in the colours of the charts. */
+  private getBudgetItems(): (BudgetItem & { label: string; barColor: string })[] {
+    const chartColors = new Map((this.breakdownData || []).map((d: any) => [d.id, d.color]));
+    return (this.budgetReport?.items ?? [])
+      .map((item, i) => {
+        const color = item.color || chartColors.get(item.id);
+        return {
+          ...item,
+          label: `${item.icon || ''} ${item.name}`.trim(),
+          barColor: color && color !== '#000000' && color !== '#000'
+            ? color
+            : CHART_PALETTE[i % CHART_PALETTE.length],
+        };
+      })
+      .sort((a, b) => (usedPercent(b) ?? Infinity) - (usedPercent(a) ?? Infinity));
   }
 
   async updateSingleCategoryColor(categoryId: string, color: string) {
@@ -1570,7 +1570,7 @@ export class ViewReports extends LitElement {
   }
 
   private renderBudgetTab() {
-    if (!this.canCompareBudget()) {
+    if (this.budgetReport?.kind === 'none') {
       return html`<p class="empty-hint">${i18n.t('reports.budget_hint_period')}</p>`;
     }
     const items = this.getBudgetItems();
@@ -1578,17 +1578,16 @@ export class ViewReports extends LitElement {
       return html`<p class="empty-hint">${i18n.t('reports.budget_empty')}</p>`;
     }
 
-    const totalSpent = items.reduce((sum, i) => sum + i.spent, 0);
-    const totalBudget = items.reduce((sum, i) => sum + i.budget, 0);
-    const usedPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
-    const overCount = items.filter(i => i.spent > i.budget).length;
+    const totals = this.budgetReport!.totals;
+    const usedPct = usedPercent(totals);
+    const { overCount } = totals;
 
     return html`
       <div class="r-panel">
         <div class="r-total">
           <div>
             <div class="m-section-label">${i18n.t('mobile.budget_used')}</div>
-            <div class="r-total-figure">${usedPct}%</div>
+            <div class="r-total-figure">${usedPct === null ? '—' : `${usedPct}%`}</div>
           </div>
           ${overCount > 0 ? html`
             <span class="m-pill behind">${i18n.t('mobile.over_budget_count', { count: overCount })}</span>
@@ -1596,32 +1595,32 @@ export class ViewReports extends LitElement {
         </div>
 
         <div>
-          ${items.map(item => {
-            const over = item.spent > item.budget;
-            const pct = item.budget > 0 ? Math.min(100, (item.spent / item.budget) * 100) : 0;
-            const diff = Math.abs(item.budget - item.spent);
-            return html`
-              <div class="r-bar-row" style="cursor: default">
-                <div class="r-bar-head">
-                  <span class="r-bar-name">${item.name}</span>
-                  <span class="r-bar-amount" style="${over ? 'color: var(--md-sys-color-error)' : ''}">
-                    ${this.money(item.spent, 0)}
-                  </span>
-                  <span class="r-bar-pct">/ ${this.money(item.budget, 0)}</span>
-                </div>
-                <div class="m-track">
-                  <div
-                    class="m-track-fill"
-                    style="width: ${pct}%; background: ${over ? 'var(--pf-over-budget)' : item.color}"></div>
-                </div>
-                <div class="r-bar-caption">
-                  ${over
-                    ? i18n.t('mobile.over_by', { amount: this.money(diff, 0) })
-                    : i18n.t('mobile.left_over', { amount: this.money(diff, 0) })}
-                </div>
+          ${items.map(item => html`
+            <div class="r-bar-row" style="cursor: default">
+              <div class="r-bar-head">
+                <span class="r-bar-name">${item.label}</span>
+                <span class="r-bar-amount" style="${item.over ? 'color: var(--md-sys-color-error)' : ''}">
+                  ${this.money(item.spent, 0)}
+                </span>
+                <span class="r-bar-pct" style="width: auto; white-space: nowrap">/ ${this.money(item.budget, 0)}</span>
               </div>
-            `;
-          })}
+              <div class="m-track">
+                <div
+                  class="m-track-fill"
+                  style="width: ${budgetBarPercent(item)}%; background: ${item.over
+                    ? 'var(--pf-over-budget)'
+                    : item.barColor}"></div>
+              </div>
+              <div class="r-bar-caption">
+                ${[
+                  i18n.t(item.over ? 'mobile.over_by' : 'mobile.left_over', {
+                    amount: this.money(item.remaining, 0),
+                  }),
+                  budgetNote(item, this.budgetReport!, value => this.money(value, 0)),
+                ].filter(Boolean).join(' · ')}
+              </div>
+            </div>
+          `)}
         </div>
       </div>
     `;
@@ -2187,11 +2186,9 @@ export class ViewReports extends LitElement {
       : this.periodIncome;
     const net = income - total;
 
-    const budgetItems = this.getBudgetItems();
-    const budgetTotal = budgetItems.reduce((sum, item) => sum + item.budget, 0);
-    const budgetSpent = budgetItems.reduce((sum, item) => sum + item.spent, 0);
-    const usedPct = budgetTotal > 0 ? Math.round((budgetSpent / budgetTotal) * 100) : null;
-    const overCount = budgetItems.filter(item => item.spent > item.budget).length;
+    const budgetTotals = this.budgetReport?.totals;
+    const usedPct = budgetTotals ? usedPercent(budgetTotals) : null;
+    const overCount = budgetTotals?.overCount ?? 0;
 
     return html`
       <div class="d-strip">
@@ -2454,54 +2451,48 @@ export class ViewReports extends LitElement {
 
   private renderBudgetPanel() {
     const items = this.getBudgetItems();
-    const totalSpent = items.reduce((sum, item) => sum + item.spent, 0);
-    const totalBudget = items.reduce((sum, item) => sum + item.budget, 0);
+    const totals = this.budgetReport?.totals;
 
     return html`
       <div class="d-panel">
         <div class="d-panel-head">
           <span class="d-panel-title">${i18n.t('reports.budget_vs_actual')}</span>
-          ${items.length > 0 ? html`
+          ${totals && totals.available > 0 ? html`
             <span class="d-panel-sub">
               ${i18n.t('desktop.of_budget', {
-                spent: this.money(totalSpent),
-                budget: this.money(totalBudget),
+                spent: this.money(totals.spent),
+                budget: this.money(totals.available),
               })}
             </span>
           ` : nothing}
         </div>
 
         <div class="d-panel-body stack">
-          ${!this.canCompareBudget()
+          ${this.budgetReport?.kind === 'none'
             ? html`<div class="d-empty-row">${i18n.t('reports.budget_hint_period')}</div>`
             : items.length === 0
               ? html`<div class="d-empty-row">${i18n.t('reports.budget_empty')}</div>`
-              : items.map(item => {
-                  const over = item.spent > item.budget;
-                  const pct = item.budget > 0 ? Math.min(100, (item.spent / item.budget) * 100) : 0;
-                  const diff = Math.abs(item.budget - item.spent);
-                  return html`
-                    <div style="display: flex; flex-direction: column; gap: 5px">
-                      <div style="display: flex; align-items: baseline; gap: 8px">
-                        <span class="dr-budget-name">${item.name}</span>
-                        <span class="dr-budget-spent ${over ? 'over' : ''}">${this.money(item.spent)}</span>
-                        <span class="d-panel-hint">
-                          ${i18n.t('desktop.of_amount', { amount: this.money(item.budget) })}
-                        </span>
-                      </div>
-                      <div class="d-bar thick">
-                        <div
-                          class="d-bar-fill ${over ? 'over' : ''}"
-                          style="width: ${pct}%${over ? '' : `; background: ${item.color}`}"></div>
-                      </div>
-                      <div class="dr-budget-caption ${over ? 'over' : ''}">
-                        ${over
-                          ? i18n.t('desktop.over_by', { amount: this.money(diff) })
-                          : i18n.t('mobile.left_over', { amount: this.money(diff) })}
-                      </div>
-                    </div>
-                  `;
-                })}
+              : items.map(item => html`
+                <div style="display: flex; flex-direction: column; gap: 5px">
+                  <div style="display: flex; align-items: baseline; gap: 8px">
+                    <span class="dr-budget-name">${item.label}</span>
+                    <span class="dr-budget-spent ${item.over ? 'over' : ''}">${this.money(item.spent)}</span>
+                    <span class="d-panel-hint">${budgetHint(item, this.budgetReport!, value => this.money(value))}</span>
+                  </div>
+                  <div class="d-bar thick">
+                    <div
+                      class="d-bar-fill ${item.over ? 'over' : ''}"
+                      style="width: ${budgetBarPercent(item)}%${item.over
+                        ? ''
+                        : `; background: ${item.barColor}`}"></div>
+                  </div>
+                  <div class="dr-budget-caption ${item.over ? 'over' : ''}">
+                    ${i18n.t(item.over ? 'desktop.over_by' : 'mobile.left_over', {
+                      amount: this.money(item.remaining),
+                    })}
+                  </div>
+                </div>
+              `)}
         </div>
       </div>
     `;
