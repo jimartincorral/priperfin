@@ -793,7 +793,7 @@ export const en = {
     settings: {
         home_assistant: {
             title: 'Home Assistant',
-            intro: 'The PriPerFin integration for Home Assistant turns this profile into a device with sensors (uncategorized transactions, this month\'s totals, balances, budgets, goals, bank sync) and fires an event when an import brings new transactions. It polls this server with an API token.',
+            intro: 'The PriPerFin integration for Home Assistant turns this profile into a device with sensors (uncategorized transactions, this month\'s totals, balances, budgets, goals, bank sync, bills), a calendar of recurring payments, and events when an import brings new transactions or a bill needs attention. It polls this server with an API token.',
             no_user: 'Not opened through Home Assistant',
             no_user_desc: 'When PriPerFin is opened from the Home Assistant sidebar, you can have this profile pre-selected on the sign-in screen. The PIN is always required.',
             link_toggle: 'Pre-select "{profile}" for {user}',
@@ -808,7 +808,7 @@ export const en = {
             integration_url_unknown: 'Not running as a Home Assistant add-on',
             integration_url_unknown_hint: 'Use the address this server is reachable at from Home Assistant, for example http://your-computer:3000 (Docker needs the port published on your network).',
             tokens_title: 'API tokens',
-            tokens_desc: 'A token lets the integration read this profile\'s summary and nothing else. Create one per Home Assistant and paste it when adding the integration. It is shown once.',
+            tokens_desc: 'A token lets the integration read this profile\'s summary and recurring payments, and nothing else. Create one per Home Assistant and paste it when adding the integration. It is shown once.',
             token_name_placeholder: 'Token name (e.g. Home Assistant)',
             create_token: 'Create token',
             token_created_title: 'Token "{name}" created',

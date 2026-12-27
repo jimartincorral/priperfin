@@ -793,7 +793,7 @@ export const es = {
     settings: {
         home_assistant: {
             title: 'Home Assistant',
-            intro: 'La integración de PriPerFin para Home Assistant convierte este perfil en un dispositivo con sensores (movimientos sin categoría, totales del mes, saldos, presupuestos, objetivos, sincronización bancaria) y lanza un evento cuando una importación trae movimientos nuevos. Consulta este servidor con un token de API.',
+            intro: 'La integración de PriPerFin para Home Assistant convierte este perfil en un dispositivo con sensores (movimientos sin categoría, totales del mes, saldos, presupuestos, objetivos, sincronización bancaria, recibos), un calendario de pagos recurrentes y eventos cuando una importación trae movimientos nuevos o un recibo necesita atención. Consulta este servidor con un token de API.',
             no_user: 'No se ha abierto desde Home Assistant',
             no_user_desc: 'Cuando PriPerFin se abre desde la barra lateral de Home Assistant, puedes hacer que este perfil aparezca preseleccionado en la pantalla de acceso. El PIN siempre es necesario.',
             link_toggle: 'Preseleccionar «{profile}» para {user}',
@@ -808,7 +808,7 @@ export const es = {
             integration_url_unknown: 'No se está ejecutando como add-on de Home Assistant',
             integration_url_unknown_hint: 'Usa la dirección en la que Home Assistant puede alcanzar este servidor, por ejemplo http://tu-ordenador:3000 (en Docker hay que publicar el puerto en tu red).',
             tokens_title: 'Tokens de API',
-            tokens_desc: 'Un token permite a la integración leer el resumen de este perfil y nada más. Crea uno por Home Assistant y pégalo al añadir la integración. Se muestra una sola vez.',
+            tokens_desc: 'Un token permite a la integración leer el resumen y los pagos recurrentes de este perfil, y nada más. Crea uno por Home Assistant y pégalo al añadir la integración. Se muestra una sola vez.',
             token_name_placeholder: 'Nombre del token (p. ej. Home Assistant)',
             create_token: 'Crear token',
             token_created_title: 'Token «{name}» creado',
