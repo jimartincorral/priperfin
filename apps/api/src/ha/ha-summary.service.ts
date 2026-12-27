@@ -6,6 +6,7 @@ import { ReportsService } from '../reports/reports.service';
 import { SavingsGoalsService } from '../savings-goals/savings-goals.service';
 import { BankSyncService } from '../bank-sync/bank-sync.service';
 import { RecurringService } from '../recurring/recurring.service';
+import { BudgetsService } from '../budgets/budgets.service';
 import { GetReportsDto } from '../reports/dto/get-reports.dto';
 import { currentUtcMonth } from '../transactions/date-ranges';
 import { getGoalStatus } from '../savings-goals/goal-status';
@@ -30,6 +31,7 @@ export interface HaSummary {
   budgets: {
     budgetedCategories: number;
     overBudgetCount: number;
+    /** Left to spend this month, so without the yearly budgets. */
     remaining: number;
   };
   goals: {
@@ -65,6 +67,7 @@ export class HaSummaryService {
     private goals: SavingsGoalsService,
     private bankSync: BankSyncService,
     private recurring: RecurringService,
+    private budgets: BudgetsService,
   ) {}
 
   async getSummary(
@@ -80,7 +83,7 @@ export class HaSummaryService {
       pendingSuggestions,
       monthTotals,
       accounts,
-      breakdown,
+      budgets,
       goals,
       connections,
       markerSetting,
@@ -95,7 +98,7 @@ export class HaSummaryService {
       }),
       this.reports.getCashFlowTotals(profileId, { gte, lt }),
       this.accounts.findAll(profileId),
-      this.reports.getCategoryBreakdown(
+      this.budgets.getReport(
         { filterMode: 'month', month, year } as GetReportsDto,
         profileId,
       ),
@@ -125,34 +128,6 @@ export class HaSummaryService {
     const totalBalance = round2(
       accountBalances.reduce((sum, a) => sum + a.balance, 0),
     );
-
-    // Budgets, with the Categories screen's rule: a parent or top-level
-    // category is judged on its own spend plus its children's; a child on its
-    // own spend. The breakdown already excludes transfers and nets refunds.
-    const spentById = new Map(breakdown.map((c) => [c.id, c.spent]));
-    const childrenOf = new Map<string, string[]>();
-    for (const c of breakdown) {
-      if (c.parentId) {
-        childrenOf.set(c.parentId, [
-          ...(childrenOf.get(c.parentId) ?? []),
-          c.id,
-        ]);
-      }
-    }
-    let budgetedCategories = 0;
-    let overBudgetCount = 0;
-    let remaining = 0;
-    for (const c of breakdown) {
-      if (c.id === 'uncategorized' || !(c.budget > 0)) continue;
-      const children = childrenOf.get(c.id) ?? [];
-      const spent = c.parentId
-        ? (spentById.get(c.id) ?? 0)
-        : (spentById.get(c.id) ?? 0) +
-          children.reduce((s, id) => s + (spentById.get(id) ?? 0), 0);
-      budgetedCategories++;
-      if (spent > c.budget) overBudgetCount++;
-      remaining += Math.max(0, c.budget - spent);
-    }
 
     // Goals
     let totalSaved = 0;
@@ -223,9 +198,9 @@ export class HaSummaryService {
       accounts: accountBalances,
       totalBalance,
       budgets: {
-        budgetedCategories,
-        overBudgetCount,
-        remaining: round2(remaining),
+        budgetedCategories: budgets.items.length,
+        overBudgetCount: budgets.totals.overCount,
+        remaining: budgets.totals.remaining,
       },
       goals: {
         count: goals.length,

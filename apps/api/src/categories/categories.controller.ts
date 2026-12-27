@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Get,
   Post,
@@ -12,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CategoriesService } from './categories.service';
+import { MONTH_PATTERN } from '../budgets/budget-engine';
 import { CreateCategoryDto } from './create-category.dto';
 import { UpdateCategoryDto } from './update-category.dto';
 import { CategoryType, Profile } from '../generated/client';
@@ -24,7 +26,7 @@ export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
   @Post()
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   create(
     @Body() createCategoryDto: CreateCategoryDto,
     @CurrentProfile() profile: Profile,
@@ -36,12 +38,19 @@ export class CategoriesController {
   findAll(
     @CurrentProfile() profile: Profile,
     @Query('type') type?: CategoryType,
+    /** The month to give each budget for (YYYY-MM); this month by default. */
+    @Query('month') month?: string,
   ) {
-    return this.categoriesService.findAll(profile.id, type);
+    if (month !== undefined && !MONTH_PATTERN.test(month)) {
+      throw new BadRequestException('month must be YYYY-MM');
+    }
+    return this.categoriesService.findAll(profile.id, type, month);
   }
 
   @Patch(':id')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  // Fields the DTO does not list are dropped, so a request cannot reach the
+  // stored budget history or move the category to another profile.
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   update(
     @Param('id') id: string,
     @Body() updateCategoryDto: UpdateCategoryDto,

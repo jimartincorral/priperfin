@@ -23,6 +23,7 @@ import { BankSyncModule } from './bank-sync/bank-sync.module';
 import { HaModule } from './ha/ha.module';
 import { SimulatorModule } from './simulator/simulator.module';
 import { RecurringModule } from './recurring/recurring.module';
+import { BudgetsModule } from './budgets/budgets.module';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 
@@ -70,6 +71,7 @@ import { ScheduleModule } from '@nestjs/schedule';
           HaModule,
           SimulatorModule,
           RecurringModule,
+          BudgetsModule,
         ],
       },
     ]),
@@ -92,6 +94,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     HaModule,
     SimulatorModule,
     RecurringModule,
+    BudgetsModule,
   ],
   controllers: [AppController],
 

@@ -19,6 +19,12 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type Category = $Result.DefaultSelection<Prisma.$CategoryPayload>
 /**
+ * Model CategoryBudgetHistory
+ * A category's budget up to and including `untilMonth`, kept when it changes
+ * so past months keep their own figures.
+ */
+export type CategoryBudgetHistory = $Result.DefaultSelection<Prisma.$CategoryBudgetHistoryPayload>
+/**
  * Model Account
  * 
  */
@@ -109,7 +115,15 @@ export type AccountBalance = $Result.DefaultSelection<Prisma.$AccountBalancePayl
  * Enums
  */
 export namespace $Enums {
-  export const AccountType: {
+  export const BudgetPeriod: {
+  MONTHLY: 'MONTHLY',
+  YEARLY: 'YEARLY'
+};
+
+export type BudgetPeriod = (typeof BudgetPeriod)[keyof typeof BudgetPeriod]
+
+
+export const AccountType: {
   DEBIT: 'DEBIT',
   CREDIT: 'CREDIT'
 };
@@ -165,6 +179,10 @@ export const CategoryType: {
 export type CategoryType = (typeof CategoryType)[keyof typeof CategoryType]
 
 }
+
+export type BudgetPeriod = $Enums.BudgetPeriod
+
+export const BudgetPeriod: typeof $Enums.BudgetPeriod
 
 export type AccountType = $Enums.AccountType
 
@@ -316,6 +334,16 @@ export class PrismaClient<
     * ```
     */
   get category(): Prisma.CategoryDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.categoryBudgetHistory`: Exposes CRUD operations for the **CategoryBudgetHistory** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CategoryBudgetHistories
+    * const categoryBudgetHistories = await prisma.categoryBudgetHistory.findMany()
+    * ```
+    */
+  get categoryBudgetHistory(): Prisma.CategoryBudgetHistoryDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.account`: Exposes CRUD operations for the **Account** model.
@@ -911,6 +939,7 @@ export namespace Prisma {
 
   export const ModelName: {
     Category: 'Category',
+    CategoryBudgetHistory: 'CategoryBudgetHistory',
     Account: 'Account',
     CostObject: 'CostObject',
     Transaction: 'Transaction',
@@ -942,7 +971,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "account" | "costObject" | "transaction" | "categorizationRule" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "monthlyBalance" | "accountBalance"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "monthlyBalance" | "accountBalance"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1017,6 +1046,80 @@ export namespace Prisma {
           count: {
             args: Prisma.CategoryCountArgs<ExtArgs>
             result: $Utils.Optional<CategoryCountAggregateOutputType> | number
+          }
+        }
+      }
+      CategoryBudgetHistory: {
+        payload: Prisma.$CategoryBudgetHistoryPayload<ExtArgs>
+        fields: Prisma.CategoryBudgetHistoryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CategoryBudgetHistoryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CategoryBudgetHistoryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>
+          }
+          findFirst: {
+            args: Prisma.CategoryBudgetHistoryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CategoryBudgetHistoryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>
+          }
+          findMany: {
+            args: Prisma.CategoryBudgetHistoryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>[]
+          }
+          create: {
+            args: Prisma.CategoryBudgetHistoryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>
+          }
+          createMany: {
+            args: Prisma.CategoryBudgetHistoryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CategoryBudgetHistoryCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>[]
+          }
+          delete: {
+            args: Prisma.CategoryBudgetHistoryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>
+          }
+          update: {
+            args: Prisma.CategoryBudgetHistoryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>
+          }
+          deleteMany: {
+            args: Prisma.CategoryBudgetHistoryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CategoryBudgetHistoryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CategoryBudgetHistoryUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>[]
+          }
+          upsert: {
+            args: Prisma.CategoryBudgetHistoryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CategoryBudgetHistoryPayload>
+          }
+          aggregate: {
+            args: Prisma.CategoryBudgetHistoryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCategoryBudgetHistory>
+          }
+          groupBy: {
+            args: Prisma.CategoryBudgetHistoryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CategoryBudgetHistoryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CategoryBudgetHistoryCountArgs<ExtArgs>
+            result: $Utils.Optional<CategoryBudgetHistoryCountAggregateOutputType> | number
           }
         }
       }
@@ -2313,6 +2416,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     category?: CategoryOmit
+    categoryBudgetHistory?: CategoryBudgetHistoryOmit
     account?: AccountOmit
     costObject?: CostObjectOmit
     transaction?: TransactionOmit
@@ -2409,6 +2513,7 @@ export namespace Prisma {
    */
 
   export type CategoryCountOutputType = {
+    budgetHistory: number
     children: number
     transactions: number
     transactionSplits: number
@@ -2418,6 +2523,7 @@ export namespace Prisma {
   }
 
   export type CategoryCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    budgetHistory?: boolean | CategoryCountOutputTypeCountBudgetHistoryArgs
     children?: boolean | CategoryCountOutputTypeCountChildrenArgs
     transactions?: boolean | CategoryCountOutputTypeCountTransactionsArgs
     transactionSplits?: boolean | CategoryCountOutputTypeCountTransactionSplitsArgs
@@ -2435,6 +2541,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the CategoryCountOutputType
      */
     select?: CategoryCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * CategoryCountOutputType without action
+   */
+  export type CategoryCountOutputTypeCountBudgetHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CategoryBudgetHistoryWhereInput
   }
 
   /**
@@ -2831,6 +2944,8 @@ export namespace Prisma {
     color: string | null
     icon: string | null
     budget: Decimal | null
+    budgetPeriod: $Enums.BudgetPeriod | null
+    budgetRolloverFrom: string | null
     type: $Enums.CategoryType | null
     parentId: string | null
     profileId: string | null
@@ -2844,6 +2959,8 @@ export namespace Prisma {
     color: string | null
     icon: string | null
     budget: Decimal | null
+    budgetPeriod: $Enums.BudgetPeriod | null
+    budgetRolloverFrom: string | null
     type: $Enums.CategoryType | null
     parentId: string | null
     profileId: string | null
@@ -2857,6 +2974,8 @@ export namespace Prisma {
     color: number
     icon: number
     budget: number
+    budgetPeriod: number
+    budgetRolloverFrom: number
     type: number
     parentId: number
     profileId: number
@@ -2880,6 +2999,8 @@ export namespace Prisma {
     color?: true
     icon?: true
     budget?: true
+    budgetPeriod?: true
+    budgetRolloverFrom?: true
     type?: true
     parentId?: true
     profileId?: true
@@ -2893,6 +3014,8 @@ export namespace Prisma {
     color?: true
     icon?: true
     budget?: true
+    budgetPeriod?: true
+    budgetRolloverFrom?: true
     type?: true
     parentId?: true
     profileId?: true
@@ -2906,6 +3029,8 @@ export namespace Prisma {
     color?: true
     icon?: true
     budget?: true
+    budgetPeriod?: true
+    budgetRolloverFrom?: true
     type?: true
     parentId?: true
     profileId?: true
@@ -3006,6 +3131,8 @@ export namespace Prisma {
     color: string | null
     icon: string
     budget: Decimal | null
+    budgetPeriod: $Enums.BudgetPeriod
+    budgetRolloverFrom: string | null
     type: $Enums.CategoryType
     parentId: string | null
     profileId: string
@@ -3038,11 +3165,14 @@ export namespace Prisma {
     color?: boolean
     icon?: boolean
     budget?: boolean
+    budgetPeriod?: boolean
+    budgetRolloverFrom?: boolean
     type?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    budgetHistory?: boolean | Category$budgetHistoryArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
     children?: boolean | Category$childrenArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -3060,6 +3190,8 @@ export namespace Prisma {
     color?: boolean
     icon?: boolean
     budget?: boolean
+    budgetPeriod?: boolean
+    budgetRolloverFrom?: boolean
     type?: boolean
     parentId?: boolean
     profileId?: boolean
@@ -3075,6 +3207,8 @@ export namespace Prisma {
     color?: boolean
     icon?: boolean
     budget?: boolean
+    budgetPeriod?: boolean
+    budgetRolloverFrom?: boolean
     type?: boolean
     parentId?: boolean
     profileId?: boolean
@@ -3090,6 +3224,8 @@ export namespace Prisma {
     color?: boolean
     icon?: boolean
     budget?: boolean
+    budgetPeriod?: boolean
+    budgetRolloverFrom?: boolean
     type?: boolean
     parentId?: boolean
     profileId?: boolean
@@ -3097,8 +3233,9 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type CategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "color" | "icon" | "budget" | "type" | "parentId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["category"]>
+  export type CategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "color" | "icon" | "budget" | "budgetPeriod" | "budgetRolloverFrom" | "type" | "parentId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["category"]>
   export type CategoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    budgetHistory?: boolean | Category$budgetHistoryArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
     children?: boolean | Category$childrenArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -3121,6 +3258,7 @@ export namespace Prisma {
   export type $CategoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Category"
     objects: {
+      budgetHistory: Prisma.$CategoryBudgetHistoryPayload<ExtArgs>[]
       parent: Prisma.$CategoryPayload<ExtArgs> | null
       children: Prisma.$CategoryPayload<ExtArgs>[]
       profile: Prisma.$ProfilePayload<ExtArgs>
@@ -3136,6 +3274,8 @@ export namespace Prisma {
       color: string | null
       icon: string
       budget: Prisma.Decimal | null
+      budgetPeriod: $Enums.BudgetPeriod
+      budgetRolloverFrom: string | null
       type: $Enums.CategoryType
       parentId: string | null
       profileId: string
@@ -3535,6 +3675,7 @@ export namespace Prisma {
    */
   export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    budgetHistory<T extends Category$budgetHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Category$budgetHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     parent<T extends Category$parentArgs<ExtArgs> = {}>(args?: Subset<T, Category$parentArgs<ExtArgs>>): Prisma__CategoryClient<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     children<T extends Category$childrenArgs<ExtArgs> = {}>(args?: Subset<T, Category$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -3577,6 +3718,8 @@ export namespace Prisma {
     readonly color: FieldRef<"Category", 'String'>
     readonly icon: FieldRef<"Category", 'String'>
     readonly budget: FieldRef<"Category", 'Decimal'>
+    readonly budgetPeriod: FieldRef<"Category", 'BudgetPeriod'>
+    readonly budgetRolloverFrom: FieldRef<"Category", 'String'>
     readonly type: FieldRef<"Category", 'CategoryType'>
     readonly parentId: FieldRef<"Category", 'String'>
     readonly profileId: FieldRef<"Category", 'String'>
@@ -3976,6 +4119,30 @@ export namespace Prisma {
   }
 
   /**
+   * Category.budgetHistory
+   */
+  export type Category$budgetHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    where?: CategoryBudgetHistoryWhereInput
+    orderBy?: CategoryBudgetHistoryOrderByWithRelationInput | CategoryBudgetHistoryOrderByWithRelationInput[]
+    cursor?: CategoryBudgetHistoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CategoryBudgetHistoryScalarFieldEnum | CategoryBudgetHistoryScalarFieldEnum[]
+  }
+
+  /**
    * Category.parent
    */
   export type Category$parentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4154,6 +4321,1109 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: CategoryInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CategoryBudgetHistory
+   */
+
+  export type AggregateCategoryBudgetHistory = {
+    _count: CategoryBudgetHistoryCountAggregateOutputType | null
+    _avg: CategoryBudgetHistoryAvgAggregateOutputType | null
+    _sum: CategoryBudgetHistorySumAggregateOutputType | null
+    _min: CategoryBudgetHistoryMinAggregateOutputType | null
+    _max: CategoryBudgetHistoryMaxAggregateOutputType | null
+  }
+
+  export type CategoryBudgetHistoryAvgAggregateOutputType = {
+    budget: Decimal | null
+  }
+
+  export type CategoryBudgetHistorySumAggregateOutputType = {
+    budget: Decimal | null
+  }
+
+  export type CategoryBudgetHistoryMinAggregateOutputType = {
+    id: string | null
+    categoryId: string | null
+    untilMonth: string | null
+    budget: Decimal | null
+    period: $Enums.BudgetPeriod | null
+    rolloverFrom: string | null
+  }
+
+  export type CategoryBudgetHistoryMaxAggregateOutputType = {
+    id: string | null
+    categoryId: string | null
+    untilMonth: string | null
+    budget: Decimal | null
+    period: $Enums.BudgetPeriod | null
+    rolloverFrom: string | null
+  }
+
+  export type CategoryBudgetHistoryCountAggregateOutputType = {
+    id: number
+    categoryId: number
+    untilMonth: number
+    budget: number
+    period: number
+    rolloverFrom: number
+    _all: number
+  }
+
+
+  export type CategoryBudgetHistoryAvgAggregateInputType = {
+    budget?: true
+  }
+
+  export type CategoryBudgetHistorySumAggregateInputType = {
+    budget?: true
+  }
+
+  export type CategoryBudgetHistoryMinAggregateInputType = {
+    id?: true
+    categoryId?: true
+    untilMonth?: true
+    budget?: true
+    period?: true
+    rolloverFrom?: true
+  }
+
+  export type CategoryBudgetHistoryMaxAggregateInputType = {
+    id?: true
+    categoryId?: true
+    untilMonth?: true
+    budget?: true
+    period?: true
+    rolloverFrom?: true
+  }
+
+  export type CategoryBudgetHistoryCountAggregateInputType = {
+    id?: true
+    categoryId?: true
+    untilMonth?: true
+    budget?: true
+    period?: true
+    rolloverFrom?: true
+    _all?: true
+  }
+
+  export type CategoryBudgetHistoryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CategoryBudgetHistory to aggregate.
+     */
+    where?: CategoryBudgetHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CategoryBudgetHistories to fetch.
+     */
+    orderBy?: CategoryBudgetHistoryOrderByWithRelationInput | CategoryBudgetHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CategoryBudgetHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CategoryBudgetHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CategoryBudgetHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CategoryBudgetHistories
+    **/
+    _count?: true | CategoryBudgetHistoryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CategoryBudgetHistoryAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CategoryBudgetHistorySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CategoryBudgetHistoryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CategoryBudgetHistoryMaxAggregateInputType
+  }
+
+  export type GetCategoryBudgetHistoryAggregateType<T extends CategoryBudgetHistoryAggregateArgs> = {
+        [P in keyof T & keyof AggregateCategoryBudgetHistory]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCategoryBudgetHistory[P]>
+      : GetScalarType<T[P], AggregateCategoryBudgetHistory[P]>
+  }
+
+
+
+
+  export type CategoryBudgetHistoryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CategoryBudgetHistoryWhereInput
+    orderBy?: CategoryBudgetHistoryOrderByWithAggregationInput | CategoryBudgetHistoryOrderByWithAggregationInput[]
+    by: CategoryBudgetHistoryScalarFieldEnum[] | CategoryBudgetHistoryScalarFieldEnum
+    having?: CategoryBudgetHistoryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CategoryBudgetHistoryCountAggregateInputType | true
+    _avg?: CategoryBudgetHistoryAvgAggregateInputType
+    _sum?: CategoryBudgetHistorySumAggregateInputType
+    _min?: CategoryBudgetHistoryMinAggregateInputType
+    _max?: CategoryBudgetHistoryMaxAggregateInputType
+  }
+
+  export type CategoryBudgetHistoryGroupByOutputType = {
+    id: string
+    categoryId: string
+    untilMonth: string
+    budget: Decimal | null
+    period: $Enums.BudgetPeriod
+    rolloverFrom: string | null
+    _count: CategoryBudgetHistoryCountAggregateOutputType | null
+    _avg: CategoryBudgetHistoryAvgAggregateOutputType | null
+    _sum: CategoryBudgetHistorySumAggregateOutputType | null
+    _min: CategoryBudgetHistoryMinAggregateOutputType | null
+    _max: CategoryBudgetHistoryMaxAggregateOutputType | null
+  }
+
+  type GetCategoryBudgetHistoryGroupByPayload<T extends CategoryBudgetHistoryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CategoryBudgetHistoryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CategoryBudgetHistoryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CategoryBudgetHistoryGroupByOutputType[P]>
+            : GetScalarType<T[P], CategoryBudgetHistoryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CategoryBudgetHistorySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    categoryId?: boolean
+    untilMonth?: boolean
+    budget?: boolean
+    period?: boolean
+    rolloverFrom?: boolean
+    category?: boolean | CategoryDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["categoryBudgetHistory"]>
+
+  export type CategoryBudgetHistorySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    categoryId?: boolean
+    untilMonth?: boolean
+    budget?: boolean
+    period?: boolean
+    rolloverFrom?: boolean
+    category?: boolean | CategoryDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["categoryBudgetHistory"]>
+
+  export type CategoryBudgetHistorySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    categoryId?: boolean
+    untilMonth?: boolean
+    budget?: boolean
+    period?: boolean
+    rolloverFrom?: boolean
+    category?: boolean | CategoryDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["categoryBudgetHistory"]>
+
+  export type CategoryBudgetHistorySelectScalar = {
+    id?: boolean
+    categoryId?: boolean
+    untilMonth?: boolean
+    budget?: boolean
+    period?: boolean
+    rolloverFrom?: boolean
+  }
+
+  export type CategoryBudgetHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "categoryId" | "untilMonth" | "budget" | "period" | "rolloverFrom", ExtArgs["result"]["categoryBudgetHistory"]>
+  export type CategoryBudgetHistoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    category?: boolean | CategoryDefaultArgs<ExtArgs>
+  }
+  export type CategoryBudgetHistoryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    category?: boolean | CategoryDefaultArgs<ExtArgs>
+  }
+  export type CategoryBudgetHistoryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    category?: boolean | CategoryDefaultArgs<ExtArgs>
+  }
+
+  export type $CategoryBudgetHistoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CategoryBudgetHistory"
+    objects: {
+      category: Prisma.$CategoryPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      categoryId: string
+      untilMonth: string
+      budget: Prisma.Decimal | null
+      period: $Enums.BudgetPeriod
+      rolloverFrom: string | null
+    }, ExtArgs["result"]["categoryBudgetHistory"]>
+    composites: {}
+  }
+
+  type CategoryBudgetHistoryGetPayload<S extends boolean | null | undefined | CategoryBudgetHistoryDefaultArgs> = $Result.GetResult<Prisma.$CategoryBudgetHistoryPayload, S>
+
+  type CategoryBudgetHistoryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CategoryBudgetHistoryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CategoryBudgetHistoryCountAggregateInputType | true
+    }
+
+  export interface CategoryBudgetHistoryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CategoryBudgetHistory'], meta: { name: 'CategoryBudgetHistory' } }
+    /**
+     * Find zero or one CategoryBudgetHistory that matches the filter.
+     * @param {CategoryBudgetHistoryFindUniqueArgs} args - Arguments to find a CategoryBudgetHistory
+     * @example
+     * // Get one CategoryBudgetHistory
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CategoryBudgetHistoryFindUniqueArgs>(args: SelectSubset<T, CategoryBudgetHistoryFindUniqueArgs<ExtArgs>>): Prisma__CategoryBudgetHistoryClient<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CategoryBudgetHistory that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CategoryBudgetHistoryFindUniqueOrThrowArgs} args - Arguments to find a CategoryBudgetHistory
+     * @example
+     * // Get one CategoryBudgetHistory
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CategoryBudgetHistoryFindUniqueOrThrowArgs>(args: SelectSubset<T, CategoryBudgetHistoryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CategoryBudgetHistoryClient<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CategoryBudgetHistory that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CategoryBudgetHistoryFindFirstArgs} args - Arguments to find a CategoryBudgetHistory
+     * @example
+     * // Get one CategoryBudgetHistory
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CategoryBudgetHistoryFindFirstArgs>(args?: SelectSubset<T, CategoryBudgetHistoryFindFirstArgs<ExtArgs>>): Prisma__CategoryBudgetHistoryClient<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CategoryBudgetHistory that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CategoryBudgetHistoryFindFirstOrThrowArgs} args - Arguments to find a CategoryBudgetHistory
+     * @example
+     * // Get one CategoryBudgetHistory
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CategoryBudgetHistoryFindFirstOrThrowArgs>(args?: SelectSubset<T, CategoryBudgetHistoryFindFirstOrThrowArgs<ExtArgs>>): Prisma__CategoryBudgetHistoryClient<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CategoryBudgetHistories that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CategoryBudgetHistoryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CategoryBudgetHistories
+     * const categoryBudgetHistories = await prisma.categoryBudgetHistory.findMany()
+     * 
+     * // Get first 10 CategoryBudgetHistories
+     * const categoryBudgetHistories = await prisma.categoryBudgetHistory.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const categoryBudgetHistoryWithIdOnly = await prisma.categoryBudgetHistory.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CategoryBudgetHistoryFindManyArgs>(args?: SelectSubset<T, CategoryBudgetHistoryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CategoryBudgetHistory.
+     * @param {CategoryBudgetHistoryCreateArgs} args - Arguments to create a CategoryBudgetHistory.
+     * @example
+     * // Create one CategoryBudgetHistory
+     * const CategoryBudgetHistory = await prisma.categoryBudgetHistory.create({
+     *   data: {
+     *     // ... data to create a CategoryBudgetHistory
+     *   }
+     * })
+     * 
+     */
+    create<T extends CategoryBudgetHistoryCreateArgs>(args: SelectSubset<T, CategoryBudgetHistoryCreateArgs<ExtArgs>>): Prisma__CategoryBudgetHistoryClient<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CategoryBudgetHistories.
+     * @param {CategoryBudgetHistoryCreateManyArgs} args - Arguments to create many CategoryBudgetHistories.
+     * @example
+     * // Create many CategoryBudgetHistories
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CategoryBudgetHistoryCreateManyArgs>(args?: SelectSubset<T, CategoryBudgetHistoryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CategoryBudgetHistories and returns the data saved in the database.
+     * @param {CategoryBudgetHistoryCreateManyAndReturnArgs} args - Arguments to create many CategoryBudgetHistories.
+     * @example
+     * // Create many CategoryBudgetHistories
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CategoryBudgetHistories and only return the `id`
+     * const categoryBudgetHistoryWithIdOnly = await prisma.categoryBudgetHistory.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CategoryBudgetHistoryCreateManyAndReturnArgs>(args?: SelectSubset<T, CategoryBudgetHistoryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CategoryBudgetHistory.
+     * @param {CategoryBudgetHistoryDeleteArgs} args - Arguments to delete one CategoryBudgetHistory.
+     * @example
+     * // Delete one CategoryBudgetHistory
+     * const CategoryBudgetHistory = await prisma.categoryBudgetHistory.delete({
+     *   where: {
+     *     // ... filter to delete one CategoryBudgetHistory
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CategoryBudgetHistoryDeleteArgs>(args: SelectSubset<T, CategoryBudgetHistoryDeleteArgs<ExtArgs>>): Prisma__CategoryBudgetHistoryClient<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CategoryBudgetHistory.
+     * @param {CategoryBudgetHistoryUpdateArgs} args - Arguments to update one CategoryBudgetHistory.
+     * @example
+     * // Update one CategoryBudgetHistory
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CategoryBudgetHistoryUpdateArgs>(args: SelectSubset<T, CategoryBudgetHistoryUpdateArgs<ExtArgs>>): Prisma__CategoryBudgetHistoryClient<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CategoryBudgetHistories.
+     * @param {CategoryBudgetHistoryDeleteManyArgs} args - Arguments to filter CategoryBudgetHistories to delete.
+     * @example
+     * // Delete a few CategoryBudgetHistories
+     * const { count } = await prisma.categoryBudgetHistory.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CategoryBudgetHistoryDeleteManyArgs>(args?: SelectSubset<T, CategoryBudgetHistoryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CategoryBudgetHistories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CategoryBudgetHistoryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CategoryBudgetHistories
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CategoryBudgetHistoryUpdateManyArgs>(args: SelectSubset<T, CategoryBudgetHistoryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CategoryBudgetHistories and returns the data updated in the database.
+     * @param {CategoryBudgetHistoryUpdateManyAndReturnArgs} args - Arguments to update many CategoryBudgetHistories.
+     * @example
+     * // Update many CategoryBudgetHistories
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CategoryBudgetHistories and only return the `id`
+     * const categoryBudgetHistoryWithIdOnly = await prisma.categoryBudgetHistory.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CategoryBudgetHistoryUpdateManyAndReturnArgs>(args: SelectSubset<T, CategoryBudgetHistoryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CategoryBudgetHistory.
+     * @param {CategoryBudgetHistoryUpsertArgs} args - Arguments to update or create a CategoryBudgetHistory.
+     * @example
+     * // Update or create a CategoryBudgetHistory
+     * const categoryBudgetHistory = await prisma.categoryBudgetHistory.upsert({
+     *   create: {
+     *     // ... data to create a CategoryBudgetHistory
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CategoryBudgetHistory we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CategoryBudgetHistoryUpsertArgs>(args: SelectSubset<T, CategoryBudgetHistoryUpsertArgs<ExtArgs>>): Prisma__CategoryBudgetHistoryClient<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CategoryBudgetHistories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CategoryBudgetHistoryCountArgs} args - Arguments to filter CategoryBudgetHistories to count.
+     * @example
+     * // Count the number of CategoryBudgetHistories
+     * const count = await prisma.categoryBudgetHistory.count({
+     *   where: {
+     *     // ... the filter for the CategoryBudgetHistories we want to count
+     *   }
+     * })
+    **/
+    count<T extends CategoryBudgetHistoryCountArgs>(
+      args?: Subset<T, CategoryBudgetHistoryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CategoryBudgetHistoryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CategoryBudgetHistory.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CategoryBudgetHistoryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CategoryBudgetHistoryAggregateArgs>(args: Subset<T, CategoryBudgetHistoryAggregateArgs>): Prisma.PrismaPromise<GetCategoryBudgetHistoryAggregateType<T>>
+
+    /**
+     * Group by CategoryBudgetHistory.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CategoryBudgetHistoryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CategoryBudgetHistoryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CategoryBudgetHistoryGroupByArgs['orderBy'] }
+        : { orderBy?: CategoryBudgetHistoryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CategoryBudgetHistoryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCategoryBudgetHistoryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CategoryBudgetHistory model
+   */
+  readonly fields: CategoryBudgetHistoryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CategoryBudgetHistory.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CategoryBudgetHistoryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    category<T extends CategoryDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CategoryDefaultArgs<ExtArgs>>): Prisma__CategoryClient<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CategoryBudgetHistory model
+   */
+  interface CategoryBudgetHistoryFieldRefs {
+    readonly id: FieldRef<"CategoryBudgetHistory", 'String'>
+    readonly categoryId: FieldRef<"CategoryBudgetHistory", 'String'>
+    readonly untilMonth: FieldRef<"CategoryBudgetHistory", 'String'>
+    readonly budget: FieldRef<"CategoryBudgetHistory", 'Decimal'>
+    readonly period: FieldRef<"CategoryBudgetHistory", 'BudgetPeriod'>
+    readonly rolloverFrom: FieldRef<"CategoryBudgetHistory", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CategoryBudgetHistory findUnique
+   */
+  export type CategoryBudgetHistoryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CategoryBudgetHistory to fetch.
+     */
+    where: CategoryBudgetHistoryWhereUniqueInput
+  }
+
+  /**
+   * CategoryBudgetHistory findUniqueOrThrow
+   */
+  export type CategoryBudgetHistoryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CategoryBudgetHistory to fetch.
+     */
+    where: CategoryBudgetHistoryWhereUniqueInput
+  }
+
+  /**
+   * CategoryBudgetHistory findFirst
+   */
+  export type CategoryBudgetHistoryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CategoryBudgetHistory to fetch.
+     */
+    where?: CategoryBudgetHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CategoryBudgetHistories to fetch.
+     */
+    orderBy?: CategoryBudgetHistoryOrderByWithRelationInput | CategoryBudgetHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CategoryBudgetHistories.
+     */
+    cursor?: CategoryBudgetHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CategoryBudgetHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CategoryBudgetHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CategoryBudgetHistories.
+     */
+    distinct?: CategoryBudgetHistoryScalarFieldEnum | CategoryBudgetHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * CategoryBudgetHistory findFirstOrThrow
+   */
+  export type CategoryBudgetHistoryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CategoryBudgetHistory to fetch.
+     */
+    where?: CategoryBudgetHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CategoryBudgetHistories to fetch.
+     */
+    orderBy?: CategoryBudgetHistoryOrderByWithRelationInput | CategoryBudgetHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CategoryBudgetHistories.
+     */
+    cursor?: CategoryBudgetHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CategoryBudgetHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CategoryBudgetHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CategoryBudgetHistories.
+     */
+    distinct?: CategoryBudgetHistoryScalarFieldEnum | CategoryBudgetHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * CategoryBudgetHistory findMany
+   */
+  export type CategoryBudgetHistoryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CategoryBudgetHistories to fetch.
+     */
+    where?: CategoryBudgetHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CategoryBudgetHistories to fetch.
+     */
+    orderBy?: CategoryBudgetHistoryOrderByWithRelationInput | CategoryBudgetHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CategoryBudgetHistories.
+     */
+    cursor?: CategoryBudgetHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CategoryBudgetHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CategoryBudgetHistories.
+     */
+    skip?: number
+    distinct?: CategoryBudgetHistoryScalarFieldEnum | CategoryBudgetHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * CategoryBudgetHistory create
+   */
+  export type CategoryBudgetHistoryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CategoryBudgetHistory.
+     */
+    data: XOR<CategoryBudgetHistoryCreateInput, CategoryBudgetHistoryUncheckedCreateInput>
+  }
+
+  /**
+   * CategoryBudgetHistory createMany
+   */
+  export type CategoryBudgetHistoryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CategoryBudgetHistories.
+     */
+    data: CategoryBudgetHistoryCreateManyInput | CategoryBudgetHistoryCreateManyInput[]
+  }
+
+  /**
+   * CategoryBudgetHistory createManyAndReturn
+   */
+  export type CategoryBudgetHistoryCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * The data used to create many CategoryBudgetHistories.
+     */
+    data: CategoryBudgetHistoryCreateManyInput | CategoryBudgetHistoryCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CategoryBudgetHistory update
+   */
+  export type CategoryBudgetHistoryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CategoryBudgetHistory.
+     */
+    data: XOR<CategoryBudgetHistoryUpdateInput, CategoryBudgetHistoryUncheckedUpdateInput>
+    /**
+     * Choose, which CategoryBudgetHistory to update.
+     */
+    where: CategoryBudgetHistoryWhereUniqueInput
+  }
+
+  /**
+   * CategoryBudgetHistory updateMany
+   */
+  export type CategoryBudgetHistoryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CategoryBudgetHistories.
+     */
+    data: XOR<CategoryBudgetHistoryUpdateManyMutationInput, CategoryBudgetHistoryUncheckedUpdateManyInput>
+    /**
+     * Filter which CategoryBudgetHistories to update
+     */
+    where?: CategoryBudgetHistoryWhereInput
+    /**
+     * Limit how many CategoryBudgetHistories to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CategoryBudgetHistory updateManyAndReturn
+   */
+  export type CategoryBudgetHistoryUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * The data used to update CategoryBudgetHistories.
+     */
+    data: XOR<CategoryBudgetHistoryUpdateManyMutationInput, CategoryBudgetHistoryUncheckedUpdateManyInput>
+    /**
+     * Filter which CategoryBudgetHistories to update
+     */
+    where?: CategoryBudgetHistoryWhereInput
+    /**
+     * Limit how many CategoryBudgetHistories to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CategoryBudgetHistory upsert
+   */
+  export type CategoryBudgetHistoryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CategoryBudgetHistory to update in case it exists.
+     */
+    where: CategoryBudgetHistoryWhereUniqueInput
+    /**
+     * In case the CategoryBudgetHistory found by the `where` argument doesn't exist, create a new CategoryBudgetHistory with this data.
+     */
+    create: XOR<CategoryBudgetHistoryCreateInput, CategoryBudgetHistoryUncheckedCreateInput>
+    /**
+     * In case the CategoryBudgetHistory was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CategoryBudgetHistoryUpdateInput, CategoryBudgetHistoryUncheckedUpdateInput>
+  }
+
+  /**
+   * CategoryBudgetHistory delete
+   */
+  export type CategoryBudgetHistoryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
+    /**
+     * Filter which CategoryBudgetHistory to delete.
+     */
+    where: CategoryBudgetHistoryWhereUniqueInput
+  }
+
+  /**
+   * CategoryBudgetHistory deleteMany
+   */
+  export type CategoryBudgetHistoryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CategoryBudgetHistories to delete
+     */
+    where?: CategoryBudgetHistoryWhereInput
+    /**
+     * Limit how many CategoryBudgetHistories to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CategoryBudgetHistory without action
+   */
+  export type CategoryBudgetHistoryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategoryBudgetHistory
+     */
+    select?: CategoryBudgetHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategoryBudgetHistory
+     */
+    omit?: CategoryBudgetHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryBudgetHistoryInclude<ExtArgs> | null
   }
 
 
@@ -23221,6 +24491,8 @@ export namespace Prisma {
     color: 'color',
     icon: 'icon',
     budget: 'budget',
+    budgetPeriod: 'budgetPeriod',
+    budgetRolloverFrom: 'budgetRolloverFrom',
     type: 'type',
     parentId: 'parentId',
     profileId: 'profileId',
@@ -23229,6 +24501,18 @@ export namespace Prisma {
   };
 
   export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+  export const CategoryBudgetHistoryScalarFieldEnum: {
+    id: 'id',
+    categoryId: 'categoryId',
+    untilMonth: 'untilMonth',
+    budget: 'budget',
+    period: 'period',
+    rolloverFrom: 'rolloverFrom'
+  };
+
+  export type CategoryBudgetHistoryScalarFieldEnum = (typeof CategoryBudgetHistoryScalarFieldEnum)[keyof typeof CategoryBudgetHistoryScalarFieldEnum]
 
 
   export const AccountScalarFieldEnum: {
@@ -23515,6 +24799,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'BudgetPeriod'
+   */
+  export type EnumBudgetPeriodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BudgetPeriod'>
+    
+
+
+  /**
    * Reference to a field of type 'CategoryType'
    */
   export type EnumCategoryTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CategoryType'>
@@ -23596,11 +24887,14 @@ export namespace Prisma {
     color?: StringNullableFilter<"Category"> | string | null
     icon?: StringFilter<"Category"> | string
     budget?: DecimalNullableFilter<"Category"> | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFilter<"Category"> | $Enums.BudgetPeriod
+    budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
     createdAt?: DateTimeFilter<"Category"> | Date | string
     updatedAt?: DateTimeFilter<"Category"> | Date | string
+    budgetHistory?: CategoryBudgetHistoryListRelationFilter
     parent?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
     children?: CategoryListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
@@ -23617,11 +24911,14 @@ export namespace Prisma {
     color?: SortOrderInput | SortOrder
     icon?: SortOrder
     budget?: SortOrderInput | SortOrder
+    budgetPeriod?: SortOrder
+    budgetRolloverFrom?: SortOrderInput | SortOrder
     type?: SortOrder
     parentId?: SortOrderInput | SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    budgetHistory?: CategoryBudgetHistoryOrderByRelationAggregateInput
     parent?: CategoryOrderByWithRelationInput
     children?: CategoryOrderByRelationAggregateInput
     profile?: ProfileOrderByWithRelationInput
@@ -23641,11 +24938,14 @@ export namespace Prisma {
     color?: StringNullableFilter<"Category"> | string | null
     icon?: StringFilter<"Category"> | string
     budget?: DecimalNullableFilter<"Category"> | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFilter<"Category"> | $Enums.BudgetPeriod
+    budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
     createdAt?: DateTimeFilter<"Category"> | Date | string
     updatedAt?: DateTimeFilter<"Category"> | Date | string
+    budgetHistory?: CategoryBudgetHistoryListRelationFilter
     parent?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
     children?: CategoryListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
@@ -23662,6 +24962,8 @@ export namespace Prisma {
     color?: SortOrderInput | SortOrder
     icon?: SortOrder
     budget?: SortOrderInput | SortOrder
+    budgetPeriod?: SortOrder
+    budgetRolloverFrom?: SortOrderInput | SortOrder
     type?: SortOrder
     parentId?: SortOrderInput | SortOrder
     profileId?: SortOrder
@@ -23683,11 +24985,76 @@ export namespace Prisma {
     color?: StringNullableWithAggregatesFilter<"Category"> | string | null
     icon?: StringWithAggregatesFilter<"Category"> | string
     budget?: DecimalNullableWithAggregatesFilter<"Category"> | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodWithAggregatesFilter<"Category"> | $Enums.BudgetPeriod
+    budgetRolloverFrom?: StringNullableWithAggregatesFilter<"Category"> | string | null
     type?: EnumCategoryTypeWithAggregatesFilter<"Category"> | $Enums.CategoryType
     parentId?: StringNullableWithAggregatesFilter<"Category"> | string | null
     profileId?: StringWithAggregatesFilter<"Category"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Category"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Category"> | Date | string
+  }
+
+  export type CategoryBudgetHistoryWhereInput = {
+    AND?: CategoryBudgetHistoryWhereInput | CategoryBudgetHistoryWhereInput[]
+    OR?: CategoryBudgetHistoryWhereInput[]
+    NOT?: CategoryBudgetHistoryWhereInput | CategoryBudgetHistoryWhereInput[]
+    id?: StringFilter<"CategoryBudgetHistory"> | string
+    categoryId?: StringFilter<"CategoryBudgetHistory"> | string
+    untilMonth?: StringFilter<"CategoryBudgetHistory"> | string
+    budget?: DecimalNullableFilter<"CategoryBudgetHistory"> | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFilter<"CategoryBudgetHistory"> | $Enums.BudgetPeriod
+    rolloverFrom?: StringNullableFilter<"CategoryBudgetHistory"> | string | null
+    category?: XOR<CategoryScalarRelationFilter, CategoryWhereInput>
+  }
+
+  export type CategoryBudgetHistoryOrderByWithRelationInput = {
+    id?: SortOrder
+    categoryId?: SortOrder
+    untilMonth?: SortOrder
+    budget?: SortOrderInput | SortOrder
+    period?: SortOrder
+    rolloverFrom?: SortOrderInput | SortOrder
+    category?: CategoryOrderByWithRelationInput
+  }
+
+  export type CategoryBudgetHistoryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    categoryId_untilMonth?: CategoryBudgetHistoryCategoryIdUntilMonthCompoundUniqueInput
+    AND?: CategoryBudgetHistoryWhereInput | CategoryBudgetHistoryWhereInput[]
+    OR?: CategoryBudgetHistoryWhereInput[]
+    NOT?: CategoryBudgetHistoryWhereInput | CategoryBudgetHistoryWhereInput[]
+    categoryId?: StringFilter<"CategoryBudgetHistory"> | string
+    untilMonth?: StringFilter<"CategoryBudgetHistory"> | string
+    budget?: DecimalNullableFilter<"CategoryBudgetHistory"> | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFilter<"CategoryBudgetHistory"> | $Enums.BudgetPeriod
+    rolloverFrom?: StringNullableFilter<"CategoryBudgetHistory"> | string | null
+    category?: XOR<CategoryScalarRelationFilter, CategoryWhereInput>
+  }, "id" | "categoryId_untilMonth">
+
+  export type CategoryBudgetHistoryOrderByWithAggregationInput = {
+    id?: SortOrder
+    categoryId?: SortOrder
+    untilMonth?: SortOrder
+    budget?: SortOrderInput | SortOrder
+    period?: SortOrder
+    rolloverFrom?: SortOrderInput | SortOrder
+    _count?: CategoryBudgetHistoryCountOrderByAggregateInput
+    _avg?: CategoryBudgetHistoryAvgOrderByAggregateInput
+    _max?: CategoryBudgetHistoryMaxOrderByAggregateInput
+    _min?: CategoryBudgetHistoryMinOrderByAggregateInput
+    _sum?: CategoryBudgetHistorySumOrderByAggregateInput
+  }
+
+  export type CategoryBudgetHistoryScalarWhereWithAggregatesInput = {
+    AND?: CategoryBudgetHistoryScalarWhereWithAggregatesInput | CategoryBudgetHistoryScalarWhereWithAggregatesInput[]
+    OR?: CategoryBudgetHistoryScalarWhereWithAggregatesInput[]
+    NOT?: CategoryBudgetHistoryScalarWhereWithAggregatesInput | CategoryBudgetHistoryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CategoryBudgetHistory"> | string
+    categoryId?: StringWithAggregatesFilter<"CategoryBudgetHistory"> | string
+    untilMonth?: StringWithAggregatesFilter<"CategoryBudgetHistory"> | string
+    budget?: DecimalNullableWithAggregatesFilter<"CategoryBudgetHistory"> | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodWithAggregatesFilter<"CategoryBudgetHistory"> | $Enums.BudgetPeriod
+    rolloverFrom?: StringNullableWithAggregatesFilter<"CategoryBudgetHistory"> | string | null
   }
 
   export type AccountWhereInput = {
@@ -25047,9 +26414,12 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -25066,11 +26436,14 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
@@ -25085,9 +26458,12 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -25104,11 +26480,14 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
@@ -25123,6 +26502,8 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     profileId: string
@@ -25136,6 +26517,8 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25147,11 +26530,75 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CategoryBudgetHistoryCreateInput = {
+    id?: string
+    untilMonth: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    period?: $Enums.BudgetPeriod
+    rolloverFrom?: string | null
+    category: CategoryCreateNestedOneWithoutBudgetHistoryInput
+  }
+
+  export type CategoryBudgetHistoryUncheckedCreateInput = {
+    id?: string
+    categoryId: string
+    untilMonth: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    period?: $Enums.BudgetPeriod
+    rolloverFrom?: string | null
+  }
+
+  export type CategoryBudgetHistoryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    untilMonth?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    rolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: CategoryUpdateOneRequiredWithoutBudgetHistoryNestedInput
+  }
+
+  export type CategoryBudgetHistoryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    categoryId?: StringFieldUpdateOperationsInput | string
+    untilMonth?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    rolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type CategoryBudgetHistoryCreateManyInput = {
+    id?: string
+    categoryId: string
+    untilMonth: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    period?: $Enums.BudgetPeriod
+    rolloverFrom?: string | null
+  }
+
+  export type CategoryBudgetHistoryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    untilMonth?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    rolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type CategoryBudgetHistoryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    categoryId?: StringFieldUpdateOperationsInput | string
+    untilMonth?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    rolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AccountCreateInput = {
@@ -26652,6 +28099,13 @@ export namespace Prisma {
     not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
   }
 
+  export type EnumBudgetPeriodFilter<$PrismaModel = never> = {
+    equals?: $Enums.BudgetPeriod | EnumBudgetPeriodFieldRefInput<$PrismaModel>
+    in?: $Enums.BudgetPeriod[]
+    notIn?: $Enums.BudgetPeriod[]
+    not?: NestedEnumBudgetPeriodFilter<$PrismaModel> | $Enums.BudgetPeriod
+  }
+
   export type EnumCategoryTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.CategoryType | EnumCategoryTypeFieldRefInput<$PrismaModel>
     in?: $Enums.CategoryType[]
@@ -26668,6 +28122,12 @@ export namespace Prisma {
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type CategoryBudgetHistoryListRelationFilter = {
+    every?: CategoryBudgetHistoryWhereInput
+    some?: CategoryBudgetHistoryWhereInput
+    none?: CategoryBudgetHistoryWhereInput
   }
 
   export type CategoryNullableScalarRelationFilter = {
@@ -26721,6 +28181,10 @@ export namespace Prisma {
     nulls?: NullsOrder
   }
 
+  export type CategoryBudgetHistoryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type CategoryOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -26751,6 +28215,8 @@ export namespace Prisma {
     color?: SortOrder
     icon?: SortOrder
     budget?: SortOrder
+    budgetPeriod?: SortOrder
+    budgetRolloverFrom?: SortOrder
     type?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
@@ -26768,6 +28234,8 @@ export namespace Prisma {
     color?: SortOrder
     icon?: SortOrder
     budget?: SortOrder
+    budgetPeriod?: SortOrder
+    budgetRolloverFrom?: SortOrder
     type?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
@@ -26781,6 +28249,8 @@ export namespace Prisma {
     color?: SortOrder
     icon?: SortOrder
     budget?: SortOrder
+    budgetPeriod?: SortOrder
+    budgetRolloverFrom?: SortOrder
     type?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
@@ -26842,6 +28312,16 @@ export namespace Prisma {
     _max?: NestedDecimalNullableFilter<$PrismaModel>
   }
 
+  export type EnumBudgetPeriodWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.BudgetPeriod | EnumBudgetPeriodFieldRefInput<$PrismaModel>
+    in?: $Enums.BudgetPeriod[]
+    notIn?: $Enums.BudgetPeriod[]
+    not?: NestedEnumBudgetPeriodWithAggregatesFilter<$PrismaModel> | $Enums.BudgetPeriod
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumBudgetPeriodFilter<$PrismaModel>
+    _max?: NestedEnumBudgetPeriodFilter<$PrismaModel>
+  }
+
   export type EnumCategoryTypeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.CategoryType | EnumCategoryTypeFieldRefInput<$PrismaModel>
     in?: $Enums.CategoryType[]
@@ -26864,6 +28344,51 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
+  export type CategoryScalarRelationFilter = {
+    is?: CategoryWhereInput
+    isNot?: CategoryWhereInput
+  }
+
+  export type CategoryBudgetHistoryCategoryIdUntilMonthCompoundUniqueInput = {
+    categoryId: string
+    untilMonth: string
+  }
+
+  export type CategoryBudgetHistoryCountOrderByAggregateInput = {
+    id?: SortOrder
+    categoryId?: SortOrder
+    untilMonth?: SortOrder
+    budget?: SortOrder
+    period?: SortOrder
+    rolloverFrom?: SortOrder
+  }
+
+  export type CategoryBudgetHistoryAvgOrderByAggregateInput = {
+    budget?: SortOrder
+  }
+
+  export type CategoryBudgetHistoryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    categoryId?: SortOrder
+    untilMonth?: SortOrder
+    budget?: SortOrder
+    period?: SortOrder
+    rolloverFrom?: SortOrder
+  }
+
+  export type CategoryBudgetHistoryMinOrderByAggregateInput = {
+    id?: SortOrder
+    categoryId?: SortOrder
+    untilMonth?: SortOrder
+    budget?: SortOrder
+    period?: SortOrder
+    rolloverFrom?: SortOrder
+  }
+
+  export type CategoryBudgetHistorySumOrderByAggregateInput = {
+    budget?: SortOrder
   }
 
   export type DecimalFilter<$PrismaModel = never> = {
@@ -27880,6 +29405,13 @@ export namespace Prisma {
     balance?: SortOrder
   }
 
+  export type CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput = {
+    create?: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput> | CategoryBudgetHistoryCreateWithoutCategoryInput[] | CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput | CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput[]
+    createMany?: CategoryBudgetHistoryCreateManyCategoryInputEnvelope
+    connect?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+  }
+
   export type CategoryCreateNestedOneWithoutChildrenInput = {
     create?: XOR<CategoryCreateWithoutChildrenInput, CategoryUncheckedCreateWithoutChildrenInput>
     connectOrCreate?: CategoryCreateOrConnectWithoutChildrenInput
@@ -27932,6 +29464,13 @@ export namespace Prisma {
     connectOrCreate?: RuleSuggestionCreateOrConnectWithoutCategoryInput | RuleSuggestionCreateOrConnectWithoutCategoryInput[]
     createMany?: RuleSuggestionCreateManyCategoryInputEnvelope
     connect?: RuleSuggestionWhereUniqueInput | RuleSuggestionWhereUniqueInput[]
+  }
+
+  export type CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput = {
+    create?: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput> | CategoryBudgetHistoryCreateWithoutCategoryInput[] | CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput | CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput[]
+    createMany?: CategoryBudgetHistoryCreateManyCategoryInputEnvelope
+    connect?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
   }
 
   export type CategoryUncheckedCreateNestedManyWithoutParentInput = {
@@ -27992,12 +29531,30 @@ export namespace Prisma {
     divide?: Decimal | DecimalJsLike | number | string
   }
 
+  export type EnumBudgetPeriodFieldUpdateOperationsInput = {
+    set?: $Enums.BudgetPeriod
+  }
+
   export type EnumCategoryTypeFieldUpdateOperationsInput = {
     set?: $Enums.CategoryType
   }
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput = {
+    create?: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput> | CategoryBudgetHistoryCreateWithoutCategoryInput[] | CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput | CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput[]
+    upsert?: CategoryBudgetHistoryUpsertWithWhereUniqueWithoutCategoryInput | CategoryBudgetHistoryUpsertWithWhereUniqueWithoutCategoryInput[]
+    createMany?: CategoryBudgetHistoryCreateManyCategoryInputEnvelope
+    set?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+    disconnect?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+    delete?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+    connect?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+    update?: CategoryBudgetHistoryUpdateWithWhereUniqueWithoutCategoryInput | CategoryBudgetHistoryUpdateWithWhereUniqueWithoutCategoryInput[]
+    updateMany?: CategoryBudgetHistoryUpdateManyWithWhereWithoutCategoryInput | CategoryBudgetHistoryUpdateManyWithWhereWithoutCategoryInput[]
+    deleteMany?: CategoryBudgetHistoryScalarWhereInput | CategoryBudgetHistoryScalarWhereInput[]
   }
 
   export type CategoryUpdateOneWithoutChildrenNestedInput = {
@@ -28102,6 +29659,20 @@ export namespace Prisma {
     deleteMany?: RuleSuggestionScalarWhereInput | RuleSuggestionScalarWhereInput[]
   }
 
+  export type CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput = {
+    create?: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput> | CategoryBudgetHistoryCreateWithoutCategoryInput[] | CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput | CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput[]
+    upsert?: CategoryBudgetHistoryUpsertWithWhereUniqueWithoutCategoryInput | CategoryBudgetHistoryUpsertWithWhereUniqueWithoutCategoryInput[]
+    createMany?: CategoryBudgetHistoryCreateManyCategoryInputEnvelope
+    set?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+    disconnect?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+    delete?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+    connect?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
+    update?: CategoryBudgetHistoryUpdateWithWhereUniqueWithoutCategoryInput | CategoryBudgetHistoryUpdateWithWhereUniqueWithoutCategoryInput[]
+    updateMany?: CategoryBudgetHistoryUpdateManyWithWhereWithoutCategoryInput | CategoryBudgetHistoryUpdateManyWithWhereWithoutCategoryInput[]
+    deleteMany?: CategoryBudgetHistoryScalarWhereInput | CategoryBudgetHistoryScalarWhereInput[]
+  }
+
   export type CategoryUncheckedUpdateManyWithoutParentNestedInput = {
     create?: XOR<CategoryCreateWithoutParentInput, CategoryUncheckedCreateWithoutParentInput> | CategoryCreateWithoutParentInput[] | CategoryUncheckedCreateWithoutParentInput[]
     connectOrCreate?: CategoryCreateOrConnectWithoutParentInput | CategoryCreateOrConnectWithoutParentInput[]
@@ -28184,6 +29755,20 @@ export namespace Prisma {
     update?: RuleSuggestionUpdateWithWhereUniqueWithoutCategoryInput | RuleSuggestionUpdateWithWhereUniqueWithoutCategoryInput[]
     updateMany?: RuleSuggestionUpdateManyWithWhereWithoutCategoryInput | RuleSuggestionUpdateManyWithWhereWithoutCategoryInput[]
     deleteMany?: RuleSuggestionScalarWhereInput | RuleSuggestionScalarWhereInput[]
+  }
+
+  export type CategoryCreateNestedOneWithoutBudgetHistoryInput = {
+    create?: XOR<CategoryCreateWithoutBudgetHistoryInput, CategoryUncheckedCreateWithoutBudgetHistoryInput>
+    connectOrCreate?: CategoryCreateOrConnectWithoutBudgetHistoryInput
+    connect?: CategoryWhereUniqueInput
+  }
+
+  export type CategoryUpdateOneRequiredWithoutBudgetHistoryNestedInput = {
+    create?: XOR<CategoryCreateWithoutBudgetHistoryInput, CategoryUncheckedCreateWithoutBudgetHistoryInput>
+    connectOrCreate?: CategoryCreateOrConnectWithoutBudgetHistoryInput
+    upsert?: CategoryUpsertWithoutBudgetHistoryInput
+    connect?: CategoryWhereUniqueInput
+    update?: XOR<XOR<CategoryUpdateToOneWithWhereWithoutBudgetHistoryInput, CategoryUpdateWithoutBudgetHistoryInput>, CategoryUncheckedUpdateWithoutBudgetHistoryInput>
   }
 
   export type ProfileCreateNestedOneWithoutAccountsInput = {
@@ -29535,6 +31120,13 @@ export namespace Prisma {
     not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
   }
 
+  export type NestedEnumBudgetPeriodFilter<$PrismaModel = never> = {
+    equals?: $Enums.BudgetPeriod | EnumBudgetPeriodFieldRefInput<$PrismaModel>
+    in?: $Enums.BudgetPeriod[]
+    notIn?: $Enums.BudgetPeriod[]
+    not?: NestedEnumBudgetPeriodFilter<$PrismaModel> | $Enums.BudgetPeriod
+  }
+
   export type NestedEnumCategoryTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.CategoryType | EnumCategoryTypeFieldRefInput<$PrismaModel>
     in?: $Enums.CategoryType[]
@@ -29623,6 +31215,16 @@ export namespace Prisma {
     _sum?: NestedDecimalNullableFilter<$PrismaModel>
     _min?: NestedDecimalNullableFilter<$PrismaModel>
     _max?: NestedDecimalNullableFilter<$PrismaModel>
+  }
+
+  export type NestedEnumBudgetPeriodWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.BudgetPeriod | EnumBudgetPeriodFieldRefInput<$PrismaModel>
+    in?: $Enums.BudgetPeriod[]
+    notIn?: $Enums.BudgetPeriod[]
+    not?: NestedEnumBudgetPeriodWithAggregatesFilter<$PrismaModel> | $Enums.BudgetPeriod
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumBudgetPeriodFilter<$PrismaModel>
+    _max?: NestedEnumBudgetPeriodFilter<$PrismaModel>
   }
 
   export type NestedEnumCategoryTypeWithAggregatesFilter<$PrismaModel = never> = {
@@ -29853,15 +31455,43 @@ export namespace Prisma {
     _max?: NestedEnumRecurringCadenceFilter<$PrismaModel>
   }
 
+  export type CategoryBudgetHistoryCreateWithoutCategoryInput = {
+    id?: string
+    untilMonth: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    period?: $Enums.BudgetPeriod
+    rolloverFrom?: string | null
+  }
+
+  export type CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput = {
+    id?: string
+    untilMonth: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    period?: $Enums.BudgetPeriod
+    rolloverFrom?: string | null
+  }
+
+  export type CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput = {
+    where: CategoryBudgetHistoryWhereUniqueInput
+    create: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput>
+  }
+
+  export type CategoryBudgetHistoryCreateManyCategoryInputEnvelope = {
+    data: CategoryBudgetHistoryCreateManyCategoryInput | CategoryBudgetHistoryCreateManyCategoryInput[]
+  }
+
   export type CategoryCreateWithoutChildrenInput = {
     id?: string
     name: string
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
@@ -29877,11 +31507,14 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
@@ -29900,9 +31533,12 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
@@ -29918,10 +31554,13 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
@@ -30185,6 +31824,34 @@ export namespace Prisma {
     data: RuleSuggestionCreateManyCategoryInput | RuleSuggestionCreateManyCategoryInput[]
   }
 
+  export type CategoryBudgetHistoryUpsertWithWhereUniqueWithoutCategoryInput = {
+    where: CategoryBudgetHistoryWhereUniqueInput
+    update: XOR<CategoryBudgetHistoryUpdateWithoutCategoryInput, CategoryBudgetHistoryUncheckedUpdateWithoutCategoryInput>
+    create: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput>
+  }
+
+  export type CategoryBudgetHistoryUpdateWithWhereUniqueWithoutCategoryInput = {
+    where: CategoryBudgetHistoryWhereUniqueInput
+    data: XOR<CategoryBudgetHistoryUpdateWithoutCategoryInput, CategoryBudgetHistoryUncheckedUpdateWithoutCategoryInput>
+  }
+
+  export type CategoryBudgetHistoryUpdateManyWithWhereWithoutCategoryInput = {
+    where: CategoryBudgetHistoryScalarWhereInput
+    data: XOR<CategoryBudgetHistoryUpdateManyMutationInput, CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryInput>
+  }
+
+  export type CategoryBudgetHistoryScalarWhereInput = {
+    AND?: CategoryBudgetHistoryScalarWhereInput | CategoryBudgetHistoryScalarWhereInput[]
+    OR?: CategoryBudgetHistoryScalarWhereInput[]
+    NOT?: CategoryBudgetHistoryScalarWhereInput | CategoryBudgetHistoryScalarWhereInput[]
+    id?: StringFilter<"CategoryBudgetHistory"> | string
+    categoryId?: StringFilter<"CategoryBudgetHistory"> | string
+    untilMonth?: StringFilter<"CategoryBudgetHistory"> | string
+    budget?: DecimalNullableFilter<"CategoryBudgetHistory"> | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFilter<"CategoryBudgetHistory"> | $Enums.BudgetPeriod
+    rolloverFrom?: StringNullableFilter<"CategoryBudgetHistory"> | string | null
+  }
+
   export type CategoryUpsertWithoutChildrenInput = {
     update: XOR<CategoryUpdateWithoutChildrenInput, CategoryUncheckedUpdateWithoutChildrenInput>
     create: XOR<CategoryCreateWithoutChildrenInput, CategoryUncheckedCreateWithoutChildrenInput>
@@ -30202,9 +31869,12 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
@@ -30220,11 +31890,14 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
@@ -30257,6 +31930,8 @@ export namespace Prisma {
     color?: StringNullableFilter<"Category"> | string | null
     icon?: StringFilter<"Category"> | string
     budget?: DecimalNullableFilter<"Category"> | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFilter<"Category"> | $Enums.BudgetPeriod
+    budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
@@ -30488,6 +32163,106 @@ export namespace Prisma {
     status?: EnumSuggestionStatusFilter<"RuleSuggestion"> | $Enums.SuggestionStatus
     createdAt?: DateTimeFilter<"RuleSuggestion"> | Date | string
     updatedAt?: DateTimeFilter<"RuleSuggestion"> | Date | string
+  }
+
+  export type CategoryCreateWithoutBudgetHistoryInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    parent?: CategoryCreateNestedOneWithoutChildrenInput
+    children?: CategoryCreateNestedManyWithoutParentInput
+    profile: ProfileCreateNestedOneWithoutCategoriesInput
+    transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryUncheckedCreateWithoutBudgetHistoryInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    parentId?: string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    children?: CategoryUncheckedCreateNestedManyWithoutParentInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryCreateOrConnectWithoutBudgetHistoryInput = {
+    where: CategoryWhereUniqueInput
+    create: XOR<CategoryCreateWithoutBudgetHistoryInput, CategoryUncheckedCreateWithoutBudgetHistoryInput>
+  }
+
+  export type CategoryUpsertWithoutBudgetHistoryInput = {
+    update: XOR<CategoryUpdateWithoutBudgetHistoryInput, CategoryUncheckedUpdateWithoutBudgetHistoryInput>
+    create: XOR<CategoryCreateWithoutBudgetHistoryInput, CategoryUncheckedCreateWithoutBudgetHistoryInput>
+    where?: CategoryWhereInput
+  }
+
+  export type CategoryUpdateToOneWithWhereWithoutBudgetHistoryInput = {
+    where?: CategoryWhereInput
+    data: XOR<CategoryUpdateWithoutBudgetHistoryInput, CategoryUncheckedUpdateWithoutBudgetHistoryInput>
+  }
+
+  export type CategoryUpdateWithoutBudgetHistoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parent?: CategoryUpdateOneWithoutChildrenNestedInput
+    children?: CategoryUpdateManyWithoutParentNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
+    transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type CategoryUncheckedUpdateWithoutBudgetHistoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type ProfileCreateWithoutAccountsInput = {
@@ -31125,9 +32900,12 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -31143,11 +32921,14 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
@@ -31391,9 +33172,12 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -31409,11 +33193,14 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
@@ -31658,9 +33445,12 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -31676,11 +33466,14 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
@@ -31810,9 +33603,12 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -31828,11 +33624,14 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
@@ -31911,9 +33710,12 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -31929,11 +33731,14 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
@@ -32006,9 +33811,12 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -32024,11 +33832,14 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
@@ -32144,9 +33955,12 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -32162,11 +33976,14 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
@@ -32282,9 +34099,12 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -32300,11 +34120,14 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
@@ -32351,9 +34174,12 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -32369,11 +34195,14 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
@@ -32446,9 +34275,12 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -32464,11 +34296,14 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
@@ -32560,9 +34395,12 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
@@ -32578,10 +34416,13 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
@@ -33965,12 +35806,22 @@ export namespace Prisma {
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
   }
 
+  export type CategoryBudgetHistoryCreateManyCategoryInput = {
+    id?: string
+    untilMonth: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    period?: $Enums.BudgetPeriod
+    rolloverFrom?: string | null
+  }
+
   export type CategoryCreateManyParentInput = {
     id?: string
     name: string
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     profileId: string
     createdAt?: Date | string
@@ -34054,15 +35905,42 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type CategoryBudgetHistoryUpdateWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    untilMonth?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    rolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type CategoryBudgetHistoryUncheckedUpdateWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    untilMonth?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    rolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    untilMonth?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    period?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    rolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type CategoryUpdateWithoutParentInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
@@ -34078,10 +35956,13 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
@@ -34096,6 +35977,8 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -34877,6 +36760,8 @@ export namespace Prisma {
     color?: string | null
     icon: string
     budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     parentId?: string | null
     createdAt?: Date | string
@@ -35055,9 +36940,12 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
@@ -35073,10 +36961,13 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
@@ -35091,6 +36982,8 @@ export namespace Prisma {
     color?: NullableStringFieldUpdateOperationsInput | string | null
     icon?: StringFieldUpdateOperationsInput | string
     budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

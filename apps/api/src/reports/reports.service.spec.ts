@@ -291,8 +291,8 @@ describe('ReportsService', () => {
         'profile-1',
       );
 
-      // Parent has a budget (fixture default) so it's included despite zero spend
-      expect(result).toHaveLength(2);
+      // The parent spent nothing of its own, so only the child is listed
+      expect(result).toHaveLength(1);
       result.forEach((c) => expect(c.color).toMatch(/^#[0-9a-f]{6}$/i));
     });
 
@@ -477,7 +477,7 @@ describe('ReportsService', () => {
       expect(result[0].spent).toBe(80);
     });
 
-    it('should clamp a category refunded more than it was charged to zero', async () => {
+    it('should leave out a category refunded more than it was charged', async () => {
       const category = createMockCategory({
         id: 'cat-1',
         name: 'Travel',
@@ -508,38 +508,8 @@ describe('ReportsService', () => {
         'profile-1',
       );
 
-      expect(result[0].spent).toBe(0);
-    });
-
-    it('should include zero-spend categories with a budget and exclude those without', async () => {
-      const budgetedCategory = createMockCategory({
-        id: 'budgeted-cat',
-        name: 'Groceries',
-        type: 'EXPENSE',
-        budget: new Decimal(300),
-      });
-      const unbudgetedCategory = createMockCategory({
-        id: 'unbudgeted-cat',
-        name: 'Misc',
-        type: 'EXPENSE',
-        budget: null,
-      });
-
-      prismaMock.transaction.findMany.mockResolvedValue([]);
-      prismaMock.category.findMany.mockResolvedValue([
-        budgetedCategory,
-        unbudgetedCategory,
-      ]);
-
-      const result = await service.getCategoryBreakdown(
-        { month: 1, year: 2025 },
-        'profile-1',
-      );
-
-      expect(result).toHaveLength(1);
-      expect(result[0].id).toBe('budgeted-cat');
-      expect(result[0].spent).toBe(0);
-      expect(result[0].budget).toBe(300);
+      // Nothing spent, so not part of a spending report, budget or not
+      expect(result).toEqual([]);
     });
   });
 
@@ -1596,7 +1566,6 @@ describe('ReportsService', () => {
       );
 
       expect(result[0].spent).toBe(100); // 1200 / 12
-      expect(result[0].budget).toBe(500); // Budget is already monthly
     });
 
     it('should leave amounts untouched when averageMonthly is not set', async () => {

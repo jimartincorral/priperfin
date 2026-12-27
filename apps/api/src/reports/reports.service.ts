@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../generated/client';
-import { startOfMonth } from 'date-fns';
 import { GetTransactionsDto } from '../transactions/get-transactions.dto';
 import { GetReportsDto } from './dto/get-reports.dto';
 
@@ -91,7 +90,6 @@ export class ReportsService {
         name: string;
         color: string;
         spent: number;
-        budget: number;
         icon: string;
         parentId?: string;
         familyId?: string;
@@ -191,7 +189,6 @@ export class ReportsService {
         color: finalColor,
         icon: c.icon,
         spent: 0,
-        budget: c.budget ? c.budget.toNumber() : 0,
         parentId: c.parentId || undefined, // Include parent relationship
         familyId: familyId, // Used for sorting
         familyName: familyName, // For grouping
@@ -205,7 +202,6 @@ export class ReportsService {
       color: '#94a3b8',
       icon: '?',
       spent: 0,
-      budget: 0,
       parentId: undefined,
       familyId: 'zzzzzz', // Ensure it's last
       familyName: 'Uncategorized',
@@ -255,8 +251,6 @@ export class ReportsService {
     });
 
     // Sort by Family ID, then by Name
-    // Keep zero-spend categories that have a budget so budget reports can show them
-    // `budget` is already a monthly figure, so only `spent` gets averaged.
     // Refunds can exceed the spend they offset, so clamp at zero rather than
     // hand the charts a negative slice.
     return Array.from(categoryMap.values())
@@ -264,7 +258,7 @@ export class ReportsService {
         ...c,
         spent: this.average(Math.max(0, c.spent), divisor),
       }))
-      .filter((c) => c.spent > 0 || c.budget > 0)
+      .filter((c) => c.spent > 0)
       .sort((a, b) => {
         const famA = a.familyId || '';
         const famB = b.familyId || '';
@@ -819,6 +813,14 @@ export class ReportsService {
     query: GetReportsDto,
     profileId: string,
   ): Promise<number> {
+    return (await this.getPeriodSpan(query, profileId)).months;
+  }
+
+  /** The months getPeriodMonths counts, from the first day of the first one. */
+  async getPeriodSpan(
+    query: GetReportsDto,
+    profileId: string,
+  ): Promise<{ first: Date; months: number }> {
     const { startDate, endDate } = this.getDateRange(query);
 
     let rangeStart = startDate;
@@ -843,35 +845,31 @@ export class ReportsService {
         }),
       ]);
 
-      if (!first || !last) return 1;
+      if (!first || !last) {
+        return { first: utcMonthStart(new Date()), months: 1 };
+      }
 
       rangeStart = rangeStart ?? first.date;
       if (!rangeEnd) {
-        const lastMonth = startOfMonth(last.date);
-        rangeEnd = new Date(
-          lastMonth.getFullYear(),
-          lastMonth.getMonth() + 1,
-          1,
-        );
+        rangeEnd = utcMonthStart(last.date, 1);
       }
     }
 
     // Don't let months that haven't happened yet dilute the average
-    const now = new Date();
-    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const nextMonth = utcMonthStart(new Date(), 1);
     if (rangeEnd > nextMonth) {
       rangeEnd = nextMonth;
     }
 
-    const firstMonth = startOfMonth(rangeStart);
+    const firstMonth = utcMonthStart(rangeStart);
     // endDate is exclusive, so step back a millisecond to get the last day covered
-    const lastMonth = startOfMonth(new Date(rangeEnd.getTime() - 1));
+    const lastMonth = new Date(rangeEnd.getTime() - 1);
     const months =
-      (lastMonth.getFullYear() - firstMonth.getFullYear()) * 12 +
-      (lastMonth.getMonth() - firstMonth.getMonth()) +
+      (lastMonth.getUTCFullYear() - firstMonth.getUTCFullYear()) * 12 +
+      (lastMonth.getUTCMonth() - firstMonth.getUTCMonth()) +
       1;
 
-    return Math.max(1, months);
+    return { first: firstMonth, months: Math.max(1, months) };
   }
 
   private async getAveragingDivisor(
@@ -934,6 +932,13 @@ export class ReportsService {
       }
     }
   }
+}
+
+/** The first of a date's UTC month, or of the month `plusMonths` after it. */
+function utcMonthStart(date: Date, plusMonths = 0): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + plusMonths, 1),
+  );
 }
 
 /** UTC midnight of a YYYY-MM-DD (or ISO) string, offset by `plusDays`. */

@@ -533,3 +533,63 @@ export const recurringApi = {
         return api.delete(`/recurring/${id}`);
     },
 };
+
+// --- Budgets ---------------------------------------------------------------
+
+export type BudgetPeriod = 'MONTHLY' | 'YEARLY';
+
+/** A category's budget measured against what was spent. */
+export interface BudgetItem {
+    id: string;
+    name: string;
+    icon: string;
+    color: string | null;
+    parentId: string | null;
+    period: BudgetPeriod;
+    /** The period's own budget, before anything carried into it. */
+    budget: number;
+    rollover: boolean;
+    /** Carried in from earlier months: negative after overspending. */
+    carry: number;
+    /** `budget` + `carry`: what there is to spend. */
+    available: number;
+    /** For a yearly budget in a month view: the year so far. */
+    spent: number;
+    remaining: number;
+    over: boolean;
+    /** How many of the period's months had a budget; only those count. */
+    budgetedMonths: number;
+}
+
+export interface BudgetReport {
+    /** `none`: a budget cannot be scaled to this period. */
+    kind: 'month' | 'year' | 'average' | 'none';
+    months: number;
+    items: BudgetItem[];
+    /** Without double counting groups, and in a month without yearly budgets. */
+    totals: { available: number; spent: number; remaining: number; overCount: number };
+}
+
+export interface BudgetInput {
+    amount: number | null;
+    period: BudgetPeriod;
+    rollover: boolean;
+    /** The first month it applies to (YYYY-MM). */
+    month: string;
+    /** Give every earlier month the same amount and period. */
+    allMonths?: boolean;
+}
+
+export const budgetsApi = {
+    /** Takes the same period parameters as the reports. */
+    async getReport(params: Record<string, unknown>): Promise<BudgetReport> {
+        return api.get('/budgets', params);
+    },
+    async set(categoryId: string, data: BudgetInput) {
+        return api.put(`/budgets/${categoryId}`, data);
+    },
+    /** Starts the running balance again from zero in `month`. */
+    async restart(categoryId: string, month: string) {
+        return api.post(`/budgets/${categoryId}/restart`, { month });
+    },
+};

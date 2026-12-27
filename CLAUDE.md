@@ -47,7 +47,8 @@ pnpm build            # TypeScript compile + Vite build
 
 NestJS modular architecture with these domain modules:
 - **TransactionsModule**: Financial transactions with CSV import support
-- **CategoriesModule**: Hierarchical categories (income/expense/goal types)
+- **CategoriesModule**: Hierarchical categories (income/expense/goal types). `GET /api/categories[?month=YYYY-MM]` gives each budget as it stands in that month
+- **BudgetsModule**: The one place budgets are measured against spending, for Expenses, Reports, Categories and Home Assistant. `budget-engine.ts` (pure functions) treats a budget as a timeline of states: `Category.budget`/`budgetPeriod`/`budgetRolloverFrom` hold the latest one, `CategoryBudgetHistory` what applied up to and including `untilMonth`. Only `BudgetsService` may write them. `GET /api/budgets` takes the report period parameters and returns budget, carry, available and spent per category; `PUT /api/budgets/:categoryId` changes a budget from a month on (or for all months) and `POST …/restart` restarts its running balance. Never read `Category.budget` directly: for a past month it is the wrong figure
 - **AccountsModule**: Bank accounts with debit/credit types
 - **SavingsGoalsModule**: Savings targets linked to categories
 - **ReportsModule**: Financial analytics and reports
@@ -78,7 +79,8 @@ Lit web components with Material Design 3 theming:
 ### Key Data Models
 
 - **Transaction**: date, amount, description, category, account, notes, externalId (for dedup)
-- **Category**: name, icon, color, budget, type (INCOME/EXPENSE/GOAL), parent/children hierarchy
+- **Category**: name, icon, color, type (INCOME/EXPENSE/GOAL), parent/children hierarchy, latest budget (monthly or yearly, optional rollover)
+- **CategoryBudgetHistory**: a category's earlier budgets, each up to and including a month
 - **Account**: name, initialBalance, type (DEBIT/CREDIT)
 - **RecurringPayment**: name, status (ACTIVE/ENDED/DISMISSED), cadence, amount (always positive), anchorDate (one of its due dates), matchText/matchIban
 - **SavingsGoal**: name, targetAmount, targetDate, savedAmount, category

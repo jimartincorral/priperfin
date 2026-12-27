@@ -7,6 +7,7 @@ import { TransactionsService } from '../transactions/transactions.service';
 import { ReportsService } from '../reports/reports.service';
 import { SavingsGoalsService } from '../savings-goals/savings-goals.service';
 import { BankSyncService } from '../bank-sync/bank-sync.service';
+import { BudgetsService } from '../budgets/budgets.service';
 import { RecurringService } from '../recurring/recurring.service';
 
 describe('HaSummaryService', () => {
@@ -20,10 +21,8 @@ describe('HaSummaryService', () => {
   };
   const accounts = { findAll: jest.fn() };
   const transactions = { getAccountBalance: jest.fn() };
-  const reports = {
-    getCashFlowTotals: jest.fn(),
-    getCategoryBreakdown: jest.fn(),
-  };
+  const reports = { getCashFlowTotals: jest.fn() };
+  const budgets = { getReport: jest.fn() };
   const goals = { findAll: jest.fn() };
   const bankSync = { getConnections: jest.fn() };
   const recurring = { getSummary: jest.fn() };
@@ -44,7 +43,10 @@ describe('HaSummaryService', () => {
       expenses: 1200.5,
       net: 1799.5,
     });
-    reports.getCategoryBreakdown.mockResolvedValue([]);
+    budgets.getReport.mockResolvedValue({
+      items: [],
+      totals: { available: 0, spent: 0, remaining: 0, overCount: 0 },
+    });
     accounts.findAll.mockResolvedValue([]);
     goals.findAll.mockResolvedValue([]);
     bankSync.getConnections.mockResolvedValue([]);
@@ -58,6 +60,7 @@ describe('HaSummaryService', () => {
         { provide: ReportsService, useValue: reports },
         { provide: SavingsGoalsService, useValue: goals },
         { provide: BankSyncService, useValue: bankSync },
+        { provide: BudgetsService, useValue: budgets },
         { provide: RecurringService, useValue: recurring },
       ],
     }).compile();
@@ -123,36 +126,18 @@ describe('HaSummaryService', () => {
     expect(summary.totalBalance).toBe(1300.46);
   });
 
-  it('judges a budgeted parent on its own plus its children spend', async () => {
-    reports.getCategoryBreakdown.mockResolvedValue([
-      { id: 'food', name: 'Food', spent: 50, budget: 300, parentId: undefined },
-      {
-        id: 'groceries',
-        name: 'Groceries',
-        spent: 200,
-        budget: 0,
-        parentId: 'food',
-      },
-      {
-        id: 'dining',
-        name: 'Dining',
-        spent: 120,
-        budget: 100,
-        parentId: 'food',
-      },
-      { id: 'fun', name: 'Fun', spent: 20, budget: 80, parentId: undefined },
-      {
-        id: 'uncategorized',
-        name: 'Uncategorized',
-        spent: 999,
-        budget: 0,
-        parentId: undefined,
-      },
-    ]);
+  it('passes on the budgets of the current UTC month', async () => {
+    budgets.getReport.mockResolvedValue({
+      items: [{ id: 'food' }, { id: 'dining' }, { id: 'fun' }],
+      totals: { available: 380, spent: 390, remaining: 60, overCount: 2 },
+    });
 
     const summary = await service.getSummary(profile, now);
 
-    // Food: 50 + 200 + 120 = 370 > 300 (over). Dining: 120 > 100 (over). Fun: 20 of 80.
+    expect(budgets.getReport).toHaveBeenCalledWith(
+      { filterMode: 'month', month: 10, year: 2026 },
+      'profile-1',
+    );
     expect(summary.budgets).toEqual({
       budgetedCategories: 3,
       overBudgetCount: 2,

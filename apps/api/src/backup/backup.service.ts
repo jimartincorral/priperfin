@@ -142,6 +142,7 @@ export class BackupService {
     });
     const categories = await this.prisma.category.findMany({
       where: { profileId },
+      include: { budgetHistory: true },
     });
     const accounts = await this.prisma.account.findMany({
       where: { profileId },
@@ -279,7 +280,7 @@ export class BackupService {
         if (data.categories?.length) {
           // Pass 1: Create with parentId = null
           await tx.category.createMany({
-            data: data.categories.map((c: any) => ({
+            data: data.categories.map(({ budgetHistory: _, ...c }: any) => ({
               ...c,
               parentId: null, // Defer linking
               profileId: targetProfileId,
@@ -295,6 +296,17 @@ export class BackupService {
                 data: { parentId: c.parentId },
               });
             }
+          }
+
+          // Earlier budgets (absent from backups made before v1.35)
+          const budgetHistory = data.categories.flatMap((c: any) =>
+            (c.budgetHistory ?? []).map((h: any) => ({
+              ...h,
+              categoryId: c.id,
+            })),
+          );
+          if (budgetHistory.length) {
+            await tx.categoryBudgetHistory.createMany({ data: budgetHistory });
           }
         }
 
