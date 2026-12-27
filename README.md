@@ -14,6 +14,7 @@ A comprehensive personal finance management system for Home Assistant.
   - Monthly and yearly summaries
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
+- **Suggestions**: Proposes categories, rules and budgets from what you did before, on your own installation; nothing changes until you accept it, see [Suggestions](#suggestions)
 - **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, a cancelled subscription, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
 - **CSV Import**: Bulk import transactions from CSV files
 - **Backup & Restore**: Encrypted backup and restore functionality
@@ -209,6 +210,37 @@ Assistant sensors all show the same figures.
 
 In a year view, only the months that had a budget are compared, and it says how
 many those were.
+
+## Suggestions
+
+PriPerFin looks at what you did before and proposes what to do next. It works
+this out on your own installation: no data leaves it and no AI service is used.
+**Nothing changes until you accept it.**
+
+The **Suggestions** screen lists all of them; open it from the line on the
+Expenses screen. Each one also appears where it belongs: on the transaction in
+Expenses, and in a line at the top of **Rules** and **Categories**.
+
+- **Transactions without a category.** The category you chose for the same
+  payee, account, words or kind of shop before, with how often you did. Accept a
+  payee's transactions together, or open the list and leave some out.
+- **Rules.** A new rule when you keep making the same choice. For the rules you
+  have: make one automatic when you always accept it, change one whose
+  transactions you keep moving, and switch off one that has matched nothing for
+  over a year.
+- **Budgets.** One where you spend regularly without a budget, a higher or lower
+  amount when yours has not matched your spending for months, and a yearly budget
+  for something you pay a few times a year. You choose whether it applies from
+  this month or the next.
+- **Categories.** One for a kind of spending that has none, a subcategory for a
+  shop that is a large part of a category, and merging a subcategory you hardly
+  use into its group. A merge cannot be undone.
+
+**No, thanks** turns a suggestion down for good; a budget may be suggested again
+after six months.
+
+When you choose a category for a transaction, PriPerFin offers to give it to the
+others from the same payee that have none.
 
 ## Home Assistant integration
 

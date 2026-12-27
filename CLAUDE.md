@@ -59,6 +59,7 @@ NestJS modular architecture with these domain modules:
 - **BankSyncModule**: Optional Open Banking import via Enable Banking (PSD2); credentials live in the Settings table under `enable_banking_*` and are excluded from the generic settings endpoints and from backups. User guide in README under "Bank sync"
 - **SimulatorModule**: What-if Simulator. `GET /api/simulator/baseline[?accounts=id,id]` returns the last 12 complete months of cash flow (same rules as the reports, via `ReportsService.getMonthlyCashFlow`; with an account filter, transfers to or from accounts outside it count as money in/out), today's balance and the savings goals. Today's balance is always the sum of the parts listed in `accounts`: each account (credit-card initial and monthly starting balances are the amount owed) plus, when it holds anything, a `__no_account__` part (transactions with no account, or the gap between the Expenses all-accounts starting balance and the accounts), which can be picked like an account; `/api/simulator/scenarios` stores saved scenarios (`Scenario` model, changes and basis as validated JSON, included in backups). The projection itself runs in the browser: `apps/web/src/utils/simulator-engine.ts`
 - **RecurringModule**: Bills and subscriptions (`RecurringPayment` model). Nothing about their state is stored: `recurring-engine.ts` (pure functions) matches tracked payments to transactions and works out what is due, late, changed in price or charged after it ended, and suggests new ones; `RecurringService` loads the last 25 months and applies it. A dismissed suggestion is a row with status `DISMISSED`. The web screen is `view-recurring`, with `components/recurring-editor` and `components/upcoming-payments` shared with Expenses; wording lives in `utils/recurring.ts`
+- **SuggestionsModule**: Suggested categories, rules, budgets and category changes. All of it is worked out from the last 24 months on every request (`GET /api/suggestions`), so nothing goes stale; only what the user turned down is stored (`DismissedSuggestion`, by key; budgets for six months, the rest for good). Pure functions per kind: `history.ts` (what past choices say about a transaction), `rule-suggestions.ts`, `budget-suggestions.ts`, `category-suggestions.ts`. They hold no word lists: which words are filler comes from the data. `POST /api/suggestions/accept` works everything out again and applies by key, so an old page cannot apply something that no longer holds. **Suggestions never change anything until the user accepts them**; keep it that way. On the web `components/suggestion-list` loads, shows and answers them on its own, for `view-suggestions` and, folded, for Rules and Categories; wording lives in `utils/suggestions.ts`
 - **HaModule**: `GET /api/ha/summary` (per-profile figures for the Home Assistant integration, bills included) and `GET /api/ha/bills?from&to` (recurring payments made and due, for its calendar) are the only routes that accept a long-lived `ApiToken` via `Authorization: Bearer pfp_…`, see `@AllowApiToken()`; `GET /api/ha/info` takes a session. Tokens are managed under `/api/auth/api-tokens`; the Ingress user → profile mapping under `/api/auth/ha-user`. Imports record `ha_last_import_profile_<id>` so the integration can fire `priperfin_import`.
 
 **Database**: SQLite via Prisma with better-sqlite3 adapter. Schema at `apps/api/prisma/schema.prisma`. Database path configured via `DATABASE_URL` env var.
@@ -69,12 +70,12 @@ NestJS modular architecture with these domain modules:
 
 Lit web components with Material Design 3 theming:
 - **priperfin-app.ts**: Root component with Vaadin Router, navigation, and theme system
-- **views/**: Route components (view-expenses, view-recurring, view-goals, view-reports, view-simulator, view-settings)
+- **views/**: Route components (view-expenses, view-recurring, view-suggestions, view-goals, view-reports, view-simulator, view-settings)
 - **components/**: Reusable components (csv-wizard)
 - **api/client.ts**: HTTP client for backend communication (port 3000)
 - **i18n/**: Internationalization (en, es translations)
 
-**Routing**: Vaadin Router with paths: `/`, `/recurring` (not in the phone nav bar; reached from Expenses), `/goals`, `/reports`, `/simulator`, `/categories`, `/rules`, `/settings`
+**Routing**: Vaadin Router with paths: `/`, `/recurring` (not in the phone nav bar; reached from Expenses), `/suggestions` (not in the nav; reached from Expenses), `/goals`, `/reports`, `/simulator`, `/categories`, `/rules`, `/settings`
 
 ### Key Data Models
 
@@ -83,6 +84,7 @@ Lit web components with Material Design 3 theming:
 - **CategoryBudgetHistory**: a category's earlier budgets, each up to and including a month
 - **Account**: name, initialBalance, type (DEBIT/CREDIT)
 - **RecurringPayment**: name, status (ACTIVE/ENDED/DISMISSED), cadence, amount (always positive), anchorDate (one of its due dates), matchText/matchIban
+- **DismissedSuggestion**: key of a suggestion turned down, until (null: for good)
 - **SavingsGoal**: name, targetAmount, targetDate, savedAmount, category
 - **MonthlyBalance**: month, balance, account (unique per month+account)
 
