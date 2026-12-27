@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.36.2 - 2026-12-27
+
+Error messages that say what went wrong, in your language.
+
+- **Reasons in Spanish.** When PriPerFin refuses something, the reason after the message is now in Spanish too, for example when a PIN is too common or a transaction already belongs to a transfer. What your bank answers is shown as the bank sent it.
+- **Restoring a backup tells you what is wrong.** A wrong password, or a file that is not a backup, used to say only "Internal server error".
+- **When the server cannot be reached**, PriPerFin says so, instead of "Failed to fetch".
+
 ## v1.36.1 - 2026-12-27
 
 PriPerFin in Spanish, all the way through.
