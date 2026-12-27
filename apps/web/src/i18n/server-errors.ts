@@ -1,0 +1,196 @@
+import { i18n } from './i18n';
+
+/**
+ * Spanish for the error messages the API sends, by their English text. The API
+ * stays in English (its log, Home Assistant and scripts read it), so the
+ * browser translates what it shows. `{…}` stands for a part that varies.
+ *
+ * `server-errors.spec.ts` reads the API's source and fails when it can send a
+ * message that is missing here.
+ */
+const SPANISH: Record<string, string> = {
+  // Anywhere
+  'Internal server error': 'Error interno del servidor',
+  'Too Many Requests': 'Demasiados intentos. Espera un poco y vuelve a probar.',
+  'ThrottlerException: Too Many Requests': 'Demasiados intentos. Espera un poco y vuelve a probar.',
+  'Bad Request': 'La petición no es válida',
+  Forbidden: 'No tienes permiso para hacer esto',
+  'Not Found': 'No encontrado',
+  'File too large': 'El archivo es demasiado grande',
+  'Payload Too Large': 'El archivo es demasiado grande',
+  'Request Entity Too Large': 'El archivo es demasiado grande',
+  'Bad Gateway': 'El servidor no responde',
+  'Service Unavailable': 'El servidor no está disponible',
+  'Gateway Timeout': 'El servidor tarda demasiado en responder',
+
+  // Profiles, PINs and tokens
+  'Invalid or revoked API token': 'El token de API no es válido o se ha revocado',
+  'No session token provided': 'No has iniciado sesión',
+  'Invalid or expired session': 'La sesión no es válida o ha caducado',
+  'API token not found': 'No se encontró el token de API',
+  'This request did not come through Home Assistant Ingress.': 'Esta petición no llegó a través de Home Assistant.',
+  'Direct access not allowed. Please use Home Assistant Ingress.': 'No se permite el acceso directo. Abre PriPerFin desde Home Assistant.',
+  'Profile with this name already exists': 'Ya existe un perfil con ese nombre',
+  'Invalid profile name or PIN': 'Nombre de perfil o PIN incorrecto',
+  'Profile not found': 'No se encontró el perfil',
+  'No profile named "{name}"': 'No hay ningún perfil llamado "{name}"',
+  'Profile ID required': 'Falta el perfil',
+  'Profile name can only contain letters, numbers, and spaces': 'El nombre del perfil solo puede contener letras, números y espacios',
+  'Current PIN is incorrect': 'El PIN actual no es correcto',
+  'PIN is incorrect': 'El PIN no es correcto',
+  'Cannot delete the last profile. Use "Delete All Data" instead.': 'No se puede eliminar el último perfil. Usa «Eliminar TODOS los datos».',
+  'This profile has no PIN reset pending': 'Este perfil no tiene pendiente cambiar el PIN',
+  'PIN must be 4-6 digits': 'El PIN debe tener entre 4 y 6 dígitos',
+  'PIN must contain only digits': 'El PIN solo puede contener dígitos',
+  'PIN cannot be all the same digit': 'El PIN no puede repetir siempre el mismo dígito',
+  'PIN cannot contain sequential digits': 'El PIN no puede ser una secuencia de dígitos',
+  'PIN is too common, please choose a different one': 'Ese PIN es demasiado común, elige otro',
+
+  // Backups
+  'Invalid backup encryption key length.': 'La clave de cifrado de las copias no tiene una longitud válida.',
+  'Failed to initialize backup directory.': 'No se pudo preparar la carpeta de las copias de seguridad.',
+  'Confirmation to overwrite existing data is required.': 'Falta confirmar que se sobrescriban los datos actuales.',
+  'No backup file uploaded.': 'No se recibió ningún archivo.',
+  'Decryption key required.': 'Esta copia está cifrada. Escribe su contraseña.',
+  'Unsupported encryption format.': 'El cifrado de este archivo no es compatible.',
+  'Could not decrypt the backup. The password is wrong or the file is damaged.': 'No se pudo descifrar la copia. La contraseña no es correcta o el archivo está dañado.',
+  'This file is not a PriPerFin backup, or it is damaged.': 'Este archivo no es una copia de seguridad de PriPerFin, o está dañado.',
+  'Invalid backup: export.json not found. Legacy backups not supported.': 'La copia no es válida: falta export.json. Las copias de versiones muy antiguas no son compatibles.',
+  'Invalid filename.': 'El nombre del archivo no es válido.',
+  'Backup not found.': 'No se encontró la copia de seguridad.',
+
+  // Bank sync
+  'Enable Banking credentials are not configured. Please configure Application ID and Private Key in Settings.': 'Faltan las credenciales de Enable Banking. Introduce el ID de aplicación y la clave privada en Configuración.',
+  'A Redirect URL must be provided or configured in Settings.': 'Falta la URL de redirección. Introdúcela en Configuración.',
+  'Bank connection not found or access denied': 'No se encontró la conexión con el banco',
+  'Bank connection not found': 'No se encontró la conexión con el banco',
+  'PriPerFin account not found': 'No se encontró la cuenta de PriPerFin',
+  'Invalid bank account UID': 'El identificador de la cuenta del banco no es válido',
+  'Bank account not found on connection': 'La cuenta no está en esta conexión con el banco',
+  'This bank account is already linked to "{name}"': 'Esta cuenta del banco ya está vinculada a "{name}"',
+  'Invalid RSA private key or Application ID format': 'La clave privada RSA o el ID de aplicación no tienen un formato válido',
+  'Failed to communicate with Enable Banking API: {detail}': 'No se pudo conectar con Enable Banking: {detail}',
+  'Enable Banking API returned HTTP {status}': 'Enable Banking respondió con el error HTTP {status}',
+  'Bank authorization expired. Please re-authenticate in Settings.': 'La autorización del banco ha caducado. Vuelve a autorizarlo en Configuración.',
+  'Access to this bank was withdrawn. Connect it again in Settings.': 'Se retiró el acceso a este banco. Vuelve a conectarlo en Configuración.',
+  'Bank synchronization failed.': 'No se pudo sincronizar con el banco.',
+
+  // Accounts, categories, budgets, goals
+  'accountId is required': 'Falta la cuenta',
+  'Account not found': 'No se encontró la cuenta',
+  'Account not found or access denied': 'No se encontró la cuenta',
+  'Invalid account ID': 'La cuenta no es válida',
+  'Balance entry not found or access denied': 'No se encontró el saldo',
+  'Category not found': 'No se encontró la categoría',
+  'Category not found or access denied': 'No se encontró la categoría',
+  'Cost object not found or access denied': 'No se encontró el objeto de coste',
+  'Savings goal not found or access denied': 'No se encontró el objetivo',
+  'This budget does not roll over': 'Este presupuesto no se acumula',
+  'Only expense categories have a budget': 'Solo las categorías de gasto tienen presupuesto',
+  'month must be YYYY-MM': 'El mes debe tener la forma AAAA-MM',
+  'date must be YYYY-MM-DD': 'La fecha debe tener la forma AAAA-MM-DD',
+
+  // Transactions
+  'Transaction not found': 'No se encontró la transacción',
+  'Transaction not found or access denied': 'No se encontró la transacción',
+  'Transaction with ID {id} not found': 'No se encontró la transacción',
+  'CSV Import Failed: {detail}': 'No se pudo importar el CSV: {detail}',
+  'A transfer leg must stay on an account': 'Un movimiento de una transferencia debe estar en una cuenta',
+  'A transfer cannot have both legs on the same account': 'Los dos movimientos de una transferencia no pueden estar en la misma cuenta',
+  'From and To accounts must be different': 'Las cuentas de origen y destino deben ser distintas',
+  'Source account not found or access denied': 'No se encontró la cuenta de origen',
+  'Destination account not found or access denied': 'No se encontró la cuenta de destino',
+  'Cannot link a transaction to itself': 'Una transacción no se puede vincular consigo misma',
+  'One or both transactions not found': 'No se encontró alguna de las dos transacciones',
+  'Transfer transactions must belong to two different accounts': 'Los dos movimientos de una transferencia deben ser de cuentas distintas',
+  'One of the transactions is already part of a transfer. Unlink it first.': 'Una de las transacciones ya forma parte de una transferencia. Desvincúlala primero.',
+  'Transfer legs must have equal and opposite amounts': 'Los dos movimientos de una transferencia deben tener el mismo importe con signo contrario',
+  'Transfer transaction not found': 'No se encontró la transferencia',
+  'Transaction already has splits. Use update instead.': 'La transacción ya está dividida.',
+  'Splits sum ({sum}) does not match parent amount ({amount})': 'Las divisiones suman {sum} y la transacción es de {amount}',
+
+  // Recurring payments, rules, simulator, suggestions, settings
+  'anchorDate must be YYYY-MM-DD': 'La fecha debe tener la forma AAAA-MM-DD',
+  'Dates must be YYYY-MM-DD': 'Las fechas deben tener la forma AAAA-MM-DD',
+  '{value} is not a date': '{value} no es una fecha',
+  'Ask for at most two years': 'Pide dos años como máximo',
+  'Say which words the description of its transactions contains': 'Indica qué palabras contiene la descripción de sus transacciones',
+  'Recurring payment not found': 'No se encontró el pago recurrente',
+  'A similar rule already exists: "{name}". Rules with identical conditions for the same category are not allowed.': 'Ya existe una regla igual: "{name}". No puede haber dos reglas con las mismas condiciones para la misma categoría.',
+  'Rule with ID {id} not found or access denied': 'No se encontró la regla',
+  'Rule not found or access denied': 'No se encontró la regla',
+  'Rule not found': 'No se encontró la regla',
+  'Scenario not found': 'No se encontró el escenario',
+  'It has no category': 'No tiene categoría',
+  'This suggestion no longer applies': 'Esta sugerencia ya no es válida',
+  'The new category needs a name': 'La categoría nueva necesita un nombre',
+  '"{key}" is not a setting you can change': '"{key}" no es un ajuste que se pueda cambiar',
+};
+
+/** The request fields a person can recognise, for the validator's messages. */
+const FIELDS: Record<string, string> = {
+  name: 'nombre',
+  profileName: 'nombre del perfil',
+  pin: 'PIN',
+  currentPin: 'PIN actual',
+  newPin: 'PIN nuevo',
+  amount: 'importe',
+  date: 'fecha',
+  startDate: 'fecha de inicio',
+  endDate: 'fecha de fin',
+  description: 'descripción',
+  notes: 'notas',
+  categoryId: 'categoría',
+  parentId: 'grupo padre',
+  accountId: 'cuenta',
+  fromAccountId: 'cuenta de origen',
+  toAccountId: 'cuenta de destino',
+  costObjectId: 'objeto de coste',
+  icon: 'icono',
+  color: 'color',
+  type: 'tipo',
+  balance: 'saldo',
+  initialBalance: 'saldo inicial',
+  budget: 'presupuesto',
+  targetAmount: 'importe objetivo',
+  targetDate: 'fecha objetivo',
+  targetMonths: 'meses',
+  savedAmount: 'ahorrado',
+};
+
+const EXACT = new Map(Object.entries(SPANISH));
+const FIELD_NAMES = new Map(Object.entries(FIELDS));
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The messages with a part that varies, as patterns with named groups. */
+const PATTERNS = Object.entries(SPANISH)
+  .filter(([english]) => /\{\w+\}/.test(english))
+  .map(([english, spanish]) => ({
+    pattern: new RegExp(`^${english.split(/(\{\w+\})/).map((part) =>
+      /^\{\w+\}$/.test(part) ? `(?<${part.slice(1, -1)}>.+)` : escape(part)).join('')}$`, 's'),
+    spanish,
+  }));
+
+/**
+ * An API error message in the user's language. One that is not known, such as
+ * the bank's own words, comes back as it was sent.
+ */
+export function translateServerError(message: string): string {
+  if (i18n.getLocale() !== 'es') return message;
+  const exact = EXACT.get(message);
+  if (exact) return exact;
+
+  for (const { pattern, spanish } of PATTERNS) {
+    const groups = message.match(pattern)?.groups;
+    if (groups) return spanish.replace(/\{(\w+)\}/g, (_, name) => groups[name]);
+  }
+
+  // class-validator: "amount must be a number", "splits.0.amount should not be empty"
+  const field = message.match(/^(?:each value in |property )?([\w.]+) (?:must|should) /)?.[1];
+  if (field) {
+    const name = field.split('.').pop()!;
+    return `El dato «${FIELD_NAMES.get(name) ?? name}» no es válido`;
+  }
+  return message;
+}

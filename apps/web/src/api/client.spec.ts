@@ -223,7 +223,46 @@ describe('API Client', () => {
           json: () => Promise.resolve({ error: 'Invalid data' }),
         } as Response);
 
-        await expect(client.post('/transactions', {})).rejects.toThrow();
+        await expect(client.post('/transactions', {})).rejects.toThrow('Invalid data');
+      });
+
+      it('should show the reason in Spanish and keep the original for code', async () => {
+        localStorage.setItem('priperfin_lang', 'es');
+        const { api, ApiError } = await loadClientModule();
+        vi.mocked(globalThis.fetch).mockResolvedValue({
+          ok: false,
+          status: 400,
+          statusText: 'Bad Request',
+          json: () => Promise.resolve({
+            error: { message: ['amount must be a number', 'amount should not be empty', 'PIN must contain only digits'] },
+          }),
+        } as Response);
+
+        const error = await api.post('/transactions', {}).catch((e) => e);
+        localStorage.removeItem('priperfin_lang');
+
+        expect(error).toBeInstanceOf(ApiError);
+        expect(error.status).toBe(400);
+        expect(error.message).toBe('El dato «importe» no es válido, El PIN solo puede contener dígitos');
+        expect(error.serverMessage).toBe('amount must be a number, amount should not be empty, PIN must contain only digits');
+      });
+
+      it('should fall back to the status when the answer is not JSON', async () => {
+        vi.mocked(globalThis.fetch).mockResolvedValue({
+          ok: false,
+          status: 502,
+          statusText: '',
+          json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+        } as Response);
+
+        await expect(client.get('/transactions')).rejects.toThrow('HTTP 502');
+      });
+
+      it('should say so when the server cannot be reached', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.mocked(globalThis.fetch).mockRejectedValue(new TypeError('Failed to fetch'));
+
+        await expect(client.get('/transactions')).rejects.toThrow('No answer from the PriPerFin server');
       });
 
       it('should handle empty response body', async () => {

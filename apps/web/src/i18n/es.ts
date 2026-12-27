@@ -121,7 +121,7 @@ export const es = {
         collapse: 'Contraer',
         date_format: 'aaaa-mm-dd',
         session_expired: 'La sesión ha caducado. Vuelve a iniciar sesión.',
-        download_failed: 'No se pudo descargar',
+        server_unreachable: 'El servidor de PriPerFin no responde. Comprueba que está en marcha y que tienes conexión.',
     },
     transfers: {
         transfer: 'Transferencia',

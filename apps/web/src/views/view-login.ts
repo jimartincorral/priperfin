@@ -242,11 +242,11 @@ export class ViewLogin extends LitElement {
       window.location.href = new URL(basePath, window.location.origin).href;
     } catch (e: any) {
       this.loading = false;
-      if (/429|rate limit|too many requests/i.test(e.message)) {
+      if (e.status === 429) {
         this.error = i18n.t('auth.login.rateLimited', { seconds: 60 });
-      } else if (/same digit/i.test(e.message || '')) {
+      } else if (/same digit/i.test(e.serverMessage || '')) {
         this.error = i18n.t('auth.setup.weakPin');
-      } else if (/no PIN reset pending/i.test(e.message || '')) {
+      } else if (/no PIN reset pending/i.test(e.serverMessage || '')) {
         // Someone else finished it first; show the normal sign-in.
         await this.loadProfiles();
         this.error = i18n.t('auth.login.reset.notPending');
@@ -330,12 +330,12 @@ export class ViewLogin extends LitElement {
     } catch (e: any) {
       console.error('[Login] Login failed:', e);
       this.loading = false;
-      if (/429|rate limit|too many requests/i.test(e.message)) {
+      if (e.status === 429) {
         this.rateLimited = true;
         this.retryAfter = 60;
         this.startCountdown();
         this.error = i18n.t('auth.login.rateLimited', { seconds: this.retryAfter });
-      } else if (/invalid profile name or pin/i.test(e.message || '')) {
+      } else if (/invalid profile name or pin/i.test(e.serverMessage || '')) {
         // The API's message is English; show the translated equivalent.
         this.error = i18n.t('auth.login.invalidPin');
       } else {

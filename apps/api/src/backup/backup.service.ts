@@ -610,7 +610,13 @@ export class BackupService {
           );
           const input = createReadStream(backupFilePath, { start });
           const output = createWriteStream(decryptedPath);
-          await pipeline(input, decipher, output);
+          await pipeline(input, decipher, output).catch((error) => {
+            // A wrong password shows up as bad padding at the end of the file
+            this.logger.warn(`Backup decryption failed: ${error.message}`);
+            throw new BadRequestException(
+              'Could not decrypt the backup. The password is wrong or the file is damaged.',
+            );
+          });
           archivePath = decryptedPath;
         } finally {
           await handle.close();
@@ -618,18 +624,27 @@ export class BackupService {
       }
 
       // 2. Extract
-      await tar.extract({ file: archivePath, cwd: tempRestoreDir });
-
-      // 3. Import
       const exportFile = path.join(tempRestoreDir, 'export.json');
-      if (await fs.stat(exportFile).catch(() => null)) {
-        const data = JSON.parse(await fs.readFile(exportFile, 'utf8'));
-        await this.importProfileData(data, profileId);
-      } else {
+      let data: any;
+      try {
+        await tar.extract({ file: archivePath, cwd: tempRestoreDir });
+        data = (await fs.stat(exportFile).catch(() => null))
+          ? JSON.parse(await fs.readFile(exportFile, 'utf8'))
+          : null;
+      } catch (error) {
+        this.logger.warn(`Backup could not be read: ${error.message}`);
+        throw new BadRequestException(
+          'This file is not a PriPerFin backup, or it is damaged.',
+        );
+      }
+      if (!data) {
         throw new BadRequestException(
           'Invalid backup: export.json not found. Legacy backups not supported.',
         );
       }
+
+      // 3. Import
+      await this.importProfileData(data, profileId);
     } finally {
       await fs
         .rm(tempRestoreDir, { recursive: true, force: true })

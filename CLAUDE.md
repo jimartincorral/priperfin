@@ -73,7 +73,7 @@ Lit web components with Material Design 3 theming:
 - **views/**: Route components (view-expenses, view-recurring, view-suggestions, view-goals, view-reports, view-simulator, view-settings)
 - **components/**: Reusable components (csv-wizard)
 - **api/client.ts**: HTTP client for backend communication (port 3000)
-- **i18n/**: Internationalization (en, es translations)
+- **i18n/**: Internationalization (en, es translations). The API answers errors in English; `server-errors.ts` translates them for the screen by their English text, and its test fails when an exception in `apps/api` has no translation. To recognise an error in code use `ApiError.status` or `.serverMessage`, never `.message`, which is in the user's language
 
 **Routing**: Vaadin Router with paths: `/`, `/recurring` (not in the phone nav bar; reached from Expenses), `/suggestions` (not in the nav; reached from Expenses), `/goals`, `/reports`, `/simulator`, `/categories`, `/rules`, `/settings`
 

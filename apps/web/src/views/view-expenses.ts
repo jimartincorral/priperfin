@@ -42,6 +42,7 @@ import {
 } from '../styles/desktop-ui';
 
 import { i18n } from '../i18n/i18n';
+import { translateServerError } from '../i18n/server-errors';
 import { calculateMonthlyStats } from '../utils/expense-utils';
 import { getAppBasePath } from '../utils/router-paths';
 import { currencySymbol } from '../utils/currency';
@@ -1906,7 +1907,7 @@ export class ViewExpenses extends LitElement {
       if (expiredAcc) {
         this.notify(`⚠️ ${expiredAcc.accountName}: ${i18n.t(expiredAcc.reason === 'REVOKED' ? 'bank_sync.sync_revoked_warning' : 'bank_sync.sync_expired_warning')}`);
       } else if (errorAcc && newCount === 0 && duplicateCount === 0) {
-        this.notify(`⚠️ ${errorAcc.accountName}: ${errorAcc.message || i18n.t('bank_sync.sync_failed')}`);
+        this.notify(`⚠️ ${errorAcc.accountName}: ${errorAcc.message ? translateServerError(errorAcc.message) : i18n.t('bank_sync.sync_failed')}`);
       } else {
         const msg = i18n.t('bank_sync.sync_success')
           .replace('{newCount}', String(newCount))
