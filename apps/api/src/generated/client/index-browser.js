@@ -268,6 +268,24 @@ exports.Prisma.ScenarioScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.RecurringPaymentScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  status: 'status',
+  cadence: 'cadence',
+  amount: 'amount',
+  amountKnownOn: 'amountKnownOn',
+  amountVaries: 'amountVaries',
+  anchorDate: 'anchorDate',
+  matchText: 'matchText',
+  matchIban: 'matchIban',
+  skippedUntil: 'skippedUntil',
+  endedAt: 'endedAt',
+  profileId: 'profileId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.BankConnectionScalarFieldEnum = {
   id: 'id',
   provider: 'provider',
@@ -343,6 +361,22 @@ exports.SuggestionStatus = exports.$Enums.SuggestionStatus = {
   REJECTED: 'REJECTED'
 };
 
+exports.RecurringStatus = exports.$Enums.RecurringStatus = {
+  ACTIVE: 'ACTIVE',
+  ENDED: 'ENDED',
+  DISMISSED: 'DISMISSED'
+};
+
+exports.RecurringCadence = exports.$Enums.RecurringCadence = {
+  WEEKLY: 'WEEKLY',
+  BIWEEKLY: 'BIWEEKLY',
+  MONTHLY: 'MONTHLY',
+  BIMONTHLY: 'BIMONTHLY',
+  QUARTERLY: 'QUARTERLY',
+  SEMIANNUAL: 'SEMIANNUAL',
+  YEARLY: 'YEARLY'
+};
+
 exports.Prisma.ModelName = {
   Category: 'Category',
   Account: 'Account',
@@ -356,6 +390,7 @@ exports.Prisma.ModelName = {
   Profile: 'Profile',
   ApiToken: 'ApiToken',
   Scenario: 'Scenario',
+  RecurringPayment: 'RecurringPayment',
   BankConnection: 'BankConnection',
   Session: 'Session',
   MonthlyBalance: 'MonthlyBalance',

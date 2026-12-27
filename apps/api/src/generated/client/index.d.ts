@@ -78,6 +78,13 @@ export type ApiToken = $Result.DefaultSelection<Prisma.$ApiTokenPayload>
  */
 export type Scenario = $Result.DefaultSelection<Prisma.$ScenarioPayload>
 /**
+ * Model RecurringPayment
+ * A bill or subscription: money that goes out on a schedule. Only what the
+ * user decided is stored; whether it is paid, late or changed in price is
+ * worked out from the transactions each time (see recurring-engine.ts).
+ */
+export type RecurringPayment = $Result.DefaultSelection<Prisma.$RecurringPaymentPayload>
+/**
  * Model BankConnection
  * 
  */
@@ -127,6 +134,28 @@ export const SuggestionStatus: {
 export type SuggestionStatus = (typeof SuggestionStatus)[keyof typeof SuggestionStatus]
 
 
+export const RecurringStatus: {
+  ACTIVE: 'ACTIVE',
+  ENDED: 'ENDED',
+  DISMISSED: 'DISMISSED'
+};
+
+export type RecurringStatus = (typeof RecurringStatus)[keyof typeof RecurringStatus]
+
+
+export const RecurringCadence: {
+  WEEKLY: 'WEEKLY',
+  BIWEEKLY: 'BIWEEKLY',
+  MONTHLY: 'MONTHLY',
+  BIMONTHLY: 'BIMONTHLY',
+  QUARTERLY: 'QUARTERLY',
+  SEMIANNUAL: 'SEMIANNUAL',
+  YEARLY: 'YEARLY'
+};
+
+export type RecurringCadence = (typeof RecurringCadence)[keyof typeof RecurringCadence]
+
+
 export const CategoryType: {
   INCOME: 'INCOME',
   EXPENSE: 'EXPENSE',
@@ -148,6 +177,14 @@ export const RuleMode: typeof $Enums.RuleMode
 export type SuggestionStatus = $Enums.SuggestionStatus
 
 export const SuggestionStatus: typeof $Enums.SuggestionStatus
+
+export type RecurringStatus = $Enums.RecurringStatus
+
+export const RecurringStatus: typeof $Enums.RecurringStatus
+
+export type RecurringCadence = $Enums.RecurringCadence
+
+export const RecurringCadence: typeof $Enums.RecurringCadence
 
 export type CategoryType = $Enums.CategoryType
 
@@ -389,6 +426,16 @@ export class PrismaClient<
     * ```
     */
   get scenario(): Prisma.ScenarioDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.recurringPayment`: Exposes CRUD operations for the **RecurringPayment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RecurringPayments
+    * const recurringPayments = await prisma.recurringPayment.findMany()
+    * ```
+    */
+  get recurringPayment(): Prisma.RecurringPaymentDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.bankConnection`: Exposes CRUD operations for the **BankConnection** model.
@@ -875,6 +922,7 @@ export namespace Prisma {
     Profile: 'Profile',
     ApiToken: 'ApiToken',
     Scenario: 'Scenario',
+    RecurringPayment: 'RecurringPayment',
     BankConnection: 'BankConnection',
     Session: 'Session',
     MonthlyBalance: 'MonthlyBalance',
@@ -894,7 +942,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "account" | "costObject" | "transaction" | "categorizationRule" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "bankConnection" | "session" | "monthlyBalance" | "accountBalance"
+      modelProps: "category" | "account" | "costObject" | "transaction" | "categorizationRule" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "monthlyBalance" | "accountBalance"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1786,6 +1834,80 @@ export namespace Prisma {
           }
         }
       }
+      RecurringPayment: {
+        payload: Prisma.$RecurringPaymentPayload<ExtArgs>
+        fields: Prisma.RecurringPaymentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RecurringPaymentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RecurringPaymentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>
+          }
+          findFirst: {
+            args: Prisma.RecurringPaymentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RecurringPaymentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>
+          }
+          findMany: {
+            args: Prisma.RecurringPaymentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>[]
+          }
+          create: {
+            args: Prisma.RecurringPaymentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>
+          }
+          createMany: {
+            args: Prisma.RecurringPaymentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RecurringPaymentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>[]
+          }
+          delete: {
+            args: Prisma.RecurringPaymentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>
+          }
+          update: {
+            args: Prisma.RecurringPaymentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>
+          }
+          deleteMany: {
+            args: Prisma.RecurringPaymentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RecurringPaymentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RecurringPaymentUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>[]
+          }
+          upsert: {
+            args: Prisma.RecurringPaymentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RecurringPaymentPayload>
+          }
+          aggregate: {
+            args: Prisma.RecurringPaymentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRecurringPayment>
+          }
+          groupBy: {
+            args: Prisma.RecurringPaymentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RecurringPaymentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RecurringPaymentCountArgs<ExtArgs>
+            result: $Utils.Optional<RecurringPaymentCountAggregateOutputType> | number
+          }
+        }
+      }
       BankConnection: {
         payload: Prisma.$BankConnectionPayload<ExtArgs>
         fields: Prisma.BankConnectionFieldRefs
@@ -2202,6 +2324,7 @@ export namespace Prisma {
     profile?: ProfileOmit
     apiToken?: ApiTokenOmit
     scenario?: ScenarioOmit
+    recurringPayment?: RecurringPaymentOmit
     bankConnection?: BankConnectionOmit
     session?: SessionOmit
     monthlyBalance?: MonthlyBalanceOmit
@@ -2533,6 +2656,7 @@ export namespace Prisma {
     bankConnections: number
     apiTokens: number
     scenarios: number
+    recurringPayments: number
   }
 
   export type ProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2547,6 +2671,7 @@ export namespace Prisma {
     bankConnections?: boolean | ProfileCountOutputTypeCountBankConnectionsArgs
     apiTokens?: boolean | ProfileCountOutputTypeCountApiTokensArgs
     scenarios?: boolean | ProfileCountOutputTypeCountScenariosArgs
+    recurringPayments?: boolean | ProfileCountOutputTypeCountRecurringPaymentsArgs
   }
 
   // Custom InputTypes
@@ -2635,6 +2760,13 @@ export namespace Prisma {
    */
   export type ProfileCountOutputTypeCountScenariosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ScenarioWhereInput
+  }
+
+  /**
+   * ProfileCountOutputType without action
+   */
+  export type ProfileCountOutputTypeCountRecurringPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RecurringPaymentWhereInput
   }
 
 
@@ -13962,6 +14094,7 @@ export namespace Prisma {
     bankConnections?: boolean | Profile$bankConnectionsArgs<ExtArgs>
     apiTokens?: boolean | Profile$apiTokensArgs<ExtArgs>
     scenarios?: boolean | Profile$scenariosArgs<ExtArgs>
+    recurringPayments?: boolean | Profile$recurringPaymentsArgs<ExtArgs>
     _count?: boolean | ProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profile"]>
 
@@ -14002,6 +14135,7 @@ export namespace Prisma {
     bankConnections?: boolean | Profile$bankConnectionsArgs<ExtArgs>
     apiTokens?: boolean | Profile$apiTokensArgs<ExtArgs>
     scenarios?: boolean | Profile$scenariosArgs<ExtArgs>
+    recurringPayments?: boolean | Profile$recurringPaymentsArgs<ExtArgs>
     _count?: boolean | ProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -14021,6 +14155,7 @@ export namespace Prisma {
       bankConnections: Prisma.$BankConnectionPayload<ExtArgs>[]
       apiTokens: Prisma.$ApiTokenPayload<ExtArgs>[]
       scenarios: Prisma.$ScenarioPayload<ExtArgs>[]
+      recurringPayments: Prisma.$RecurringPaymentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -14433,6 +14568,7 @@ export namespace Prisma {
     bankConnections<T extends Profile$bankConnectionsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$bankConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     apiTokens<T extends Profile$apiTokensArgs<ExtArgs> = {}>(args?: Subset<T, Profile$apiTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ApiTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     scenarios<T extends Profile$scenariosArgs<ExtArgs> = {}>(args?: Subset<T, Profile$scenariosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ScenarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    recurringPayments<T extends Profile$recurringPaymentsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$recurringPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -15114,6 +15250,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ScenarioScalarFieldEnum | ScenarioScalarFieldEnum[]
+  }
+
+  /**
+   * Profile.recurringPayments
+   */
+  export type Profile$recurringPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    where?: RecurringPaymentWhereInput
+    orderBy?: RecurringPaymentOrderByWithRelationInput | RecurringPaymentOrderByWithRelationInput[]
+    cursor?: RecurringPaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RecurringPaymentScalarFieldEnum | RecurringPaymentScalarFieldEnum[]
   }
 
   /**
@@ -17283,6 +17443,1248 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ScenarioInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model RecurringPayment
+   */
+
+  export type AggregateRecurringPayment = {
+    _count: RecurringPaymentCountAggregateOutputType | null
+    _avg: RecurringPaymentAvgAggregateOutputType | null
+    _sum: RecurringPaymentSumAggregateOutputType | null
+    _min: RecurringPaymentMinAggregateOutputType | null
+    _max: RecurringPaymentMaxAggregateOutputType | null
+  }
+
+  export type RecurringPaymentAvgAggregateOutputType = {
+    amount: Decimal | null
+  }
+
+  export type RecurringPaymentSumAggregateOutputType = {
+    amount: Decimal | null
+  }
+
+  export type RecurringPaymentMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    status: $Enums.RecurringStatus | null
+    cadence: $Enums.RecurringCadence | null
+    amount: Decimal | null
+    amountKnownOn: Date | null
+    amountVaries: boolean | null
+    anchorDate: Date | null
+    matchText: string | null
+    matchIban: string | null
+    skippedUntil: Date | null
+    endedAt: Date | null
+    profileId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RecurringPaymentMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    status: $Enums.RecurringStatus | null
+    cadence: $Enums.RecurringCadence | null
+    amount: Decimal | null
+    amountKnownOn: Date | null
+    amountVaries: boolean | null
+    anchorDate: Date | null
+    matchText: string | null
+    matchIban: string | null
+    skippedUntil: Date | null
+    endedAt: Date | null
+    profileId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type RecurringPaymentCountAggregateOutputType = {
+    id: number
+    name: number
+    status: number
+    cadence: number
+    amount: number
+    amountKnownOn: number
+    amountVaries: number
+    anchorDate: number
+    matchText: number
+    matchIban: number
+    skippedUntil: number
+    endedAt: number
+    profileId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type RecurringPaymentAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type RecurringPaymentSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type RecurringPaymentMinAggregateInputType = {
+    id?: true
+    name?: true
+    status?: true
+    cadence?: true
+    amount?: true
+    amountKnownOn?: true
+    amountVaries?: true
+    anchorDate?: true
+    matchText?: true
+    matchIban?: true
+    skippedUntil?: true
+    endedAt?: true
+    profileId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RecurringPaymentMaxAggregateInputType = {
+    id?: true
+    name?: true
+    status?: true
+    cadence?: true
+    amount?: true
+    amountKnownOn?: true
+    amountVaries?: true
+    anchorDate?: true
+    matchText?: true
+    matchIban?: true
+    skippedUntil?: true
+    endedAt?: true
+    profileId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type RecurringPaymentCountAggregateInputType = {
+    id?: true
+    name?: true
+    status?: true
+    cadence?: true
+    amount?: true
+    amountKnownOn?: true
+    amountVaries?: true
+    anchorDate?: true
+    matchText?: true
+    matchIban?: true
+    skippedUntil?: true
+    endedAt?: true
+    profileId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type RecurringPaymentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RecurringPayment to aggregate.
+     */
+    where?: RecurringPaymentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RecurringPayments to fetch.
+     */
+    orderBy?: RecurringPaymentOrderByWithRelationInput | RecurringPaymentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RecurringPaymentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RecurringPayments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RecurringPayments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RecurringPayments
+    **/
+    _count?: true | RecurringPaymentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: RecurringPaymentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: RecurringPaymentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RecurringPaymentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RecurringPaymentMaxAggregateInputType
+  }
+
+  export type GetRecurringPaymentAggregateType<T extends RecurringPaymentAggregateArgs> = {
+        [P in keyof T & keyof AggregateRecurringPayment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRecurringPayment[P]>
+      : GetScalarType<T[P], AggregateRecurringPayment[P]>
+  }
+
+
+
+
+  export type RecurringPaymentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RecurringPaymentWhereInput
+    orderBy?: RecurringPaymentOrderByWithAggregationInput | RecurringPaymentOrderByWithAggregationInput[]
+    by: RecurringPaymentScalarFieldEnum[] | RecurringPaymentScalarFieldEnum
+    having?: RecurringPaymentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RecurringPaymentCountAggregateInputType | true
+    _avg?: RecurringPaymentAvgAggregateInputType
+    _sum?: RecurringPaymentSumAggregateInputType
+    _min?: RecurringPaymentMinAggregateInputType
+    _max?: RecurringPaymentMaxAggregateInputType
+  }
+
+  export type RecurringPaymentGroupByOutputType = {
+    id: string
+    name: string
+    status: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal
+    amountKnownOn: Date | null
+    amountVaries: boolean
+    anchorDate: Date
+    matchText: string | null
+    matchIban: string | null
+    skippedUntil: Date | null
+    endedAt: Date | null
+    profileId: string
+    createdAt: Date
+    updatedAt: Date
+    _count: RecurringPaymentCountAggregateOutputType | null
+    _avg: RecurringPaymentAvgAggregateOutputType | null
+    _sum: RecurringPaymentSumAggregateOutputType | null
+    _min: RecurringPaymentMinAggregateOutputType | null
+    _max: RecurringPaymentMaxAggregateOutputType | null
+  }
+
+  type GetRecurringPaymentGroupByPayload<T extends RecurringPaymentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RecurringPaymentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RecurringPaymentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RecurringPaymentGroupByOutputType[P]>
+            : GetScalarType<T[P], RecurringPaymentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RecurringPaymentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    status?: boolean
+    cadence?: boolean
+    amount?: boolean
+    amountKnownOn?: boolean
+    amountVaries?: boolean
+    anchorDate?: boolean
+    matchText?: boolean
+    matchIban?: boolean
+    skippedUntil?: boolean
+    endedAt?: boolean
+    profileId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["recurringPayment"]>
+
+  export type RecurringPaymentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    status?: boolean
+    cadence?: boolean
+    amount?: boolean
+    amountKnownOn?: boolean
+    amountVaries?: boolean
+    anchorDate?: boolean
+    matchText?: boolean
+    matchIban?: boolean
+    skippedUntil?: boolean
+    endedAt?: boolean
+    profileId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["recurringPayment"]>
+
+  export type RecurringPaymentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    status?: boolean
+    cadence?: boolean
+    amount?: boolean
+    amountKnownOn?: boolean
+    amountVaries?: boolean
+    anchorDate?: boolean
+    matchText?: boolean
+    matchIban?: boolean
+    skippedUntil?: boolean
+    endedAt?: boolean
+    profileId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["recurringPayment"]>
+
+  export type RecurringPaymentSelectScalar = {
+    id?: boolean
+    name?: boolean
+    status?: boolean
+    cadence?: boolean
+    amount?: boolean
+    amountKnownOn?: boolean
+    amountVaries?: boolean
+    anchorDate?: boolean
+    matchText?: boolean
+    matchIban?: boolean
+    skippedUntil?: boolean
+    endedAt?: boolean
+    profileId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type RecurringPaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "status" | "cadence" | "amount" | "amountKnownOn" | "amountVaries" | "anchorDate" | "matchText" | "matchIban" | "skippedUntil" | "endedAt" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["recurringPayment"]>
+  export type RecurringPaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type RecurringPaymentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type RecurringPaymentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $RecurringPaymentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RecurringPayment"
+    objects: {
+      profile: Prisma.$ProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      status: $Enums.RecurringStatus
+      cadence: $Enums.RecurringCadence
+      /**
+       * The price the user knows about, always positive. When a payment arrives
+       * with another amount the difference is shown until they accept it.
+       */
+      amount: Prisma.Decimal
+      /**
+       * The last payment the user had seen when they set `amount`: only a later
+       * one can report a change in price.
+       */
+      amountKnownOn: Date | null
+      /**
+       * The amount is different every time (electricity), so it is an estimate
+       * and never reported as a change in price.
+       */
+      amountVaries: boolean
+      /**
+       * One of its due dates; every other one is counted from it.
+       */
+      anchorDate: Date
+      /**
+       * How its transactions are recognised: words their description contains
+       * (normalised) or, when descriptions change every time, the payee's IBAN.
+       */
+      matchText: string | null
+      matchIban: string | null
+      /**
+       * Due dates up to this one are settled without a payment ("skip").
+       */
+      skippedUntil: Date | null
+      endedAt: Date | null
+      profileId: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["recurringPayment"]>
+    composites: {}
+  }
+
+  type RecurringPaymentGetPayload<S extends boolean | null | undefined | RecurringPaymentDefaultArgs> = $Result.GetResult<Prisma.$RecurringPaymentPayload, S>
+
+  type RecurringPaymentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RecurringPaymentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RecurringPaymentCountAggregateInputType | true
+    }
+
+  export interface RecurringPaymentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RecurringPayment'], meta: { name: 'RecurringPayment' } }
+    /**
+     * Find zero or one RecurringPayment that matches the filter.
+     * @param {RecurringPaymentFindUniqueArgs} args - Arguments to find a RecurringPayment
+     * @example
+     * // Get one RecurringPayment
+     * const recurringPayment = await prisma.recurringPayment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RecurringPaymentFindUniqueArgs>(args: SelectSubset<T, RecurringPaymentFindUniqueArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RecurringPayment that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RecurringPaymentFindUniqueOrThrowArgs} args - Arguments to find a RecurringPayment
+     * @example
+     * // Get one RecurringPayment
+     * const recurringPayment = await prisma.recurringPayment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RecurringPaymentFindUniqueOrThrowArgs>(args: SelectSubset<T, RecurringPaymentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RecurringPayment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RecurringPaymentFindFirstArgs} args - Arguments to find a RecurringPayment
+     * @example
+     * // Get one RecurringPayment
+     * const recurringPayment = await prisma.recurringPayment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RecurringPaymentFindFirstArgs>(args?: SelectSubset<T, RecurringPaymentFindFirstArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RecurringPayment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RecurringPaymentFindFirstOrThrowArgs} args - Arguments to find a RecurringPayment
+     * @example
+     * // Get one RecurringPayment
+     * const recurringPayment = await prisma.recurringPayment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RecurringPaymentFindFirstOrThrowArgs>(args?: SelectSubset<T, RecurringPaymentFindFirstOrThrowArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RecurringPayments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RecurringPaymentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RecurringPayments
+     * const recurringPayments = await prisma.recurringPayment.findMany()
+     * 
+     * // Get first 10 RecurringPayments
+     * const recurringPayments = await prisma.recurringPayment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const recurringPaymentWithIdOnly = await prisma.recurringPayment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RecurringPaymentFindManyArgs>(args?: SelectSubset<T, RecurringPaymentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RecurringPayment.
+     * @param {RecurringPaymentCreateArgs} args - Arguments to create a RecurringPayment.
+     * @example
+     * // Create one RecurringPayment
+     * const RecurringPayment = await prisma.recurringPayment.create({
+     *   data: {
+     *     // ... data to create a RecurringPayment
+     *   }
+     * })
+     * 
+     */
+    create<T extends RecurringPaymentCreateArgs>(args: SelectSubset<T, RecurringPaymentCreateArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RecurringPayments.
+     * @param {RecurringPaymentCreateManyArgs} args - Arguments to create many RecurringPayments.
+     * @example
+     * // Create many RecurringPayments
+     * const recurringPayment = await prisma.recurringPayment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RecurringPaymentCreateManyArgs>(args?: SelectSubset<T, RecurringPaymentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RecurringPayments and returns the data saved in the database.
+     * @param {RecurringPaymentCreateManyAndReturnArgs} args - Arguments to create many RecurringPayments.
+     * @example
+     * // Create many RecurringPayments
+     * const recurringPayment = await prisma.recurringPayment.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RecurringPayments and only return the `id`
+     * const recurringPaymentWithIdOnly = await prisma.recurringPayment.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RecurringPaymentCreateManyAndReturnArgs>(args?: SelectSubset<T, RecurringPaymentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RecurringPayment.
+     * @param {RecurringPaymentDeleteArgs} args - Arguments to delete one RecurringPayment.
+     * @example
+     * // Delete one RecurringPayment
+     * const RecurringPayment = await prisma.recurringPayment.delete({
+     *   where: {
+     *     // ... filter to delete one RecurringPayment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RecurringPaymentDeleteArgs>(args: SelectSubset<T, RecurringPaymentDeleteArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RecurringPayment.
+     * @param {RecurringPaymentUpdateArgs} args - Arguments to update one RecurringPayment.
+     * @example
+     * // Update one RecurringPayment
+     * const recurringPayment = await prisma.recurringPayment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RecurringPaymentUpdateArgs>(args: SelectSubset<T, RecurringPaymentUpdateArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RecurringPayments.
+     * @param {RecurringPaymentDeleteManyArgs} args - Arguments to filter RecurringPayments to delete.
+     * @example
+     * // Delete a few RecurringPayments
+     * const { count } = await prisma.recurringPayment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RecurringPaymentDeleteManyArgs>(args?: SelectSubset<T, RecurringPaymentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RecurringPayments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RecurringPaymentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RecurringPayments
+     * const recurringPayment = await prisma.recurringPayment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RecurringPaymentUpdateManyArgs>(args: SelectSubset<T, RecurringPaymentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RecurringPayments and returns the data updated in the database.
+     * @param {RecurringPaymentUpdateManyAndReturnArgs} args - Arguments to update many RecurringPayments.
+     * @example
+     * // Update many RecurringPayments
+     * const recurringPayment = await prisma.recurringPayment.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RecurringPayments and only return the `id`
+     * const recurringPaymentWithIdOnly = await prisma.recurringPayment.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RecurringPaymentUpdateManyAndReturnArgs>(args: SelectSubset<T, RecurringPaymentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RecurringPayment.
+     * @param {RecurringPaymentUpsertArgs} args - Arguments to update or create a RecurringPayment.
+     * @example
+     * // Update or create a RecurringPayment
+     * const recurringPayment = await prisma.recurringPayment.upsert({
+     *   create: {
+     *     // ... data to create a RecurringPayment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RecurringPayment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RecurringPaymentUpsertArgs>(args: SelectSubset<T, RecurringPaymentUpsertArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RecurringPayments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RecurringPaymentCountArgs} args - Arguments to filter RecurringPayments to count.
+     * @example
+     * // Count the number of RecurringPayments
+     * const count = await prisma.recurringPayment.count({
+     *   where: {
+     *     // ... the filter for the RecurringPayments we want to count
+     *   }
+     * })
+    **/
+    count<T extends RecurringPaymentCountArgs>(
+      args?: Subset<T, RecurringPaymentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RecurringPaymentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RecurringPayment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RecurringPaymentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RecurringPaymentAggregateArgs>(args: Subset<T, RecurringPaymentAggregateArgs>): Prisma.PrismaPromise<GetRecurringPaymentAggregateType<T>>
+
+    /**
+     * Group by RecurringPayment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RecurringPaymentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RecurringPaymentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RecurringPaymentGroupByArgs['orderBy'] }
+        : { orderBy?: RecurringPaymentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RecurringPaymentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRecurringPaymentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RecurringPayment model
+   */
+  readonly fields: RecurringPaymentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RecurringPayment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RecurringPaymentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RecurringPayment model
+   */
+  interface RecurringPaymentFieldRefs {
+    readonly id: FieldRef<"RecurringPayment", 'String'>
+    readonly name: FieldRef<"RecurringPayment", 'String'>
+    readonly status: FieldRef<"RecurringPayment", 'RecurringStatus'>
+    readonly cadence: FieldRef<"RecurringPayment", 'RecurringCadence'>
+    readonly amount: FieldRef<"RecurringPayment", 'Decimal'>
+    readonly amountKnownOn: FieldRef<"RecurringPayment", 'DateTime'>
+    readonly amountVaries: FieldRef<"RecurringPayment", 'Boolean'>
+    readonly anchorDate: FieldRef<"RecurringPayment", 'DateTime'>
+    readonly matchText: FieldRef<"RecurringPayment", 'String'>
+    readonly matchIban: FieldRef<"RecurringPayment", 'String'>
+    readonly skippedUntil: FieldRef<"RecurringPayment", 'DateTime'>
+    readonly endedAt: FieldRef<"RecurringPayment", 'DateTime'>
+    readonly profileId: FieldRef<"RecurringPayment", 'String'>
+    readonly createdAt: FieldRef<"RecurringPayment", 'DateTime'>
+    readonly updatedAt: FieldRef<"RecurringPayment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RecurringPayment findUnique
+   */
+  export type RecurringPaymentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RecurringPayment to fetch.
+     */
+    where: RecurringPaymentWhereUniqueInput
+  }
+
+  /**
+   * RecurringPayment findUniqueOrThrow
+   */
+  export type RecurringPaymentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RecurringPayment to fetch.
+     */
+    where: RecurringPaymentWhereUniqueInput
+  }
+
+  /**
+   * RecurringPayment findFirst
+   */
+  export type RecurringPaymentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RecurringPayment to fetch.
+     */
+    where?: RecurringPaymentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RecurringPayments to fetch.
+     */
+    orderBy?: RecurringPaymentOrderByWithRelationInput | RecurringPaymentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RecurringPayments.
+     */
+    cursor?: RecurringPaymentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RecurringPayments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RecurringPayments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RecurringPayments.
+     */
+    distinct?: RecurringPaymentScalarFieldEnum | RecurringPaymentScalarFieldEnum[]
+  }
+
+  /**
+   * RecurringPayment findFirstOrThrow
+   */
+  export type RecurringPaymentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RecurringPayment to fetch.
+     */
+    where?: RecurringPaymentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RecurringPayments to fetch.
+     */
+    orderBy?: RecurringPaymentOrderByWithRelationInput | RecurringPaymentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RecurringPayments.
+     */
+    cursor?: RecurringPaymentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RecurringPayments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RecurringPayments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RecurringPayments.
+     */
+    distinct?: RecurringPaymentScalarFieldEnum | RecurringPaymentScalarFieldEnum[]
+  }
+
+  /**
+   * RecurringPayment findMany
+   */
+  export type RecurringPaymentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * Filter, which RecurringPayments to fetch.
+     */
+    where?: RecurringPaymentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RecurringPayments to fetch.
+     */
+    orderBy?: RecurringPaymentOrderByWithRelationInput | RecurringPaymentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RecurringPayments.
+     */
+    cursor?: RecurringPaymentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RecurringPayments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RecurringPayments.
+     */
+    skip?: number
+    distinct?: RecurringPaymentScalarFieldEnum | RecurringPaymentScalarFieldEnum[]
+  }
+
+  /**
+   * RecurringPayment create
+   */
+  export type RecurringPaymentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RecurringPayment.
+     */
+    data: XOR<RecurringPaymentCreateInput, RecurringPaymentUncheckedCreateInput>
+  }
+
+  /**
+   * RecurringPayment createMany
+   */
+  export type RecurringPaymentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RecurringPayments.
+     */
+    data: RecurringPaymentCreateManyInput | RecurringPaymentCreateManyInput[]
+  }
+
+  /**
+   * RecurringPayment createManyAndReturn
+   */
+  export type RecurringPaymentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * The data used to create many RecurringPayments.
+     */
+    data: RecurringPaymentCreateManyInput | RecurringPaymentCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RecurringPayment update
+   */
+  export type RecurringPaymentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RecurringPayment.
+     */
+    data: XOR<RecurringPaymentUpdateInput, RecurringPaymentUncheckedUpdateInput>
+    /**
+     * Choose, which RecurringPayment to update.
+     */
+    where: RecurringPaymentWhereUniqueInput
+  }
+
+  /**
+   * RecurringPayment updateMany
+   */
+  export type RecurringPaymentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RecurringPayments.
+     */
+    data: XOR<RecurringPaymentUpdateManyMutationInput, RecurringPaymentUncheckedUpdateManyInput>
+    /**
+     * Filter which RecurringPayments to update
+     */
+    where?: RecurringPaymentWhereInput
+    /**
+     * Limit how many RecurringPayments to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RecurringPayment updateManyAndReturn
+   */
+  export type RecurringPaymentUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * The data used to update RecurringPayments.
+     */
+    data: XOR<RecurringPaymentUpdateManyMutationInput, RecurringPaymentUncheckedUpdateManyInput>
+    /**
+     * Filter which RecurringPayments to update
+     */
+    where?: RecurringPaymentWhereInput
+    /**
+     * Limit how many RecurringPayments to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RecurringPayment upsert
+   */
+  export type RecurringPaymentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RecurringPayment to update in case it exists.
+     */
+    where: RecurringPaymentWhereUniqueInput
+    /**
+     * In case the RecurringPayment found by the `where` argument doesn't exist, create a new RecurringPayment with this data.
+     */
+    create: XOR<RecurringPaymentCreateInput, RecurringPaymentUncheckedCreateInput>
+    /**
+     * In case the RecurringPayment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RecurringPaymentUpdateInput, RecurringPaymentUncheckedUpdateInput>
+  }
+
+  /**
+   * RecurringPayment delete
+   */
+  export type RecurringPaymentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    /**
+     * Filter which RecurringPayment to delete.
+     */
+    where: RecurringPaymentWhereUniqueInput
+  }
+
+  /**
+   * RecurringPayment deleteMany
+   */
+  export type RecurringPaymentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RecurringPayments to delete
+     */
+    where?: RecurringPaymentWhereInput
+    /**
+     * Limit how many RecurringPayments to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RecurringPayment without action
+   */
+  export type RecurringPaymentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
   }
 
 
@@ -22000,6 +23402,27 @@ export namespace Prisma {
   export type ScenarioScalarFieldEnum = (typeof ScenarioScalarFieldEnum)[keyof typeof ScenarioScalarFieldEnum]
 
 
+  export const RecurringPaymentScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    status: 'status',
+    cadence: 'cadence',
+    amount: 'amount',
+    amountKnownOn: 'amountKnownOn',
+    amountVaries: 'amountVaries',
+    anchorDate: 'anchorDate',
+    matchText: 'matchText',
+    matchIban: 'matchIban',
+    skippedUntil: 'skippedUntil',
+    endedAt: 'endedAt',
+    profileId: 'profileId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type RecurringPaymentScalarFieldEnum = (typeof RecurringPaymentScalarFieldEnum)[keyof typeof RecurringPaymentScalarFieldEnum]
+
+
   export const BankConnectionScalarFieldEnum: {
     id: 'id',
     provider: 'provider',
@@ -22137,6 +23560,20 @@ export namespace Prisma {
    * Reference to a field of type 'SuggestionStatus'
    */
   export type EnumSuggestionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SuggestionStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'RecurringStatus'
+   */
+  export type EnumRecurringStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecurringStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'RecurringCadence'
+   */
+  export type EnumRecurringCadenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecurringCadence'>
     
 
 
@@ -23015,6 +24452,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionListRelationFilter
     apiTokens?: ApiTokenListRelationFilter
     scenarios?: ScenarioListRelationFilter
+    recurringPayments?: RecurringPaymentListRelationFilter
   }
 
   export type ProfileOrderByWithRelationInput = {
@@ -23034,6 +24472,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionOrderByRelationAggregateInput
     apiTokens?: ApiTokenOrderByRelationAggregateInput
     scenarios?: ScenarioOrderByRelationAggregateInput
+    recurringPayments?: RecurringPaymentOrderByRelationAggregateInput
   }
 
   export type ProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -23056,6 +24495,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionListRelationFilter
     apiTokens?: ApiTokenListRelationFilter
     scenarios?: ScenarioListRelationFilter
+    recurringPayments?: RecurringPaymentListRelationFilter
   }, "id" | "name">
 
   export type ProfileOrderByWithAggregationInput = {
@@ -23203,6 +24643,113 @@ export namespace Prisma {
     profileId?: StringWithAggregatesFilter<"Scenario"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Scenario"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Scenario"> | Date | string
+  }
+
+  export type RecurringPaymentWhereInput = {
+    AND?: RecurringPaymentWhereInput | RecurringPaymentWhereInput[]
+    OR?: RecurringPaymentWhereInput[]
+    NOT?: RecurringPaymentWhereInput | RecurringPaymentWhereInput[]
+    id?: StringFilter<"RecurringPayment"> | string
+    name?: StringFilter<"RecurringPayment"> | string
+    status?: EnumRecurringStatusFilter<"RecurringPayment"> | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFilter<"RecurringPayment"> | $Enums.RecurringCadence
+    amount?: DecimalFilter<"RecurringPayment"> | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    amountVaries?: BoolFilter<"RecurringPayment"> | boolean
+    anchorDate?: DateTimeFilter<"RecurringPayment"> | Date | string
+    matchText?: StringNullableFilter<"RecurringPayment"> | string | null
+    matchIban?: StringNullableFilter<"RecurringPayment"> | string | null
+    skippedUntil?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    endedAt?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    profileId?: StringFilter<"RecurringPayment"> | string
+    createdAt?: DateTimeFilter<"RecurringPayment"> | Date | string
+    updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+  }
+
+  export type RecurringPaymentOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    cadence?: SortOrder
+    amount?: SortOrder
+    amountKnownOn?: SortOrderInput | SortOrder
+    amountVaries?: SortOrder
+    anchorDate?: SortOrder
+    matchText?: SortOrderInput | SortOrder
+    matchIban?: SortOrderInput | SortOrder
+    skippedUntil?: SortOrderInput | SortOrder
+    endedAt?: SortOrderInput | SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    profile?: ProfileOrderByWithRelationInput
+  }
+
+  export type RecurringPaymentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: RecurringPaymentWhereInput | RecurringPaymentWhereInput[]
+    OR?: RecurringPaymentWhereInput[]
+    NOT?: RecurringPaymentWhereInput | RecurringPaymentWhereInput[]
+    name?: StringFilter<"RecurringPayment"> | string
+    status?: EnumRecurringStatusFilter<"RecurringPayment"> | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFilter<"RecurringPayment"> | $Enums.RecurringCadence
+    amount?: DecimalFilter<"RecurringPayment"> | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    amountVaries?: BoolFilter<"RecurringPayment"> | boolean
+    anchorDate?: DateTimeFilter<"RecurringPayment"> | Date | string
+    matchText?: StringNullableFilter<"RecurringPayment"> | string | null
+    matchIban?: StringNullableFilter<"RecurringPayment"> | string | null
+    skippedUntil?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    endedAt?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    profileId?: StringFilter<"RecurringPayment"> | string
+    createdAt?: DateTimeFilter<"RecurringPayment"> | Date | string
+    updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+  }, "id">
+
+  export type RecurringPaymentOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    cadence?: SortOrder
+    amount?: SortOrder
+    amountKnownOn?: SortOrderInput | SortOrder
+    amountVaries?: SortOrder
+    anchorDate?: SortOrder
+    matchText?: SortOrderInput | SortOrder
+    matchIban?: SortOrderInput | SortOrder
+    skippedUntil?: SortOrderInput | SortOrder
+    endedAt?: SortOrderInput | SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: RecurringPaymentCountOrderByAggregateInput
+    _avg?: RecurringPaymentAvgOrderByAggregateInput
+    _max?: RecurringPaymentMaxOrderByAggregateInput
+    _min?: RecurringPaymentMinOrderByAggregateInput
+    _sum?: RecurringPaymentSumOrderByAggregateInput
+  }
+
+  export type RecurringPaymentScalarWhereWithAggregatesInput = {
+    AND?: RecurringPaymentScalarWhereWithAggregatesInput | RecurringPaymentScalarWhereWithAggregatesInput[]
+    OR?: RecurringPaymentScalarWhereWithAggregatesInput[]
+    NOT?: RecurringPaymentScalarWhereWithAggregatesInput | RecurringPaymentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"RecurringPayment"> | string
+    name?: StringWithAggregatesFilter<"RecurringPayment"> | string
+    status?: EnumRecurringStatusWithAggregatesFilter<"RecurringPayment"> | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceWithAggregatesFilter<"RecurringPayment"> | $Enums.RecurringCadence
+    amount?: DecimalWithAggregatesFilter<"RecurringPayment"> | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: DateTimeNullableWithAggregatesFilter<"RecurringPayment"> | Date | string | null
+    amountVaries?: BoolWithAggregatesFilter<"RecurringPayment"> | boolean
+    anchorDate?: DateTimeWithAggregatesFilter<"RecurringPayment"> | Date | string
+    matchText?: StringNullableWithAggregatesFilter<"RecurringPayment"> | string | null
+    matchIban?: StringNullableWithAggregatesFilter<"RecurringPayment"> | string | null
+    skippedUntil?: DateTimeNullableWithAggregatesFilter<"RecurringPayment"> | Date | string | null
+    endedAt?: DateTimeNullableWithAggregatesFilter<"RecurringPayment"> | Date | string | null
+    profileId?: StringWithAggregatesFilter<"RecurringPayment"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"RecurringPayment"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"RecurringPayment"> | Date | string
   }
 
   export type BankConnectionWhereInput = {
@@ -24415,6 +25962,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateInput = {
@@ -24434,6 +25982,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUpdateInput = {
@@ -24453,6 +26002,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateInput = {
@@ -24472,6 +26022,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateManyInput = {
@@ -24624,6 +26175,131 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     changesJson?: StringFieldUpdateOperationsInput | string
     basisJson?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RecurringPaymentCreateInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutRecurringPaymentsInput
+  }
+
+  export type RecurringPaymentUncheckedCreateInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RecurringPaymentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput
+  }
+
+  export type RecurringPaymentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RecurringPaymentCreateManyInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RecurringPaymentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RecurringPaymentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25835,6 +27511,12 @@ export namespace Prisma {
     none?: ScenarioWhereInput
   }
 
+  export type RecurringPaymentListRelationFilter = {
+    every?: RecurringPaymentWhereInput
+    some?: RecurringPaymentWhereInput
+    none?: RecurringPaymentWhereInput
+  }
+
   export type SessionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -25856,6 +27538,10 @@ export namespace Prisma {
   }
 
   export type ScenarioOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type RecurringPaymentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -25938,6 +27624,102 @@ export namespace Prisma {
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type EnumRecurringStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.RecurringStatus | EnumRecurringStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.RecurringStatus[]
+    notIn?: $Enums.RecurringStatus[]
+    not?: NestedEnumRecurringStatusFilter<$PrismaModel> | $Enums.RecurringStatus
+  }
+
+  export type EnumRecurringCadenceFilter<$PrismaModel = never> = {
+    equals?: $Enums.RecurringCadence | EnumRecurringCadenceFieldRefInput<$PrismaModel>
+    in?: $Enums.RecurringCadence[]
+    notIn?: $Enums.RecurringCadence[]
+    not?: NestedEnumRecurringCadenceFilter<$PrismaModel> | $Enums.RecurringCadence
+  }
+
+  export type RecurringPaymentCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    cadence?: SortOrder
+    amount?: SortOrder
+    amountKnownOn?: SortOrder
+    amountVaries?: SortOrder
+    anchorDate?: SortOrder
+    matchText?: SortOrder
+    matchIban?: SortOrder
+    skippedUntil?: SortOrder
+    endedAt?: SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RecurringPaymentAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type RecurringPaymentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    cadence?: SortOrder
+    amount?: SortOrder
+    amountKnownOn?: SortOrder
+    amountVaries?: SortOrder
+    anchorDate?: SortOrder
+    matchText?: SortOrder
+    matchIban?: SortOrder
+    skippedUntil?: SortOrder
+    endedAt?: SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RecurringPaymentMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    cadence?: SortOrder
+    amount?: SortOrder
+    amountKnownOn?: SortOrder
+    amountVaries?: SortOrder
+    anchorDate?: SortOrder
+    matchText?: SortOrder
+    matchIban?: SortOrder
+    skippedUntil?: SortOrder
+    endedAt?: SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type RecurringPaymentSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type EnumRecurringStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RecurringStatus | EnumRecurringStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.RecurringStatus[]
+    notIn?: $Enums.RecurringStatus[]
+    not?: NestedEnumRecurringStatusWithAggregatesFilter<$PrismaModel> | $Enums.RecurringStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumRecurringStatusFilter<$PrismaModel>
+    _max?: NestedEnumRecurringStatusFilter<$PrismaModel>
+  }
+
+  export type EnumRecurringCadenceWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RecurringCadence | EnumRecurringCadenceFieldRefInput<$PrismaModel>
+    in?: $Enums.RecurringCadence[]
+    notIn?: $Enums.RecurringCadence[]
+    not?: NestedEnumRecurringCadenceWithAggregatesFilter<$PrismaModel> | $Enums.RecurringCadence
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumRecurringCadenceFilter<$PrismaModel>
+    _max?: NestedEnumRecurringCadenceFilter<$PrismaModel>
   }
 
   export type BankConnectionCountOrderByAggregateInput = {
@@ -27135,6 +28917,13 @@ export namespace Prisma {
     connect?: ScenarioWhereUniqueInput | ScenarioWhereUniqueInput[]
   }
 
+  export type RecurringPaymentCreateNestedManyWithoutProfileInput = {
+    create?: XOR<RecurringPaymentCreateWithoutProfileInput, RecurringPaymentUncheckedCreateWithoutProfileInput> | RecurringPaymentCreateWithoutProfileInput[] | RecurringPaymentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutProfileInput | RecurringPaymentCreateOrConnectWithoutProfileInput[]
+    createMany?: RecurringPaymentCreateManyProfileInputEnvelope
+    connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+  }
+
   export type SessionUncheckedCreateNestedManyWithoutProfileInput = {
     create?: XOR<SessionCreateWithoutProfileInput, SessionUncheckedCreateWithoutProfileInput> | SessionCreateWithoutProfileInput[] | SessionUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutProfileInput | SessionCreateOrConnectWithoutProfileInput[]
@@ -27210,6 +28999,13 @@ export namespace Prisma {
     connectOrCreate?: ScenarioCreateOrConnectWithoutProfileInput | ScenarioCreateOrConnectWithoutProfileInput[]
     createMany?: ScenarioCreateManyProfileInputEnvelope
     connect?: ScenarioWhereUniqueInput | ScenarioWhereUniqueInput[]
+  }
+
+  export type RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<RecurringPaymentCreateWithoutProfileInput, RecurringPaymentUncheckedCreateWithoutProfileInput> | RecurringPaymentCreateWithoutProfileInput[] | RecurringPaymentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutProfileInput | RecurringPaymentCreateOrConnectWithoutProfileInput[]
+    createMany?: RecurringPaymentCreateManyProfileInputEnvelope
+    connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
   }
 
   export type SessionUpdateManyWithoutProfileNestedInput = {
@@ -27366,6 +29162,20 @@ export namespace Prisma {
     deleteMany?: ScenarioScalarWhereInput | ScenarioScalarWhereInput[]
   }
 
+  export type RecurringPaymentUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<RecurringPaymentCreateWithoutProfileInput, RecurringPaymentUncheckedCreateWithoutProfileInput> | RecurringPaymentCreateWithoutProfileInput[] | RecurringPaymentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutProfileInput | RecurringPaymentCreateOrConnectWithoutProfileInput[]
+    upsert?: RecurringPaymentUpsertWithWhereUniqueWithoutProfileInput | RecurringPaymentUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: RecurringPaymentCreateManyProfileInputEnvelope
+    set?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    disconnect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    delete?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    update?: RecurringPaymentUpdateWithWhereUniqueWithoutProfileInput | RecurringPaymentUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: RecurringPaymentUpdateManyWithWhereWithoutProfileInput | RecurringPaymentUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: RecurringPaymentScalarWhereInput | RecurringPaymentScalarWhereInput[]
+  }
+
   export type SessionUncheckedUpdateManyWithoutProfileNestedInput = {
     create?: XOR<SessionCreateWithoutProfileInput, SessionUncheckedCreateWithoutProfileInput> | SessionCreateWithoutProfileInput[] | SessionUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutProfileInput | SessionCreateOrConnectWithoutProfileInput[]
@@ -27520,6 +29330,20 @@ export namespace Prisma {
     deleteMany?: ScenarioScalarWhereInput | ScenarioScalarWhereInput[]
   }
 
+  export type RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<RecurringPaymentCreateWithoutProfileInput, RecurringPaymentUncheckedCreateWithoutProfileInput> | RecurringPaymentCreateWithoutProfileInput[] | RecurringPaymentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutProfileInput | RecurringPaymentCreateOrConnectWithoutProfileInput[]
+    upsert?: RecurringPaymentUpsertWithWhereUniqueWithoutProfileInput | RecurringPaymentUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: RecurringPaymentCreateManyProfileInputEnvelope
+    set?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    disconnect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    delete?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    update?: RecurringPaymentUpdateWithWhereUniqueWithoutProfileInput | RecurringPaymentUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: RecurringPaymentUpdateManyWithWhereWithoutProfileInput | RecurringPaymentUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: RecurringPaymentScalarWhereInput | RecurringPaymentScalarWhereInput[]
+  }
+
   export type ProfileCreateNestedOneWithoutApiTokensInput = {
     create?: XOR<ProfileCreateWithoutApiTokensInput, ProfileUncheckedCreateWithoutApiTokensInput>
     connectOrCreate?: ProfileCreateOrConnectWithoutApiTokensInput
@@ -27546,6 +29370,28 @@ export namespace Prisma {
     upsert?: ProfileUpsertWithoutScenariosInput
     connect?: ProfileWhereUniqueInput
     update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutScenariosInput, ProfileUpdateWithoutScenariosInput>, ProfileUncheckedUpdateWithoutScenariosInput>
+  }
+
+  export type ProfileCreateNestedOneWithoutRecurringPaymentsInput = {
+    create?: XOR<ProfileCreateWithoutRecurringPaymentsInput, ProfileUncheckedCreateWithoutRecurringPaymentsInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutRecurringPaymentsInput
+    connect?: ProfileWhereUniqueInput
+  }
+
+  export type EnumRecurringStatusFieldUpdateOperationsInput = {
+    set?: $Enums.RecurringStatus
+  }
+
+  export type EnumRecurringCadenceFieldUpdateOperationsInput = {
+    set?: $Enums.RecurringCadence
+  }
+
+  export type ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput = {
+    create?: XOR<ProfileCreateWithoutRecurringPaymentsInput, ProfileUncheckedCreateWithoutRecurringPaymentsInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutRecurringPaymentsInput
+    upsert?: ProfileUpsertWithoutRecurringPaymentsInput
+    connect?: ProfileWhereUniqueInput
+    update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutRecurringPaymentsInput, ProfileUpdateWithoutRecurringPaymentsInput>, ProfileUncheckedUpdateWithoutRecurringPaymentsInput>
   }
 
   export type ProfileCreateNestedOneWithoutBankConnectionsInput = {
@@ -27973,6 +29819,40 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type NestedEnumRecurringStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.RecurringStatus | EnumRecurringStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.RecurringStatus[]
+    notIn?: $Enums.RecurringStatus[]
+    not?: NestedEnumRecurringStatusFilter<$PrismaModel> | $Enums.RecurringStatus
+  }
+
+  export type NestedEnumRecurringCadenceFilter<$PrismaModel = never> = {
+    equals?: $Enums.RecurringCadence | EnumRecurringCadenceFieldRefInput<$PrismaModel>
+    in?: $Enums.RecurringCadence[]
+    notIn?: $Enums.RecurringCadence[]
+    not?: NestedEnumRecurringCadenceFilter<$PrismaModel> | $Enums.RecurringCadence
+  }
+
+  export type NestedEnumRecurringStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RecurringStatus | EnumRecurringStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.RecurringStatus[]
+    notIn?: $Enums.RecurringStatus[]
+    not?: NestedEnumRecurringStatusWithAggregatesFilter<$PrismaModel> | $Enums.RecurringStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumRecurringStatusFilter<$PrismaModel>
+    _max?: NestedEnumRecurringStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumRecurringCadenceWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RecurringCadence | EnumRecurringCadenceFieldRefInput<$PrismaModel>
+    in?: $Enums.RecurringCadence[]
+    notIn?: $Enums.RecurringCadence[]
+    not?: NestedEnumRecurringCadenceWithAggregatesFilter<$PrismaModel> | $Enums.RecurringCadence
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumRecurringCadenceFilter<$PrismaModel>
+    _max?: NestedEnumRecurringCadenceFilter<$PrismaModel>
+  }
+
   export type CategoryCreateWithoutChildrenInput = {
     id?: string
     name: string
@@ -28075,6 +29955,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCategoriesInput = {
@@ -28093,6 +29974,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCategoriesInput = {
@@ -28409,6 +30291,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCategoriesInput = {
@@ -28427,6 +30310,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -28622,6 +30506,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutAccountsInput = {
@@ -28640,6 +30525,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutAccountsInput = {
@@ -28873,6 +30759,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutAccountsInput = {
@@ -28891,6 +30778,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type BankConnectionUpsertWithoutAccountsInput = {
@@ -29037,6 +30925,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCostObjectsInput = {
@@ -29055,6 +30944,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCostObjectsInput = {
@@ -29175,6 +31065,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCostObjectsInput = {
@@ -29193,6 +31084,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutCostObjectInput = {
@@ -29350,6 +31242,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutTransactionsInput = {
@@ -29368,6 +31261,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutTransactionsInput = {
@@ -29632,6 +31526,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutTransactionsInput = {
@@ -29650,6 +31545,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type CategorizationRuleUpsertWithoutSuggestedTransactionsInput = {
@@ -29813,6 +31709,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCategorizationRulesInput = {
@@ -29831,6 +31728,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCategorizationRulesInput = {
@@ -29969,6 +31867,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCategorizationRulesInput = {
@@ -29987,6 +31886,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutSuggestedRuleInput = {
@@ -30062,6 +31962,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutRuleSuggestionsInput = {
@@ -30080,6 +31981,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutRuleSuggestionsInput = {
@@ -30161,6 +32063,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutRuleSuggestionsInput = {
@@ -30179,6 +32082,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionCreateWithoutSplitsInput = {
@@ -30498,6 +32402,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutSavingsGoalsInput = {
@@ -30516,6 +32421,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutSavingsGoalsInput = {
@@ -30597,6 +32503,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutSavingsGoalsInput = {
@@ -30615,6 +32522,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type SessionCreateWithoutProfileInput = {
@@ -31028,6 +32936,49 @@ export namespace Prisma {
     data: ScenarioCreateManyProfileInput | ScenarioCreateManyProfileInput[]
   }
 
+  export type RecurringPaymentCreateWithoutProfileInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RecurringPaymentUncheckedCreateWithoutProfileInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RecurringPaymentCreateOrConnectWithoutProfileInput = {
+    where: RecurringPaymentWhereUniqueInput
+    create: XOR<RecurringPaymentCreateWithoutProfileInput, RecurringPaymentUncheckedCreateWithoutProfileInput>
+  }
+
+  export type RecurringPaymentCreateManyProfileInputEnvelope = {
+    data: RecurringPaymentCreateManyProfileInput | RecurringPaymentCreateManyProfileInput[]
+  }
+
   export type SessionUpsertWithWhereUniqueWithoutProfileInput = {
     where: SessionWhereUniqueInput
     update: XOR<SessionUpdateWithoutProfileInput, SessionUncheckedUpdateWithoutProfileInput>
@@ -31290,6 +33241,43 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Scenario"> | Date | string
   }
 
+  export type RecurringPaymentUpsertWithWhereUniqueWithoutProfileInput = {
+    where: RecurringPaymentWhereUniqueInput
+    update: XOR<RecurringPaymentUpdateWithoutProfileInput, RecurringPaymentUncheckedUpdateWithoutProfileInput>
+    create: XOR<RecurringPaymentCreateWithoutProfileInput, RecurringPaymentUncheckedCreateWithoutProfileInput>
+  }
+
+  export type RecurringPaymentUpdateWithWhereUniqueWithoutProfileInput = {
+    where: RecurringPaymentWhereUniqueInput
+    data: XOR<RecurringPaymentUpdateWithoutProfileInput, RecurringPaymentUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type RecurringPaymentUpdateManyWithWhereWithoutProfileInput = {
+    where: RecurringPaymentScalarWhereInput
+    data: XOR<RecurringPaymentUpdateManyMutationInput, RecurringPaymentUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type RecurringPaymentScalarWhereInput = {
+    AND?: RecurringPaymentScalarWhereInput | RecurringPaymentScalarWhereInput[]
+    OR?: RecurringPaymentScalarWhereInput[]
+    NOT?: RecurringPaymentScalarWhereInput | RecurringPaymentScalarWhereInput[]
+    id?: StringFilter<"RecurringPayment"> | string
+    name?: StringFilter<"RecurringPayment"> | string
+    status?: EnumRecurringStatusFilter<"RecurringPayment"> | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFilter<"RecurringPayment"> | $Enums.RecurringCadence
+    amount?: DecimalFilter<"RecurringPayment"> | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    amountVaries?: BoolFilter<"RecurringPayment"> | boolean
+    anchorDate?: DateTimeFilter<"RecurringPayment"> | Date | string
+    matchText?: StringNullableFilter<"RecurringPayment"> | string | null
+    matchIban?: StringNullableFilter<"RecurringPayment"> | string | null
+    skippedUntil?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    endedAt?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    profileId?: StringFilter<"RecurringPayment"> | string
+    createdAt?: DateTimeFilter<"RecurringPayment"> | Date | string
+    updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
+  }
+
   export type ProfileCreateWithoutApiTokensInput = {
     id?: string
     name: string
@@ -31306,6 +33294,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutApiTokensInput = {
@@ -31324,6 +33313,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutApiTokensInput = {
@@ -31358,6 +33348,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutApiTokensInput = {
@@ -31376,6 +33367,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutScenariosInput = {
@@ -31394,6 +33386,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutScenariosInput = {
@@ -31412,6 +33405,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutScenariosInput = {
@@ -31446,6 +33440,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutScenariosInput = {
@@ -31464,6 +33459,99 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileCreateWithoutRecurringPaymentsInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionCreateNestedManyWithoutProfileInput
+    categories?: CategoryCreateNestedManyWithoutProfileInput
+    accounts?: AccountCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectCreateNestedManyWithoutProfileInput
+    transactions?: TransactionCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileUncheckedCreateWithoutRecurringPaymentsInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionUncheckedCreateNestedManyWithoutProfileInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutProfileInput
+    accounts?: AccountUncheckedCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectUncheckedCreateNestedManyWithoutProfileInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileCreateOrConnectWithoutRecurringPaymentsInput = {
+    where: ProfileWhereUniqueInput
+    create: XOR<ProfileCreateWithoutRecurringPaymentsInput, ProfileUncheckedCreateWithoutRecurringPaymentsInput>
+  }
+
+  export type ProfileUpsertWithoutRecurringPaymentsInput = {
+    update: XOR<ProfileUpdateWithoutRecurringPaymentsInput, ProfileUncheckedUpdateWithoutRecurringPaymentsInput>
+    create: XOR<ProfileCreateWithoutRecurringPaymentsInput, ProfileUncheckedCreateWithoutRecurringPaymentsInput>
+    where?: ProfileWhereInput
+  }
+
+  export type ProfileUpdateToOneWithWhereWithoutRecurringPaymentsInput = {
+    where?: ProfileWhereInput
+    data: XOR<ProfileUpdateWithoutRecurringPaymentsInput, ProfileUncheckedUpdateWithoutRecurringPaymentsInput>
+  }
+
+  export type ProfileUpdateWithoutRecurringPaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileUncheckedUpdateWithoutRecurringPaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUncheckedUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUncheckedUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUncheckedUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutBankConnectionsInput = {
@@ -31482,6 +33570,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutBankConnectionsInput = {
@@ -31500,6 +33589,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutBankConnectionsInput = {
@@ -31577,6 +33667,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutBankConnectionsInput = {
@@ -31595,6 +33686,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutBankConnectionInput = {
@@ -31629,6 +33721,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutSessionsInput = {
@@ -31647,6 +33740,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutSessionsInput = {
@@ -31681,6 +33775,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutSessionsInput = {
@@ -31699,6 +33794,7 @@ export namespace Prisma {
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AccountCreateWithoutMonthlyBalancesInput = {
@@ -32906,6 +35002,23 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type RecurringPaymentCreateManyProfileInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type SessionUpdateWithoutProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
     token?: StringFieldUpdateOperationsInput | string
@@ -33355,6 +35468,57 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     changesJson?: StringFieldUpdateOperationsInput | string
     basisJson?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RecurringPaymentUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RecurringPaymentUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RecurringPaymentUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

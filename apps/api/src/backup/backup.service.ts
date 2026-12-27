@@ -165,6 +165,9 @@ export class BackupService {
     const scenarios = await this.prisma.scenario.findMany({
       where: { profileId },
     });
+    const recurringPayments = await this.prisma.recurringPayment.findMany({
+      where: { profileId },
+    });
     const accountBalances = await this.prisma.accountBalance.findMany({
       where: { account: { profileId } },
     });
@@ -187,6 +190,7 @@ export class BackupService {
       ruleSuggestions,
       savingsGoals,
       scenarios,
+      recurringPayments,
       accountBalances,
       monthlyBalances,
       settings: scopedSettings,
@@ -218,6 +222,9 @@ export class BackupService {
           where: { profileId: targetProfileId },
         });
         await tx.scenario.deleteMany({
+          where: { profileId: targetProfileId },
+        });
+        await tx.recurringPayment.deleteMany({
           where: { profileId: targetProfileId },
         });
         await tx.categorizationRule.deleteMany({
@@ -329,6 +336,16 @@ export class BackupService {
           await tx.scenario.createMany({
             data: data.scenarios.map((s: any) => ({
               ...s,
+              profileId: targetProfileId,
+            })),
+          });
+        }
+
+        // Recurring payments (absent from backups made before v1.34)
+        if (data.recurringPayments?.length) {
+          await tx.recurringPayment.createMany({
+            data: data.recurringPayments.map((r: any) => ({
+              ...r,
               profileId: targetProfileId,
             })),
           });

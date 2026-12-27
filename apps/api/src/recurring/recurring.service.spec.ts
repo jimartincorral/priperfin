@@ -1,0 +1,274 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../generated/client';
+
+jest.mock('../prisma/prisma.service', () => ({
+  PrismaService: jest.fn(),
+}));
+
+import { RecurringService } from './recurring.service';
+
+const day = (s: string) => new Date(`${s}T00:00:00.000Z`);
+
+/** Transactions and recurring payments held in memory, for profile p1. */
+function setup(
+  transactions: Array<[string, number, string, string?]>,
+  account: { lastSyncedAt: Date | null } = { lastSyncedAt: null },
+) {
+  const table: any[] = [];
+  const rows = transactions.map(([date, amount, description, cat], i) => ({
+    id: `t${i}`,
+    date: day(date),
+    amount: new Prisma.Decimal(amount),
+    description,
+    counterpartyIban: null,
+    merchantCategoryCode: null,
+    accountId: 'acc',
+    categoryId: cat ?? null,
+    pending: false,
+  }));
+  const prisma: any = {
+    recurringPayment: {
+      findMany: async ({ where }: any) =>
+        table.filter((r) => r.profileId === where.profileId),
+      findFirst: async ({ where }: any) =>
+        table.find(
+          (r) => r.id === where.id && r.profileId === where.profileId,
+        ) ?? null,
+      create: async ({ data }: any) => {
+        const row = {
+          id: `r${table.length + 1}`,
+          status: 'ACTIVE',
+          amountKnownOn: null,
+          skippedUntil: null,
+          endedAt: null,
+          ...data,
+          amount: new Prisma.Decimal(data.amount),
+        };
+        table.push(row);
+        return row;
+      },
+      update: async ({ where, data }: any) => {
+        const row = table.find((r) => r.id === where.id);
+        for (const [k, v] of Object.entries(data)) {
+          if (v === undefined) continue;
+          row[k] = k === 'amount' ? new Prisma.Decimal(v as number) : v;
+        }
+        return row;
+      },
+      delete: async ({ where }: any) =>
+        table.splice(
+          table.findIndex((r) => r.id === where.id),
+          1,
+        ),
+    },
+    transaction: {
+      findMany: async () => rows,
+      groupBy: async () => [
+        {
+          accountId: 'acc',
+          _max: {
+            date: rows.reduce((a, r) => (r.date > a ? r.date : a), new Date(0)),
+          },
+        },
+      ],
+    },
+    account: {
+      findMany: async () => [{ id: 'acc', bankAccountUid: 'uid', ...account }],
+    },
+  };
+  return { service: new RecurringService(prisma), table, rows };
+}
+
+const netflix = (dates: string[], amount = -12.99) =>
+  dates.map(
+    (d) =>
+      [d, amount, 'NETFLIX.COM', 'fun'] as [string, number, string, string],
+  );
+const AUTUMN = ['2026-10-05', '2026-11-05', '2026-12-05'];
+
+describe('RecurringService', () => {
+  const now = new Date('2026-12-27T10:00:00.000Z');
+  const synced = { lastSyncedAt: now };
+
+  it('suggests, and tracks what is accepted', async () => {
+    const { service } = setup(netflix(AUTUMN), synced);
+
+    const before = await service.getOverview('p1', now);
+    expect(before.payments).toEqual([]);
+    expect(before.suggestions).toHaveLength(1);
+    const s = before.suggestions[0];
+    expect(s).toMatchObject({
+      name: 'NETFLIX.COM',
+      amount: 12.99,
+      nextDate: '2027-01-05',
+      categoryId: 'fun',
+      monthlyCost: 12.99,
+    });
+
+    await service.create(
+      {
+        name: 'Netflix',
+        cadence: s.cadence,
+        amount: s.amount,
+        amountVaries: s.amountVaries,
+        anchorDate: s.anchorDate,
+        matchText: s.matchText,
+        matchIban: s.matchIban,
+      },
+      'p1',
+      now,
+    );
+
+    const after = await service.getOverview('p1', now);
+    expect(after.suggestions).toEqual([]);
+    expect(after.payments).toHaveLength(1);
+    expect(after.payments[0]).toMatchObject({
+      name: 'Netflix',
+      state: 'upcoming',
+      dueDate: '2027-01-05',
+      categoryId: 'fun',
+    });
+    expect(after.payments[0].payments[0].date).toBe('2026-12-05');
+    expect(after.summary).toMatchObject({
+      activeCount: 1,
+      monthlyCost: 12.99,
+      paidThisMonth: 12.99,
+      dueThisMonth: 0,
+      next: { name: 'Netflix', amount: 12.99, date: '2027-01-05' },
+      alerts: [],
+    });
+  });
+
+  const base = {
+    name: 'Netflix',
+    cadence: 'MONTHLY' as const,
+    amount: 12.99,
+    anchorDate: '2026-12-05',
+  };
+
+  it('keeps a suggestion that was turned down away, and out of the list', async () => {
+    const { service } = setup(netflix(AUTUMN), synced);
+    await service.dismiss({ ...base, matchText: 'netflix com' }, 'p1');
+    const overview = await service.getOverview('p1', now);
+    expect(overview.suggestions).toEqual([]);
+    expect(overview.payments).toEqual([]);
+    expect(overview.summary.monthlyCost).toBe(0);
+  });
+
+  it('announces a payment that is close, then one that is late', async () => {
+    const { service } = setup(netflix(AUTUMN), {
+      lastSyncedAt: day('2027-01-20'),
+    });
+    const { id } = await service.create(base, 'p1', now);
+
+    const kinds = async (at: string) =>
+      (await service.getSummary('p1', new Date(`${at}T09:00:00Z`))).alerts.map(
+        (a) => a.key,
+      );
+    expect(await kinds('2027-01-01')).toEqual([]);
+    expect(await kinds('2027-01-02')).toEqual([`${id}:due_soon:2027-01-05`]);
+    expect(await kinds('2027-01-05')).toEqual([`${id}:due_soon:2027-01-05`]);
+    expect(await kinds('2027-01-08')).toEqual([]);
+    expect(await kinds('2027-01-12')).toEqual([`${id}:late:2027-01-05`]);
+
+    const later = new Date('2027-01-12T09:00:00Z');
+    expect((await service.getSummary('p1', later)).dueThisMonth).toBe(12.99);
+    const skipped = await service.skip(id, 'p1', later);
+    expect(skipped).toMatchObject({ state: 'upcoming', dueDate: '2027-02-05' });
+    expect((await service.getSummary('p1', later)).dueThisMonth).toBe(0);
+  });
+
+  it('reports a price rise until it is accepted', async () => {
+    const { service, rows } = setup(netflix(AUTUMN), {
+      lastSyncedAt: day('2027-01-10'),
+    });
+    const { id } = await service.create(base, 'p1', now);
+    rows.push({ ...rows[0], id: 'new', date: day('2027-01-05') });
+    rows[rows.length - 1].amount = new Prisma.Decimal(-14.99);
+
+    const later = new Date('2027-01-10T09:00:00Z');
+    expect((await service.getSummary('p1', later)).alerts).toEqual([
+      {
+        key: `${id}:price_change:2027-01-05`,
+        kind: 'price_change',
+        id,
+        name: 'Netflix',
+        amount: 14.99,
+        previousAmount: 12.99,
+        date: '2027-01-05',
+      },
+    ]);
+
+    await service.update(id, { amount: 14.99 }, 'p1', later);
+    expect((await service.getSummary('p1', later)).alerts).toEqual([]);
+  });
+
+  it('stops counting one that ended, and says if it is charged again', async () => {
+    const { service, rows } = setup(netflix(AUTUMN), {
+      lastSyncedAt: day('2027-01-10'),
+    });
+    const { id } = await service.create(base, 'p1', now);
+    await service.update(id, { status: 'ENDED' }, 'p1', now);
+    expect(await service.getSummary('p1', now)).toMatchObject({
+      activeCount: 0,
+      monthlyCost: 0,
+      next: null,
+      alerts: [],
+    });
+
+    rows.push({ ...rows[0], id: 'again', date: day('2027-01-05') });
+    const later = new Date('2027-01-10T09:00:00Z');
+    expect((await service.getSummary('p1', later)).alerts).toMatchObject([
+      { kind: 'charged_again', date: '2027-01-05', amount: 12.99 },
+    ]);
+
+    const resumed = await service.update(id, { status: 'ACTIVE' }, 'p1', later);
+    expect(resumed).toMatchObject({ state: 'upcoming', dueDate: '2027-02-05' });
+  });
+
+  it('lists payments made and to come for a calendar', async () => {
+    const { service } = setup(netflix(AUTUMN), synced);
+    await service.create(base, 'p1', now);
+    expect(
+      (await service.getCalendar('p1', '2026-12-01', '2027-02-28', now)).map(
+        (e) => [e.date, e.paid],
+      ),
+    ).toEqual([
+      ['2026-12-05', true],
+      ['2027-01-05', false],
+      ['2027-02-05', false],
+    ]);
+    for (const [from, to] of [
+      ['2026-12-01', '2030-01-01'],
+      ['2026-12-31', '2026-12-01'],
+      ['yesterday', '2026-12-01'],
+      ['2026-02-31', '2026-12-01'],
+      [undefined as any, '2026-12-01'],
+    ]) {
+      await expect(service.getCalendar('p1', from, to, now)).rejects.toThrow(
+        BadRequestException,
+      );
+    }
+  });
+
+  it("does not touch another profile's payments", async () => {
+    const { service, table } = setup(netflix(AUTUMN), synced);
+    const { id } = await service.create(base, 'p1', now);
+    for (const attempt of [
+      () => service.update(id, { name: 'x' }, 'p2', now),
+      () => service.skip(id, 'p2', now),
+      () => service.remove(id, 'p2'),
+    ]) {
+      await expect(attempt()).rejects.toThrow(NotFoundException);
+    }
+    expect(table).toHaveLength(1);
+    expect((await service.getOverview('p2', now)).payments).toEqual([]);
+  });
+
+  it('needs something to recognise the payment by', async () => {
+    const { service } = setup([], synced);
+    await expect(
+      service.create({ ...base, name: '***' }, 'p1', now),
+    ).rejects.toThrow(BadRequestException);
+  });
+});

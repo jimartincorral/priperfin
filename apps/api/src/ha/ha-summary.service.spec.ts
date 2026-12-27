@@ -7,6 +7,7 @@ import { TransactionsService } from '../transactions/transactions.service';
 import { ReportsService } from '../reports/reports.service';
 import { SavingsGoalsService } from '../savings-goals/savings-goals.service';
 import { BankSyncService } from '../bank-sync/bank-sync.service';
+import { RecurringService } from '../recurring/recurring.service';
 
 describe('HaSummaryService', () => {
   const profile = { id: 'profile-1', name: 'Jose' };
@@ -25,6 +26,7 @@ describe('HaSummaryService', () => {
   };
   const goals = { findAll: jest.fn() };
   const bankSync = { getConnections: jest.fn() };
+  const recurring = { getSummary: jest.fn() };
 
   let service: HaSummaryService;
 
@@ -56,6 +58,7 @@ describe('HaSummaryService', () => {
         { provide: ReportsService, useValue: reports },
         { provide: SavingsGoalsService, useValue: goals },
         { provide: BankSyncService, useValue: bankSync },
+        { provide: RecurringService, useValue: recurring },
       ],
     }).compile();
     service = module.get(HaSummaryService);
@@ -89,6 +92,13 @@ describe('HaSummaryService', () => {
       daysUntilExpiry: null,
     });
     expect(summary.lastImport).toBeNull();
+  });
+
+  it('passes on the bills of the profile', async () => {
+    const bills = { dueThisMonth: 42, alerts: [] };
+    recurring.getSummary.mockResolvedValue(bills);
+    expect((await service.getSummary(profile, now)).bills).toBe(bills);
+    expect(recurring.getSummary).toHaveBeenCalledWith('profile-1', now);
   });
 
   it('sums account balances the way the Expenses screen shows them', async () => {

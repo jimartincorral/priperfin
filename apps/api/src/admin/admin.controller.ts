@@ -66,6 +66,9 @@ export class AdminController {
     await this.prisma.savingsGoal.deleteMany({
       where: { profileId: profile.id },
     });
+    await this.prisma.recurringPayment.deleteMany({
+      where: { profileId: profile.id },
+    });
     await this.prisma.monthlyBalance.deleteMany({
       where: { account: { profileId: profile.id } },
     });
