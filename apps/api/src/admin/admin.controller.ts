@@ -82,6 +82,9 @@ export class AdminController {
     await this.prisma.ruleSuggestion.deleteMany({
       where: { profileId: profile.id },
     });
+    await this.prisma.dismissedSuggestion.deleteMany({
+      where: { profileId: profile.id },
+    });
     // Categories and their budgets stay. A running balance would count every
     // month since it started as unspent, now that the spending is gone.
     await this.prisma.category.updateMany({

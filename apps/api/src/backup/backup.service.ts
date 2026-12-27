@@ -160,6 +160,9 @@ export class BackupService {
     const ruleSuggestions = await this.prisma.ruleSuggestion.findMany({
       where: { profileId },
     });
+    const dismissedSuggestions = await this.prisma.dismissedSuggestion.findMany(
+      { where: { profileId } },
+    );
     const savingsGoals = await this.prisma.savingsGoal.findMany({
       where: { profileId },
     });
@@ -189,6 +192,7 @@ export class BackupService {
       transactions,
       rules,
       ruleSuggestions,
+      dismissedSuggestions,
       savingsGoals,
       scenarios,
       recurringPayments,
@@ -232,6 +236,9 @@ export class BackupService {
           where: { profileId: targetProfileId },
         });
         await tx.ruleSuggestion.deleteMany({
+          where: { profileId: targetProfileId },
+        });
+        await tx.dismissedSuggestion.deleteMany({
           where: { profileId: targetProfileId },
         });
         await tx.monthlyBalance.deleteMany({
@@ -327,6 +334,16 @@ export class BackupService {
               ...r,
               profileId: targetProfileId,
               confidence: r.confidence,
+            })),
+          });
+        }
+
+        // Suggestions turned down (absent from backups made before v1.36)
+        if (data.dismissedSuggestions?.length) {
+          await tx.dismissedSuggestion.createMany({
+            data: data.dismissedSuggestions.map((d: any) => ({
+              ...d,
+              profileId: targetProfileId,
             })),
           });
         }

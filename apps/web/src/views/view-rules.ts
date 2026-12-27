@@ -3,6 +3,8 @@ import { customElement, state } from 'lit/decorators.js';
 import { api } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import '../components/rule-editor';
+import '../components/suggestion-list';
+import type { SuggestionList, SuggestionSection } from '../components/suggestion-list';
 import { NOTIFY_EVENT } from '../components/app-toast';
 import {
   bottomSheet,
@@ -13,6 +15,8 @@ import {
   type SnackbarOptions,
 } from '../styles/mobile-ui';
 
+const SECTIONS: SuggestionSection[] = ['rules'];
+
 @customElement('view-rules')
 export class ViewRules extends LitElement {
   @state() rules: any[] = [];
@@ -20,9 +24,6 @@ export class ViewRules extends LitElement {
   @state() showEditor = false;
   @state() editingRule: any = null;
   @state() categories: any[] = [];
-  @state() suggestions: any[] = [];
-  @state() showSuggestions = false;
-  @state() detecting = false;
   @state() applying = false;
   @state() applyingAll = false;
 
@@ -47,6 +48,8 @@ export class ViewRules extends LitElement {
     .page-header {
       margin-bottom: 24px;
     }
+
+    .page-header + suggestion-list { margin-bottom: 24px; }
     
     .page-title { 
       font: var(--md-sys-typescale-headline-large); 
@@ -106,50 +109,6 @@ export class ViewRules extends LitElement {
       height: 32px;
       padding: 0 16px;
       font-size: 0.875rem;
-    }
-
-    .suggestions-panel {
-      background: var(--md-sys-color-tertiary-container);
-      border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    
-    .suggestions-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    
-    .suggestions-title {
-      font: var(--md-sys-typescale-title-medium);
-      color: var(--md-sys-color-on-tertiary-container);
-    }
-
-    .suggestion-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px;
-      background: var(--md-sys-color-surface);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      gap: 16px;
-    }
-
-    .confidence-meter {
-      height: 4px;
-      background: var(--md-sys-color-surface-variant);
-      width: 100px;
-      border-radius: 2px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .confidence-fill { 
-      height: 100%; 
-      background: var(--md-sys-color-primary); 
     }
 
     .rule-list { 
@@ -288,46 +247,6 @@ export class ViewRules extends LitElement {
     /* grow into the spare space but never shrink the cards */
     .u-list { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
 
-    .u-suggestions {
-      background: var(--md-sys-color-tertiary-container);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .u-suggestions-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      color: var(--md-sys-color-on-tertiary-container);
-      font: 500 14px/20px 'Roboto', sans-serif;
-    }
-    .u-suggestions-header .m-icon-btn { color: inherit; width: 36px; height: 36px; min-width: 36px; }
-
-    .u-suggestion {
-      background: var(--md-sys-color-surface);
-      border-radius: 8px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .u-suggestion-name { font: 500 14px/20px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface); }
-    .u-suggestion-meta {
-      font: 400 12px/16px 'Roboto', sans-serif;
-      color: var(--md-sys-color-on-surface-variant);
-    }
-    .u-meter {
-      height: 4px;
-      width: 120px;
-      border-radius: 2px;
-      background: var(--md-sys-color-outline-variant);
-      overflow: hidden;
-    }
-    .u-meter > div { height: 100%; background: var(--md-sys-color-primary); }
-
     .u-card {
       border: 1px solid var(--md-sys-color-outline-variant);
       border-radius: 12px;
@@ -410,7 +329,6 @@ export class ViewRules extends LitElement {
     this.unwatchViewport = watchMobileViewport(this);
     await this.loadRules();
     await this.loadCategories();
-    await this.loadSuggestions();
   }
 
   disconnectedCallback() {
@@ -463,12 +381,19 @@ export class ViewRules extends LitElement {
     }
   }
 
-  async loadSuggestions() {
-    try {
-      this.suggestions = await api.get('/rules/suggestions?status=PENDING');
-    } catch (e) {
-      console.error(e);
-    }
+  /** A rule changed here can settle a suggestion, or give rise to one. */
+  private reloadSuggestions() {
+    void this.renderRoot?.querySelector<SuggestionList>('suggestion-list')?.load();
+  }
+
+  private renderSuggestions() {
+    return html`
+      <suggestion-list
+        folded
+        .sections="${SECTIONS}"
+        @changed="${() => this.loadRules()}">
+      </suggestion-list>
+    `;
   }
 
   async loadCategories() {
@@ -494,6 +419,7 @@ export class ViewRules extends LitElement {
     try {
       await api.delete(`/rules/${id}`);
       await this.loadRules();
+      this.reloadSuggestions();
     } catch (e) {
       console.error(e);
       this.notify(i18n.t('rules.errors.delete_failed'));
@@ -508,14 +434,9 @@ export class ViewRules extends LitElement {
         await api.post('/rules', ruleData);
       }
       
-      // If this came from a suggestion, reload suggestions to remove it from list
-      // We already created the rule above, so DON'T call /accept endpoint (would create duplicate)
-      if (this.editingRule && this.editingRule._suggestionId) {
-        await this.loadSuggestions();
-      }
-      
       this.showEditor = false;
       await this.loadRules();
+      this.reloadSuggestions();
     } catch (e: any) {
       console.error(e);
       this.notify(i18n.t('rules.errors.save_failed') + ': ' + e.message);
@@ -526,6 +447,7 @@ export class ViewRules extends LitElement {
     try {
       await api.patch(`/rules/${rule.id}`, { enabled: !rule.enabled });
       await this.loadRules();
+      this.reloadSuggestions();
     } catch (e) {
       console.error(e);
     }
@@ -549,50 +471,6 @@ export class ViewRules extends LitElement {
     } catch (e) {
       console.error(e);
       await this.loadRules();
-    }
-  }
-
-  async detectPatterns() {
-    this.detecting = true;
-    try {
-      await api.get('/rules/suggestions/detect');
-      await this.loadSuggestions();
-      this.showSuggestions = true;
-      
-      if (this.suggestions.length > 0) {
-        this.notify(i18n.t('rules.suggestions_found').replace('{count}', this.suggestions.length.toString()));
-      } else {
-        this.notify(i18n.t('rules.no_suggestions'));
-      }
-    } catch (e: any) {
-      console.error(e);
-      this.notify(i18n.t('rules.errors.detect_failed'));
-    } finally {
-      this.detecting = false;
-    }
-  }
-
-  // UPDATED: Accept suggestion now opens full editor instead of direct creation
-  acceptSuggestion(suggestion: any) {
-    // Pre-populate rule editor with suggestion data
-    this.editingRule = {
-      name: suggestion.name,
-      conditionsJson: suggestion.conditionsJson,
-      categoryId: suggestion.categoryId,
-      mode: 'SUGGEST', // default mode
-      enabled: true,
-      priority: 0,
-      _suggestionId: suggestion.id // Track for later
-    };
-    this.showEditor = true;
-  }
-
-  async rejectSuggestion(suggestion: any) {
-    try {
-      await api.post(`/rules/suggestions/${suggestion.id}/reject`, {});
-      await this.loadSuggestions();
-    } catch (e: any) {
-      console.error(e);
     }
   }
 
@@ -661,57 +539,6 @@ export class ViewRules extends LitElement {
   // ------------------------------------------------------------------
   // Mobile layout
   // ------------------------------------------------------------------
-
-  private renderMobileSuggestions() {
-    if (this.suggestions.length === 0) return nothing;
-
-    return html`
-      <div class="u-suggestions">
-        <div class="u-suggestions-header">
-          <span>💡 ${i18n.t('mobile.suggested_rules', { count: this.suggestions.length })}</span>
-          <button
-            class="m-icon-btn"
-            @click="${() => { this.showSuggestions = !this.showSuggestions; }}"
-            title="${this.showSuggestions ? i18n.t('rules.hide_suggestions') : i18n.t('rules.show_suggestions')}">
-            ${icon(this.showSuggestions ? 'expand_less' : 'expand_more', 22)}
-          </button>
-        </div>
-
-        ${this.showSuggestions ? this.suggestions.map(s => html`
-          <div class="u-suggestion">
-            <div style="display: flex; align-items: flex-start; gap: 8px;">
-              <div style="flex: 1; min-width: 0">
-                <div class="u-suggestion-name">${s.name}</div>
-                <div class="u-suggestion-meta">
-                  ${i18n.t('rules.match_count').replace('{count}', s.matchCount)} ·
-                  ${i18n.t('rules.confidence')} ${Number(s.confidence).toFixed(0)}%
-                </div>
-                <div class="u-meter" style="margin-top: 4px">
-                  <div style="width: ${s.confidence}%"></div>
-                </div>
-              </div>
-              ${s.category
-                ? html`<span class="m-tag">${s.category.icon} ${s.category.name}</span>`
-                : nothing}
-            </div>
-
-            <div style="display: flex; gap: 8px;">
-              <button class="m-btn short" style="flex: 1" @click="${() => this.acceptSuggestion(s)}">
-                ${i18n.t('rules.configure_accept')}
-              </button>
-              <button
-                class="m-btn short outlined"
-                style="width: 40px; padding: 0; color: var(--md-sys-color-error); border-color: var(--md-sys-color-error)"
-                title="${i18n.t('rules.reject')}"
-                @click="${() => this.rejectSuggestion(s)}">
-                ${icon('close', 18)}
-              </button>
-            </div>
-          </div>
-        `) : nothing}
-      </div>
-    `;
-  }
 
   private renderMobileRuleCard(rule: any, index: number) {
     const expanded = this.expandedRuleId === rule.id;
@@ -816,20 +643,13 @@ export class ViewRules extends LitElement {
           <button
             class="m-btn short outlined"
             style="flex: 1; height: 44px; border-radius: 22px"
-            ?disabled="${this.detecting}"
-            @click="${this.detectPatterns}">
-            ${this.detecting ? i18n.t('rules.detecting') : i18n.t('rules.detect_patterns')}
-          </button>
-          <button
-            class="m-btn short outlined"
-            style="flex: 1; height: 44px; border-radius: 22px"
             ?disabled="${this.applyingAll}"
             @click="${this.applyAllRules}">
             ${this.applyingAll ? i18n.t('rules.applying_all') : i18n.t('rules.apply_all_rules')}
           </button>
         </div>
 
-        ${this.renderMobileSuggestions()}
+        ${this.renderSuggestions()}
 
         <div class="u-list">
           ${this.loading
@@ -878,66 +698,17 @@ export class ViewRules extends LitElement {
         </p>
       </div>
 
+      ${this.renderSuggestions()}
+
       <div class="card">
         <div class="toolbar">
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn-secondary" @click="${this.detectPatterns}" ?disabled="${this.detecting}">
-              ${this.detecting ? i18n.t('rules.detecting') : i18n.t('rules.detect_patterns')}
-            </button>
             <button class="btn-secondary" @click="${this.applyAllRules}" ?disabled="${this.applyingAll}">
               ${this.applyingAll ? i18n.t('rules.applying_all') : i18n.t('rules.apply_all_rules')}
             </button>
           </div>
           <button @click="${this.startCreate}">+ ${i18n.t('rules.add_rule')}</button>
         </div>
-
-        ${this.suggestions.length > 0 ? html`
-          <div class="suggestions-panel">
-            <div class="suggestions-header">
-              <div class="suggestions-title">
-                💡 ${i18n.t('rules.suggestions_title')} (${this.suggestions.length})
-              </div>
-              <button class="btn-icon btn-small" @click="${() => this.showSuggestions = !this.showSuggestions}">
-                ${this.showSuggestions ? '▲' : '▼'}
-              </button>
-            </div>
-            
-            ${this.showSuggestions ? html`
-              ${this.suggestions.map(s => html`
-                <div class="suggestion-item">
-                  <div style="flex: 1; min-width: 0;">
-                    <div style="font-weight: 500; margin-bottom: 4px;">${s.name}</div>
-                    <div style="font-size: 0.875rem; color: var(--md-sys-color-on-surface-variant);">
-                      ${i18n.t('rules.match_count').replace('{count}', s.matchCount)} • 
-                      ${i18n.t('rules.confidence')}: ${Number(s.confidence).toFixed(0)}%
-                      <div class="confidence-meter">
-                        <div class="confidence-fill" style="width: ${s.confidence}%"></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                    ${s.category ? html`<span class="rule-category">${s.category.icon} ${s.category.name}</span>` : ''}
-                    <button 
-                      class="btn-small" 
-                      style="background: var(--md-sys-color-primary);"
-                      @click="${() => this.acceptSuggestion(s)}"
-                    >
-                      ${i18n.t('rules.configure_accept')}
-                    </button>
-                    <button 
-                      class="btn-icon" 
-                      style="color: var(--md-sys-color-error);" 
-                      @click="${() => this.rejectSuggestion(s)}"
-                      title="${i18n.t('rules.reject')}"
-                    >
-                      ✖
-                    </button>
-                  </div>
-                </div>
-              `)}
-            ` : ''}
-          </div>
-        ` : ''}
 
         ${this.loading ? html`
           <div class="empty-state">

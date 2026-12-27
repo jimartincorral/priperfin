@@ -1,0 +1,727 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  CategorizationRule,
+  Prisma,
+  RuleMode,
+  Transaction,
+} from '../generated/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { BudgetsService } from '../budgets/budgets.service';
+import { addMonths, monthOf, round2 } from '../budgets/budget-engine';
+import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
+import { RulesService } from '../rules/rules.service';
+import {
+  Entry,
+  History,
+  payeeLabel,
+  Prediction,
+  Reason,
+  payeeOf,
+} from './history';
+import {
+  conditionsKey,
+  NewRule,
+  reviewRules,
+  RuleChange,
+  RuleFacts,
+  suggestNewRules,
+} from './rule-suggestions';
+import { BudgetSuggestion, suggestBudgets } from './budget-suggestions';
+import {
+  CategoryFacts,
+  CategorySuggestion,
+  suggestCategories,
+} from './category-suggestions';
+import { payeeName } from '../recurring/recurring-engine';
+import { AcceptItemDto, CategorisedDto } from './suggestions.dto';
+
+/** How far back choices are looked at. */
+const HISTORY_MONTHS = 24;
+/** What was right to turn down in spring can be worth asking in autumn. */
+const BUDGET_SNOOZE_MONTHS = 6;
+/** Prisma turns `in` lists into query parameters, and SQLite limits those. */
+const CHUNK = 500;
+
+export interface CategoriseSuggestion {
+  key: string;
+  kind: 'categorise';
+  /** The payee as the bank writes it. */
+  payee: string;
+  categoryId: string;
+  because: Reason;
+  transactions: {
+    id: string;
+    date: string;
+    amount: number;
+    description: string;
+  }[];
+}
+
+type Keyed<T> = T & { key: string };
+
+export interface Suggestions {
+  categorise: CategoriseSuggestion[];
+  rules: Keyed<
+    (NewRule | RuleChange) & {
+      /** The rule to change, and where it puts transactions now. */
+      rule: { name: string; categoryId: string | null } | null;
+    }
+  >[];
+  budgets: Keyed<BudgetSuggestion>[];
+  categories: Keyed<CategorySuggestion>[];
+  /** Suggestions, not transactions: one payee is one decision. */
+  total: number;
+}
+
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+function monthsBefore(now: Date, months: number): Date {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1),
+  );
+}
+
+function chunks<T>(list: T[]): T[][] {
+  const result: T[][] = [];
+  for (let i = 0; i < list.length; i += CHUNK) {
+    result.push(list.slice(i, i + CHUNK));
+  }
+  return result;
+}
+
+const categoriseKey = (payee: string, categoryId: string) =>
+  `categorise|${payee}|${categoryId}`;
+const newRuleKey = (conditionsJson: string, categoryId: string | null) =>
+  `rule-new|${conditionsKey(conditionsJson)}|${categoryId}`;
+const ruleKey = (s: NewRule | RuleChange) =>
+  s.kind === 'rule-new'
+    ? newRuleKey(s.conditionsJson, s.categoryId)
+    : `${s.kind}|${s.ruleId}|${s.categoryId ?? ''}`;
+const budgetKey = (s: BudgetSuggestion) => `${s.kind}|${s.categoryId}`;
+const categoryKey = (s: CategorySuggestion) =>
+  [s.kind, s.fromId ?? '', s.basis?.kind ?? '', s.basis?.text ?? ''].join('|');
+
+/**
+ * Works out what could be improved from the transactions, every time it is
+ * asked: an import, an edit or a new rule can never leave a stale suggestion
+ * behind. Only what the user turned down is stored.
+ */
+@Injectable()
+export class SuggestionsService {
+  constructor(
+    private prisma: PrismaService,
+    private evaluator: RuleEvaluatorService,
+    private rules: RulesService,
+    private budgets: BudgetsService,
+  ) {}
+
+  private matches = (conditionsJson: string, entry: Entry) =>
+    this.evaluator.matchesConditions(
+      {
+        ...entry,
+        merchantCategoryCode: entry.mcc,
+      } as unknown as Transaction,
+      conditionsJson,
+    );
+
+  private async load(profileId: string, now: Date) {
+    const [transactions, rules, categories, dismissed, declined] =
+      await Promise.all([
+        this.prisma.transaction.findMany({
+          where: {
+            profileId,
+            isTransfer: false,
+            OR: [
+              { date: { gte: monthsBefore(now, HISTORY_MONTHS) } },
+              { categoryId: null },
+            ],
+          },
+          select: {
+            id: true,
+            date: true,
+            amount: true,
+            description: true,
+            notes: true,
+            account: { select: { name: true } },
+            counterpartyIban: true,
+            merchantCategoryCode: true,
+            categoryId: true,
+            suggestedByRuleId: true,
+            splits: { select: { categoryId: true } },
+          },
+        }),
+        this.prisma.categorizationRule.findMany({ where: { profileId } }),
+        this.prisma.category.findMany({
+          where: { profileId },
+          include: {
+            _count: { select: { children: true, savingsGoals: true } },
+          },
+        }),
+        this.prisma.dismissedSuggestion.findMany({
+          where: {
+            profileId,
+            OR: [{ until: null }, { until: { gt: now } }],
+          },
+          select: { key: true },
+        }),
+        // Rules turned down before v1.36
+        this.prisma.ruleSuggestion.findMany({
+          where: { profileId, status: 'REJECTED' },
+          select: { conditionsJson: true, categoryId: true },
+        }),
+      ]);
+
+    const entries = transactions.map(
+      ({ splits, counterpartyIban, suggestedByRuleId, ...t }) => ({
+        ...t,
+        amount: t.amount.toNumber(),
+        iban: counterpartyIban,
+        mcc: t.merchantCategoryCode,
+        ruleId: suggestedByRuleId,
+        split: splits.length > 0,
+        splitCategories: splits.map((s) => s.categoryId),
+      }),
+    );
+    const no = new Set(dismissed.map((d) => d.key));
+    for (const d of declined) {
+      no.add(newRuleKey(d.conditionsJson, d.categoryId));
+    }
+    return { entries, rules, categories, no };
+  }
+
+  async getAll(profileId: string, now = new Date()): Promise<Suggestions> {
+    const { entries, rules, categories, no } = await this.load(profileId, now);
+    const facts: RuleFacts[] = rules;
+    const byId = new Map(
+      rules.map((r) => [r.id, { name: r.name, categoryId: r.categoryId }]),
+    );
+
+    const changes = reviewRules(entries, facts, now);
+    const doubted = new Set(
+      changes
+        .filter(
+          (c) => c.kind === 'rule-category' || c.kind === 'rule-corrected',
+        )
+        .map((c) => c.ruleId),
+    );
+    const { groups, unknown } = this.categorise(
+      entries,
+      rules.filter((r) => !doubted.has(r.id)),
+      no,
+    );
+
+    const ruleSuggestions = [
+      ...changes,
+      ...suggestNewRules(entries, facts, this.matches, (s) =>
+        no.has(ruleKey(s)),
+      ),
+    ]
+      .map((s) => ({
+        ...s,
+        key: ruleKey(s),
+        rule: 'ruleId' in s ? (byId.get(s.ruleId) ?? null) : null,
+      }))
+      .filter((s) => !no.has(s.key));
+
+    const current = monthOf(now);
+    const budgetFacts = await this.budgets.getFacts(
+      profileId,
+      addMonths(current, -HISTORY_MONTHS),
+      addMonths(current, -1),
+    );
+    const budgets = suggestBudgets(
+      budgetFacts,
+      current,
+      this.firstCompleteMonth(entries),
+    )
+      .map((s) => ({
+        ...s,
+        typical: round2(s.typical),
+        key: budgetKey(s),
+      }))
+      .filter((s) => !no.has(s.key));
+
+    const yearAgo = monthsBefore(now, 12);
+    const uses = await this.countUses(profileId, yearAgo);
+    const categoryFacts: CategoryFacts[] = categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      type: c.type,
+      parentId: c.parentId,
+      ...(uses.get(c.id) ?? { uses: 0, usesLastYear: 0, firstUse: null }),
+      settled:
+        c.budget !== null || c._count.children > 0 || c._count.savingsGoals > 0,
+    }));
+    const categorySuggestions = suggestCategories(
+      entries.filter((e) => e.date >= yearAgo),
+      unknown.filter((e) => e.date >= yearAgo),
+      categoryFacts,
+      now,
+    )
+      .map((s) => ({
+        ...s,
+        amount: round2(s.amount),
+        key: categoryKey(s),
+      }))
+      .filter((s) => !no.has(s.key));
+
+    return {
+      categorise: groups,
+      rules: ruleSuggestions,
+      budgets,
+      categories: categorySuggestions,
+      total:
+        groups.length +
+        ruleSuggestions.length +
+        budgets.length +
+        categorySuggestions.length,
+    };
+  }
+
+  /** Transactions without a category, one group per payee and category. */
+  private categorise(
+    entries: Entry[],
+    rules: CategorizationRule[],
+    no: Set<string>,
+  ) {
+    const history = new History(entries);
+    const byRule = new Map(rules.map((r) => [r.id, r]));
+    const groups = new Map<string, CategoriseSuggestion>();
+    const unknown: Entry[] = [];
+
+    const open = entries
+      .filter((e) => !e.categoryId && !e.split)
+      .sort((a, b) => b.date.getTime() - a.date.getTime());
+    for (const e of open) {
+      const payee = payeeOf(e.description);
+      const rule = e.ruleId ? byRule.get(e.ruleId) : undefined;
+      const options: (Prediction | null)[] = [
+        rule?.categoryId
+          ? {
+              categoryId: rule.categoryId,
+              because: { kind: 'rule', text: rule.name, agree: 0, total: 0 },
+            }
+          : null,
+        history.predict(e),
+      ];
+      const pick = options.find(
+        (o) => o && !no.has(categoriseKey(payee, o.categoryId)),
+      );
+      if (!pick) {
+        unknown.push(e);
+        continue;
+      }
+      const key = categoriseKey(payee, pick.categoryId);
+      const group: CategoriseSuggestion = groups.get(key) ?? {
+        key,
+        kind: 'categorise',
+        payee: payeeLabel(e.description, history.filler),
+        ...pick,
+        transactions: [],
+      };
+      group.transactions.push({
+        id: e.id,
+        date: isoDay(e.date),
+        amount: e.amount,
+        description: e.description,
+      });
+      groups.set(key, group);
+    }
+    return {
+      groups: [...groups.values()].sort(
+        (a, b) => b.transactions.length - a.transactions.length,
+      ),
+      unknown,
+    };
+  }
+
+  /** The month the transactions start in counts only if it starts with it. */
+  private firstCompleteMonth(entries: Entry[]) {
+    let first: Date | null = null;
+    for (const { date } of entries) if (!first || date < first) first = date;
+    if (!first) return '9999-12';
+    return first.getUTCDate() <= 5
+      ? monthOf(first)
+      : addMonths(monthOf(first), 1);
+  }
+
+  private async countUses(profileId: string, yearAgo: Date) {
+    const uses = new Map<
+      string,
+      { uses: number; usesLastYear: number; firstUse: Date | null }
+    >();
+    const add = (
+      id: string | null,
+      count: number,
+      last: number,
+      date: Date,
+    ) => {
+      if (!id) return;
+      const u = uses.get(id) ?? { uses: 0, usesLastYear: 0, firstUse: null };
+      u.uses += count;
+      u.usesLastYear += last;
+      if (!u.firstUse || date < u.firstUse) u.firstUse = date;
+      uses.set(id, u);
+    };
+    const [ever, lastYear, splits] = await Promise.all([
+      this.prisma.transaction.groupBy({
+        by: ['categoryId'],
+        where: { profileId, categoryId: { not: null } },
+        _count: { _all: true },
+        _min: { date: true },
+      }),
+      this.prisma.transaction.groupBy({
+        by: ['categoryId'],
+        where: {
+          profileId,
+          categoryId: { not: null },
+          date: { gte: yearAgo },
+        },
+        _count: { _all: true },
+      }),
+      this.prisma.transactionSplit.findMany({
+        where: { parent: { profileId }, categoryId: { not: null } },
+        select: { categoryId: true, parent: { select: { date: true } } },
+      }),
+    ]);
+    const recent = new Map(lastYear.map((g) => [g.categoryId, g._count._all]));
+    for (const g of ever) {
+      add(
+        g.categoryId,
+        g._count._all,
+        recent.get(g.categoryId) ?? 0,
+        g._min.date!,
+      );
+    }
+    for (const s of splits) {
+      const { date } = s.parent;
+      add(s.categoryId, 1, date >= yearAgo ? 1 : 0, date);
+    }
+    return uses;
+  }
+
+  /** How many rule suggestions wait, for Home Assistant. */
+  async countRules(profileId: string, now = new Date()): Promise<number> {
+    return (await this.getAll(profileId, now)).rules.length;
+  }
+
+  /** The category for a transaction being typed in: a rule's, or the usual. */
+  async forDescription(
+    { description, amount = -1 }: { description: string; amount?: number },
+    profileId: string,
+    now = new Date(),
+  ): Promise<Prediction | { categoryId: null; because: null }> {
+    const { entries, rules } = await this.load(profileId, now);
+    const entry: Entry = {
+      id: '',
+      date: now,
+      amount,
+      description,
+      iban: null,
+      mcc: null,
+      categoryId: null,
+      ruleId: null,
+      split: false,
+    };
+    const rule = rules
+      .filter((r) => r.enabled)
+      .sort((a, b) => b.priority - a.priority)
+      .find((r) => this.matches(r.conditionsJson, entry));
+    if (rule?.categoryId) {
+      return {
+        categoryId: rule.categoryId,
+        because: { kind: 'rule', text: rule.name, agree: 0, total: 0 },
+      };
+    }
+    return (
+      new History(entries).predict(entry) ?? { categoryId: null, because: null }
+    );
+  }
+
+  /**
+   * The transactions without a category from the same payee as one that has
+   * one. Someone who has just filed a new shop has not chosen often enough for
+   * a suggestion yet, but usually means all of them.
+   */
+  async similar(transactionId: string, profileId: string) {
+    const one = await this.prisma.transaction.findFirst({
+      where: { id: transactionId, profileId },
+      select: { description: true, amount: true, categoryId: true },
+    });
+    if (!one) throw new NotFoundException('Transaction not found');
+    const payee = payeeOf(one.description);
+    const { categoryId } = one;
+    if (!categoryId || !payee) return { payee, categoryId, transactionIds: [] };
+
+    const out = one.amount.toNumber() < 0;
+    const open = await this.prisma.transaction.findMany({
+      where: {
+        profileId,
+        categoryId: null,
+        isTransfer: false,
+        splits: { none: {} },
+        amount: out ? { lt: 0 } : { gte: 0 },
+      },
+      select: { id: true, description: true },
+    });
+    return {
+      payee: payeeName(one.description),
+      categoryId,
+      transactionIds: open
+        .filter((t) => payeeOf(t.description) === payee)
+        .map((t) => t.id),
+    };
+  }
+
+  /** Gives them that category; the answer is what `undoCategories` takes. */
+  async applyToSimilar(
+    transactionId: string,
+    profileId: string,
+  ): Promise<CategorisedDto> {
+    const { categoryId, transactionIds } = await this.similar(
+      transactionId,
+      profileId,
+    );
+    if (!categoryId) throw new BadRequestException('It has no category');
+    await this.categoriseAll(transactionIds, categoryId, profileId);
+    return { categoryId, transactionIds };
+  }
+
+  private async categoriseAll(
+    ids: string[],
+    categoryId: string,
+    profileId: string,
+  ) {
+    for (const part of chunks(ids)) {
+      await this.prisma.transaction.updateMany({
+        where: { id: { in: part }, profileId, categoryId: null },
+        data: { categoryId },
+      });
+    }
+  }
+
+  // ---- Answers ----
+
+  async dismiss(key: string, profileId: string, undo = false) {
+    if (undo) {
+      await this.prisma.dismissedSuggestion.deleteMany({
+        where: { profileId, key },
+      });
+      return { dismissed: false };
+    }
+    const until = key.startsWith('budget-')
+      ? monthsBefore(new Date(), -BUDGET_SNOOZE_MONTHS)
+      : null;
+    await this.prisma.dismissedSuggestion.upsert({
+      where: { profileId_key: { profileId, key } },
+      create: { profileId, key, until },
+      update: { until },
+    });
+    return { dismissed: true };
+  }
+
+  /**
+   * Accepts suggestions by key. They are worked out again first, so what is
+   * applied is what holds now, never what an old page still shows.
+   */
+  async accept(items: AcceptItemDto[], profileId: string) {
+    const all = await this.getAll(profileId);
+    const byKey = new Map(
+      [...all.categorise, ...all.rules, ...all.budgets, ...all.categories].map(
+        (s) => [s.key, s],
+      ),
+    );
+    const chosen = items.map((item) => ({ item, s: byKey.get(item.key) }));
+    if (chosen.some(({ s }) => !s)) {
+      throw new NotFoundException('This suggestion no longer applies');
+    }
+
+    const categorised: CategorisedDto[] = [];
+    for (const { item, s } of chosen) {
+      switch (s!.kind) {
+        case 'categorise':
+          categorised.push(await this.acceptCategory(s!, item, profileId));
+          break;
+        case 'rule-new':
+        case 'rule-automatic':
+        case 'rule-category':
+        case 'rule-corrected':
+        case 'rule-unused':
+          await this.acceptRule(s!, item, profileId);
+          break;
+        case 'budget-new':
+        case 'budget-raise':
+        case 'budget-lower':
+        case 'budget-yearly':
+          await this.acceptBudget(s!, item, profileId);
+          break;
+        case 'category-merge':
+          await this.merge(s!, profileId);
+          break;
+        case 'category-new':
+        case 'category-split':
+          await this.createCategory(s!, item, profileId);
+          break;
+      }
+    }
+    return { accepted: items.length, categorised };
+  }
+
+  private async acceptCategory(
+    s: CategoriseSuggestion,
+    item: AcceptItemDto,
+    profileId: string,
+  ): Promise<CategorisedDto> {
+    const only = item.transactionIds && new Set(item.transactionIds);
+    const ids = s.transactions
+      .map((t) => t.id)
+      .filter((id) => !only || only.has(id));
+    await this.categoriseAll(ids, s.categoryId, profileId);
+    return { categoryId: s.categoryId, transactionIds: ids };
+  }
+
+  async undoCategories(categorised: CategorisedDto[], profileId: string) {
+    let count = 0;
+    for (const { categoryId, transactionIds } of categorised) {
+      for (const part of chunks(transactionIds)) {
+        const result = await this.prisma.transaction.updateMany({
+          where: { id: { in: part }, profileId, categoryId },
+          data: { categoryId: null },
+        });
+        count += result.count;
+      }
+    }
+    return { count };
+  }
+
+  private async acceptRule(
+    s: NewRule | RuleChange,
+    item: AcceptItemDto,
+    profileId: string,
+  ) {
+    if (s.kind === 'rule-new') {
+      const category = await this.prisma.category.findFirst({
+        where: { id: s.categoryId, profileId },
+        select: { name: true },
+      });
+      const text = s.field === 'mcc' ? `MCC ${s.text}` : s.text;
+      await this.rules.create(
+        {
+          name: item.name ?? `${text} → ${category?.name ?? ''}`,
+          conditionsJson: s.conditionsJson,
+          categoryId: s.categoryId,
+          mode: RuleMode.AUTO_APPLY,
+        },
+        profileId,
+      );
+      return;
+    }
+    await this.rules.update(
+      s.ruleId,
+      profileId,
+      s.kind === 'rule-automatic'
+        ? { mode: RuleMode.AUTO_APPLY }
+        : s.kind === 'rule-category'
+          ? { categoryId: s.categoryId }
+          : { enabled: false },
+    );
+  }
+
+  private async acceptBudget(
+    s: BudgetSuggestion,
+    item: AcceptItemDto,
+    profileId: string,
+  ) {
+    const month = monthOf(new Date());
+    const { budgetRollover } = await this.budgets.getBudget(
+      s.categoryId,
+      month,
+      profileId,
+    );
+    await this.budgets.setBudget(
+      s.categoryId,
+      {
+        amount: s.amount,
+        period: s.period,
+        rollover: s.period === 'MONTHLY' && budgetRollover,
+        month: item.from === 'next' ? addMonths(month, 1) : month,
+      },
+      profileId,
+    );
+  }
+
+  private async createCategory(
+    s: CategorySuggestion,
+    item: AcceptItemDto,
+    profileId: string,
+  ) {
+    const name = (item.name ?? s.name ?? '').trim();
+    if (!name) throw new BadRequestException('The new category needs a name');
+    const [from, rules] = await Promise.all([
+      s.fromId
+        ? this.prisma.category.findFirst({ where: { id: s.fromId, profileId } })
+        : null,
+      s.fromId
+        ? this.prisma.categorizationRule.findMany({
+            where: { profileId, categoryId: s.fromId },
+          })
+        : [],
+    ]);
+    // Rules that only ever pick these transactions follow them.
+    const moving = new Set(s.transactionIds);
+    const inCategory = s.fromId
+      ? (await this.load(profileId, new Date())).entries.filter(
+          (e) => e.categoryId === s.fromId,
+        )
+      : [];
+    const following = rules.filter((rule) => {
+      const rows = inCategory.filter((e) =>
+        this.matches(rule.conditionsJson, e),
+      );
+      const inside = rows.filter((e) => moving.has(e.id)).length;
+      return inside > 0 && inside >= rows.length * 0.9;
+    });
+
+    await this.prisma.$transaction(async (tx) => {
+      const { id } = await tx.category.create({
+        data: {
+          profileId,
+          name,
+          icon: item.icon?.trim() || from?.icon || '🏷️',
+          color: from?.color ?? null,
+          type: 'EXPENSE',
+          parentId: s.intoId,
+        },
+      });
+      for (const part of chunks(s.transactionIds)) {
+        await tx.transaction.updateMany({
+          where: { id: { in: part }, profileId, categoryId: s.fromId },
+          data: { categoryId: id },
+        });
+      }
+      await tx.categorizationRule.updateMany({
+        where: { profileId, id: { in: following.map((r) => r.id) } },
+        data: { categoryId: id, changedAt: new Date() },
+      });
+    });
+  }
+
+  /** Everything in a subcategory goes to its group, and it is deleted. */
+  private async merge(s: CategorySuggestion, profileId: string) {
+    const [fromId, intoId] = [s.fromId!, s.intoId!];
+    await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+      const move = {
+        where: { categoryId: fromId },
+        data: { categoryId: intoId },
+      };
+      await tx.transaction.updateMany(move);
+      await tx.transactionSplit.updateMany(move);
+      await tx.categorizationRule.updateMany(move);
+      await tx.category.deleteMany({ where: { id: fromId, profileId } });
+    });
+  }
+}

@@ -593,3 +593,112 @@ export const budgetsApi = {
         return api.post(`/budgets/${categoryId}/restart`, { month });
     },
 };
+
+/** Why a category is suggested. */
+export interface SuggestionReason {
+    kind: 'payee' | 'iban' | 'words' | 'mcc' | 'rule';
+    text: string;
+    /** Of the last `total` times, `agree` went to this category. */
+    agree: number;
+    total: number;
+}
+
+export interface CategoriseSuggestion {
+    key: string;
+    kind: 'categorise';
+    payee: string;
+    categoryId: string;
+    because: SuggestionReason;
+    transactions: { id: string; date: string; amount: number; description: string }[];
+}
+
+export interface RuleSuggestion {
+    key: string;
+    kind: 'rule-new' | 'rule-automatic' | 'rule-category' | 'rule-corrected' | 'rule-unused';
+    /** rule-new and rule-category: where its transactions would go. */
+    categoryId: string | null;
+    agree: number;
+    total: number;
+    /** The rule it is about; null for a new one. */
+    rule: { name: string; categoryId: string | null } | null;
+    /** rule-new only: what it looks for. */
+    field?: 'description' | 'mcc';
+    text?: string;
+    conditionsJson?: string;
+}
+
+export interface BudgetSuggestion {
+    key: string;
+    kind: 'budget-new' | 'budget-raise' | 'budget-lower' | 'budget-yearly';
+    categoryId: string;
+    amount: number;
+    period: BudgetPeriod;
+    current: number | null;
+    /** A typical month, or the last twelve together for a yearly budget. */
+    typical: number;
+    count: number;
+    months: number;
+}
+
+export interface CategorySuggestion {
+    key: string;
+    kind: 'category-split' | 'category-new' | 'category-merge';
+    basis: { kind: 'words' | 'mcc'; text: string } | null;
+    name: string | null;
+    fromId: string | null;
+    intoId: string | null;
+    transactionIds: string[];
+    amount: number;
+    share: number | null;
+}
+
+export type Suggestion = CategoriseSuggestion | RuleSuggestion | BudgetSuggestion | CategorySuggestion;
+
+export interface Suggestions {
+    categorise: CategoriseSuggestion[];
+    rules: RuleSuggestion[];
+    budgets: BudgetSuggestion[];
+    categories: CategorySuggestion[];
+    total: number;
+}
+
+export interface AcceptSuggestion {
+    key: string;
+    /** Categories: only these of its transactions. */
+    transactionIds?: string[];
+    /** New categories and rules. */
+    name?: string;
+    icon?: string;
+    /** Budgets: the month it applies from. */
+    from?: 'this' | 'next';
+}
+
+/** What an accept changed on transactions, to take it back with. */
+export type Categorised = { categoryId: string; transactionIds: string[] }[];
+
+/** Categories, rules and budgets PriPerFin suggests; nothing changes until one is accepted. */
+export const suggestionsApi = {
+    async getAll(): Promise<Suggestions> {
+        return api.get('/suggestions');
+    },
+    /** The category for a transaction being typed in. */
+    async forDescription(description: string, amount?: number): Promise<{ categoryId: string | null; because: SuggestionReason | null }> {
+        return api.get('/suggestions/category', { description, ...(amount ? { amount } : {}) });
+    },
+    async accept(items: AcceptSuggestion[]): Promise<{ accepted: number; categorised: Categorised }> {
+        return api.post('/suggestions/accept', { items });
+    },
+    async dismiss(key: string, undo = false) {
+        return api.post('/suggestions/dismiss', { key, undo });
+    },
+    /** The others from the same payee that still have no category. */
+    async similar(transactionId: string): Promise<{ payee: string; transactionIds: string[] }> {
+        return api.get('/suggestions/similar', { transactionId });
+    },
+    async applyToSimilar(transactionId: string): Promise<Categorised[number]> {
+        return api.post('/suggestions/similar', { transactionId });
+    },
+    async undoCategories(categorised: Categorised) {
+        return api.post('/suggestions/undo-categories', { categorised });
+    },
+};

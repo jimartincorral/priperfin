@@ -87,48 +87,6 @@ export class TransactionsService {
     return { total: result._sum.amount ? result._sum.amount.toNumber() : 0 };
   }
 
-  async suggestCategory(
-    description: string,
-    profileId: string,
-    notes?: string,
-  ) {
-    if (!description) return null;
-
-    // Create a minimal mock transaction for rule evaluation
-    const mockTx = {
-      description,
-      notes: notes || null,
-      amount: new Prisma.Decimal(0),
-      date: new Date(),
-      merchant: null,
-      id: 'temp',
-      categoryId: null,
-      accountId: null,
-      costObjectId: null,
-      profileId,
-      suggestedCategoryId: null,
-      suggestedByRuleId: null,
-      externalId: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      splits: [],
-    } as any; // Mock transaction for rule evaluation
-
-    const match = await this.rulesService.evaluateTransaction(
-      mockTx,
-      profileId,
-    );
-    if (match && match.categoryId) {
-      return {
-        categoryId: match.categoryId,
-        source: 'rule',
-        ruleId: match.rule.id,
-      };
-    }
-
-    return { categoryId: null, source: null };
-  }
-
   async getAccountBalance(accountId: string, profileId: string) {
     const account = await this.prisma.account.findFirst({
       where: { id: accountId, profileId },
@@ -334,30 +292,6 @@ export class TransactionsService {
       return updated;
     } catch (e) {
       this.logger.error(`Update failed for ${id}:`, e);
-      throw e;
-    }
-  }
-
-  async propagateCategory(
-    description: string,
-    categoryId: string,
-    profileId: string,
-  ) {
-    try {
-      const result = await this.prisma.transaction.updateMany({
-        where: {
-          profileId,
-          description: { equals: description },
-          categoryId: null,
-        },
-        data: { categoryId },
-      });
-      this.logger.log(
-        `[Ripple Effect] Updated ${result.count} transactions for "${description}"`,
-      );
-      return { count: result.count };
-    } catch (e) {
-      this.logger.error('[Ripple Effect] Failed to propagate', e);
       throw e;
     }
   }

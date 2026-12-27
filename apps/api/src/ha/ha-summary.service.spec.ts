@@ -8,6 +8,7 @@ import { ReportsService } from '../reports/reports.service';
 import { SavingsGoalsService } from '../savings-goals/savings-goals.service';
 import { BankSyncService } from '../bank-sync/bank-sync.service';
 import { BudgetsService } from '../budgets/budgets.service';
+import { SuggestionsService } from '../suggestions/suggestions.service';
 import { RecurringService } from '../recurring/recurring.service';
 
 describe('HaSummaryService', () => {
@@ -17,12 +18,12 @@ describe('HaSummaryService', () => {
   const prisma = {
     setting: { findUnique: jest.fn() },
     transaction: { count: jest.fn() },
-    ruleSuggestion: { count: jest.fn() },
   };
   const accounts = { findAll: jest.fn() };
   const transactions = { getAccountBalance: jest.fn() };
   const reports = { getCashFlowTotals: jest.fn() };
   const budgets = { getReport: jest.fn() };
+  const suggestions = { countRules: jest.fn() };
   const goals = { findAll: jest.fn() };
   const bankSync = { getConnections: jest.fn() };
   const recurring = { getSummary: jest.fn() };
@@ -37,7 +38,7 @@ describe('HaSummaryService', () => {
       ),
     );
     prisma.transaction.count.mockResolvedValue(3);
-    prisma.ruleSuggestion.count.mockResolvedValue(2);
+    suggestions.countRules.mockResolvedValue(2);
     reports.getCashFlowTotals.mockResolvedValue({
       income: 3000,
       expenses: 1200.5,
@@ -61,6 +62,7 @@ describe('HaSummaryService', () => {
         { provide: SavingsGoalsService, useValue: goals },
         { provide: BankSyncService, useValue: bankSync },
         { provide: BudgetsService, useValue: budgets },
+        { provide: SuggestionsService, useValue: suggestions },
         { provide: RecurringService, useValue: recurring },
       ],
     }).compile();

@@ -1029,29 +1029,4 @@ describe('TransactionsService', () => {
       });
     });
   });
-
-  // ============================================
-  // propagateCategory() Tests
-  // ============================================
-  describe('propagateCategory', () => {
-    it('should update uncategorized transactions with matching description', async () => {
-      prismaMock.transaction.updateMany.mockResolvedValue({ count: 5 });
-
-      const result = await service.propagateCategory(
-        'Walmart',
-        'cat-groceries',
-        'profile-1',
-      );
-
-      expect(result.count).toBe(5);
-      expect(prismaMock.transaction.updateMany).toHaveBeenCalledWith({
-        where: {
-          description: { equals: 'Walmart' },
-          categoryId: null,
-          profileId: 'profile-1',
-        },
-        data: { categoryId: 'cat-groceries' },
-      });
-    });
-  });
 });

@@ -1,0 +1,176 @@
+import type {
+  BudgetSuggestion,
+  CategorySuggestion,
+  RuleSuggestion,
+  Suggestion,
+  SuggestionReason,
+  Suggestions,
+} from '../api/client';
+import { en } from '../i18n/en';
+import { i18n } from '../i18n/i18n';
+import { budgetLabel } from './budgets';
+import { money } from './recurring';
+
+/** How suggestions read, wherever they are shown. */
+
+const t = (key: string, params?: Record<string, string | number>) =>
+  i18n.t(`suggestions.${key}`, params);
+
+/** `key_one` for one, `key` with `{n}` for any other number. */
+export const countText = (key: string, n: number, params: Record<string, string> = {}) =>
+  n === 1 ? t(`${key}_one`, params) : t(key, { n, ...params });
+
+export interface NamedCategory {
+  id: string;
+  name: string;
+  icon?: string | null;
+  type?: string;
+  parentId?: string | null;
+}
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** What a merchant category code stands for: "supermarkets". */
+export function shopsText(code: string): string {
+  return `c${code}` in en.suggestions.shops ? t(`shops.c${code}`) : t('shops_unknown', { code });
+}
+
+const nameOf = (categories: NamedCategory[], id: string | null) =>
+  categories.find((c) => c.id === id)?.name ?? i18n.t('common.uncategorized');
+
+export function reasonText(because: SuggestionReason): string {
+  const { kind, text, agree, total } = because;
+  switch (kind) {
+    case 'rule':
+      return t('because_rule', { text });
+    case 'payee':
+      return t(agree === total ? 'because_always' : 'because_mostly', { agree, total });
+    case 'mcc':
+      return t('because_mcc', { shops: shopsText(text), agree, total });
+    default:
+      return t(`because_${kind}`, { text, agree, total });
+  }
+}
+
+/** The name a new category starts with; the user can change it. */
+export function newCategoryName(s: CategorySuggestion): string {
+  if (s.name) return s.name;
+  return s.basis?.kind === 'mcc' ? capital(shopsText(s.basis.text)) : '';
+}
+
+/** What a new rule is called: "supermarkets → Groceries". */
+export function newRuleName(s: RuleSuggestion, categories: NamedCategory[]): string {
+  const what = s.field === 'mcc' ? shopsText(s.text!) : s.text!;
+  return `${what} → ${nameOf(categories, s.categoryId)}`.slice(0, 100);
+}
+
+function describeBudget(s: BudgetSuggestion, category: string) {
+  const yearly = s.period === 'YEARLY';
+  const params = {
+    category,
+    amount: budgetLabel(s.amount, s.period, money),
+    current: budgetLabel(s.current, s.kind === 'budget-yearly' ? 'MONTHLY' : s.period, money),
+    typical: money(s.typical),
+    count: s.count,
+    months: s.months,
+  };
+  switch (s.kind) {
+    case 'budget-new':
+      return {
+        title: t('budget_new', params),
+        detail: t(yearly ? 'budget_new_yearly_detail' : 'budget_new_detail', params),
+      };
+    case 'budget-yearly':
+      return { title: t('budget_yearly', params), detail: t('budget_yearly_detail', params) };
+    default: {
+      const key = s.kind === 'budget-raise' ? 'budget_raise' : 'budget_lower';
+      return {
+        title: t(key, { ...params, amount: money(s.amount), current: money(s.current ?? 0) }),
+        detail: yearly
+          ? t('budget_year_detail', params)
+          : t(`${key}_detail`, { ...params, amount: money(s.amount) }),
+      };
+    }
+  }
+}
+
+/** What is suggested and why, in two lines. */
+export function describe(
+  s: Suggestion,
+  categories: NamedCategory[],
+): { icon: string; title: string; detail: string } {
+  const category = nameOf(categories, s.kind.startsWith('category-') ? null : (s as { categoryId: string | null }).categoryId);
+  const iconOf = (id: string | null) => categories.find((c) => c.id === id)?.icon || '🏷️';
+
+  switch (s.kind) {
+    case 'categorise':
+      return { icon: iconOf(s.categoryId), title: `${s.payee} → ${category}`, detail: reasonText(s.because) };
+
+    case 'rule-new': {
+      const what = s.field === 'mcc' ? shopsText(s.text!) : t('quoted', { text: s.text! });
+      return {
+        icon: iconOf(s.categoryId),
+        title: t('rule_new', { what, category }),
+        detail: t(s.agree === s.total ? 'rule_new_always' : 'rule_new_detail', { agree: s.agree, total: s.total }),
+      };
+    }
+    case 'rule-automatic':
+    case 'rule-category':
+    case 'rule-corrected':
+    case 'rule-unused': {
+      const from = nameOf(categories, s.rule?.categoryId ?? null);
+      const params = {
+        rule: s.rule?.name ?? '',
+        from,
+        category: s.kind === 'rule-automatic' ? from : category,
+        agree: s.agree,
+        total: s.total,
+      };
+      const key = s.kind.replace('-', '_');
+      const title = s.kind === 'rule-corrected' || s.kind === 'rule-unused' ? 'rule_off' : key;
+      return {
+        icon: iconOf(s.categoryId ?? s.rule?.categoryId ?? null),
+        title: t(title, params),
+        detail: t(`${key}_detail`, params),
+      };
+    }
+
+    case 'budget-new':
+    case 'budget-raise':
+    case 'budget-lower':
+    case 'budget-yearly':
+      return { icon: iconOf(s.categoryId), ...describeBudget(s, category) };
+
+    default: {
+      const key = s.kind.replace('-', '_');
+      const params = {
+        what: s.name ? t('quoted', { text: s.name }) : shopsText(s.basis?.text ?? ''),
+        from: nameOf(categories, s.fromId),
+        into: nameOf(categories, s.intoId),
+        payments: countText('payments', s.transactionIds.length),
+        amount: money(s.amount),
+        share: Math.round((s.share ?? 0) * 100),
+      };
+      return { icon: iconOf(s.fromId), title: t(key, params), detail: t(`${key}_detail`, params) };
+    }
+  }
+}
+
+/** What to say once it is accepted. */
+export function doneText(s: Suggestion, transactions: number): string {
+  if (s.kind === 'categorise') return countText('done_categorised', transactions);
+  if (s.kind === 'rule-new') return t('done_rule');
+  if (s.kind.startsWith('rule-')) return t('done_rule_change');
+  if (s.kind.startsWith('budget-')) return t('done_budget');
+  return t(s.kind === 'category-merge' ? 'done_merge' : 'done_category');
+}
+
+/** The suggested category of each transaction, for the rows they are in. */
+export function byTransaction(suggestions: Suggestions | null) {
+  const map = new Map<string, { key: string; categoryId: string; reason: string }>();
+  for (const s of suggestions?.categorise ?? []) {
+    const value = { key: s.key, categoryId: s.categoryId, reason: reasonText(s.because) };
+    for (const { id } of s.transactions) map.set(id, value);
+  }
+  return map;
+}

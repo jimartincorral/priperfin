@@ -861,28 +861,6 @@ export const desktopUI = css`
     border-top: 1px solid var(--md-sys-color-outline-variant);
   }
 
-  .d-nudge {
-    flex-shrink: 0;
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-    border-radius: 16px;
-    padding: 14px 16px;
-    box-sizing: border-box;
-  }
-  .d-nudge-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font: 500 14px/18px 'Roboto', sans-serif;
-  }
-  .d-nudge-body {
-    font: 400 12px/16px 'Roboto', sans-serif;
-    margin-top: 6px;
-    opacity: 0.8;
-    text-wrap: pretty;
-  }
-  .d-nudge .d-btn { margin-top: 12px; width: fit-content; }
-
   /* ---- ranked bars ---- */
 
   /*

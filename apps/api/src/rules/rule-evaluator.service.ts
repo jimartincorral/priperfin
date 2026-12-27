@@ -13,12 +13,25 @@ type TransactionWithAccount = Transaction & { account?: Account | null };
 export class RuleEvaluatorService {
   private readonly logger = new Logger(RuleEvaluatorService.name);
 
+  /** The same few rules are held against thousands of transactions. */
+  private parsed = new Map<string, RuleConditions>();
+
+  private parse(conditionsJson: string): RuleConditions {
+    let conditions = this.parsed.get(conditionsJson);
+    if (!conditions) {
+      conditions = JSON.parse(conditionsJson) as RuleConditions;
+      if (this.parsed.size >= 500) this.parsed.clear();
+      this.parsed.set(conditionsJson, conditions);
+    }
+    return conditions;
+  }
+
   matches(
     transaction: TransactionWithAccount,
     rule: CategorizationRule,
   ): boolean {
     try {
-      const conditions: RuleConditions = JSON.parse(rule.conditionsJson);
+      const conditions = this.parse(rule.conditionsJson);
       return this.evaluateGroup(transaction, conditions);
     } catch (error) {
       this.logger.error(`Failed to evaluate rule ${rule.id}: ${error.message}`);
@@ -31,7 +44,7 @@ export class RuleEvaluatorService {
     conditionsJson: string,
   ): boolean {
     try {
-      const conditions: RuleConditions = JSON.parse(conditionsJson);
+      const conditions = this.parse(conditionsJson);
       return this.evaluateGroup(transaction, conditions);
     } catch (error) {
       this.logger.error(`Failed to parse conditions: ${error.message}`);

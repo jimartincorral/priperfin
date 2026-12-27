@@ -14,7 +14,6 @@ describe('TransactionsController', () => {
     update: jest.fn(),
     remove: jest.fn(),
     import: jest.fn(),
-    suggestCategory: jest.fn(),
     getAccountBalance: jest.fn(),
     createSplits: jest.fn(),
     updateSplits: jest.fn(),

@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.36.0 - 2026-12-27
+
+PriPerFin now suggests categories, rules and budgets, and leaves the decision to you.
+
+- **Suggestions.** A new screen, opened from a line on **Expenses**, lists what PriPerFin would do and why, based on what you did before. It is worked out on your own installation, and nothing changes until you accept it. **No, thanks** turns one down for good, and a budget for six months.
+- **Categories for transactions without one**, from the same payee, account, words or kind of shop. Accept them one by one, per payee or all at once, with **Undo**. Until now only a rule could suggest a category.
+- **Better rules.** It proposes a rule when you keep making the same choice, and points out rules to make automatic, to change, or to switch off because nothing matches them any more. This replaces **Detect patterns** on the Rules screen; suggestions you rejected there stay rejected.
+- **Budgets that fit.** It proposes a budget where you spend regularly without one, a higher or lower amount when yours has not matched for months, and a yearly budget for what you pay a few times a year.
+- **Tidier categories.** It proposes a category for a kind of spending that has none, a subcategory for a shop that is a large part of a category, and merging a subcategory you hardly use.
+- **Fewer interruptions.** Choosing a category no longer opens questions about similar transactions and rules. A short message offers to give the same category to the others from that payee, whatever reference number the bank adds.
+- **In Home Assistant**, **Pending rule suggestions** now counts these rule suggestions.
+
 ## v1.35.0 - 2026-12-27
 
 Budgets that roll over, yearly budgets, and past months that keep their own figures.

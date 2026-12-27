@@ -6,6 +6,7 @@ import { ReportsService } from '../reports/reports.service';
 import { SavingsGoalsService } from '../savings-goals/savings-goals.service';
 import { BankSyncService } from '../bank-sync/bank-sync.service';
 import { RecurringService } from '../recurring/recurring.service';
+import { SuggestionsService } from '../suggestions/suggestions.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { GetReportsDto } from '../reports/dto/get-reports.dto';
 import { currentUtcMonth } from '../transactions/date-ranges';
@@ -68,6 +69,7 @@ export class HaSummaryService {
     private bankSync: BankSyncService,
     private recurring: RecurringService,
     private budgets: BudgetsService,
+    private suggestions: SuggestionsService,
   ) {}
 
   async getSummary(
@@ -93,9 +95,7 @@ export class HaSummaryService {
       this.prisma.transaction.count({
         where: { profileId, categoryId: null, isTransfer: false },
       }),
-      this.prisma.ruleSuggestion.count({
-        where: { profileId, status: 'PENDING' },
-      }),
+      this.suggestions.countRules(profileId, now),
       this.reports.getCashFlowTotals(profileId, { gte, lt }),
       this.accounts.findAll(profileId),
       this.budgets.getReport(
