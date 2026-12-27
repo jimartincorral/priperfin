@@ -144,7 +144,7 @@ describe('RecurringService', () => {
       name: 'Netflix',
       state: 'upcoming',
       dueDate: '2027-01-05',
-      categoryId: 'fun',
+      category: { id: 'fun' },
     });
     expect(after.payments[0].payments[0].date).toBe('2026-12-05');
     expect(after.summary).toMatchObject({

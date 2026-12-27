@@ -46,12 +46,13 @@ describe('recurring payments', () => {
     localStorage.setItem('priperfin_currency', 'EUR');
   });
 
-  it('names today and tomorrow, and the year only when it is another', () => {
+  it('names today and tomorrow, and the year only when it is far off', () => {
     expect(dueLabel(today, today)).toBe('Due today');
     expect(dueLabel('2026-12-28', today)).toBe('Due tomorrow');
     expect(dueLabel('2026-12-30', today)).toMatch(/30/);
     expect(dueLabel('2026-12-30', today)).not.toMatch(/2026/);
-    expect(dueLabel('2027-01-05', today)).toMatch(/2027/);
+    expect(dueLabel('2027-01-05', today)).not.toMatch(/2027/);
+    expect(dueLabel('2027-11-05', today)).toMatch(/2027/);
   });
 
   it('says the most pressing thing about a payment', () => {
@@ -87,7 +88,7 @@ describe('recurring payments', () => {
     const draft = draftFromTransaction({
       date: '2026-12-05T00:00:00.000Z',
       amount: -12.99,
-      description: ' NETFLIX.COM ',
+      description: ' NETFLIX.COM 82331 ',
       counterpartyIban: 'ES12',
     });
     expect(draftIsValid(draft)).toBe(true);
@@ -97,7 +98,7 @@ describe('recurring payments', () => {
       amount: 12.99,
       amountVaries: false,
       anchorDate: '2026-12-05',
-      matchText: 'NETFLIX.COM',
+      matchText: 'NETFLIX.COM 82331',
       matchIban: 'ES12',
     });
   });

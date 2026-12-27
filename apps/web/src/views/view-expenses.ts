@@ -1095,7 +1095,7 @@ export class ViewExpenses extends LitElement {
       gap: 12px;
       padding: 4px 0;
     }
-    .x-recurring { max-width: 100%; }
+    .x-recurring { max-width: 100%; flex-shrink: 0; }
     .x-recurring > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .x-summary-label { font: 500 12px/16px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .x-summary-net { font: 500 20px/28px 'Roboto', sans-serif; }

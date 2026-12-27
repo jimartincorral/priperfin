@@ -499,7 +499,7 @@ export class ViewRecurring extends LitElement {
     .d-panel.side { max-height: 100%; }
     .d-content.scroll .d-panel.side { max-height: none; }
     .d-panel.side .suggestion:first-child { border-top: none; padding-top: 0; }
-    .d-row { grid-template-columns: 36px minmax(160px, 1fr) minmax(0, auto) minmax(96px, auto) 36px; gap: 0 12px; min-height: 60px; }
+    .d-row { grid-template-columns: 36px minmax(160px, 1fr) minmax(0, auto) 112px 36px; gap: 0 12px; min-height: 60px; }
     .d-row .emoji { text-align: center; }
     .d-row .main { display: flex; flex-direction: column; min-width: 0; }
     .d-row .status { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }

@@ -34,12 +34,12 @@ export function money(value: number): string {
   })}`;
 }
 
-/** "5 Jan", with the year when it is not the one in `today`. */
+/** "5 Jan", with the year when it is too far from `today` to be obvious. */
 export function formatDay(day: string, today: string): string {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString(i18n.getLocale(), {
     day: 'numeric',
     month: 'short',
-    ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }),
+    ...(day.slice(0, 4) === today.slice(0, 4) || Math.abs(daysBetween(today, day)) < 180 ? {} : { year: 'numeric' }),
     timeZone: 'UTC',
   });
 }
@@ -161,15 +161,21 @@ export const emptyDraft = (today: string): RecurringDraft => ({
   matchIban: null,
 });
 
+/** The description less the references and dates at its end that change every time. */
+function payeeName(description: string): string {
+  const words = description.trim().split(/\s+/);
+  while (words.length > 1 && /^\W*$|\d.*\d/.test(words[words.length - 1])) words.pop();
+  return words.join(' ').slice(0, 100);
+}
+
 export function draftFromTransaction(tx: {
   date: string;
   amount: number | string;
   description: string;
   counterpartyIban?: string | null;
 }): RecurringDraft {
-  const name = tx.description.trim().slice(0, 100);
   return {
-    name,
+    name: payeeName(tx.description),
     cadence: 'MONTHLY',
     amount: Math.abs(Number(tx.amount) || 0).toFixed(2),
     amountVaries: false,

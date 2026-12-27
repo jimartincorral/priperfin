@@ -410,7 +410,7 @@ export const es = {
         next: 'Próximo',
         none_next: 'Nada a la vista',
         per_month: '{amount} al mes',
-        about: 'unos {amount}',
+        about: '≈ {amount}',
         tracked: 'En seguimiento',
         ended_section: 'Terminados',
         empty_title: 'Aún no hay pagos recurrentes',

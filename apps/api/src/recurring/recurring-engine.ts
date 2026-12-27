@@ -237,6 +237,18 @@ export function normalizePayee(description: string): string {
   return (stable.length ? stable : words).join(' ');
 }
 
+/**
+ * A description as a name: as the bank wrote it, less the references and
+ * dates at its end that change every time.
+ */
+export function payeeName(description: string): string {
+  const words = description.trim().split(/\s+/);
+  while (words.length > 1 && /^\W*$|\d.*\d/.test(words[words.length - 1])) {
+    words.pop();
+  }
+  return words.join(' ').slice(0, 80);
+}
+
 const containsWords = (text: string, words: string) =>
   ` ${text} `.includes(` ${words} `);
 
@@ -661,7 +673,7 @@ export function suggest(
       while (addPeriods(base, cadence, k) < options.today) k++;
       run.forEach((r) => taken.add(r.id));
       found.push({
-        name: last.description.trim().slice(0, 80),
+        name: payeeName(last.description),
         cadence,
         amount,
         amountVaries: varies,

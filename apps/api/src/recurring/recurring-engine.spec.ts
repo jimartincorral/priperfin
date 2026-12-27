@@ -2,6 +2,7 @@ import {
   addMonths,
   LedgerRow,
   normalizePayee,
+  payeeName,
   suggest,
   track,
   Tracked,
@@ -92,6 +93,20 @@ const find = (ledger: LedgerRow[], today: string, tracked: Tracked[] = []) => {
   });
   return found;
 };
+
+describe('payeeName', () => {
+  it.each([
+    ['NETFLIX.COM 823313', 'NETFLIX.COM'],
+    [
+      ' Recibo Iberdrola  Clientes 1013 - 12/2026 ',
+      'Recibo Iberdrola Clientes',
+    ],
+    ['Movistar 5G', 'Movistar 5G'],
+    ['20241205', '20241205'],
+  ])('names %s "%s"', (input, expected) => {
+    expect(payeeName(input)).toBe(expected);
+  });
+});
 
 describe('normalizePayee', () => {
   it.each([

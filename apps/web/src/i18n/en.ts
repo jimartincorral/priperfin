@@ -410,7 +410,7 @@ export const en = {
         next: 'Next',
         none_next: 'Nothing coming up',
         per_month: '{amount} a month',
-        about: 'about {amount}',
+        about: '≈ {amount}',
         tracked: 'Tracked',
         ended_section: 'Ended',
         empty_title: 'No recurring payments yet',
