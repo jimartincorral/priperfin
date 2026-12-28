@@ -83,6 +83,8 @@ model Account {
   /// A difference with the bank's balance the user chose to live with; a
   /// different one is reported again.
   ignoredBankDifference Decimal?
+  /// Its balance is part of what the savings goals are filled from.
+  isSavings             Boolean          @default(false)
   bankBalances          BankBalance[]
   transactions          Transaction[]
   transferTransactions  Transaction[]    @relation("AccountTransferTarget")
@@ -509,6 +511,8 @@ model Investment {
   openingAmount Decimal           @default(0)
   /// The day it was put in, YYYY-MM-DD. Null: before anything recorded here.
   openingDay    String?
+  /// What it is worth is part of what the savings goals are filled from.
+  isSavings     Boolean           @default(false)
   values        InvestmentValue[]
   transactions  Transaction[]
   createdAt     DateTime          @default(now())

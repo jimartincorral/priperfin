@@ -27,7 +27,7 @@ const split = {
   key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
   fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
 };
-const waiting = (over: object = {}) => ({ categorise: [], rules: [], budgets: [], categories: [], investments: [], total: 0, ...over });
+const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], total: 0, ...over });
 
 const settle = async (el: any) => {
   await new Promise((r) => setTimeout(r, 10));
@@ -61,6 +61,28 @@ describe('suggestion-list', () => {
     window.removeEventListener('priperfin-notify', onToast);
     document.body.innerHTML = '';
     vi.restoreAllMocks();
+  });
+
+  it('divides new savings as suggested, or leads to Goals to change it', async () => {
+    const division = {
+      key: 'savings-division|80000', kind: 'savings-division', amount: 350, left: 0,
+      shares: [
+        { goalId: 't', name: 'Trip', targetAmount: 900, savedAmount: 600, due: '2027-06-01', amount: 300 },
+        { goalId: 'c', name: 'Car', targetAmount: 900, savedAmount: 0, due: null, amount: 50 },
+      ],
+    };
+    suggestionsApi.getAll.mockResolvedValue(waiting({ savings: [division], total: 1 }));
+    const el = await mount();
+    expect(text(el)).toMatch(/Divide .350\.00 of new savings between your goals/);
+    expect(text(el)).toMatch(/300\.00 to Trip, .50\.00 to Car\. The nearest date comes first\./);
+    expect(el.renderRoot.querySelector('a').getAttribute('href')).toBe('goals');
+    button(el, 'Divide').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: 'savings-division|80000' }]);
+    button(el, 'Not now').click();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenCalledWith('savings-division|80000');
+    expect(toasts.at(-1).message).toContain('or in a month');
   });
 
   it('offers what looks like a payment into an investment, one by one or all', async () => {

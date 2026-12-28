@@ -10,6 +10,7 @@ import { en } from '../i18n/en';
 import { i18n } from '../i18n/i18n';
 import { budgetLabel } from './budgets';
 import { formatDay, money } from './recurring';
+import { sharesText } from './savings';
 
 /** How suggestions read, wherever they are shown. */
 
@@ -99,6 +100,13 @@ export function describe(
   s: Suggestion,
   categories: NamedCategory[],
 ): { icon: string; title: string; detail: string } {
+  if (s.kind === 'savings-division') {
+    return {
+      icon: '🐷',
+      title: t('savings_title', { amount: money(s.amount) }),
+      detail: t(s.left > 0 ? 'savings_detail_left' : 'savings_detail', { shares: sharesText(s.shares), left: money(s.left) }),
+    };
+  }
   if (s.kind === 'investment-payment') {
     const { amount, date, description } = s.transaction;
     return {
@@ -170,6 +178,7 @@ export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind === 'rule-new') return t('done_rule');
   if (s.kind.startsWith('rule-')) return t('done_rule_change');
   if (s.kind.startsWith('budget-')) return t('done_budget');
+  if (s.kind === 'savings-division') return i18n.t('savings.divided');
   if (s.kind === 'investment-payment') return t('done_investment');
   return t(s.kind === 'category-merge' ? 'done_merge' : 'done_category');
 }

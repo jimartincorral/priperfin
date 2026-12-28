@@ -680,7 +680,65 @@ export interface InvestmentSuggestion {
     transaction: { id: string; date: string; amount: number; description: string };
 }
 
+/** What a goal would get of the savings no goal has yet. */
+export interface GoalShare {
+    goalId: string;
+    name: string;
+    targetAmount: number;
+    savedAmount: number;
+    /** YYYY-MM-DD, when it should be full. */
+    due: string | null;
+    amount: number;
+}
+
+export interface SavingsSuggestion {
+    key: string;
+    kind: 'savings-division';
+    /** What there is to divide. */
+    amount: number;
+    shares: GoalShare[];
+    /** What is left once every goal is full. */
+    left: number;
+}
+
+export interface SavingsOption {
+    kind: 'account' | 'investment';
+    id: string;
+    name: string;
+    amount: number;
+    /** Whether it counts as savings. */
+    counted: boolean;
+}
+
+/** What the savings goals are filled from. */
+export interface SavingsPot {
+    /** Added up from accounts and investments, or typed in. */
+    source: 'followed' | 'typed';
+    total: number;
+    assigned: number;
+    /** Below zero when the goals hold more than there is. */
+    unassigned: number;
+    options: SavingsOption[];
+    division: Pick<SavingsSuggestion, 'key' | 'shares' | 'left'> | null;
+}
+
+/** Every answer is the savings as they are after it. */
+export const savingsApi = {
+    async get(): Promise<SavingsPot> {
+        return api.get('/savings-goals/savings');
+    },
+    /** Everything that counts as savings from now on; nothing: a typed total. */
+    async setSources(sources: { accountIds: string[]; investmentIds: string[] }): Promise<SavingsPot> {
+        return api.put('/savings-goals/savings/sources', sources);
+    },
+    /** Puts savings no goal has yet into goals, or takes them out again. */
+    async assign(amounts: { goalId: string; amount: number }[], undo = false): Promise<SavingsPot> {
+        return api.post('/savings-goals/savings/assign', { amounts, undo });
+    },
+};
+
 export type Suggestion =
+    | SavingsSuggestion
     | CategoriseSuggestion
     | RuleSuggestion
     | BudgetSuggestion
@@ -688,6 +746,7 @@ export type Suggestion =
     | InvestmentSuggestion;
 
 export interface Suggestions {
+    savings: SavingsSuggestion[];
     categorise: CategoriseSuggestion[];
     rules: RuleSuggestion[];
     budgets: BudgetSuggestion[];

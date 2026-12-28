@@ -5898,6 +5898,7 @@ export namespace Prisma {
     syncProblemAt: Date | null
     syncProblemText: string | null
     ignoredBankDifference: Decimal | null
+    isSavings: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5916,6 +5917,7 @@ export namespace Prisma {
     syncProblemAt: Date | null
     syncProblemText: string | null
     ignoredBankDifference: Decimal | null
+    isSavings: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5934,6 +5936,7 @@ export namespace Prisma {
     syncProblemAt: number
     syncProblemText: number
     ignoredBankDifference: number
+    isSavings: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -5964,6 +5967,7 @@ export namespace Prisma {
     syncProblemAt?: true
     syncProblemText?: true
     ignoredBankDifference?: true
+    isSavings?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5982,6 +5986,7 @@ export namespace Prisma {
     syncProblemAt?: true
     syncProblemText?: true
     ignoredBankDifference?: true
+    isSavings?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -6000,6 +6005,7 @@ export namespace Prisma {
     syncProblemAt?: true
     syncProblemText?: true
     ignoredBankDifference?: true
+    isSavings?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -6105,6 +6111,7 @@ export namespace Prisma {
     syncProblemAt: Date | null
     syncProblemText: string | null
     ignoredBankDifference: Decimal | null
+    isSavings: boolean
     createdAt: Date
     updatedAt: Date
     _count: AccountCountAggregateOutputType | null
@@ -6142,6 +6149,7 @@ export namespace Prisma {
     syncProblemAt?: boolean
     syncProblemText?: boolean
     ignoredBankDifference?: boolean
+    isSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -6168,6 +6176,7 @@ export namespace Prisma {
     syncProblemAt?: boolean
     syncProblemText?: boolean
     ignoredBankDifference?: boolean
+    isSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -6188,6 +6197,7 @@ export namespace Prisma {
     syncProblemAt?: boolean
     syncProblemText?: boolean
     ignoredBankDifference?: boolean
+    isSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -6208,11 +6218,12 @@ export namespace Prisma {
     syncProblemAt?: boolean
     syncProblemText?: boolean
     ignoredBankDifference?: boolean
+    isSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "initialBalance" | "type" | "profileId" | "bankConnectionId" | "bankAccountUid" | "lastSyncedAt" | "bankPendingFrom" | "syncProblem" | "syncProblemAt" | "syncProblemText" | "ignoredBankDifference" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
+  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "initialBalance" | "type" | "profileId" | "bankConnectionId" | "bankAccountUid" | "lastSyncedAt" | "bankPendingFrom" | "syncProblem" | "syncProblemAt" | "syncProblemText" | "ignoredBankDifference" | "isSavings" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
   export type AccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
@@ -6272,6 +6283,10 @@ export namespace Prisma {
        * different one is reported again.
        */
       ignoredBankDifference: Prisma.Decimal | null
+      /**
+       * Its balance is part of what the savings goals are filled from.
+       */
+      isSavings: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["account"]>
@@ -6717,6 +6732,7 @@ export namespace Prisma {
     readonly syncProblemAt: FieldRef<"Account", 'DateTime'>
     readonly syncProblemText: FieldRef<"Account", 'String'>
     readonly ignoredBankDifference: FieldRef<"Account", 'Decimal'>
+    readonly isSavings: FieldRef<"Account", 'Boolean'>
     readonly createdAt: FieldRef<"Account", 'DateTime'>
     readonly updatedAt: FieldRef<"Account", 'DateTime'>
   }
@@ -27362,6 +27378,7 @@ export namespace Prisma {
     profileId: string | null
     openingAmount: Decimal | null
     openingDay: string | null
+    isSavings: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -27372,6 +27389,7 @@ export namespace Prisma {
     profileId: string | null
     openingAmount: Decimal | null
     openingDay: string | null
+    isSavings: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -27382,6 +27400,7 @@ export namespace Prisma {
     profileId: number
     openingAmount: number
     openingDay: number
+    isSavings: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -27402,6 +27421,7 @@ export namespace Prisma {
     profileId?: true
     openingAmount?: true
     openingDay?: true
+    isSavings?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -27412,6 +27432,7 @@ export namespace Prisma {
     profileId?: true
     openingAmount?: true
     openingDay?: true
+    isSavings?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -27422,6 +27443,7 @@ export namespace Prisma {
     profileId?: true
     openingAmount?: true
     openingDay?: true
+    isSavings?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -27519,6 +27541,7 @@ export namespace Prisma {
     profileId: string
     openingAmount: Decimal
     openingDay: string | null
+    isSavings: boolean
     createdAt: Date
     updatedAt: Date
     _count: InvestmentCountAggregateOutputType | null
@@ -27548,6 +27571,7 @@ export namespace Prisma {
     profileId?: boolean
     openingAmount?: boolean
     openingDay?: boolean
+    isSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -27562,6 +27586,7 @@ export namespace Prisma {
     profileId?: boolean
     openingAmount?: boolean
     openingDay?: boolean
+    isSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -27573,6 +27598,7 @@ export namespace Prisma {
     profileId?: boolean
     openingAmount?: boolean
     openingDay?: boolean
+    isSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -27584,11 +27610,12 @@ export namespace Prisma {
     profileId?: boolean
     openingAmount?: boolean
     openingDay?: boolean
+    isSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type InvestmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "profileId" | "openingAmount" | "openingDay" | "createdAt" | "updatedAt", ExtArgs["result"]["investment"]>
+  export type InvestmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "profileId" | "openingAmount" | "openingDay" | "isSavings" | "createdAt" | "updatedAt", ExtArgs["result"]["investment"]>
   export type InvestmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     values?: boolean | Investment$valuesArgs<ExtArgs>
@@ -27622,6 +27649,10 @@ export namespace Prisma {
        * The day it was put in, YYYY-MM-DD. Null: before anything recorded here.
        */
       openingDay: string | null
+      /**
+       * What it is worth is part of what the savings goals are filled from.
+       */
+      isSavings: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["investment"]>
@@ -28055,6 +28086,7 @@ export namespace Prisma {
     readonly profileId: FieldRef<"Investment", 'String'>
     readonly openingAmount: FieldRef<"Investment", 'Decimal'>
     readonly openingDay: FieldRef<"Investment", 'String'>
+    readonly isSavings: FieldRef<"Investment", 'Boolean'>
     readonly createdAt: FieldRef<"Investment", 'DateTime'>
     readonly updatedAt: FieldRef<"Investment", 'DateTime'>
   }
@@ -29678,6 +29710,7 @@ export namespace Prisma {
     syncProblemAt: 'syncProblemAt',
     syncProblemText: 'syncProblemText',
     ignoredBankDifference: 'ignoredBankDifference',
+    isSavings: 'isSavings',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -29950,6 +29983,7 @@ export namespace Prisma {
     profileId: 'profileId',
     openingAmount: 'openingAmount',
     openingDay: 'openingDay',
+    isSavings: 'isSavings',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -30280,6 +30314,7 @@ export namespace Prisma {
     syncProblemAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     syncProblemText?: StringNullableFilter<"Account"> | string | null
     ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFilter<"Account"> | boolean
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
@@ -30305,6 +30340,7 @@ export namespace Prisma {
     syncProblemAt?: SortOrderInput | SortOrder
     syncProblemText?: SortOrderInput | SortOrder
     ignoredBankDifference?: SortOrderInput | SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     profile?: ProfileOrderByWithRelationInput
@@ -30333,6 +30369,7 @@ export namespace Prisma {
     syncProblemAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     syncProblemText?: StringNullableFilter<"Account"> | string | null
     ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFilter<"Account"> | boolean
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
@@ -30358,6 +30395,7 @@ export namespace Prisma {
     syncProblemAt?: SortOrderInput | SortOrder
     syncProblemText?: SortOrderInput | SortOrder
     ignoredBankDifference?: SortOrderInput | SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: AccountCountOrderByAggregateInput
@@ -30384,6 +30422,7 @@ export namespace Prisma {
     syncProblemAt?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
     syncProblemText?: StringNullableWithAggregatesFilter<"Account"> | string | null
     ignoredBankDifference?: DecimalNullableWithAggregatesFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolWithAggregatesFilter<"Account"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Account"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Account"> | Date | string
   }
@@ -31799,6 +31838,7 @@ export namespace Prisma {
     profileId?: StringFilter<"Investment"> | string
     openingAmount?: DecimalFilter<"Investment"> | Decimal | DecimalJsLike | number | string
     openingDay?: StringNullableFilter<"Investment"> | string | null
+    isSavings?: BoolFilter<"Investment"> | boolean
     createdAt?: DateTimeFilter<"Investment"> | Date | string
     updatedAt?: DateTimeFilter<"Investment"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
@@ -31812,6 +31852,7 @@ export namespace Prisma {
     profileId?: SortOrder
     openingAmount?: SortOrder
     openingDay?: SortOrderInput | SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     profile?: ProfileOrderByWithRelationInput
@@ -31828,6 +31869,7 @@ export namespace Prisma {
     profileId?: StringFilter<"Investment"> | string
     openingAmount?: DecimalFilter<"Investment"> | Decimal | DecimalJsLike | number | string
     openingDay?: StringNullableFilter<"Investment"> | string | null
+    isSavings?: BoolFilter<"Investment"> | boolean
     createdAt?: DateTimeFilter<"Investment"> | Date | string
     updatedAt?: DateTimeFilter<"Investment"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
@@ -31841,6 +31883,7 @@ export namespace Prisma {
     profileId?: SortOrder
     openingAmount?: SortOrder
     openingDay?: SortOrderInput | SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: InvestmentCountOrderByAggregateInput
@@ -31859,6 +31902,7 @@ export namespace Prisma {
     profileId?: StringWithAggregatesFilter<"Investment"> | string
     openingAmount?: DecimalWithAggregatesFilter<"Investment"> | Decimal | DecimalJsLike | number | string
     openingDay?: StringNullableWithAggregatesFilter<"Investment"> | string | null
+    isSavings?: BoolWithAggregatesFilter<"Investment"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Investment"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Investment"> | Date | string
   }
@@ -32131,6 +32175,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
@@ -32156,6 +32201,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -32177,6 +32223,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
@@ -32202,6 +32249,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -32225,6 +32273,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -32241,6 +32290,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -32259,6 +32309,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33774,6 +33825,7 @@ export namespace Prisma {
     name: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutInvestmentsInput
@@ -33787,6 +33839,7 @@ export namespace Prisma {
     profileId: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: InvestmentValueUncheckedCreateNestedManyWithoutInvestmentInput
@@ -33798,6 +33851,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutInvestmentsNestedInput
@@ -33811,6 +33865,7 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: InvestmentValueUncheckedUpdateManyWithoutInvestmentNestedInput
@@ -33823,6 +33878,7 @@ export namespace Prisma {
     profileId: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -33832,6 +33888,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33842,6 +33899,7 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -34268,6 +34326,11 @@ export namespace Prisma {
     not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type BankConnectionNullableScalarRelationFilter = {
     is?: BankConnectionWhereInput | null
     isNot?: BankConnectionWhereInput | null
@@ -34317,6 +34380,7 @@ export namespace Prisma {
     syncProblemAt?: SortOrder
     syncProblemText?: SortOrder
     ignoredBankDifference?: SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34340,6 +34404,7 @@ export namespace Prisma {
     syncProblemAt?: SortOrder
     syncProblemText?: SortOrder
     ignoredBankDifference?: SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34358,6 +34423,7 @@ export namespace Prisma {
     syncProblemAt?: SortOrder
     syncProblemText?: SortOrder
     ignoredBankDifference?: SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34407,6 +34473,14 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
   export type CostObjectCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -34435,11 +34509,6 @@ export namespace Prisma {
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type AccountNullableScalarRelationFilter = {
@@ -34551,14 +34620,6 @@ export namespace Prisma {
 
   export type TransactionSumOrderByAggregateInput = {
     amount?: SortOrder
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -35407,6 +35468,7 @@ export namespace Prisma {
     profileId?: SortOrder
     openingAmount?: SortOrder
     openingDay?: SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35421,6 +35483,7 @@ export namespace Prisma {
     profileId?: SortOrder
     openingAmount?: SortOrder
     openingDay?: SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35431,6 +35494,7 @@ export namespace Prisma {
     profileId?: SortOrder
     openingAmount?: SortOrder
     openingDay?: SortOrder
+    isSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35948,6 +36012,10 @@ export namespace Prisma {
     set?: Date | string | null
   }
 
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
+  }
+
   export type ProfileUpdateOneRequiredWithoutAccountsNestedInput = {
     create?: XOR<ProfileCreateWithoutAccountsInput, ProfileUncheckedCreateWithoutAccountsInput>
     connectOrCreate?: ProfileCreateOrConnectWithoutAccountsInput
@@ -36258,10 +36326,6 @@ export namespace Prisma {
     connectOrCreate?: TransactionSplitCreateOrConnectWithoutParentInput | TransactionSplitCreateOrConnectWithoutParentInput[]
     createMany?: TransactionSplitCreateManyParentInputEnvelope
     connect?: TransactionSplitWhereUniqueInput | TransactionSplitWhereUniqueInput[]
-  }
-
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
   }
 
   export type CategoryUpdateOneWithoutTransactionsNestedInput = {
@@ -37641,6 +37705,11 @@ export namespace Prisma {
     not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
     in?: Decimal[] | DecimalJsLike[] | number[] | string[]
@@ -37679,11 +37748,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -39418,6 +39482,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
@@ -39442,6 +39507,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -39580,6 +39646,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
@@ -39604,6 +39671,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -39622,6 +39690,7 @@ export namespace Prisma {
     name: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutInvestmentsInput
@@ -39634,6 +39703,7 @@ export namespace Prisma {
     profileId: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: InvestmentValueUncheckedCreateNestedManyWithoutInvestmentInput
@@ -39749,6 +39819,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
@@ -39773,6 +39844,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -39935,6 +40007,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
@@ -39959,6 +40032,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -39983,6 +40057,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutInvestmentsNestedInput
@@ -39995,6 +40070,7 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: InvestmentValueUncheckedUpdateManyWithoutInvestmentNestedInput
@@ -41165,6 +41241,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
@@ -41188,6 +41265,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -41577,6 +41655,7 @@ export namespace Prisma {
     name: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: InvestmentValueCreateNestedManyWithoutInvestmentInput
@@ -41588,6 +41667,7 @@ export namespace Prisma {
     name: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: InvestmentValueUncheckedCreateNestedManyWithoutInvestmentInput
@@ -41682,6 +41762,7 @@ export namespace Prisma {
     syncProblemAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     syncProblemText?: StringNullableFilter<"Account"> | string | null
     ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFilter<"Account"> | boolean
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
   }
@@ -41958,6 +42039,7 @@ export namespace Prisma {
     profileId?: StringFilter<"Investment"> | string
     openingAmount?: DecimalFilter<"Investment"> | Decimal | DecimalJsLike | number | string
     openingDay?: StringNullableFilter<"Investment"> | string | null
+    isSavings?: BoolFilter<"Investment"> | boolean
     createdAt?: DateTimeFilter<"Investment"> | Date | string
     updatedAt?: DateTimeFilter<"Investment"> | Date | string
   }
@@ -42321,6 +42403,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
@@ -42344,6 +42427,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -42543,6 +42627,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
@@ -42567,6 +42652,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
@@ -42603,6 +42689,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
@@ -42627,6 +42714,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
@@ -42647,6 +42735,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
@@ -42671,6 +42760,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -42707,6 +42797,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
@@ -42731,6 +42822,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -42751,6 +42843,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
@@ -42775,6 +42868,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -42811,6 +42905,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
@@ -42835,6 +42930,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -43078,6 +43174,7 @@ export namespace Prisma {
     name: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutInvestmentsInput
@@ -43090,6 +43187,7 @@ export namespace Prisma {
     profileId: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     transactions?: TransactionUncheckedCreateNestedManyWithoutInvestmentInput
@@ -43116,6 +43214,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutInvestmentsNestedInput
@@ -43128,6 +43227,7 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUncheckedUpdateManyWithoutInvestmentNestedInput
@@ -44192,6 +44292,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -44334,6 +44435,7 @@ export namespace Prisma {
     name: string
     openingAmount?: Decimal | DecimalJsLike | number | string
     openingDay?: string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -44436,6 +44538,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
@@ -44459,6 +44562,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -44481,6 +44585,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -44899,6 +45004,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: InvestmentValueUpdateManyWithoutInvestmentNestedInput
@@ -44910,6 +45016,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: InvestmentValueUncheckedUpdateManyWithoutInvestmentNestedInput
@@ -44921,6 +45028,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -44938,6 +45046,7 @@ export namespace Prisma {
     syncProblemAt?: Date | string | null
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -44954,6 +45063,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
@@ -44977,6 +45087,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -44999,6 +45110,7 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

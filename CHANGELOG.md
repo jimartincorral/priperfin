@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.39.0 - 2026-12-28
+
+Savings goals that follow your real savings.
+
+- **Your savings total keeps itself up to date.** On **Goals**, choose which accounts are savings. Their balance becomes your savings total, so you no longer type it in. Investments can count too; they are off until you tick them. With nothing ticked, everything stays as it was.
+- **New savings, divided.** When money arrives that belongs to no goal yet, PriPerFin suggests how to divide it: the goal with the nearest date is filled first, then the next one. Change the amounts if you like. Nothing changes until you choose **Divide**, and you can undo it.
+- **Also under Suggestions**, where you can accept it as it is. **Not now** puts it off until more money arrives, or for a month.
+- **When you take money out of savings**, Goals says how much more your goals hold than you have saved. It leaves the goals alone: you decide which one to lower.
+
 ## v1.38.0 - 2026-12-28
 
 See how things go over time: spending, net worth and your investments.

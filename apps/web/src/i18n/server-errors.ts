@@ -93,6 +93,7 @@ const SPANISH: Record<string, string> = {
   'Category not found or access denied': 'No se encontró la categoría',
   'Cost object not found or access denied': 'No se encontró el objeto de coste',
   'Savings goal not found or access denied': 'No se encontró el objetivo',
+  'That is more than the savings no goal has yet': 'Es más de lo que queda por asignar en tus ahorros',
   'This budget does not roll over': 'Este presupuesto no se acumula',
   'Only expense categories have a budget': 'Solo las categorías de gasto tienen presupuesto',
   'month must be YYYY-MM': 'El mes debe tener la forma AAAA-MM',

@@ -6,7 +6,7 @@ A comprehensive personal finance management system for Home Assistant.
 
 - **Expense Tracking**: Track all your expenses with categories, notes, and custom fields
 - **Income Management**: Record income transactions
-- **Savings Goals**: Set and track progress toward savings goals with target dates
+- **Savings Goals**: Set and track progress toward savings goals with target dates, filled from the accounts you save in, see [Savings goals](#savings-goals)
 - **Monthly Balances**: Set starting balances for each month
 - **Reports & Analytics**: 
   - Category breakdown charts
@@ -212,6 +212,27 @@ Assistant sensors all show the same figures.
 In a year view, only the months that had a budget are compared, and it says how
 many those were.
 
+## Savings goals
+
+Goals are filled from your **savings pot**. You can type its total in, or let it
+follow your accounts: choose **Follow my savings accounts** on the **Goals**
+screen (on a phone, tap **Saved so far** first) and tick the accounts you save
+in. From then on their balance is the total.
+
+- [Investments](#reports-over-time) can count as well. The total then goes up
+  and down with what they are worth.
+- Credit cards cannot be ticked, because what is owed on one is not savings.
+- With nothing ticked, the total you typed in before is back.
+
+**When new money arrives**, a card on Goals suggests how to divide it. The goal
+with the nearest date is filled first, then the next one; goals without a date
+come last. You can change every amount before you choose **Divide**. The same
+suggestion is on the **Suggestions** screen. **Not now** puts it off until more
+money arrives, or for 30 days. Less than 1 in your currency is not suggested.
+
+**When you take money out**, your goals may hold more than you have saved. Goals
+then says by how much. It never lowers a goal by itself.
+
 ## Reports over time
 
 The switch at the top of **Reports** goes from **This period** to **Over time**.
@@ -263,6 +284,8 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
   use into its group. A merge cannot be undone.
 - **Investments.** A payment that looks like one into an
   [investment](#reports-over-time) you added.
+- **Savings goals.** How to divide new savings, when your total
+  [follows your accounts](#savings-goals).
 
 **No, thanks** turns a suggestion down for good; a budget may be suggested again
 after six months.
