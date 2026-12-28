@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Paid, spendingOf } from '../loans/spending';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../generated/client';
 import { GetTransactionsDto } from '../transactions/get-transactions.dto';
@@ -75,6 +76,7 @@ export class ReportsService {
       // parents) for every transaction was ~3x slower on a 30k-row ledger.
       select: {
         amount: true,
+        debtPart: true,
         category: { select: REPORT_CATEGORY_SELECT },
         splits: {
           select: {
@@ -249,7 +251,7 @@ export class ReportsService {
         );
       } else {
         // No splits, use parent transaction category
-        applyLine(t.amount.toNumber(), t.category);
+        applyLine(spendingOf(t), t.category);
       }
     });
 
@@ -303,9 +305,11 @@ export class ReportsService {
   private aggregateCashFlow(
     transactions: Array<{
       amount: Prisma.Decimal;
+      debtPart?: Prisma.Decimal | null;
       category: CashFlowCategory;
       splits: Array<{ amount: Prisma.Decimal; category: CashFlowCategory }>;
     }>,
+    amountOf: (line: Paid) => number = spendingOf,
   ) {
     let totalIncome = 0;
     // Money on GOAL categories, kept apart for callers that must account for
@@ -361,12 +365,10 @@ export class ReportsService {
     transactions.forEach((t) => {
       // If transaction has splits, process each split separately
       if (t.splits && t.splits.length > 0) {
-        t.splits.forEach((split) =>
-          applyLine(split.amount.toNumber(), split.category),
-        );
+        t.splits.forEach((split) => applyLine(amountOf(split), split.category));
       } else {
         // No splits, use parent transaction
-        applyLine(t.amount.toNumber(), t.category);
+        applyLine(amountOf(t), t.category);
       }
     });
 
@@ -403,6 +405,7 @@ export class ReportsService {
       where: { profileId, isTransfer: false, date: range },
       select: {
         amount: true,
+        debtPart: true,
         category: { select: REPORT_CATEGORY_SELECT },
         splits: {
           select: {
@@ -438,6 +441,9 @@ export class ReportsService {
    * incoming counts as income and outgoing as spending under TRANSFERS_OUT.
    * `includeUnassigned` adds the transactions recorded without an account to
    * the selection (without a filter they always count).
+   *
+   * A loan payment counts whole, unlike in the reports: what paid off the debt
+   * left the account all the same.
    */
   async getMonthlyCashFlow(
     profileId: string,
@@ -540,7 +546,7 @@ export class ReportsService {
         goalOut,
         goalIn,
         expenseBySubcategory,
-      } = this.aggregateCashFlow(rows);
+      } = this.aggregateCashFlow(rows, (line) => line.amount.toNumber());
       const out = transfersOut.get(month) ?? 0;
       if (out > 0) expenseByCategory.set(TRANSFERS_OUT, out);
       // Savings-goal money is real money moving: net it (a move between two
@@ -604,6 +610,7 @@ export class ReportsService {
         select: {
           date: true,
           amount: true,
+          debtPart: true,
           category: { select: { id: true, type: true } },
           splits: {
             select: {
@@ -627,7 +634,7 @@ export class ReportsService {
       for (const line of row.splits.length > 0 ? row.splits : [row]) {
         const { category } = line;
         if (category && category.type !== 'EXPENSE') continue;
-        const amount = line.amount.toNumber();
+        const amount = spendingOf(line);
         // Money in without a category is income waiting for one.
         if (!category && amount > 0) continue;
         const id = category?.id ?? UNCATEGORIZED;
@@ -671,6 +678,7 @@ export class ReportsService {
       where,
       select: {
         amount: true,
+        debtPart: true,
         costObject: { select: REPORT_COST_OBJECT_SELECT },
         category: { select: { type: true } },
         splits: {
@@ -754,7 +762,7 @@ export class ReportsService {
         );
       } else {
         // No splits, use parent transaction
-        applyLine(t.amount.toNumber(), t.costObject, t.category);
+        applyLine(spendingOf(t), t.costObject, t.category);
       }
     });
 

@@ -82,11 +82,12 @@ describe('InvestmentsService', () => {
     expect(view.likely.map((t) => t.id)).toEqual(['t1']);
   });
 
-  it('never offers a transfer leg, a pending or a split payment', async () => {
+  it('never offers a transfer leg, a loan, a pending or a split payment', async () => {
     await service.searchPayments('i1', 'p');
     expect(prisma.transaction.findMany.mock.calls[0][0].where).toEqual({
       profileId: 'p',
       investmentId: null,
+      loanId: null,
       transferId: null,
       pending: false,
       splits: { none: {} },

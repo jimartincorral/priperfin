@@ -15,11 +15,16 @@ import {
   utcMonthRange,
   utcYearRange,
 } from './date-ranges';
+import { LoansService } from '../loans/loans.service';
 import { RulesService } from '../rules/rules.service';
 import { ownIbanMap } from '../bank-sync/iban';
 import { RuleMode } from '../generated/client';
 import * as crypto from 'crypto';
 import { Prisma } from '../generated/client';
+
+/** Its interest and what it paid off are worked out, so it stays whole. */
+const PART_OF_A_LOAN =
+  'This payment belongs to a loan. Take it out of the loan first.';
 
 @Injectable()
 export class TransactionsService {
@@ -28,13 +33,22 @@ export class TransactionsService {
   constructor(
     private prisma: PrismaService,
     private rulesService: RulesService,
+    private loans: LoansService,
   ) {}
 
   async create(dto: CreateTransactionDto, profileId: string) {
     // Disabled: too verbose during imports
     // this.logger.log(`Creating transaction: ${dto.description} (${dto.amount})`);
-    const { investmentId: _ignored, ...safeDto } =
-      dto as CreateTransactionDto & { investmentId?: unknown };
+    const {
+      investmentId: _investmentId,
+      loanId: _loanId,
+      debtPart: _debtPart,
+      ...safeDto
+    } = dto as CreateTransactionDto & {
+      investmentId?: unknown;
+      loanId?: unknown;
+      debtPart?: unknown;
+    };
     const transaction = await this.prisma.transaction.create({
       data: {
         ...safeDto,
@@ -188,6 +202,7 @@ export class TransactionsService {
         account: true,
         transferAccount: true,
         investment: { select: { id: true, name: true } },
+        loan: { select: { id: true, name: true } },
         suggestedRule: { include: { category: true } }, // Include suggested rule and its category
         splits: {
           include: {
@@ -217,20 +232,32 @@ export class TransactionsService {
 
       // Never let a client move a transaction to another profile or rewrite
       // its primary key through the update body. Payments are booked into an
-      // investment by InvestmentsService only.
+      // investment by InvestmentsService only, and into a loan by LoansService.
       const {
         profileId: _ignoredProfileId,
         id: _ignoredId,
         investmentId: _ignoredInvestmentId,
+        loanId: _ignoredLoanId,
+        debtPart: _ignoredDebtPart,
         ...safeDto
       } = dto as Prisma.TransactionUpdateInput & {
         profileId?: unknown;
         id?: unknown;
         investmentId?: unknown;
+        loanId?: unknown;
+        debtPart?: unknown;
       };
       // No longer a transfer, so no longer money put into an investment.
       if (transaction.investmentId && safeDto.isTransfer === false) {
         safeDto.investment = { disconnect: true };
+      }
+      // Nor what paid off a loan: that is what made it one.
+      const leavesLoan =
+        !!transaction.loanId &&
+        transaction.isTransfer &&
+        safeDto.isTransfer === false;
+      if (leavesLoan) {
+        safeDto.loan = { disconnect: true };
       }
 
       // The other leg of a transfer, if any. Looked up before writing so an
@@ -262,13 +289,19 @@ export class TransactionsService {
 
       const updated = await this.prisma.transaction.update({
         where: { id },
-        data: safeDto,
+        data: leavesLoan ? { ...safeDto, debtPart: null } : safeDto,
         include: {
           category: true,
           account: true,
           transferAccount: true,
         },
       });
+
+      // Another amount or day changes how much of it was interest.
+      if (transaction.loanId) {
+        await this.loans.settle(transaction.loanId);
+        if (!leavesLoan) return this.findOne(id, profileId);
+      }
 
       // If it's a transfer, synchronize the paired leg: same date, mirrored
       // amount, and its transferAccountId follows this leg's account.
@@ -433,6 +466,7 @@ export class TransactionsService {
       );
       if (result.count > 0) {
         await this.recordImportMarker(profileId, newTransactions);
+        await this.loans.followPayments(profileId);
       }
       return {
         count: result.count,
@@ -718,6 +752,7 @@ export class TransactionsService {
     });
     if (result.count > 0) {
       await this.recordImportMarker(profileId, transactionsToImport);
+      await this.loans.followPayments(profileId);
     }
 
     const response = {
@@ -777,6 +812,11 @@ export class TransactionsService {
     }
   }
 
+  /** For the bank sync: payments it has booked since it first listed them. */
+  followLoans(profileId: string) {
+    return this.loans.followPayments(profileId);
+  }
+
   generateHash(dto: CreateTransactionDto): string {
     const data = `${dto.date}_${dto.amount}_${dto.description}`;
     return crypto.createHash('sha256').update(data).digest('hex');
@@ -801,6 +841,7 @@ export class TransactionsService {
     await this.prisma.transaction.delete({
       where: { id },
     });
+    if (tx.loanId) await this.loans.settle(tx.loanId);
 
     return { success: true };
   }
@@ -814,6 +855,7 @@ export class TransactionsService {
         account: true,
         transferAccount: true,
         investment: { select: { id: true, name: true } },
+        loan: { select: { id: true, name: true } },
         splits: {
           include: {
             category: true,
@@ -934,6 +976,10 @@ export class TransactionsService {
       );
     }
 
+    if (txA.loanId || txB.loanId) {
+      throw new BadRequestException(PART_OF_A_LOAN);
+    }
+
     // Both legs must describe the same movement of money: equal amounts with
     // opposite signs. Anything else silently removes money from every report,
     // because transfers are excluded from income and expenses.
@@ -1011,6 +1057,7 @@ export class TransactionsService {
           isTransfer: false,
           // A pending amount can still change; pair it once the bank books it.
           pending: false,
+          loanId: null,
           accountId: { not: null },
         },
         orderBy: { date: 'desc' },
@@ -1126,6 +1173,7 @@ export class TransactionsService {
         'Transaction already has splits. Use update instead.',
       );
     }
+    if (transaction.loanId) throw new BadRequestException(PART_OF_A_LOAN);
 
     const totalSplitAmount = dto.splits.reduce(
       (sum, split) => sum + split.amount,

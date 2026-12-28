@@ -107,14 +107,14 @@ const plain = (text: string) =>
     .toLowerCase();
 
 /** Words long enough to tell one name from another. */
-const words = (text: string) =>
+export const words = (text: string) =>
   new Set(plain(text).match(/[a-z]{4,}|[a-z]{2}[a-z0-9]{9}\d/g) ?? []);
 
 /** An ISIN: two letters, nine letters or digits, and a check digit. */
 const ISIN = /\b[a-z]{2}[a-z0-9]{9}\d\b/g;
 
 /** What a payment says, without the numbers that change every time. */
-const wording = (text: string) =>
+export const wording = (text: string) =>
   plain(text)
     .replace(/[^a-z]+/g, ' ')
     .trim();

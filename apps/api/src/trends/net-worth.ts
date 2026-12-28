@@ -1,11 +1,11 @@
 /**
  * What everything was worth on each of a number of days: the accounts, what
- * belongs to none of them, and the investments. Pure; NetWorthService loads
- * what it needs.
+ * belongs to none of them, the investments, a home and other valuables, and
+ * what is owed on loans. Pure; NetWorthService loads what it needs.
  *
  * The everyday money follows the rule of BalancesService.parts, so today's
  * figure is the all-accounts balance of the Expenses screen plus the
- * investments. Looking back, AccountLedger.over keeps the line from jumping
+ * investments and valuables, less the loans. Looking back, AccountLedger.over keeps the line from jumping
  * where a starting balance was set.
  */
 import {
@@ -18,6 +18,8 @@ import {
   InvestmentFacts,
   InvestmentHistory,
 } from '../investments/investment-engine';
+import { AssetFacts, assetWorth, firstDayOf } from '../assets/asset-engine';
+import { LoanFacts, LoanHistory, startOf } from '../loans/loan-engine';
 
 type MonthStart = { month: string; balance: number };
 
@@ -33,16 +35,24 @@ export interface NetWorthFacts {
   allStarts: MonthStart[];
   entries: Array<{ day: Day; amount: number; accountId: string | null }>;
   investments: Array<{ id: string; name: string; facts: InvestmentFacts }>;
+  assets: Array<{ id: string; name: string; facts: AssetFacts }>;
+  loans: Array<{ id: string; name: string; facts: LoanFacts }>;
 }
 
-export type NetWorthKind = 'account' | 'card' | 'other' | 'investment';
+export type NetWorthKind =
+  | 'account'
+  | 'card'
+  | 'other'
+  | 'investment'
+  | 'asset'
+  | 'loan';
 
 export interface NetWorthPart {
   kind: NetWorthKind;
   /** Null for what belongs to no account. */
   id: string | null;
   name: string;
-  /** One figure per day asked for; what is owed on a card is negative. */
+  /** One figure per day asked for; what is owed is negative. */
   values: number[];
 }
 
@@ -52,6 +62,10 @@ export interface NetWorthTotals {
   cards: number;
   other: number;
   investments: number;
+  /** A home, a car and other valuables. */
+  assets: number;
+  /** Negative. */
+  loans: number;
 }
 
 export function netWorthParts(
@@ -108,6 +122,23 @@ export function netWorthParts(
       values: money(days.map((day) => history.worth(day))),
     });
   }
+  for (const { id, name, facts: asset } of facts.assets) {
+    parts.push({
+      kind: 'asset',
+      id,
+      name,
+      values: money(days.map((day) => assetWorth(asset, day))),
+    });
+  }
+  for (const { id, name, facts: loan } of facts.loans) {
+    const history = new LoanHistory(loan);
+    parts.push({
+      kind: 'loan',
+      id,
+      name,
+      values: money(days.map((day) => 0 - history.owed(day))),
+    });
+  }
   return parts;
 }
 
@@ -125,6 +156,8 @@ export function totalsAt(parts: NetWorthPart[], index: number): NetWorthTotals {
     cards: of('card'),
     other: of('other'),
     investments: of('investment'),
+    assets: of('asset'),
+    loans: of('loan'),
   };
 }
 
@@ -133,6 +166,8 @@ export function firstDay(facts: NetWorthFacts): Day | null {
   const days = [
     ...facts.entries.map((e) => e.day),
     ...facts.investments.map((i) => new InvestmentHistory(i.facts).firstDay),
+    ...facts.assets.map((a) => firstDayOf(a.facts)),
+    ...facts.loans.map((l) => startOf(l.facts)),
   ].filter((day): day is Day => day !== null);
   return days.length ? days.reduce((a, b) => (a < b ? a : b)) : null;
 }

@@ -855,6 +855,77 @@ describe('ReportsService', () => {
     });
   });
 
+  describe('a loan payment', () => {
+    const housing = createMockCategory({
+      id: 'housing',
+      name: 'Housing',
+      type: 'EXPENSE',
+    });
+    const paid = createMockTransaction({
+      date: new Date('2026-10-01T00:00:00Z'),
+      amount: new Decimal(-672.93),
+      category: housing,
+      categoryId: 'housing',
+      splits: [],
+    });
+    (paid as any).debtPart = new Decimal(-360.43);
+    const october = { filterMode: 'month', month: 10, year: 2026 } as any;
+
+    beforeEach(() => {
+      prismaMock.transaction.findMany.mockResolvedValueOnce([paid]);
+      prismaMock.transaction.findMany.mockResolvedValue([]);
+      prismaMock.category.findMany.mockResolvedValue([housing]);
+      prismaMock.transaction.findFirst.mockResolvedValue(paid);
+    });
+    const asked = () =>
+      prismaMock.transaction.findMany.mock.calls[0][0].select as any;
+
+    it('is spending only as far as it was interest', async () => {
+      const [line] = await service.getCategoryBreakdown(october, 'profile-1');
+      expect(line).toMatchObject({ id: 'housing', spent: 312.5 });
+      expect(asked().debtPart).toBe(true);
+    });
+
+    it('in the totals too', async () => {
+      const range = { gte: paid.date, lt: new Date('2026-11-01T00:00:00Z') };
+      expect(await service.getCashFlowTotals('profile-1', range)).toEqual({
+        income: 0,
+        expenses: 312.5,
+        net: -312.5,
+      });
+      expect(asked().debtPart).toBe(true);
+    });
+
+    it('in each month', async () => {
+      const { spent } = await service.getMonthlySpending(
+        'profile-1',
+        paid.date,
+        1,
+      );
+      expect(spent.get('housing')).toEqual([312.5]);
+      expect(asked().debtPart).toBe(true);
+    });
+
+    it('and by cost object', async () => {
+      const [line] = await service.getCostObjectBreakdown(
+        { ...october, accountId: 'acc' },
+        'profile-1',
+      );
+      expect(line.total).toBe(312.5);
+      expect(asked().debtPart).toBe(true);
+    });
+
+    it('is all money out for the Simulator', async () => {
+      const [month] = await service.getMonthlyCashFlow(
+        'profile-1',
+        paid.date,
+        1,
+      );
+      expect(month.expenses).toBe(672.93);
+      expect(month.categories).toEqual({ Housing: 672.93 });
+    });
+  });
+
   describe('getMonthlyCashFlow money-in on an expense category', () => {
     it('keeps an inflow larger than the spending as income', async () => {
       const bizum = createMockCategory({

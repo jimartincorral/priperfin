@@ -185,6 +185,14 @@ export class BackupService {
       where: { profileId },
       include: { values: true },
     });
+    const assets = await this.prisma.asset.findMany({
+      where: { profileId },
+      include: { values: true },
+    });
+    const loans = await this.prisma.loan.findMany({
+      where: { profileId },
+      include: { changes: true },
+    });
     const accountIds = new Set(accounts.map((account) => account.id));
     const settings = await this.prisma.setting.findMany();
     const scopedSettings = this.exportSettings(settings, accountIds, profileId);
@@ -207,6 +215,8 @@ export class BackupService {
       monthlyBalances,
       bankBalances,
       investments,
+      assets,
+      loans,
       settings: scopedSettings,
     };
   }
@@ -262,6 +272,8 @@ export class BackupService {
         await tx.investment.deleteMany({
           where: { profileId: targetProfileId },
         });
+        await tx.loan.deleteMany({ where: { profileId: targetProfileId } });
+        await tx.asset.deleteMany({ where: { profileId: targetProfileId } });
         await tx.costObject.deleteMany({
           where: { profileId: targetProfileId },
         });
@@ -407,6 +419,29 @@ export class BackupService {
           const values = data.investments.flatMap((i: any) => i.values ?? []);
           if (values.length)
             await tx.investmentValue.createMany({ data: values });
+        }
+
+        // Valuables and loans (absent from backups made before v1.40), the
+        // valuables first: a loan may say which one it paid for
+        if (data.assets?.length) {
+          await tx.asset.createMany({
+            data: data.assets.map(({ values: _, ...a }: any) => ({
+              ...a,
+              profileId: targetProfileId,
+            })),
+          });
+          const values = data.assets.flatMap((a: any) => a.values ?? []);
+          if (values.length) await tx.assetValue.createMany({ data: values });
+        }
+        if (data.loans?.length) {
+          await tx.loan.createMany({
+            data: data.loans.map(({ changes: _, ...l }: any) => ({
+              ...l,
+              profileId: targetProfileId,
+            })),
+          });
+          const changes = data.loans.flatMap((l: any) => l.changes ?? []);
+          if (changes.length) await tx.loanChange.createMany({ data: changes });
         }
 
         // Transactions
