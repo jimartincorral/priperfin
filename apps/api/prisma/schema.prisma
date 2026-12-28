@@ -315,6 +315,7 @@ model Profile {
   savingsGoals         SavingsGoal[]
   bankConnections      BankConnection[]
   apiTokens            ApiToken[]
+  phoneDevices         PhoneDevice[]
   scenarios            Scenario[]
   recurringPayments    RecurringPayment[]
   dismissedSuggestions DismissedSuggestion[]
@@ -333,6 +334,24 @@ model ApiToken {
   tokenHash  String    @unique
   createdAt  DateTime  @default(now())
   lastUsedAt DateTime?
+
+  @@index([profileId])
+}
+
+/// A phone connected through "Use on your phone": what the gate in front of
+/// the phone entrance lets in (src/phone). Only the sha256 of its key is kept.
+model PhoneDevice {
+  id           String    @id @default(uuid())
+  profileId    String
+  profile      Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name         String
+  tokenHash    String    @unique
+  /// iPhone only: the single-use code inside the installed app's start address,
+  /// which moves this record from Safari to the app.
+  installHash  String?   @unique
+  installUntil DateTime?
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime  @default(now())
 
   @@index([profileId])
 }

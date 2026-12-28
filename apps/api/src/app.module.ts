@@ -25,6 +25,7 @@ import { SimulatorModule } from './simulator/simulator.module';
 import { RecurringModule } from './recurring/recurring.module';
 import { BudgetsModule } from './budgets/budgets.module';
 import { SuggestionsModule } from './suggestions/suggestions.module';
+import { PhoneAccessModule } from './phone/phone-access.module';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 
@@ -74,6 +75,7 @@ import { ScheduleModule } from '@nestjs/schedule';
           RecurringModule,
           BudgetsModule,
           SuggestionsModule,
+          PhoneAccessModule,
         ],
       },
     ]),
@@ -98,6 +100,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     RecurringModule,
     BudgetsModule,
     SuggestionsModule,
+    PhoneAccessModule,
   ],
   controllers: [AppController],
 

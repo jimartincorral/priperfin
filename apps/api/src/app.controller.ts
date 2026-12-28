@@ -3,6 +3,8 @@ import { AppService } from './app.service';
 import { Request, Response, NextFunction } from 'express';
 import { readFileSync, existsSync, statSync } from 'fs';
 import { join, extname } from 'path';
+import { installTags, PUBLIC_FILES, webManifest } from './phone/phone-pages';
+import { getPhone } from './phone/phone-request';
 
 // Empty path means this controller is at root, not under /api prefix
 @Controller()
@@ -131,6 +133,21 @@ export class AppController {
     }
   }
 
+  /** Makes PriPerFin installable on a phone; see serveHtml for who is told. */
+  @Get('manifest.webmanifest')
+  getManifest(@Res() res: Response) {
+    res.type('application/manifest+json').send(JSON.stringify(webManifest()));
+  }
+
+  @Get('icons/:file')
+  getIcon(@Req() req: Request, @Res() res: Response) {
+    if (!PUBLIC_FILES.has(req.path)) return res.status(404).send('Not found');
+    const filePath = join(this.staticPath, req.path);
+    if (!existsSync(filePath)) return res.status(404).send('Not found');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.type('png').send(readFileSync(filePath));
+  }
+
   // Serve root HTML (explicit root path)
   @Get()
   getRootPath(@Req() req: Request, @Res() res: Response) {
@@ -203,6 +220,12 @@ export class AppController {
         this.logger.log('✓ Removed crossorigin attributes');
       } else {
         this.logger.log('Standalone mode - no base tag needed');
+      }
+
+      // Only for phones: inside Home Assistant or the desktop app there is
+      // nothing to install.
+      if (getPhone(req)) {
+        html = html.replace('</head>', `${installTags()}\n</head>`);
       }
 
       res.setHeader('Content-Type', 'text/html; charset=utf-8');

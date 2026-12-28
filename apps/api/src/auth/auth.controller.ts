@@ -21,6 +21,8 @@ import { AuthService } from './auth.service';
 import { ApiTokenService } from './api-token.service';
 import { CreateApiTokenDto } from './dtos/create-api-token.dto';
 import { getHaUser } from '../ingress-security.middleware';
+import { getPhone } from '../phone/phone-request';
+import { NotFromPhone } from '../phone/phone.guard';
 import { CreateProfileDto } from './dtos/create-profile.dto';
 import { LoginDto } from './dtos/login.dto';
 import { ChangePinDto } from './dtos/change-pin.dto';
@@ -52,6 +54,7 @@ export class AuthController {
 
   @Post('setup')
   @Public()
+  @NotFromPhone()
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   async setup(@Body() dto: CreateProfileDto) {
     const hasProfiles = await this.authService.hasProfiles();
@@ -129,6 +132,7 @@ export class AuthController {
    */
   @Post('reset-pin')
   @Public()
+  @NotFromPhone()
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async completePinReset(
@@ -151,6 +155,7 @@ export class AuthController {
    */
   @Post('local-admin/reset-pin')
   @Public()
+  @NotFromPhone()
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async requirePinResetLocally(
@@ -189,7 +194,8 @@ export class AuthController {
   /**
    * Who opened the app through Home Assistant Ingress, and which profile is
    * mapped to them. Public so the login page can pre-select the profile; the
-   * PIN is still required to sign in.
+   * PIN is still required to sign in. A connected phone gets the profile that
+   * connected it, with no user.
    */
   @Get('ha-user')
   @Public()
@@ -201,7 +207,7 @@ export class AuthController {
     if (!user) {
       return {
         user: null,
-        mappedProfileName: null,
+        mappedProfileName: getPhone(req)?.profileName ?? null,
         linkedToCurrentProfile: false,
       };
     }

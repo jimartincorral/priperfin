@@ -84,6 +84,12 @@ export type Profile = $Result.DefaultSelection<Prisma.$ProfilePayload>
  */
 export type ApiToken = $Result.DefaultSelection<Prisma.$ApiTokenPayload>
 /**
+ * Model PhoneDevice
+ * A phone connected through "Use on your phone": what the gate in front of
+ * the phone entrance lets in (src/phone). Only the sha256 of its key is kept.
+ */
+export type PhoneDevice = $Result.DefaultSelection<Prisma.$PhoneDevicePayload>
+/**
  * Model Scenario
  * A saved what-if for the Simulator. The changes and the averaging basis are
  * stored as JSON so that adding a kind of change needs no migration; the API
@@ -467,6 +473,16 @@ export class PrismaClient<
     * ```
     */
   get apiToken(): Prisma.ApiTokenDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.phoneDevice`: Exposes CRUD operations for the **PhoneDevice** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PhoneDevices
+    * const phoneDevices = await prisma.phoneDevice.findMany()
+    * ```
+    */
+  get phoneDevice(): Prisma.PhoneDeviceDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.scenario`: Exposes CRUD operations for the **Scenario** model.
@@ -984,6 +1000,7 @@ export namespace Prisma {
     Setting: 'Setting',
     Profile: 'Profile',
     ApiToken: 'ApiToken',
+    PhoneDevice: 'PhoneDevice',
     Scenario: 'Scenario',
     RecurringPayment: 'RecurringPayment',
     BankConnection: 'BankConnection',
@@ -1006,7 +1023,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "phoneDevice" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1972,6 +1989,80 @@ export namespace Prisma {
           }
         }
       }
+      PhoneDevice: {
+        payload: Prisma.$PhoneDevicePayload<ExtArgs>
+        fields: Prisma.PhoneDeviceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PhoneDeviceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PhoneDeviceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>
+          }
+          findFirst: {
+            args: Prisma.PhoneDeviceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PhoneDeviceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>
+          }
+          findMany: {
+            args: Prisma.PhoneDeviceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>[]
+          }
+          create: {
+            args: Prisma.PhoneDeviceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>
+          }
+          createMany: {
+            args: Prisma.PhoneDeviceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PhoneDeviceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>[]
+          }
+          delete: {
+            args: Prisma.PhoneDeviceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>
+          }
+          update: {
+            args: Prisma.PhoneDeviceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>
+          }
+          deleteMany: {
+            args: Prisma.PhoneDeviceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PhoneDeviceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PhoneDeviceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>[]
+          }
+          upsert: {
+            args: Prisma.PhoneDeviceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhoneDevicePayload>
+          }
+          aggregate: {
+            args: Prisma.PhoneDeviceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePhoneDevice>
+          }
+          groupBy: {
+            args: Prisma.PhoneDeviceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PhoneDeviceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PhoneDeviceCountArgs<ExtArgs>
+            result: $Utils.Optional<PhoneDeviceCountAggregateOutputType> | number
+          }
+        }
+      }
       Scenario: {
         payload: Prisma.$ScenarioPayload<ExtArgs>
         fields: Prisma.ScenarioFieldRefs
@@ -2611,6 +2702,7 @@ export namespace Prisma {
     setting?: SettingOmit
     profile?: ProfileOmit
     apiToken?: ApiTokenOmit
+    phoneDevice?: PhoneDeviceOmit
     scenario?: ScenarioOmit
     recurringPayment?: RecurringPaymentOmit
     bankConnection?: BankConnectionOmit
@@ -2962,6 +3054,7 @@ export namespace Prisma {
     savingsGoals: number
     bankConnections: number
     apiTokens: number
+    phoneDevices: number
     scenarios: number
     recurringPayments: number
     dismissedSuggestions: number
@@ -2978,6 +3071,7 @@ export namespace Prisma {
     savingsGoals?: boolean | ProfileCountOutputTypeCountSavingsGoalsArgs
     bankConnections?: boolean | ProfileCountOutputTypeCountBankConnectionsArgs
     apiTokens?: boolean | ProfileCountOutputTypeCountApiTokensArgs
+    phoneDevices?: boolean | ProfileCountOutputTypeCountPhoneDevicesArgs
     scenarios?: boolean | ProfileCountOutputTypeCountScenariosArgs
     recurringPayments?: boolean | ProfileCountOutputTypeCountRecurringPaymentsArgs
     dismissedSuggestions?: boolean | ProfileCountOutputTypeCountDismissedSuggestionsArgs
@@ -3062,6 +3156,13 @@ export namespace Prisma {
    */
   export type ProfileCountOutputTypeCountApiTokensArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ApiTokenWhereInput
+  }
+
+  /**
+   * ProfileCountOutputType without action
+   */
+  export type ProfileCountOutputTypeCountPhoneDevicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PhoneDeviceWhereInput
   }
 
   /**
@@ -16751,6 +16852,7 @@ export namespace Prisma {
     savingsGoals?: boolean | Profile$savingsGoalsArgs<ExtArgs>
     bankConnections?: boolean | Profile$bankConnectionsArgs<ExtArgs>
     apiTokens?: boolean | Profile$apiTokensArgs<ExtArgs>
+    phoneDevices?: boolean | Profile$phoneDevicesArgs<ExtArgs>
     scenarios?: boolean | Profile$scenariosArgs<ExtArgs>
     recurringPayments?: boolean | Profile$recurringPaymentsArgs<ExtArgs>
     dismissedSuggestions?: boolean | Profile$dismissedSuggestionsArgs<ExtArgs>
@@ -16793,6 +16895,7 @@ export namespace Prisma {
     savingsGoals?: boolean | Profile$savingsGoalsArgs<ExtArgs>
     bankConnections?: boolean | Profile$bankConnectionsArgs<ExtArgs>
     apiTokens?: boolean | Profile$apiTokensArgs<ExtArgs>
+    phoneDevices?: boolean | Profile$phoneDevicesArgs<ExtArgs>
     scenarios?: boolean | Profile$scenariosArgs<ExtArgs>
     recurringPayments?: boolean | Profile$recurringPaymentsArgs<ExtArgs>
     dismissedSuggestions?: boolean | Profile$dismissedSuggestionsArgs<ExtArgs>
@@ -16814,6 +16917,7 @@ export namespace Prisma {
       savingsGoals: Prisma.$SavingsGoalPayload<ExtArgs>[]
       bankConnections: Prisma.$BankConnectionPayload<ExtArgs>[]
       apiTokens: Prisma.$ApiTokenPayload<ExtArgs>[]
+      phoneDevices: Prisma.$PhoneDevicePayload<ExtArgs>[]
       scenarios: Prisma.$ScenarioPayload<ExtArgs>[]
       recurringPayments: Prisma.$RecurringPaymentPayload<ExtArgs>[]
       dismissedSuggestions: Prisma.$DismissedSuggestionPayload<ExtArgs>[]
@@ -17228,6 +17332,7 @@ export namespace Prisma {
     savingsGoals<T extends Profile$savingsGoalsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$savingsGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     bankConnections<T extends Profile$bankConnectionsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$bankConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     apiTokens<T extends Profile$apiTokensArgs<ExtArgs> = {}>(args?: Subset<T, Profile$apiTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ApiTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    phoneDevices<T extends Profile$phoneDevicesArgs<ExtArgs> = {}>(args?: Subset<T, Profile$phoneDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     scenarios<T extends Profile$scenariosArgs<ExtArgs> = {}>(args?: Subset<T, Profile$scenariosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ScenarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     recurringPayments<T extends Profile$recurringPaymentsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$recurringPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     dismissedSuggestions<T extends Profile$dismissedSuggestionsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$dismissedSuggestionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -17888,6 +17993,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ApiTokenScalarFieldEnum | ApiTokenScalarFieldEnum[]
+  }
+
+  /**
+   * Profile.phoneDevices
+   */
+  export type Profile$phoneDevicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    where?: PhoneDeviceWhereInput
+    orderBy?: PhoneDeviceOrderByWithRelationInput | PhoneDeviceOrderByWithRelationInput[]
+    cursor?: PhoneDeviceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PhoneDeviceScalarFieldEnum | PhoneDeviceScalarFieldEnum[]
   }
 
   /**
@@ -19047,6 +19176,1105 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ApiTokenInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PhoneDevice
+   */
+
+  export type AggregatePhoneDevice = {
+    _count: PhoneDeviceCountAggregateOutputType | null
+    _min: PhoneDeviceMinAggregateOutputType | null
+    _max: PhoneDeviceMaxAggregateOutputType | null
+  }
+
+  export type PhoneDeviceMinAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    name: string | null
+    tokenHash: string | null
+    installHash: string | null
+    installUntil: Date | null
+    createdAt: Date | null
+    lastUsedAt: Date | null
+  }
+
+  export type PhoneDeviceMaxAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    name: string | null
+    tokenHash: string | null
+    installHash: string | null
+    installUntil: Date | null
+    createdAt: Date | null
+    lastUsedAt: Date | null
+  }
+
+  export type PhoneDeviceCountAggregateOutputType = {
+    id: number
+    profileId: number
+    name: number
+    tokenHash: number
+    installHash: number
+    installUntil: number
+    createdAt: number
+    lastUsedAt: number
+    _all: number
+  }
+
+
+  export type PhoneDeviceMinAggregateInputType = {
+    id?: true
+    profileId?: true
+    name?: true
+    tokenHash?: true
+    installHash?: true
+    installUntil?: true
+    createdAt?: true
+    lastUsedAt?: true
+  }
+
+  export type PhoneDeviceMaxAggregateInputType = {
+    id?: true
+    profileId?: true
+    name?: true
+    tokenHash?: true
+    installHash?: true
+    installUntil?: true
+    createdAt?: true
+    lastUsedAt?: true
+  }
+
+  export type PhoneDeviceCountAggregateInputType = {
+    id?: true
+    profileId?: true
+    name?: true
+    tokenHash?: true
+    installHash?: true
+    installUntil?: true
+    createdAt?: true
+    lastUsedAt?: true
+    _all?: true
+  }
+
+  export type PhoneDeviceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PhoneDevice to aggregate.
+     */
+    where?: PhoneDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PhoneDevices to fetch.
+     */
+    orderBy?: PhoneDeviceOrderByWithRelationInput | PhoneDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PhoneDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PhoneDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PhoneDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PhoneDevices
+    **/
+    _count?: true | PhoneDeviceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PhoneDeviceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PhoneDeviceMaxAggregateInputType
+  }
+
+  export type GetPhoneDeviceAggregateType<T extends PhoneDeviceAggregateArgs> = {
+        [P in keyof T & keyof AggregatePhoneDevice]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePhoneDevice[P]>
+      : GetScalarType<T[P], AggregatePhoneDevice[P]>
+  }
+
+
+
+
+  export type PhoneDeviceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PhoneDeviceWhereInput
+    orderBy?: PhoneDeviceOrderByWithAggregationInput | PhoneDeviceOrderByWithAggregationInput[]
+    by: PhoneDeviceScalarFieldEnum[] | PhoneDeviceScalarFieldEnum
+    having?: PhoneDeviceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PhoneDeviceCountAggregateInputType | true
+    _min?: PhoneDeviceMinAggregateInputType
+    _max?: PhoneDeviceMaxAggregateInputType
+  }
+
+  export type PhoneDeviceGroupByOutputType = {
+    id: string
+    profileId: string
+    name: string
+    tokenHash: string
+    installHash: string | null
+    installUntil: Date | null
+    createdAt: Date
+    lastUsedAt: Date
+    _count: PhoneDeviceCountAggregateOutputType | null
+    _min: PhoneDeviceMinAggregateOutputType | null
+    _max: PhoneDeviceMaxAggregateOutputType | null
+  }
+
+  type GetPhoneDeviceGroupByPayload<T extends PhoneDeviceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PhoneDeviceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PhoneDeviceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PhoneDeviceGroupByOutputType[P]>
+            : GetScalarType<T[P], PhoneDeviceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PhoneDeviceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    name?: boolean
+    tokenHash?: boolean
+    installHash?: boolean
+    installUntil?: boolean
+    createdAt?: boolean
+    lastUsedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["phoneDevice"]>
+
+  export type PhoneDeviceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    name?: boolean
+    tokenHash?: boolean
+    installHash?: boolean
+    installUntil?: boolean
+    createdAt?: boolean
+    lastUsedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["phoneDevice"]>
+
+  export type PhoneDeviceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    name?: boolean
+    tokenHash?: boolean
+    installHash?: boolean
+    installUntil?: boolean
+    createdAt?: boolean
+    lastUsedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["phoneDevice"]>
+
+  export type PhoneDeviceSelectScalar = {
+    id?: boolean
+    profileId?: boolean
+    name?: boolean
+    tokenHash?: boolean
+    installHash?: boolean
+    installUntil?: boolean
+    createdAt?: boolean
+    lastUsedAt?: boolean
+  }
+
+  export type PhoneDeviceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "name" | "tokenHash" | "installHash" | "installUntil" | "createdAt" | "lastUsedAt", ExtArgs["result"]["phoneDevice"]>
+  export type PhoneDeviceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type PhoneDeviceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type PhoneDeviceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $PhoneDevicePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PhoneDevice"
+    objects: {
+      profile: Prisma.$ProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      profileId: string
+      name: string
+      tokenHash: string
+      /**
+       * iPhone only: the single-use code inside the installed app's start address,
+       * which moves this record from Safari to the app.
+       */
+      installHash: string | null
+      installUntil: Date | null
+      createdAt: Date
+      lastUsedAt: Date
+    }, ExtArgs["result"]["phoneDevice"]>
+    composites: {}
+  }
+
+  type PhoneDeviceGetPayload<S extends boolean | null | undefined | PhoneDeviceDefaultArgs> = $Result.GetResult<Prisma.$PhoneDevicePayload, S>
+
+  type PhoneDeviceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PhoneDeviceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PhoneDeviceCountAggregateInputType | true
+    }
+
+  export interface PhoneDeviceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PhoneDevice'], meta: { name: 'PhoneDevice' } }
+    /**
+     * Find zero or one PhoneDevice that matches the filter.
+     * @param {PhoneDeviceFindUniqueArgs} args - Arguments to find a PhoneDevice
+     * @example
+     * // Get one PhoneDevice
+     * const phoneDevice = await prisma.phoneDevice.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PhoneDeviceFindUniqueArgs>(args: SelectSubset<T, PhoneDeviceFindUniqueArgs<ExtArgs>>): Prisma__PhoneDeviceClient<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PhoneDevice that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PhoneDeviceFindUniqueOrThrowArgs} args - Arguments to find a PhoneDevice
+     * @example
+     * // Get one PhoneDevice
+     * const phoneDevice = await prisma.phoneDevice.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PhoneDeviceFindUniqueOrThrowArgs>(args: SelectSubset<T, PhoneDeviceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PhoneDeviceClient<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PhoneDevice that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhoneDeviceFindFirstArgs} args - Arguments to find a PhoneDevice
+     * @example
+     * // Get one PhoneDevice
+     * const phoneDevice = await prisma.phoneDevice.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PhoneDeviceFindFirstArgs>(args?: SelectSubset<T, PhoneDeviceFindFirstArgs<ExtArgs>>): Prisma__PhoneDeviceClient<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PhoneDevice that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhoneDeviceFindFirstOrThrowArgs} args - Arguments to find a PhoneDevice
+     * @example
+     * // Get one PhoneDevice
+     * const phoneDevice = await prisma.phoneDevice.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PhoneDeviceFindFirstOrThrowArgs>(args?: SelectSubset<T, PhoneDeviceFindFirstOrThrowArgs<ExtArgs>>): Prisma__PhoneDeviceClient<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PhoneDevices that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhoneDeviceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PhoneDevices
+     * const phoneDevices = await prisma.phoneDevice.findMany()
+     * 
+     * // Get first 10 PhoneDevices
+     * const phoneDevices = await prisma.phoneDevice.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const phoneDeviceWithIdOnly = await prisma.phoneDevice.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PhoneDeviceFindManyArgs>(args?: SelectSubset<T, PhoneDeviceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PhoneDevice.
+     * @param {PhoneDeviceCreateArgs} args - Arguments to create a PhoneDevice.
+     * @example
+     * // Create one PhoneDevice
+     * const PhoneDevice = await prisma.phoneDevice.create({
+     *   data: {
+     *     // ... data to create a PhoneDevice
+     *   }
+     * })
+     * 
+     */
+    create<T extends PhoneDeviceCreateArgs>(args: SelectSubset<T, PhoneDeviceCreateArgs<ExtArgs>>): Prisma__PhoneDeviceClient<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PhoneDevices.
+     * @param {PhoneDeviceCreateManyArgs} args - Arguments to create many PhoneDevices.
+     * @example
+     * // Create many PhoneDevices
+     * const phoneDevice = await prisma.phoneDevice.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PhoneDeviceCreateManyArgs>(args?: SelectSubset<T, PhoneDeviceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PhoneDevices and returns the data saved in the database.
+     * @param {PhoneDeviceCreateManyAndReturnArgs} args - Arguments to create many PhoneDevices.
+     * @example
+     * // Create many PhoneDevices
+     * const phoneDevice = await prisma.phoneDevice.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PhoneDevices and only return the `id`
+     * const phoneDeviceWithIdOnly = await prisma.phoneDevice.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PhoneDeviceCreateManyAndReturnArgs>(args?: SelectSubset<T, PhoneDeviceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PhoneDevice.
+     * @param {PhoneDeviceDeleteArgs} args - Arguments to delete one PhoneDevice.
+     * @example
+     * // Delete one PhoneDevice
+     * const PhoneDevice = await prisma.phoneDevice.delete({
+     *   where: {
+     *     // ... filter to delete one PhoneDevice
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PhoneDeviceDeleteArgs>(args: SelectSubset<T, PhoneDeviceDeleteArgs<ExtArgs>>): Prisma__PhoneDeviceClient<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PhoneDevice.
+     * @param {PhoneDeviceUpdateArgs} args - Arguments to update one PhoneDevice.
+     * @example
+     * // Update one PhoneDevice
+     * const phoneDevice = await prisma.phoneDevice.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PhoneDeviceUpdateArgs>(args: SelectSubset<T, PhoneDeviceUpdateArgs<ExtArgs>>): Prisma__PhoneDeviceClient<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PhoneDevices.
+     * @param {PhoneDeviceDeleteManyArgs} args - Arguments to filter PhoneDevices to delete.
+     * @example
+     * // Delete a few PhoneDevices
+     * const { count } = await prisma.phoneDevice.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PhoneDeviceDeleteManyArgs>(args?: SelectSubset<T, PhoneDeviceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PhoneDevices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhoneDeviceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PhoneDevices
+     * const phoneDevice = await prisma.phoneDevice.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PhoneDeviceUpdateManyArgs>(args: SelectSubset<T, PhoneDeviceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PhoneDevices and returns the data updated in the database.
+     * @param {PhoneDeviceUpdateManyAndReturnArgs} args - Arguments to update many PhoneDevices.
+     * @example
+     * // Update many PhoneDevices
+     * const phoneDevice = await prisma.phoneDevice.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PhoneDevices and only return the `id`
+     * const phoneDeviceWithIdOnly = await prisma.phoneDevice.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PhoneDeviceUpdateManyAndReturnArgs>(args: SelectSubset<T, PhoneDeviceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PhoneDevice.
+     * @param {PhoneDeviceUpsertArgs} args - Arguments to update or create a PhoneDevice.
+     * @example
+     * // Update or create a PhoneDevice
+     * const phoneDevice = await prisma.phoneDevice.upsert({
+     *   create: {
+     *     // ... data to create a PhoneDevice
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PhoneDevice we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PhoneDeviceUpsertArgs>(args: SelectSubset<T, PhoneDeviceUpsertArgs<ExtArgs>>): Prisma__PhoneDeviceClient<$Result.GetResult<Prisma.$PhoneDevicePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PhoneDevices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhoneDeviceCountArgs} args - Arguments to filter PhoneDevices to count.
+     * @example
+     * // Count the number of PhoneDevices
+     * const count = await prisma.phoneDevice.count({
+     *   where: {
+     *     // ... the filter for the PhoneDevices we want to count
+     *   }
+     * })
+    **/
+    count<T extends PhoneDeviceCountArgs>(
+      args?: Subset<T, PhoneDeviceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PhoneDeviceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PhoneDevice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhoneDeviceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PhoneDeviceAggregateArgs>(args: Subset<T, PhoneDeviceAggregateArgs>): Prisma.PrismaPromise<GetPhoneDeviceAggregateType<T>>
+
+    /**
+     * Group by PhoneDevice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhoneDeviceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PhoneDeviceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PhoneDeviceGroupByArgs['orderBy'] }
+        : { orderBy?: PhoneDeviceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PhoneDeviceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPhoneDeviceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PhoneDevice model
+   */
+  readonly fields: PhoneDeviceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PhoneDevice.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PhoneDeviceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PhoneDevice model
+   */
+  interface PhoneDeviceFieldRefs {
+    readonly id: FieldRef<"PhoneDevice", 'String'>
+    readonly profileId: FieldRef<"PhoneDevice", 'String'>
+    readonly name: FieldRef<"PhoneDevice", 'String'>
+    readonly tokenHash: FieldRef<"PhoneDevice", 'String'>
+    readonly installHash: FieldRef<"PhoneDevice", 'String'>
+    readonly installUntil: FieldRef<"PhoneDevice", 'DateTime'>
+    readonly createdAt: FieldRef<"PhoneDevice", 'DateTime'>
+    readonly lastUsedAt: FieldRef<"PhoneDevice", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PhoneDevice findUnique
+   */
+  export type PhoneDeviceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which PhoneDevice to fetch.
+     */
+    where: PhoneDeviceWhereUniqueInput
+  }
+
+  /**
+   * PhoneDevice findUniqueOrThrow
+   */
+  export type PhoneDeviceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which PhoneDevice to fetch.
+     */
+    where: PhoneDeviceWhereUniqueInput
+  }
+
+  /**
+   * PhoneDevice findFirst
+   */
+  export type PhoneDeviceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which PhoneDevice to fetch.
+     */
+    where?: PhoneDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PhoneDevices to fetch.
+     */
+    orderBy?: PhoneDeviceOrderByWithRelationInput | PhoneDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PhoneDevices.
+     */
+    cursor?: PhoneDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PhoneDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PhoneDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PhoneDevices.
+     */
+    distinct?: PhoneDeviceScalarFieldEnum | PhoneDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * PhoneDevice findFirstOrThrow
+   */
+  export type PhoneDeviceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which PhoneDevice to fetch.
+     */
+    where?: PhoneDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PhoneDevices to fetch.
+     */
+    orderBy?: PhoneDeviceOrderByWithRelationInput | PhoneDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PhoneDevices.
+     */
+    cursor?: PhoneDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PhoneDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PhoneDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PhoneDevices.
+     */
+    distinct?: PhoneDeviceScalarFieldEnum | PhoneDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * PhoneDevice findMany
+   */
+  export type PhoneDeviceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which PhoneDevices to fetch.
+     */
+    where?: PhoneDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PhoneDevices to fetch.
+     */
+    orderBy?: PhoneDeviceOrderByWithRelationInput | PhoneDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PhoneDevices.
+     */
+    cursor?: PhoneDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PhoneDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PhoneDevices.
+     */
+    skip?: number
+    distinct?: PhoneDeviceScalarFieldEnum | PhoneDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * PhoneDevice create
+   */
+  export type PhoneDeviceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PhoneDevice.
+     */
+    data: XOR<PhoneDeviceCreateInput, PhoneDeviceUncheckedCreateInput>
+  }
+
+  /**
+   * PhoneDevice createMany
+   */
+  export type PhoneDeviceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PhoneDevices.
+     */
+    data: PhoneDeviceCreateManyInput | PhoneDeviceCreateManyInput[]
+  }
+
+  /**
+   * PhoneDevice createManyAndReturn
+   */
+  export type PhoneDeviceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * The data used to create many PhoneDevices.
+     */
+    data: PhoneDeviceCreateManyInput | PhoneDeviceCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PhoneDevice update
+   */
+  export type PhoneDeviceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PhoneDevice.
+     */
+    data: XOR<PhoneDeviceUpdateInput, PhoneDeviceUncheckedUpdateInput>
+    /**
+     * Choose, which PhoneDevice to update.
+     */
+    where: PhoneDeviceWhereUniqueInput
+  }
+
+  /**
+   * PhoneDevice updateMany
+   */
+  export type PhoneDeviceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PhoneDevices.
+     */
+    data: XOR<PhoneDeviceUpdateManyMutationInput, PhoneDeviceUncheckedUpdateManyInput>
+    /**
+     * Filter which PhoneDevices to update
+     */
+    where?: PhoneDeviceWhereInput
+    /**
+     * Limit how many PhoneDevices to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PhoneDevice updateManyAndReturn
+   */
+  export type PhoneDeviceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * The data used to update PhoneDevices.
+     */
+    data: XOR<PhoneDeviceUpdateManyMutationInput, PhoneDeviceUncheckedUpdateManyInput>
+    /**
+     * Filter which PhoneDevices to update
+     */
+    where?: PhoneDeviceWhereInput
+    /**
+     * Limit how many PhoneDevices to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PhoneDevice upsert
+   */
+  export type PhoneDeviceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PhoneDevice to update in case it exists.
+     */
+    where: PhoneDeviceWhereUniqueInput
+    /**
+     * In case the PhoneDevice found by the `where` argument doesn't exist, create a new PhoneDevice with this data.
+     */
+    create: XOR<PhoneDeviceCreateInput, PhoneDeviceUncheckedCreateInput>
+    /**
+     * In case the PhoneDevice was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PhoneDeviceUpdateInput, PhoneDeviceUncheckedUpdateInput>
+  }
+
+  /**
+   * PhoneDevice delete
+   */
+  export type PhoneDeviceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
+    /**
+     * Filter which PhoneDevice to delete.
+     */
+    where: PhoneDeviceWhereUniqueInput
+  }
+
+  /**
+   * PhoneDevice deleteMany
+   */
+  export type PhoneDeviceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PhoneDevices to delete
+     */
+    where?: PhoneDeviceWhereInput
+    /**
+     * Limit how many PhoneDevices to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PhoneDevice without action
+   */
+  export type PhoneDeviceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PhoneDevice
+     */
+    select?: PhoneDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PhoneDevice
+     */
+    omit?: PhoneDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhoneDeviceInclude<ExtArgs> | null
   }
 
 
@@ -27247,6 +28475,20 @@ export namespace Prisma {
   export type ApiTokenScalarFieldEnum = (typeof ApiTokenScalarFieldEnum)[keyof typeof ApiTokenScalarFieldEnum]
 
 
+  export const PhoneDeviceScalarFieldEnum: {
+    id: 'id',
+    profileId: 'profileId',
+    name: 'name',
+    tokenHash: 'tokenHash',
+    installHash: 'installHash',
+    installUntil: 'installUntil',
+    createdAt: 'createdAt',
+    lastUsedAt: 'lastUsedAt'
+  };
+
+  export type PhoneDeviceScalarFieldEnum = (typeof PhoneDeviceScalarFieldEnum)[keyof typeof PhoneDeviceScalarFieldEnum]
+
+
   export const ScenarioScalarFieldEnum: {
     id: 'id',
     name: 'name',
@@ -28495,6 +29737,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalListRelationFilter
     bankConnections?: BankConnectionListRelationFilter
     apiTokens?: ApiTokenListRelationFilter
+    phoneDevices?: PhoneDeviceListRelationFilter
     scenarios?: ScenarioListRelationFilter
     recurringPayments?: RecurringPaymentListRelationFilter
     dismissedSuggestions?: DismissedSuggestionListRelationFilter
@@ -28516,6 +29759,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalOrderByRelationAggregateInput
     bankConnections?: BankConnectionOrderByRelationAggregateInput
     apiTokens?: ApiTokenOrderByRelationAggregateInput
+    phoneDevices?: PhoneDeviceOrderByRelationAggregateInput
     scenarios?: ScenarioOrderByRelationAggregateInput
     recurringPayments?: RecurringPaymentOrderByRelationAggregateInput
     dismissedSuggestions?: DismissedSuggestionOrderByRelationAggregateInput
@@ -28540,6 +29784,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalListRelationFilter
     bankConnections?: BankConnectionListRelationFilter
     apiTokens?: ApiTokenListRelationFilter
+    phoneDevices?: PhoneDeviceListRelationFilter
     scenarios?: ScenarioListRelationFilter
     recurringPayments?: RecurringPaymentListRelationFilter
     dismissedSuggestions?: DismissedSuggestionListRelationFilter
@@ -28625,6 +29870,76 @@ export namespace Prisma {
     tokenHash?: StringWithAggregatesFilter<"ApiToken"> | string
     createdAt?: DateTimeWithAggregatesFilter<"ApiToken"> | Date | string
     lastUsedAt?: DateTimeNullableWithAggregatesFilter<"ApiToken"> | Date | string | null
+  }
+
+  export type PhoneDeviceWhereInput = {
+    AND?: PhoneDeviceWhereInput | PhoneDeviceWhereInput[]
+    OR?: PhoneDeviceWhereInput[]
+    NOT?: PhoneDeviceWhereInput | PhoneDeviceWhereInput[]
+    id?: StringFilter<"PhoneDevice"> | string
+    profileId?: StringFilter<"PhoneDevice"> | string
+    name?: StringFilter<"PhoneDevice"> | string
+    tokenHash?: StringFilter<"PhoneDevice"> | string
+    installHash?: StringNullableFilter<"PhoneDevice"> | string | null
+    installUntil?: DateTimeNullableFilter<"PhoneDevice"> | Date | string | null
+    createdAt?: DateTimeFilter<"PhoneDevice"> | Date | string
+    lastUsedAt?: DateTimeFilter<"PhoneDevice"> | Date | string
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+  }
+
+  export type PhoneDeviceOrderByWithRelationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    tokenHash?: SortOrder
+    installHash?: SortOrderInput | SortOrder
+    installUntil?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+    profile?: ProfileOrderByWithRelationInput
+  }
+
+  export type PhoneDeviceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    tokenHash?: string
+    installHash?: string
+    AND?: PhoneDeviceWhereInput | PhoneDeviceWhereInput[]
+    OR?: PhoneDeviceWhereInput[]
+    NOT?: PhoneDeviceWhereInput | PhoneDeviceWhereInput[]
+    profileId?: StringFilter<"PhoneDevice"> | string
+    name?: StringFilter<"PhoneDevice"> | string
+    installUntil?: DateTimeNullableFilter<"PhoneDevice"> | Date | string | null
+    createdAt?: DateTimeFilter<"PhoneDevice"> | Date | string
+    lastUsedAt?: DateTimeFilter<"PhoneDevice"> | Date | string
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+  }, "id" | "tokenHash" | "installHash">
+
+  export type PhoneDeviceOrderByWithAggregationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    tokenHash?: SortOrder
+    installHash?: SortOrderInput | SortOrder
+    installUntil?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+    _count?: PhoneDeviceCountOrderByAggregateInput
+    _max?: PhoneDeviceMaxOrderByAggregateInput
+    _min?: PhoneDeviceMinOrderByAggregateInput
+  }
+
+  export type PhoneDeviceScalarWhereWithAggregatesInput = {
+    AND?: PhoneDeviceScalarWhereWithAggregatesInput | PhoneDeviceScalarWhereWithAggregatesInput[]
+    OR?: PhoneDeviceScalarWhereWithAggregatesInput[]
+    NOT?: PhoneDeviceScalarWhereWithAggregatesInput | PhoneDeviceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PhoneDevice"> | string
+    profileId?: StringWithAggregatesFilter<"PhoneDevice"> | string
+    name?: StringWithAggregatesFilter<"PhoneDevice"> | string
+    tokenHash?: StringWithAggregatesFilter<"PhoneDevice"> | string
+    installHash?: StringNullableWithAggregatesFilter<"PhoneDevice"> | string | null
+    installUntil?: DateTimeNullableWithAggregatesFilter<"PhoneDevice"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PhoneDevice"> | Date | string
+    lastUsedAt?: DateTimeWithAggregatesFilter<"PhoneDevice"> | Date | string
   }
 
   export type ScenarioWhereInput = {
@@ -30262,6 +31577,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -30283,6 +31599,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -30304,6 +31621,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -30325,6 +31643,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -30414,6 +31733,82 @@ export namespace Prisma {
     tokenHash?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PhoneDeviceCreateInput = {
+    id?: string
+    name: string
+    tokenHash: string
+    installHash?: string | null
+    installUntil?: Date | string | null
+    createdAt?: Date | string
+    lastUsedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutPhoneDevicesInput
+  }
+
+  export type PhoneDeviceUncheckedCreateInput = {
+    id?: string
+    profileId: string
+    name: string
+    tokenHash: string
+    installHash?: string | null
+    installUntil?: Date | string | null
+    createdAt?: Date | string
+    lastUsedAt?: Date | string
+  }
+
+  export type PhoneDeviceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    installHash?: NullableStringFieldUpdateOperationsInput | string | null
+    installUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutPhoneDevicesNestedInput
+  }
+
+  export type PhoneDeviceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    installHash?: NullableStringFieldUpdateOperationsInput | string | null
+    installUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhoneDeviceCreateManyInput = {
+    id?: string
+    profileId: string
+    name: string
+    tokenHash: string
+    installHash?: string | null
+    installUntil?: Date | string | null
+    createdAt?: Date | string
+    lastUsedAt?: Date | string
+  }
+
+  export type PhoneDeviceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    installHash?: NullableStringFieldUpdateOperationsInput | string | null
+    installUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhoneDeviceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    installHash?: NullableStringFieldUpdateOperationsInput | string | null
+    installUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ScenarioCreateInput = {
@@ -32023,6 +33418,12 @@ export namespace Prisma {
     none?: ApiTokenWhereInput
   }
 
+  export type PhoneDeviceListRelationFilter = {
+    every?: PhoneDeviceWhereInput
+    some?: PhoneDeviceWhereInput
+    none?: PhoneDeviceWhereInput
+  }
+
   export type ScenarioListRelationFilter = {
     every?: ScenarioWhereInput
     some?: ScenarioWhereInput
@@ -32058,6 +33459,10 @@ export namespace Prisma {
   }
 
   export type ApiTokenOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PhoneDeviceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -32120,6 +33525,39 @@ export namespace Prisma {
     profileId?: SortOrder
     name?: SortOrder
     tokenHash?: SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+  }
+
+  export type PhoneDeviceCountOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    tokenHash?: SortOrder
+    installHash?: SortOrder
+    installUntil?: SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+  }
+
+  export type PhoneDeviceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    tokenHash?: SortOrder
+    installHash?: SortOrder
+    installUntil?: SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+  }
+
+  export type PhoneDeviceMinOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    tokenHash?: SortOrder
+    installHash?: SortOrder
+    installUntil?: SortOrder
     createdAt?: SortOrder
     lastUsedAt?: SortOrder
   }
@@ -33605,6 +35043,13 @@ export namespace Prisma {
     connect?: ApiTokenWhereUniqueInput | ApiTokenWhereUniqueInput[]
   }
 
+  export type PhoneDeviceCreateNestedManyWithoutProfileInput = {
+    create?: XOR<PhoneDeviceCreateWithoutProfileInput, PhoneDeviceUncheckedCreateWithoutProfileInput> | PhoneDeviceCreateWithoutProfileInput[] | PhoneDeviceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: PhoneDeviceCreateOrConnectWithoutProfileInput | PhoneDeviceCreateOrConnectWithoutProfileInput[]
+    createMany?: PhoneDeviceCreateManyProfileInputEnvelope
+    connect?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+  }
+
   export type ScenarioCreateNestedManyWithoutProfileInput = {
     create?: XOR<ScenarioCreateWithoutProfileInput, ScenarioUncheckedCreateWithoutProfileInput> | ScenarioCreateWithoutProfileInput[] | ScenarioUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: ScenarioCreateOrConnectWithoutProfileInput | ScenarioCreateOrConnectWithoutProfileInput[]
@@ -33694,6 +35139,13 @@ export namespace Prisma {
     connectOrCreate?: ApiTokenCreateOrConnectWithoutProfileInput | ApiTokenCreateOrConnectWithoutProfileInput[]
     createMany?: ApiTokenCreateManyProfileInputEnvelope
     connect?: ApiTokenWhereUniqueInput | ApiTokenWhereUniqueInput[]
+  }
+
+  export type PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<PhoneDeviceCreateWithoutProfileInput, PhoneDeviceUncheckedCreateWithoutProfileInput> | PhoneDeviceCreateWithoutProfileInput[] | PhoneDeviceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: PhoneDeviceCreateOrConnectWithoutProfileInput | PhoneDeviceCreateOrConnectWithoutProfileInput[]
+    createMany?: PhoneDeviceCreateManyProfileInputEnvelope
+    connect?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
   }
 
   export type ScenarioUncheckedCreateNestedManyWithoutProfileInput = {
@@ -33855,6 +35307,20 @@ export namespace Prisma {
     update?: ApiTokenUpdateWithWhereUniqueWithoutProfileInput | ApiTokenUpdateWithWhereUniqueWithoutProfileInput[]
     updateMany?: ApiTokenUpdateManyWithWhereWithoutProfileInput | ApiTokenUpdateManyWithWhereWithoutProfileInput[]
     deleteMany?: ApiTokenScalarWhereInput | ApiTokenScalarWhereInput[]
+  }
+
+  export type PhoneDeviceUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<PhoneDeviceCreateWithoutProfileInput, PhoneDeviceUncheckedCreateWithoutProfileInput> | PhoneDeviceCreateWithoutProfileInput[] | PhoneDeviceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: PhoneDeviceCreateOrConnectWithoutProfileInput | PhoneDeviceCreateOrConnectWithoutProfileInput[]
+    upsert?: PhoneDeviceUpsertWithWhereUniqueWithoutProfileInput | PhoneDeviceUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: PhoneDeviceCreateManyProfileInputEnvelope
+    set?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+    disconnect?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+    delete?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+    connect?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+    update?: PhoneDeviceUpdateWithWhereUniqueWithoutProfileInput | PhoneDeviceUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: PhoneDeviceUpdateManyWithWhereWithoutProfileInput | PhoneDeviceUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: PhoneDeviceScalarWhereInput | PhoneDeviceScalarWhereInput[]
   }
 
   export type ScenarioUpdateManyWithoutProfileNestedInput = {
@@ -34039,6 +35505,20 @@ export namespace Prisma {
     deleteMany?: ApiTokenScalarWhereInput | ApiTokenScalarWhereInput[]
   }
 
+  export type PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<PhoneDeviceCreateWithoutProfileInput, PhoneDeviceUncheckedCreateWithoutProfileInput> | PhoneDeviceCreateWithoutProfileInput[] | PhoneDeviceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: PhoneDeviceCreateOrConnectWithoutProfileInput | PhoneDeviceCreateOrConnectWithoutProfileInput[]
+    upsert?: PhoneDeviceUpsertWithWhereUniqueWithoutProfileInput | PhoneDeviceUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: PhoneDeviceCreateManyProfileInputEnvelope
+    set?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+    disconnect?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+    delete?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+    connect?: PhoneDeviceWhereUniqueInput | PhoneDeviceWhereUniqueInput[]
+    update?: PhoneDeviceUpdateWithWhereUniqueWithoutProfileInput | PhoneDeviceUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: PhoneDeviceUpdateManyWithWhereWithoutProfileInput | PhoneDeviceUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: PhoneDeviceScalarWhereInput | PhoneDeviceScalarWhereInput[]
+  }
+
   export type ScenarioUncheckedUpdateManyWithoutProfileNestedInput = {
     create?: XOR<ScenarioCreateWithoutProfileInput, ScenarioUncheckedCreateWithoutProfileInput> | ScenarioCreateWithoutProfileInput[] | ScenarioUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: ScenarioCreateOrConnectWithoutProfileInput | ScenarioCreateOrConnectWithoutProfileInput[]
@@ -34093,6 +35573,20 @@ export namespace Prisma {
     upsert?: ProfileUpsertWithoutApiTokensInput
     connect?: ProfileWhereUniqueInput
     update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutApiTokensInput, ProfileUpdateWithoutApiTokensInput>, ProfileUncheckedUpdateWithoutApiTokensInput>
+  }
+
+  export type ProfileCreateNestedOneWithoutPhoneDevicesInput = {
+    create?: XOR<ProfileCreateWithoutPhoneDevicesInput, ProfileUncheckedCreateWithoutPhoneDevicesInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutPhoneDevicesInput
+    connect?: ProfileWhereUniqueInput
+  }
+
+  export type ProfileUpdateOneRequiredWithoutPhoneDevicesNestedInput = {
+    create?: XOR<ProfileCreateWithoutPhoneDevicesInput, ProfileUncheckedCreateWithoutPhoneDevicesInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutPhoneDevicesInput
+    upsert?: ProfileUpsertWithoutPhoneDevicesInput
+    connect?: ProfileWhereUniqueInput
+    update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutPhoneDevicesInput, ProfileUpdateWithoutPhoneDevicesInput>, ProfileUncheckedUpdateWithoutPhoneDevicesInput>
   }
 
   export type ProfileCreateNestedOneWithoutScenariosInput = {
@@ -34759,6 +36253,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -34779,6 +36274,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -35137,6 +36633,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -35157,6 +36654,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -35456,6 +36954,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -35476,6 +36975,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -35744,6 +37244,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -35764,6 +37265,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -35942,6 +37444,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -35962,6 +37465,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -36086,6 +37590,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -36106,6 +37611,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -36281,6 +37787,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -36301,6 +37808,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -36595,6 +38103,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -36615,6 +38124,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -36798,6 +38308,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -36818,6 +38329,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -36966,6 +38478,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -36986,6 +38499,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -37023,6 +38537,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
   }
@@ -37043,6 +38558,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
   }
@@ -37079,6 +38595,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
   }
@@ -37099,6 +38616,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
   }
@@ -37165,6 +38683,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -37185,6 +38704,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -37274,6 +38794,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -37294,6 +38815,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -37637,6 +39159,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -37657,6 +39180,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -37746,6 +39270,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -37766,6 +39291,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -38175,6 +39701,35 @@ export namespace Prisma {
     data: ApiTokenCreateManyProfileInput | ApiTokenCreateManyProfileInput[]
   }
 
+  export type PhoneDeviceCreateWithoutProfileInput = {
+    id?: string
+    name: string
+    tokenHash: string
+    installHash?: string | null
+    installUntil?: Date | string | null
+    createdAt?: Date | string
+    lastUsedAt?: Date | string
+  }
+
+  export type PhoneDeviceUncheckedCreateWithoutProfileInput = {
+    id?: string
+    name: string
+    tokenHash: string
+    installHash?: string | null
+    installUntil?: Date | string | null
+    createdAt?: Date | string
+    lastUsedAt?: Date | string
+  }
+
+  export type PhoneDeviceCreateOrConnectWithoutProfileInput = {
+    where: PhoneDeviceWhereUniqueInput
+    create: XOR<PhoneDeviceCreateWithoutProfileInput, PhoneDeviceUncheckedCreateWithoutProfileInput>
+  }
+
+  export type PhoneDeviceCreateManyProfileInputEnvelope = {
+    data: PhoneDeviceCreateManyProfileInput | PhoneDeviceCreateManyProfileInput[]
+  }
+
   export type ScenarioCreateWithoutProfileInput = {
     id?: string
     name: string
@@ -38505,6 +40060,36 @@ export namespace Prisma {
     lastUsedAt?: DateTimeNullableFilter<"ApiToken"> | Date | string | null
   }
 
+  export type PhoneDeviceUpsertWithWhereUniqueWithoutProfileInput = {
+    where: PhoneDeviceWhereUniqueInput
+    update: XOR<PhoneDeviceUpdateWithoutProfileInput, PhoneDeviceUncheckedUpdateWithoutProfileInput>
+    create: XOR<PhoneDeviceCreateWithoutProfileInput, PhoneDeviceUncheckedCreateWithoutProfileInput>
+  }
+
+  export type PhoneDeviceUpdateWithWhereUniqueWithoutProfileInput = {
+    where: PhoneDeviceWhereUniqueInput
+    data: XOR<PhoneDeviceUpdateWithoutProfileInput, PhoneDeviceUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type PhoneDeviceUpdateManyWithWhereWithoutProfileInput = {
+    where: PhoneDeviceScalarWhereInput
+    data: XOR<PhoneDeviceUpdateManyMutationInput, PhoneDeviceUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type PhoneDeviceScalarWhereInput = {
+    AND?: PhoneDeviceScalarWhereInput | PhoneDeviceScalarWhereInput[]
+    OR?: PhoneDeviceScalarWhereInput[]
+    NOT?: PhoneDeviceScalarWhereInput | PhoneDeviceScalarWhereInput[]
+    id?: StringFilter<"PhoneDevice"> | string
+    profileId?: StringFilter<"PhoneDevice"> | string
+    name?: StringFilter<"PhoneDevice"> | string
+    tokenHash?: StringFilter<"PhoneDevice"> | string
+    installHash?: StringNullableFilter<"PhoneDevice"> | string | null
+    installUntil?: DateTimeNullableFilter<"PhoneDevice"> | Date | string | null
+    createdAt?: DateTimeFilter<"PhoneDevice"> | Date | string
+    lastUsedAt?: DateTimeFilter<"PhoneDevice"> | Date | string
+  }
+
   export type ScenarioUpsertWithWhereUniqueWithoutProfileInput = {
     where: ScenarioWhereUniqueInput
     update: XOR<ScenarioUpdateWithoutProfileInput, ScenarioUncheckedUpdateWithoutProfileInput>
@@ -38613,6 +40198,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutProfileInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -38633,6 +40219,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutProfileInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -38669,6 +40256,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutProfileNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -38689,6 +40277,107 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutProfileNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileCreateWithoutPhoneDevicesInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionCreateNestedManyWithoutProfileInput
+    categories?: CategoryCreateNestedManyWithoutProfileInput
+    accounts?: AccountCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectCreateNestedManyWithoutProfileInput
+    transactions?: TransactionCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileUncheckedCreateWithoutPhoneDevicesInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionUncheckedCreateNestedManyWithoutProfileInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutProfileInput
+    accounts?: AccountUncheckedCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectUncheckedCreateNestedManyWithoutProfileInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileCreateOrConnectWithoutPhoneDevicesInput = {
+    where: ProfileWhereUniqueInput
+    create: XOR<ProfileCreateWithoutPhoneDevicesInput, ProfileUncheckedCreateWithoutPhoneDevicesInput>
+  }
+
+  export type ProfileUpsertWithoutPhoneDevicesInput = {
+    update: XOR<ProfileUpdateWithoutPhoneDevicesInput, ProfileUncheckedUpdateWithoutPhoneDevicesInput>
+    create: XOR<ProfileCreateWithoutPhoneDevicesInput, ProfileUncheckedCreateWithoutPhoneDevicesInput>
+    where?: ProfileWhereInput
+  }
+
+  export type ProfileUpdateToOneWithWhereWithoutPhoneDevicesInput = {
+    where?: ProfileWhereInput
+    data: XOR<ProfileUpdateWithoutPhoneDevicesInput, ProfileUncheckedUpdateWithoutPhoneDevicesInput>
+  }
+
+  export type ProfileUpdateWithoutPhoneDevicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileUncheckedUpdateWithoutPhoneDevicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUncheckedUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUncheckedUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUncheckedUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -38710,6 +40399,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
@@ -38730,6 +40420,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
@@ -38766,6 +40457,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
@@ -38786,6 +40478,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
@@ -38806,6 +40499,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
   }
@@ -38826,6 +40520,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
   }
@@ -38862,6 +40557,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
   }
@@ -38882,6 +40578,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
@@ -38901,6 +40598,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutProfileInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -38921,6 +40619,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutProfileInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -39010,6 +40709,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutProfileNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -39030,6 +40730,7 @@ export namespace Prisma {
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutProfileNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -39066,6 +40767,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
@@ -39086,6 +40788,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
     bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    phoneDevices?: PhoneDeviceUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
@@ -39122,6 +40825,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
@@ -39142,6 +40846,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
     bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    phoneDevices?: PhoneDeviceUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
@@ -40601,6 +42306,16 @@ export namespace Prisma {
     lastUsedAt?: Date | string | null
   }
 
+  export type PhoneDeviceCreateManyProfileInput = {
+    id?: string
+    name: string
+    tokenHash: string
+    installHash?: string | null
+    installUntil?: Date | string | null
+    createdAt?: Date | string
+    lastUsedAt?: Date | string
+  }
+
   export type ScenarioCreateManyProfileInput = {
     id?: string
     name: string
@@ -41086,6 +42801,36 @@ export namespace Prisma {
     tokenHash?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PhoneDeviceUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    installHash?: NullableStringFieldUpdateOperationsInput | string | null
+    installUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhoneDeviceUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    installHash?: NullableStringFieldUpdateOperationsInput | string | null
+    installUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhoneDeviceUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    installHash?: NullableStringFieldUpdateOperationsInput | string | null
+    installUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ScenarioUpdateWithoutProfileInput = {

@@ -283,6 +283,17 @@ exports.Prisma.ApiTokenScalarFieldEnum = {
   lastUsedAt: 'lastUsedAt'
 };
 
+exports.Prisma.PhoneDeviceScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  name: 'name',
+  tokenHash: 'tokenHash',
+  installHash: 'installHash',
+  installUntil: 'installUntil',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt'
+};
+
 exports.Prisma.ScenarioScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -432,6 +443,7 @@ exports.Prisma.ModelName = {
   Setting: 'Setting',
   Profile: 'Profile',
   ApiToken: 'ApiToken',
+  PhoneDevice: 'PhoneDevice',
   Scenario: 'Scenario',
   RecurringPayment: 'RecurringPayment',
   BankConnection: 'BankConnection',
