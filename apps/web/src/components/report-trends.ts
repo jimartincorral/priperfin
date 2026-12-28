@@ -9,7 +9,7 @@ import {
   type SpendingTrends,
 } from '../api/client';
 import { i18n } from '../i18n/i18n';
-import { desktopUI } from '../styles/desktop-ui';
+import { desktopUI, segmented } from '../styles/desktop-ui';
 import { icon, mobileUI } from '../styles/mobile-ui';
 import { budgetLabel, monthName } from '../utils/budgets';
 import { formatDay, money } from '../utils/recurring';
@@ -22,13 +22,19 @@ import {
   recentChange,
   signedMoney,
   spendingRows,
+  type NetWorthScope,
   type SpendingRow,
   type TrendRange,
 } from '../utils/trends';
 import type { ChartPoint, ChartReference } from './time-chart';
+import './asset-list';
 import './bank-check-teaser';
 import './investment-list';
+import './loan-list';
 import './time-chart';
+
+/** Where the choice of what counts in net worth is remembered. */
+const SCOPE_KEY = 'priperfin_net_worth_scope';
 
 /** Groups listed on a phone before "show all". */
 const LISTED_ON_PHONE = 8;
@@ -37,7 +43,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * Reports over time: what each category costs month by month, and net worth
- * with the investments that count in it.
+ * with the investments, valuables and loans that count in it.
  */
 @customElement('report-trends')
 export class ReportTrends extends LitElement {
@@ -56,6 +62,7 @@ export class ReportTrends extends LitElement {
   @state() private loading = false;
   @state() private selected = ALL_SPENDING;
   @state() private allRows = false;
+  @state() private scope: NetWorthScope = localStorage.getItem(SCOPE_KEY) === 'money' ? 'money' : 'all';
 
   private request = 0;
   private onLangChange = () => this.requestUpdate();
@@ -79,12 +86,14 @@ export class ReportTrends extends LitElement {
     return i18n.t(`trends.${key}`, params);
   }
 
-  /** Everything again, the investments too. */
+  /** Everything again, what counts in net worth too. */
   async reload() {
     await Promise.all([
       this.loadSpending(),
       this.loadNetWorth(),
       this.renderRoot.querySelector('investment-list')?.load(),
+      this.renderRoot.querySelector('asset-list')?.load(),
+      this.renderRoot.querySelector('loan-list')?.load(),
     ]);
   }
 
@@ -255,17 +264,25 @@ export class ReportTrends extends LitElement {
           ${this.netWorthError ? html`<p class="error" role="alert">${this.netWorthError}</p>` : html`<div class="wait"></div>`}
         `}
       </section>
-      <investment-list @changed="${() => { void this.loadSpending(); void this.loadNetWorth(); }}"></investment-list>
+      <div class="stack">
+        <investment-list @changed="${() => { void this.loadSpending(); void this.loadNetWorth(); }}"></investment-list>
+        <asset-list @changed="${() => void this.loadNetWorth()}"></asset-list>
+        <loan-list></loan-list>
+      </div>
     `;
   }
 
   private renderNetWorthChart(data: NetWorthHistory) {
-    const { points, first, now, change } = netWorthInRange(data, this.range);
+    const more = data.parts.some((p) => p.kind === 'asset' || p.kind === 'loan');
+    const scope = more ? this.scope : 'all';
+    const { points, first, now, change } = netWorthInRange(data, this.range, scope);
     const today = now.day;
     const pieces: [keyof NetWorthPoint, string][] = [
       ['accounts', this.t('accounts')],
       ['cards', this.t('cards')],
       ['investments', this.t('investments')],
+      ['assets', this.t('assets')],
+      ['loans', this.t('loans')],
       ['other', this.t('other')],
     ];
     const used = pieces.filter(([key]) => points.some((p) => p[key] !== 0));
@@ -277,14 +294,20 @@ export class ReportTrends extends LitElement {
     }));
     const parts = data.parts
       .map((p) => ({ ...p, now: p.values[p.values.length - 1] ?? 0 }))
-      .filter((p) => p.now !== 0)
+      .filter((p) => p.now !== 0 && (scope === 'all' || (p.kind !== 'asset' && p.kind !== 'loan')))
       .sort((a, b) => b.now - a.now);
 
     return html`
       <div>
         <h2>${this.t('net_worth')}</h2>
-        <p class="muted">${this.t('net_worth_hint')}</p>
+        <p class="muted">${this.t(scope === 'money' ? 'net_worth_hint_money' : more ? 'net_worth_hint_all' : 'net_worth_hint')}</p>
       </div>
+      ${more ? segmented<NetWorthScope>(
+        [{ value: 'all', label: this.t('scope_all') }, { value: 'money', label: this.t('scope_money') }],
+        scope,
+        (value) => { this.scope = value; localStorage.setItem(SCOPE_KEY, value); },
+        true,
+      ) : nothing}
       <div>
         <p class="headline"><strong>${signedMoney(now.total)}</strong></p>
         ${points.length > 1 ? html`
@@ -305,7 +328,7 @@ export class ReportTrends extends LitElement {
         <ul class="parts">
           ${parts.map((p) => html`
             <li>
-              ${icon({ account: 'account_balance', card: 'credit_card', investment: 'trending_up', other: 'help' }[p.kind], 18)}
+              ${icon({ account: 'account_balance', card: 'credit_card', investment: 'trending_up', asset: 'home', loan: 'real_estate_agent', other: 'help' }[p.kind], 18)}
               <span class="name">${p.kind === 'other' ? this.t('other') : p.name}</span>
               <span class="figure">${signedMoney(p.now)}</span>
             </li>
@@ -324,7 +347,9 @@ export class ReportTrends extends LitElement {
     .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
     :host([wide]) .grid { grid-template-columns: minmax(0, 1fr) 380px; }
     :host([wide]) .span { grid-column: 1 / -1; }
+    .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .d-panel { height: auto; overflow: visible; padding: 16px 18px; gap: 12px; }
+    .d-seg { align-self: flex-start; }
     .loading { opacity: 0.55; transition: opacity 120ms 150ms; }
     .wait { height: 208px; border-radius: 12px; background: var(--md-sys-color-surface-container); }
 
@@ -367,7 +392,9 @@ export class ReportTrends extends LitElement {
     .parts .m-icon { color: var(--md-sys-color-on-surface-variant); }
 
     @media (max-width: 600px) {
-      .grid { gap: 12px; }
+      .grid, .stack { gap: 12px; }
+      .d-seg { align-self: stretch; height: 44px; }
+      .d-seg.small .d-seg-btn { flex: 1; height: 38px; justify-content: center; }
       .d-panel { padding: 16px; }
       .category { min-height: 48px; }
       .d-btn-text { min-height: 44px; border-radius: 22px; align-self: center; }

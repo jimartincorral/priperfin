@@ -281,6 +281,16 @@ describe('expense-utils', () => {
       expect(stats.income - stats.expense).toBe(2645);
     });
 
+    it('counts only the interest of a loan payment', () => {
+      const loan = { id: 'l', name: 'Mortgage' };
+      const txs: Transaction[] = [
+        { id: '1', date: '2026-08-05', description: 'Payment', amount: -665.52, categoryId: null, loan, debtPart: '-415.52' },
+        { id: '2', date: '2026-08-06', description: 'Repaid early', amount: -5000, categoryId: null, loan, debtPart: '-5000', isTransfer: true },
+        { id: '3', date: '2026-08-07', description: 'Fee', amount: -30, categoryId: null, loan, debtPart: '0' },
+      ];
+      expect(calculateMonthlyStats(txs, categories)).toEqual({ income: 0, expense: 280 });
+    });
+
     it('should treat positive amounts as income even when categorized as EXPENSE', () => {
       const txs: Transaction[] = [
         { id: '1', date: '2026-08-01', description: 'Salary', amount: 3000, categoryId: 'cat-salary' },

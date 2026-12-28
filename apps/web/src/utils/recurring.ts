@@ -44,6 +44,13 @@ export function formatDay(day: string, today: string): string {
   });
 }
 
+/** The day here, but never one the server, which counts in UTC, has yet to start. */
+export function todayHere(now = new Date()): string {
+  const here = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const there = now.toISOString().slice(0, 10);
+  return here < there ? here : there;
+}
+
 /** Whole days from `from` to `to`; negative when `to` is earlier. */
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);

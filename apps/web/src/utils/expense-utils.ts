@@ -23,6 +23,9 @@ export interface Transaction {
   transferId?: string | null;
   transferAccountId?: string | null;
   transferAccount?: { id: string; name: string; type?: string } | null;
+  /** The loan it is a payment of, and how much of it paid that off (negative, like `amount`). */
+  loan?: { id: string; name: string } | null;
+  debtPart?: number | string | null;
 }
 
 export interface Category {
@@ -216,6 +219,18 @@ export interface MonthlyStats {
 }
 
 /**
+ * What a transaction adds to spending or income, by category: its parts when it
+ * is split, and of a loan payment only what did not pay off the loan.
+ */
+export function countedLines(
+  t: Pick<Transaction, 'amount' | 'categoryId' | 'splits' | 'debtPart'>,
+): { amount: number; categoryId?: string | null }[] {
+  if (t.splits && t.splits.length > 0) return t.splits;
+  if (!t.debtPart) return [t];
+  return [{ categoryId: t.categoryId, amount: Math.round((Number(t.amount) - Number(t.debtPart)) * 100) / 100 }];
+}
+
+/**
  * Calculate income and expense sums from transactions.
  * Positive amounts and INCOME category transactions are counted as income.
  * Negative amounts are counted as expenses (positive magnitude).
@@ -247,13 +262,7 @@ export function calculateMonthlyStats(
     // Transfers are movements between accounts, not household income or expense
     if (t.isTransfer) return;
 
-    if (t.splits && t.splits.length > 0) {
-      t.splits.forEach((split) => {
-        processLine(split.amount, split.categoryId);
-      });
-    } else {
-      processLine(t.amount, t.categoryId);
-    }
+    countedLines(t).forEach((line) => processLine(line.amount, line.categoryId));
   });
 
   return { income, expense };

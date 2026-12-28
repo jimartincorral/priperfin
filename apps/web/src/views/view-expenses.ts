@@ -5,12 +5,14 @@ import {
   bankSyncApi,
   budgetsApi,
   investmentsApi,
+  loansApi,
   recurringApi,
   bankCheckApi,
   suggestionsApi,
   type BankCheck,
   type BudgetItem,
   type BudgetReport,
+  type Loan,
   type RecurringOverview,
 } from '../api/client';
 import '../components/csv-wizard';
@@ -20,6 +22,7 @@ import '../components/filterable-select';
 import '../components/recurring-editor';
 import '../components/suggestion-teaser';
 import '../components/bank-check-teaser';
+import '../components/loan-teaser';
 import '../components/upcoming-payments';
 import 'emoji-picker-element';
 import type { SelectOption } from '../components/filterable-select';
@@ -47,7 +50,7 @@ import {
 
 import { i18n } from '../i18n/i18n';
 import { translateServerError } from '../i18n/server-errors';
-import { calculateMonthlyStats } from '../utils/expense-utils';
+import { calculateMonthlyStats, countedLines } from '../utils/expense-utils';
 import { getAppBasePath } from '../utils/router-paths';
 import { currencySymbol } from '../utils/currency';
 import { draftFromTransaction, type RecurringDraft } from '../utils/recurring';
@@ -580,6 +583,17 @@ export class ViewExpenses extends LitElement {
   @state() private suggestionCount = 0;
   /** The suggested category of each transaction that has none. */
   @state() private suggested = byTransaction(null);
+
+  /** Only for the reminder that a variable rate is about to be reviewed. */
+  @state() private loans: Loan[] = [];
+
+  private async loadLoans() {
+    try {
+      this.loans = await loansApi.getAll();
+    } catch (e) {
+      console.error('Failed to load the loans', e);
+    }
+  }
 
   private async loadBankChecks() {
     try {
@@ -1730,6 +1744,7 @@ export class ViewExpenses extends LitElement {
     this.loadRecurring();
     void this.loadSuggestions();
     void this.loadBankChecks();
+    void this.loadLoans();
     try {
       // Build query params based on filter mode
       const txQuery: any = { filterMode: this.dateFilterMode };
@@ -1880,17 +1895,18 @@ export class ViewExpenses extends LitElement {
   }
 
   async unlinkTransfer(tx: any) {
-    const { id, investment } = tx;
+    const { id, investment, loan } = tx;
     const confirmed = await this.askConfirm(
-      investment
-        ? i18n.t('investments.unlink_confirm', { name: investment.name })
+      investment ? i18n.t('investments.unlink_confirm', { name: investment.name })
+        : loan ? i18n.t('loans.unlink_confirm', { name: loan.name })
         : i18n.t('transfers.unlink_confirm'),
-      i18n.t(investment ? 'investments.unlink' : 'transfers.unlink'),
+      this.unlinkLabel(tx),
     );
     if (!confirmed) return;
 
     try {
       if (investment) await investmentsApi.removePayment(investment.id, id);
+      else if (loan) await loansApi.removePayment(loan.id, id);
       else await api.post(`/transactions/${id}/unlink-transfer`, {});
       this.sheetTx = null;
       this.openRowId = null;
@@ -2281,7 +2297,21 @@ export class ViewExpenses extends LitElement {
     this.observedSentinel = sentinel;
   }
 
-  /** Where the money of a transfer goes or comes from: an account, or an investment. */
+  private unlinkLabel(tx: any): string {
+    return i18n.t(tx.investment ? 'investments.unlink' : tx.loan ? 'loans.unlink' : 'transfers.unlink');
+  }
+
+  /** How much of a loan payment is spending, in words. */
+  private loanNote(tx: any): string {
+    const { name } = tx.loan;
+    const [{ amount }] = countedLines(tx);
+    const debt = Math.abs(Number(tx.debtPart) || 0);
+    if (!debt) return i18n.t('loans.paid_none_note', { name });
+    if (!amount) return i18n.t('loans.paid_all_note', { name });
+    return i18n.t('loans.paid_note', { name, interest: this.money(Math.abs(amount)), debt: this.money(debt) });
+  }
+
+  /** Where the money of a transfer goes or comes from: an account, an investment or a loan. */
   private transferText(tx: any): { icon: string; name: string; notice: string } {
     const out = Number(tx.amount) < 0;
     if (tx.investment) {
@@ -2290,6 +2320,13 @@ export class ViewExpenses extends LitElement {
         icon: '📈',
         name: i18n.t(out ? 'investments.paid_into' : 'investments.paid_from', { name }),
         notice: i18n.t('investments.paid_notice', { name }),
+      };
+    }
+    if (tx.loan) {
+      return {
+        icon: '📉',
+        name: i18n.t('loans.paid_to', { name: tx.loan.name }),
+        notice: this.loanNote(tx),
       };
     }
     const account = tx.transferAccount?.name || i18n.t('transfers.transfer');
@@ -2732,7 +2769,7 @@ export class ViewExpenses extends LitElement {
                 @click="${async () => {
                   await this.unlinkTransfer(tx);
                 }}">
-                ${icon('link_off', 20)} ${i18n.t(tx.investment ? 'investments.unlink' : 'transfers.unlink')}
+                ${icon('link_off', 20)} ${this.unlinkLabel(tx)}
               </button>
               <button
                 class="m-btn outlined"
@@ -2779,6 +2816,7 @@ export class ViewExpenses extends LitElement {
         </div>
 
         ${tx.pending ? html`<p class="x-pending-note">${i18n.t('bank_sync.pending_hint')}</p>` : nothing}
+        ${tx.loan ? html`<p class="x-pending-note">📉 ${this.loanNote(tx)}</p>` : nothing}
 
         <label class="m-field-with-icon">
           <input
@@ -2813,12 +2851,18 @@ export class ViewExpenses extends LitElement {
             @click="${() => { this.sheetTx = null; this.openCreateRuleModal(tx); }}">
             ${icon('rule', 20)} ${i18n.t('mobile.rule')}
           </button>
-          <button
-            class="m-btn outlined"
-            style="flex: 1"
-            @click="${() => { this.sheetTx = null; this.openSplitModal(tx); }}">
-            ${icon('call_split', 20)} ${i18n.t('mobile.split')}
-          </button>
+          ${tx.loan ? html`
+            <button class="m-btn outlined" style="flex: 1" @click="${() => this.unlinkTransfer(tx)}">
+              ${icon('link_off', 20)} ${this.unlinkLabel(tx)}
+            </button>
+          ` : html`
+            <button
+              class="m-btn outlined"
+              style="flex: 1"
+              @click="${() => { this.sheetTx = null; this.openSplitModal(tx); }}">
+              ${icon('call_split', 20)} ${i18n.t('mobile.split')}
+            </button>
+          `}
           <button class="m-btn" style="flex: 1" @click="${() => { this.sheetTx = null; }}">
             ${i18n.t('common.save')}
           </button>
@@ -3292,6 +3336,7 @@ export class ViewExpenses extends LitElement {
           ${this.renderMobileSummary()}
           <bank-check-teaser .checks="${this.bankChecks}"></bank-check-teaser>
           <upcoming-payments compact .overview="${this.recurring}"></upcoming-payments>
+          <loan-teaser .loans="${this.loans}"></loan-teaser>
           <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
           ${this.renderMobileChips()}
         `}
@@ -3401,7 +3446,7 @@ export class ViewExpenses extends LitElement {
 
       ${this.transactionToDelete ? (() => {
         const txToDelete = this.transactions.find(t => t.id === this.transactionToDelete);
-        const isTransfer = !!txToDelete?.isTransfer && !txToDelete.investment;
+        const isTransfer = !!txToDelete?.isTransfer && !txToDelete.investment && !txToDelete.loan;
         const targetAccName = txToDelete?.transferAccount?.name || i18n.t('common.account');
         return html`
           <div class="modal-overlay" @click="${() => this.transactionToDelete = null}">
@@ -3677,8 +3722,7 @@ export class ViewExpenses extends LitElement {
       if (tx.isTransfer) return;
       // As in the reports: a split counts on each of its parts, and money that
       // comes back into an expense category offsets what was spent there.
-      const lines = tx.splits?.length > 0 ? tx.splits : [tx];
-      lines.forEach((line: any) => {
+      countedLines(tx).forEach((line: any) => {
         const amount = Number(line.amount) || 0;
         const type = types.get(line.categoryId);
         if (amount > 0 && type !== 'EXPENSE') return;
@@ -4714,7 +4758,7 @@ export class ViewExpenses extends LitElement {
 
             <button class="d-btn-tonal" @click="${() => this.unlinkTransfer(tx)}">
               ${icon('link_off', 18)}
-              <span>${i18n.t(tx.investment ? 'investments.unlink' : 'transfers.unlink')}</span>
+              <span>${this.unlinkLabel(tx)}</span>
             </button>
 
             <div class="d-spacer"></div>
@@ -4816,12 +4860,19 @@ export class ViewExpenses extends LitElement {
             <span>${i18n.t('desktop.create_rule_from_this')}</span>
           </button>
           ${this.renderRecurringAction(tx, 'd-btn-tonal', 18)}
-          <button
-            class="d-icon-btn small"
-            title="${i18n.t('table.split_transaction')}"
-            @click="${() => this.openSplitModal(tx)}">
-            ${icon('call_split', 18)}
-          </button>
+          ${tx.loan ? html`
+            <button class="d-btn-tonal" @click="${() => this.unlinkTransfer(tx)}">
+              ${icon('link_off', 18)}
+              <span>${this.unlinkLabel(tx)}</span>
+            </button>
+          ` : html`
+            <button
+              class="d-icon-btn small"
+              title="${i18n.t('table.split_transaction')}"
+              @click="${() => this.openSplitModal(tx)}">
+              ${icon('call_split', 18)}
+            </button>
+          `}
           <button
             class="d-icon-btn small"
             title="${i18n.t('table.set_balance_from_here')}"
@@ -4838,6 +4889,7 @@ export class ViewExpenses extends LitElement {
         </div>
 
         ${footnote(tx.externalId ? 'lock' : 'info', provenance)}
+        ${tx.loan ? footnote('percent', this.loanNote(tx)) : nothing}
         ${tx.pending ? footnote('schedule', i18n.t('bank_sync.pending_hint')) : nothing}
         ${tx.merchantCategoryCode ? footnote('storefront', i18n.t('desktop.merchant_category', { code: tx.merchantCategoryCode })) : nothing}
       </div>
@@ -4920,6 +4972,7 @@ export class ViewExpenses extends LitElement {
       <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
         <bank-check-teaser .checks="${this.bankChecks}"></bank-check-teaser>
         <upcoming-payments .overview="${this.recurring}"></upcoming-payments>
+        <loan-teaser .loans="${this.loans}"></loan-teaser>
         <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
         <div class="d-panel pad grow">
           <div class="d-panel-head">
