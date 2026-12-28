@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { AccountsService } from '../accounts/accounts.service';
-import { TransactionsService } from '../transactions/transactions.service';
 import { ReportsService } from '../reports/reports.service';
 import { SavingsGoalsService } from '../savings-goals/savings-goals.service';
 import { BankSyncService } from '../bank-sync/bank-sync.service';
 import { RecurringService } from '../recurring/recurring.service';
 import { SuggestionsService } from '../suggestions/suggestions.service';
 import { BudgetsService } from '../budgets/budgets.service';
+import { NetWorthService } from '../trends/net-worth.service';
+import type { NetWorthTotals } from '../trends/net-worth';
 import { GetReportsDto } from '../reports/dto/get-reports.dto';
 import { currentUtcMonth } from '../transactions/date-ranges';
 import { getGoalStatus } from '../savings-goals/goal-status';
@@ -27,8 +27,12 @@ export interface HaSummary {
     expenses: number;
     net: number;
   };
+  /** A credit card's balance is what is owed on it. */
   accounts: Array<{ id: string; name: string; type: string; balance: number }>;
+  /** The money in every account, less what is owed on the cards. */
   totalBalance: number;
+  /** That, and the investments. Cards count as minus here. */
+  netWorth: NetWorthTotals;
   budgets: {
     budgetedCategories: number;
     overBudgetCount: number;
@@ -62,8 +66,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 export class HaSummaryService {
   constructor(
     private prisma: PrismaService,
-    private accounts: AccountsService,
-    private transactions: TransactionsService,
+    private netWorth: NetWorthService,
     private reports: ReportsService,
     private goals: SavingsGoalsService,
     private bankSync: BankSyncService,
@@ -84,7 +87,7 @@ export class HaSummaryService {
       uncategorizedCount,
       pendingSuggestions,
       monthTotals,
-      accounts,
+      worth,
       budgets,
       goals,
       connections,
@@ -97,7 +100,7 @@ export class HaSummaryService {
       }),
       this.suggestions.countRules(profileId, now),
       this.reports.getCashFlowTotals(profileId, { gte, lt }),
-      this.accounts.findAll(profileId),
+      this.netWorth.today(profileId, now),
       this.budgets.getReport(
         { filterMode: 'month', month, year } as GetReportsDto,
         profileId,
@@ -110,23 +113,20 @@ export class HaSummaryService {
       this.recurring.getSummary(profileId, now),
     ]);
 
-    // Balances: the same figure the Expenses screen shows per account.
-    const accountBalances = await Promise.all(
-      accounts.map(async (account) => {
-        const { balance } = await this.transactions.getAccountBalance(
-          account.id,
-          profileId,
-        );
-        return {
-          id: account.id,
-          name: account.name,
-          type: account.type,
-          balance: round2(balance),
-        };
-      }),
-    );
-    const totalBalance = round2(
-      accountBalances.reduce((sum, a) => sum + a.balance, 0),
+    // Balances: the figures the Expenses screen and Reports show.
+    const accounts = worth.parts.flatMap((part) =>
+      part.id && (part.kind === 'account' || part.kind === 'card')
+        ? [
+            {
+              id: part.id,
+              name: part.name,
+              type: part.kind === 'card' ? 'CREDIT' : 'DEBIT',
+              balance: round2(
+                part.kind === 'card' ? -part.values[0] : part.values[0],
+              ),
+            },
+          ]
+        : [],
     );
 
     // Goals
@@ -195,8 +195,9 @@ export class HaSummaryService {
         expenses: monthTotals.expenses,
         net: monthTotals.net,
       },
-      accounts: accountBalances,
-      totalBalance,
+      accounts,
+      totalBalance: round2(worth.totals.total - worth.totals.investments),
+      netWorth: worth.totals,
       budgets: {
         budgetedCategories: budgets.items.length,
         overBudgetCount: budgets.totals.overCount,

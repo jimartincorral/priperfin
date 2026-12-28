@@ -11,6 +11,7 @@ import { utcMonthRange } from '../transactions/date-ranges';
 import {
   averageFigures,
   BudgetFigures,
+  BudgetState,
   changeBudget,
   Month,
   monthFigures,
@@ -284,6 +285,23 @@ export class BudgetsService {
           .map((c) => c.id),
       ]),
     }));
+  }
+
+  /** What each expense category was allowed in each of these months. */
+  async getHistory(
+    profileId: string,
+    months: Month[],
+  ): Promise<Map<string, BudgetState[]>> {
+    const categories = await this.prisma.category.findMany({
+      where: { profileId, type: 'EXPENSE' },
+      select: { id: true, ...BUDGET_SELECT },
+    });
+    return new Map(
+      categories.map((category) => {
+        const timeline = toTimeline(category);
+        return [category.id, months.map((month) => stateAt(timeline, month))];
+      }),
+    );
   }
 
   /** One category's budget as it stands in a month. */

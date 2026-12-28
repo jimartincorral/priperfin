@@ -142,6 +142,12 @@ model Transaction {
   transferAccountId    String?
   transferAccount      Account?           @relation("AccountTransferTarget", fields: [transferAccountId], references: [id], onDelete: SetNull)
 
+  /// Money put into an investment (or taken out of it). Such a transaction is
+  /// flagged as a transfer with no account on the other side, so it leaves the
+  /// everyday balance without being spending.
+  investmentId String?
+  investment   Investment?        @relation(fields: [investmentId], references: [id], onDelete: SetNull)
+
   externalId   String?            // Import dedup key, unique within a profile
   /// Bank sync: the bank has not booked this yet, so amount and date may still
   /// change. Updated in place once booked; deleted if the bank drops it.
@@ -167,6 +173,7 @@ model Transaction {
   @@index([categoryId, date]) // For pattern detection
   @@index([isTransfer])
   @@index([transferId])
+  @@index([investmentId])
 }
 
 model CategorizationRule {
@@ -318,6 +325,7 @@ model Profile {
   scenarios            Scenario[]
   recurringPayments    RecurringPayment[]
   dismissedSuggestions DismissedSuggestion[]
+  investments          Investment[]
   
   @@index([name])
 }
@@ -490,3 +498,36 @@ model AccountBalance {
   @@unique([asOfDate, accountId])
 }
 
+/// Something held outside the accounts, such as a fund at a broker. Its worth
+/// is what the user last typed in; see investments/investment-engine.ts.
+model Investment {
+  id            String            @id @default(uuid())
+  name          String
+  profileId     String
+  profile       Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /// Own money put in that no transaction here shows, for example before
+  /// PriPerFin was used.
+  openingAmount Decimal           @default(0)
+  /// The day it was put in, YYYY-MM-DD. Null: before anything recorded here.
+  openingDay    String?
+  values        InvestmentValue[]
+  transactions  Transaction[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([profileId])
+}
+
+/// What an investment was worth at the end of a day.
+model InvestmentValue {
+  id           String     @id @default(uuid())
+  investmentId String
+  investment   Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+  /// YYYY-MM-DD
+  day          String
+  value        Decimal
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([investmentId, day])
+}

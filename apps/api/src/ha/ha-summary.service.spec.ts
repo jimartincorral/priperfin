@@ -2,14 +2,14 @@ import { Test } from '@nestjs/testing';
 import { Decimal } from '@prisma/client-runtime-utils';
 import { HaSummaryService } from './ha-summary.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { AccountsService } from '../accounts/accounts.service';
-import { TransactionsService } from '../transactions/transactions.service';
 import { ReportsService } from '../reports/reports.service';
 import { SavingsGoalsService } from '../savings-goals/savings-goals.service';
 import { BankSyncService } from '../bank-sync/bank-sync.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { SuggestionsService } from '../suggestions/suggestions.service';
 import { RecurringService } from '../recurring/recurring.service';
+import { NetWorthService } from '../trends/net-worth.service';
+import { NetWorthPart, totalsAt } from '../trends/net-worth';
 
 describe('HaSummaryService', () => {
   const profile = { id: 'profile-1', name: 'Jose' };
@@ -19,8 +19,7 @@ describe('HaSummaryService', () => {
     setting: { findUnique: jest.fn() },
     transaction: { count: jest.fn() },
   };
-  const accounts = { findAll: jest.fn() };
-  const transactions = { getAccountBalance: jest.fn() };
+  const netWorth = { today: jest.fn() };
   const reports = { getCashFlowTotals: jest.fn() };
   const budgets = { getReport: jest.fn() };
   const suggestions = { countRules: jest.fn() };
@@ -48,7 +47,7 @@ describe('HaSummaryService', () => {
       items: [],
       totals: { available: 0, spent: 0, remaining: 0, overCount: 0 },
     });
-    accounts.findAll.mockResolvedValue([]);
+    netWorth.today.mockResolvedValue({ parts: [], totals: totalsAt([], 0) });
     goals.findAll.mockResolvedValue([]);
     bankSync.getConnections.mockResolvedValue([]);
 
@@ -56,8 +55,7 @@ describe('HaSummaryService', () => {
       providers: [
         HaSummaryService,
         { provide: PrismaService, useValue: prisma },
-        { provide: AccountsService, useValue: accounts },
-        { provide: TransactionsService, useValue: transactions },
+        { provide: NetWorthService, useValue: netWorth },
         { provide: ReportsService, useValue: reports },
         { provide: SavingsGoalsService, useValue: goals },
         { provide: BankSyncService, useValue: bankSync },
@@ -106,26 +104,31 @@ describe('HaSummaryService', () => {
     expect(recurring.getSummary).toHaveBeenCalledWith('profile-1', now);
   });
 
-  it('sums account balances the way the Expenses screen shows them', async () => {
-    accounts.findAll.mockResolvedValue([
-      { id: 'a1', name: 'Checking', type: 'DEBIT' },
-      { id: 'a2', name: 'Card', type: 'CREDIT' },
-    ]);
-    transactions.getAccountBalance.mockImplementation((id: string) =>
-      Promise.resolve({
-        balance: id === 'a1' ? 1500.456 : -200,
-        type: 'DEBIT',
-        accountName: id,
-      }),
-    );
+  it('takes what is owed on a card off the total, and adds investments to net worth', async () => {
+    const parts = [
+      { kind: 'account', id: 'a1', name: 'Checking', values: [1500.46] },
+      // What is owed, as money: 200 to pay
+      { kind: 'card', id: 'a2', name: 'Card', values: [-200] },
+      { kind: 'other', id: null, name: '', values: [50] },
+      { kind: 'investment', id: 'i1', name: 'Fund', values: [1000] },
+    ] as NetWorthPart[];
+    netWorth.today.mockResolvedValue({ parts, totals: totalsAt(parts, 0) });
 
     const summary = await service.getSummary(profile, now);
 
+    expect(netWorth.today).toHaveBeenCalledWith('profile-1', now);
     expect(summary.accounts).toEqual([
       { id: 'a1', name: 'Checking', type: 'DEBIT', balance: 1500.46 },
-      { id: 'a2', name: 'Card', type: 'CREDIT', balance: -200 },
+      { id: 'a2', name: 'Card', type: 'CREDIT', balance: 200 },
     ]);
-    expect(summary.totalBalance).toBe(1300.46);
+    expect(summary.totalBalance).toBe(1350.46);
+    expect(summary.netWorth).toEqual({
+      total: 2350.46,
+      accounts: 1500.46,
+      cards: -200,
+      other: 50,
+      investments: 1000,
+    });
   });
 
   it('passes on the budgets of the current UTC month', async () => {

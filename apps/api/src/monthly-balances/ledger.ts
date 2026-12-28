@@ -94,6 +94,20 @@ export class AccountLedger {
     return this.sign * opening + this.upTo(totals, day) - before;
   }
 
+  /**
+   * Like `at`, for looking back over years. Before the first starting balance
+   * set for a month it works back from that one, rather than on from the
+   * account's initial balance: the later figure is the one that was checked,
+   * and a line over time must not jump where it was set.
+   */
+  over(day: Day): number {
+    const first = this.starts[0];
+    if (!first || day >= first.from) return this.at(day);
+    const between =
+      this.upTo(this.all, addDays(first.from, -1)) - this.upTo(this.all, day);
+    return this.sign * first.cents - between;
+  }
+
   private startOn(day: Day) {
     let found: (typeof this.starts)[number] | undefined;
     for (const start of this.starts) {

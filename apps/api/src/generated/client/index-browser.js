@@ -185,6 +185,7 @@ exports.Prisma.TransactionScalarFieldEnum = {
   isTransfer: 'isTransfer',
   transferId: 'transferId',
   transferAccountId: 'transferAccountId',
+  investmentId: 'investmentId',
   externalId: 'externalId',
   pending: 'pending',
   bankBookedOn: 'bankBookedOn',
@@ -366,6 +367,25 @@ exports.Prisma.AccountBalanceScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.InvestmentScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  profileId: 'profileId',
+  openingAmount: 'openingAmount',
+  openingDay: 'openingDay',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.InvestmentValueScalarFieldEnum = {
+  id: 'id',
+  investmentId: 'investmentId',
+  day: 'day',
+  value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -438,7 +458,9 @@ exports.Prisma.ModelName = {
   Session: 'Session',
   BankBalance: 'BankBalance',
   MonthlyBalance: 'MonthlyBalance',
-  AccountBalance: 'AccountBalance'
+  AccountBalance: 'AccountBalance',
+  Investment: 'Investment',
+  InvestmentValue: 'InvestmentValue'
 };
 
 /**

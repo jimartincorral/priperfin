@@ -676,6 +676,87 @@ describe('ReportsService', () => {
     });
   });
 
+  describe('getMonthlySpending', () => {
+    const food = createMockCategory({ id: 'food', type: 'EXPENSE' });
+    const fun = createMockCategory({ id: 'fun', type: 'EXPENSE' });
+    const pay = createMockCategory({ id: 'pay', type: 'INCOME' });
+    const line = (
+      date: string,
+      amount: number,
+      category: typeof food | null,
+      splits: object[] = [],
+    ) =>
+      createMockTransaction({
+        date: new Date(`${date}T00:00:00.000Z`),
+        amount: new Decimal(amount),
+        category,
+        categoryId: category?.id ?? null,
+        splits: splits as any,
+      });
+    const october = [
+      line('2026-10-01', -50, food),
+      line('2026-10-31', 20, food), // a refund
+      line('2026-10-10', -7.5, null),
+      line('2026-10-11', 900, null), // income waiting for a category
+      line('2026-10-12', 2000, pay),
+      line('2026-10-13', 15, fun), // more back than was spent
+      line('2026-10-14', -30, null, [
+        { amount: new Decimal(-10.1), category: food },
+        { amount: new Decimal(-19.9), category: fun },
+      ]),
+    ];
+
+    it('gives each month the figures of its report', async () => {
+      prismaMock.transaction.findMany.mockResolvedValue([
+        ...october,
+        line('2026-12-24', -12, fun),
+      ]);
+      prismaMock.transaction.findFirst.mockResolvedValue(october[0]);
+      const { spent, firstRecorded } = await service.getMonthlySpending(
+        'profile-1',
+        new Date('2026-10-01T00:00:00.000Z'),
+        3,
+      );
+      expect(Object.fromEntries(spent)).toEqual({
+        food: [40.1, 0, 0],
+        fun: [4.9, 0, 12],
+        uncategorized: [7.5, 0, 0],
+      });
+      expect(firstRecorded).toEqual(new Date('2026-10-01T00:00:00.000Z'));
+
+      prismaMock.transaction.findMany.mockResolvedValue(october);
+      prismaMock.category.findMany.mockResolvedValue([food, fun]);
+      const report = await service.getCategoryBreakdown(
+        { filterMode: 'month', month: 10, year: 2026 } as any,
+        'profile-1',
+      );
+      for (const { id, spent: reported } of report) {
+        expect(reported).toBeCloseTo(spent.get(id)![0], 5);
+      }
+      expect(report).toHaveLength(3);
+    });
+
+    it('leaves transfers out and keeps to the account asked for', async () => {
+      prismaMock.transaction.findMany.mockResolvedValue([]);
+      prismaMock.transaction.findFirst.mockResolvedValue(null);
+      await service.getMonthlySpending(
+        'profile-1',
+        new Date('2026-01-01T00:00:00.000Z'),
+        12,
+        'acc',
+      );
+      expect(prismaMock.transaction.findMany.mock.calls[0][0].where).toEqual({
+        profileId: 'profile-1',
+        accountId: 'acc',
+        isTransfer: false,
+        date: {
+          gte: new Date('2026-01-01T00:00:00.000Z'),
+          lt: new Date('2027-01-01T00:00:00.000Z'),
+        },
+      });
+    });
+  });
+
   describe('getMonthlyCashFlow', () => {
     it('buckets by UTC month, groups by parent category, fills empty months and counts one-sided transfers', async () => {
       const salary = createMockCategory({

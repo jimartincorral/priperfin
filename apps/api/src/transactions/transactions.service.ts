@@ -33,9 +33,11 @@ export class TransactionsService {
   async create(dto: CreateTransactionDto, profileId: string) {
     // Disabled: too verbose during imports
     // this.logger.log(`Creating transaction: ${dto.description} (${dto.amount})`);
+    const { investmentId: _ignored, ...safeDto } =
+      dto as CreateTransactionDto & { investmentId?: unknown };
     const transaction = await this.prisma.transaction.create({
       data: {
-        ...dto,
+        ...safeDto,
         profileId,
         merchant: null, // Deprecated
       },
@@ -185,6 +187,7 @@ export class TransactionsService {
         costObject: true,
         account: true,
         transferAccount: true,
+        investment: { select: { id: true, name: true } },
         suggestedRule: { include: { category: true } }, // Include suggested rule and its category
         splits: {
           include: {
@@ -213,15 +216,22 @@ export class TransactionsService {
       }
 
       // Never let a client move a transaction to another profile or rewrite
-      // its primary key through the update body.
+      // its primary key through the update body. Payments are booked into an
+      // investment by InvestmentsService only.
       const {
         profileId: _ignoredProfileId,
         id: _ignoredId,
+        investmentId: _ignoredInvestmentId,
         ...safeDto
       } = dto as Prisma.TransactionUpdateInput & {
         profileId?: unknown;
         id?: unknown;
+        investmentId?: unknown;
       };
+      // No longer a transfer, so no longer money put into an investment.
+      if (transaction.investmentId && safeDto.isTransfer === false) {
+        safeDto.investment = { disconnect: true };
+      }
 
       // The other leg of a transfer, if any. Looked up before writing so an
       // invalid account move is rejected instead of half-applied.
@@ -803,6 +813,7 @@ export class TransactionsService {
         costObject: true,
         account: true,
         transferAccount: true,
+        investment: { select: { id: true, name: true } },
         splits: {
           include: {
             category: true,

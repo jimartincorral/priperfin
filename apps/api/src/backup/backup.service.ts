@@ -181,6 +181,10 @@ export class BackupService {
     const bankBalances = await this.prisma.bankBalance.findMany({
       where: { account: { profileId } },
     });
+    const investments = await this.prisma.investment.findMany({
+      where: { profileId },
+      include: { values: true },
+    });
     const accountIds = new Set(accounts.map((account) => account.id));
     const settings = await this.prisma.setting.findMany();
     const scopedSettings = this.exportSettings(settings, accountIds, profileId);
@@ -202,6 +206,7 @@ export class BackupService {
       accountBalances,
       monthlyBalances,
       bankBalances,
+      investments,
       settings: scopedSettings,
     };
   }
@@ -253,6 +258,9 @@ export class BackupService {
         });
         await tx.bankBalance.deleteMany({
           where: { account: { profileId: targetProfileId } },
+        });
+        await tx.investment.deleteMany({
+          where: { profileId: targetProfileId },
         });
         await tx.costObject.deleteMany({
           where: { profileId: targetProfileId },
@@ -385,6 +393,20 @@ export class BackupService {
               profileId: targetProfileId,
             })),
           });
+        }
+
+        // Investments and what they were worth (absent from backups made
+        // before v1.38); their payments below point to them
+        if (data.investments?.length) {
+          await tx.investment.createMany({
+            data: data.investments.map(({ values: _, ...i }: any) => ({
+              ...i,
+              profileId: targetProfileId,
+            })),
+          });
+          const values = data.investments.flatMap((i: any) => i.values ?? []);
+          if (values.length)
+            await tx.investmentValue.createMany({ data: values });
         }
 
         // Transactions
