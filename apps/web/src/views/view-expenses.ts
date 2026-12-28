@@ -4,6 +4,7 @@ import {
   api,
   bankSyncApi,
   budgetsApi,
+  investmentsApi,
   recurringApi,
   bankCheckApi,
   suggestionsApi,
@@ -1878,15 +1879,19 @@ export class ViewExpenses extends LitElement {
     }
   }
 
-  async unlinkTransfer(id: string) {
+  async unlinkTransfer(tx: any) {
+    const { id, investment } = tx;
     const confirmed = await this.askConfirm(
-      i18n.t('transfers.unlink_confirm'),
-      i18n.t('transfers.unlink'),
+      investment
+        ? i18n.t('investments.unlink_confirm', { name: investment.name })
+        : i18n.t('transfers.unlink_confirm'),
+      i18n.t(investment ? 'investments.unlink' : 'transfers.unlink'),
     );
     if (!confirmed) return;
 
     try {
-      await api.post(`/transactions/${id}/unlink-transfer`, {});
+      if (investment) await investmentsApi.removePayment(investment.id, id);
+      else await api.post(`/transactions/${id}/unlink-transfer`, {});
       this.sheetTx = null;
       this.openRowId = null;
       this.notify(i18n.t('common.saved'));
@@ -2276,14 +2281,27 @@ export class ViewExpenses extends LitElement {
     this.observedSentinel = sentinel;
   }
 
-  private categoryLabel(tx: any): { icon: string; name: string } | null {
-    if (tx.isTransfer) {
-      const otherAccount = tx.transferAccount?.name || i18n.t('transfers.transfer');
-      const name = tx.amount < 0
-        ? i18n.t('transfers.transfer_to', { account: otherAccount })
-        : i18n.t('transfers.transfer_from', { account: otherAccount });
-      return { icon: '🔄', name };
+  /** Where the money of a transfer goes or comes from: an account, or an investment. */
+  private transferText(tx: any): { icon: string; name: string; notice: string } {
+    const out = Number(tx.amount) < 0;
+    if (tx.investment) {
+      const { name } = tx.investment;
+      return {
+        icon: '📈',
+        name: i18n.t(out ? 'investments.paid_into' : 'investments.paid_from', { name }),
+        notice: i18n.t('investments.paid_notice', { name }),
+      };
     }
+    const account = tx.transferAccount?.name || i18n.t('transfers.transfer');
+    return {
+      icon: '🔄',
+      name: i18n.t(out ? 'transfers.transfer_to' : 'transfers.transfer_from', { account }),
+      notice: i18n.t('transfers.linked_notice', { account }),
+    };
+  }
+
+  private categoryLabel(tx: any): { icon: string; name: string } | null {
+    if (tx.isTransfer) return this.transferText(tx);
     if (tx.splits && tx.splits.length > 0) {
       return { icon: '🔀', name: `${i18n.t('mobile.split')} (${tx.splits.length})` };
     }
@@ -2674,17 +2692,14 @@ export class ViewExpenses extends LitElement {
     const amount = Number(tx.amount) || 0;
 
     if (tx.isTransfer) {
-      const otherAccount = tx.transferAccount?.name || i18n.t('transfers.transfer');
-      const label = amount < 0
-        ? i18n.t('transfers.transfer_to', { account: otherAccount })
-        : i18n.t('transfers.transfer_from', { account: otherAccount });
+      const transfer = this.transferText(tx);
 
       return bottomSheet({
         open: true,
         onDismiss: () => { this.sheetTx = null; },
         content: html`
           <div class="x-sheet-header">
-            <span class="m-avatar">🔄</span>
+            <span class="m-avatar">${transfer.icon}</span>
             <div style="flex: 1; min-width: 0">
               <div class="x-sheet-desc">${tx.description}</div>
               <div class="x-sheet-meta">
@@ -2701,11 +2716,11 @@ export class ViewExpenses extends LitElement {
 
           <div style="background: var(--md-sys-color-surface-container); border-radius: 12px; padding: 16px; margin: 12px 0;">
             <div style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 4px;">
-              <span>🔄</span>
-              <span>${label}</span>
+              <span>${transfer.icon}</span>
+              <span>${transfer.name}</span>
             </div>
             <div style="font-size: 13px; color: var(--md-sys-color-on-surface-variant)">
-              ${i18n.t('transfers.linked_notice', { account: otherAccount })}
+              ${transfer.notice}
             </div>
           </div>
 
@@ -2715,9 +2730,9 @@ export class ViewExpenses extends LitElement {
                 class="m-btn outlined"
                 style="flex: 1; color: var(--md-sys-color-error);"
                 @click="${async () => {
-                  await this.unlinkTransfer(tx.id);
+                  await this.unlinkTransfer(tx);
                 }}">
-                ${icon('link_off', 20)} ${i18n.t('transfers.unlink')}
+                ${icon('link_off', 20)} ${i18n.t(tx.investment ? 'investments.unlink' : 'transfers.unlink')}
               </button>
               <button
                 class="m-btn outlined"
@@ -3386,7 +3401,7 @@ export class ViewExpenses extends LitElement {
 
       ${this.transactionToDelete ? (() => {
         const txToDelete = this.transactions.find(t => t.id === this.transactionToDelete);
-        const isTransfer = !!txToDelete?.isTransfer;
+        const isTransfer = !!txToDelete?.isTransfer && !txToDelete.investment;
         const targetAccName = txToDelete?.transferAccount?.name || i18n.t('common.account');
         return html`
           <div class="modal-overlay" @click="${() => this.transactionToDelete = null}">
@@ -4533,14 +4548,11 @@ export class ViewExpenses extends LitElement {
   /** Set / suggested / empty, and a one-click category picker on top of it. */
   private renderDesktopCategoryCell(tx: any) {
     if (tx.isTransfer) {
-      const otherAccount = tx.transferAccount?.name || i18n.t('transfers.transfer');
-      const label = tx.amount < 0
-        ? i18n.t('transfers.transfer_to', { account: otherAccount })
-        : i18n.t('transfers.transfer_from', { account: otherAccount });
+      const transfer = this.transferText(tx);
       return html`
-        <div class="dx-cat-cell" style="cursor: default;" title="${label}">
-          <span class="d-emoji">🔄</span>
-          <span class="dx-cat-name" style="font-weight: 500">${label}</span>
+        <div class="dx-cat-cell" style="cursor: default;" title="${transfer.name}">
+          <span class="d-emoji">${transfer.icon}</span>
+          <span class="dx-cat-name" style="font-weight: 500">${transfer.name}</span>
         </div>
       `;
     }
@@ -4642,10 +4654,7 @@ export class ViewExpenses extends LitElement {
     if (!draft) return nothing;
 
     if (tx.isTransfer) {
-      const otherAccount = tx.transferAccount?.name || i18n.t('transfers.transfer');
-      const transferLabel = tx.amount < 0
-        ? i18n.t('transfers.transfer_to', { account: otherAccount })
-        : i18n.t('transfers.transfer_from', { account: otherAccount });
+      const transfer = this.transferText(tx);
 
       return html`
         <div
@@ -4657,8 +4666,8 @@ export class ViewExpenses extends LitElement {
             style="grid-template-columns: minmax(160px, 216px) minmax(110px, 132px) minmax(110px, 132px) minmax(140px, 1fr)">
             ${formField(i18n.t('transfers.transfer'), html`
               <div style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--md-sys-color-surface-container); border-radius: 8px; font-size: 13px; font-weight: 500; height: 36px; box-sizing: border-box;">
-                <span>🔄</span>
-                <span>${transferLabel}</span>
+                <span>${transfer.icon}</span>
+                <span>${transfer.name}</span>
               </div>
             `)}
 
@@ -4703,9 +4712,9 @@ export class ViewExpenses extends LitElement {
 
             <div class="d-actions-divider"></div>
 
-            <button class="d-btn-tonal" @click="${() => this.unlinkTransfer(tx.id)}" title="${i18n.t('transfers.unlink')}">
+            <button class="d-btn-tonal" @click="${() => this.unlinkTransfer(tx)}">
               ${icon('link_off', 18)}
-              <span>${i18n.t('transfers.unlink')}</span>
+              <span>${i18n.t(tx.investment ? 'investments.unlink' : 'transfers.unlink')}</span>
             </button>
 
             <div class="d-spacer"></div>
@@ -4716,7 +4725,7 @@ export class ViewExpenses extends LitElement {
             </button>
           </div>
 
-          ${footnote('sync_alt', i18n.t('transfers.linked_notice', { account: otherAccount }))}
+          ${footnote('sync_alt', transfer.notice)}
         </div>
       `;
     }

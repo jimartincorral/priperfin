@@ -19,8 +19,8 @@ import { countText, describe, doneText, newCategoryName, newRuleName, type Named
 import { NOTIFY_EVENT, type ToastDetail } from './app-toast';
 import './rule-editor';
 
-export type SuggestionSection = 'categorise' | 'rules' | 'budgets' | 'categories';
-const SECTIONS: SuggestionSection[] = ['categorise', 'rules', 'budgets', 'categories'];
+export type SuggestionSection = 'investments' | 'categorise' | 'rules' | 'budgets' | 'categories';
+const SECTIONS: SuggestionSection[] = ['investments', 'categorise', 'rules', 'budgets', 'categories'];
 
 /**
  * What PriPerFin suggests, with the buttons to accept it or turn it down. The
@@ -237,6 +237,8 @@ export class SuggestionList extends LitElement {
           ${no}
         `;
       }
+      case 'investment-payment':
+        return html`${this.button(this.t('accept'), () => this.accept([s]), true)}${no}`;
       case 'category-merge':
         return html`${this.button(this.t('category_merge_do'), () => this.acceptCategory(s), true)}${no}`;
       default:
@@ -296,7 +298,7 @@ export class SuggestionList extends LitElement {
         ${this.sections.length > 1 ? html`
           <div class="head">
             <h2>${this.t(`section_${section}`)}</h2>
-            ${section === 'categorise' && list.length > 1
+            ${(section === 'categorise' || section === 'investments') && list.length > 1
               ? this.button(this.t('accept_all'), () => this.accept(list))
               : nothing}
           </div>

@@ -4,6 +4,7 @@ import { Chart, registerables } from 'chart.js';
 import { api, budgetsApi, type BudgetItem, type BudgetReport } from '../api/client';
 import '../components/filterable-select';
 import '../components/rule-editor';
+import '../components/report-trends';
 import type { SelectOption } from '../components/filterable-select';
 import {
   appBar,
@@ -23,6 +24,7 @@ import {
   paletteColor,
   periodStepper,
   rankedBar,
+  segmented,
   statusPill,
   watchViewportWidth,
 } from '../styles/desktop-ui';
@@ -31,6 +33,7 @@ import { i18n } from '../i18n/i18n';
 import { getAppBasePath } from '../utils/router-paths';
 import { calculateMonthlyStats } from '../utils/expense-utils';
 import { currencySymbol, getStoredCurrency } from '../utils/currency';
+import { TREND_RANGES, type TrendRange } from '../utils/trends';
 import { budgetBarPercent, budgetHint, budgetNote, usedPercent } from '../utils/budgets';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
@@ -45,10 +48,16 @@ function getTextColor(): string {
 }
 
 type DateFilterMode = 'month' | 'year' | 'custom' | 'all_time';
+/** One period and what it is made of, or how things go from month to month. */
+type ReportView = 'period' | 'time';
 
 
 @customElement('view-reports')
 export class ViewReports extends LitElement {
+  @state() reportView: ReportView = 'period';
+  @state() trendRange: TrendRange = '12';
+  /** What the period view shows is for other filters, or not loaded yet. */
+  private periodStale = true;
   @state() loading = false;
   @state() month = new Date().getMonth() + 1;
   @state() year = new Date().getFullYear();
@@ -333,6 +342,10 @@ export class ViewReports extends LitElement {
     }
 
     /* ---------- mobile ---------- */
+
+    .r-switch .d-seg { display: flex; }
+    .r-switch .d-seg-btn { flex: 1; justify-content: center; }
+    .r-ranges { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .r-panel {
       display: flex;
@@ -753,7 +766,7 @@ export class ViewReports extends LitElement {
     super.updated(changed);
     if (this.isMobile) return;
     if (changed.has('breakdownData') || changed.has('hiddenFamilies')
-      || changed.has('groupByCategory') || changed.has('viewportWidth')
+      || changed.has('groupByCategory') || changed.has('viewportWidth') || changed.has('reportView')
       || changed.has('isMobile')) {
       this.renderDoughnut();
     }
@@ -762,7 +775,29 @@ export class ViewReports extends LitElement {
   async firstUpdated() {
     this.loadFiltersFromURL();
     await this.loadAccounts();
-    await this.loadData();
+    await this.refresh();
+  }
+
+  private setReportView(view: ReportView) {
+    if (view === this.reportView) return;
+    this.closeDesktopMenus();
+    this.reportView = view;
+    if (view === 'period' && this.periodStale) void this.loadData();
+    else this.updateURL();
+  }
+
+  /** After a filter changed: whatever the screen shows, for the new filters. */
+  private async refresh() {
+    if (this.reportView === 'period') return this.loadData();
+    // The view over time loads by itself when its properties change
+    this.periodStale = true;
+    this.updateURL();
+  }
+
+  private selectAccount(id: string) {
+    if (id === this.selectedAccountId) return;
+    this.selectedAccountId = id;
+    void this.refresh();
   }
 
   loadFiltersFromURL() {
@@ -789,6 +824,9 @@ export class ViewReports extends LitElement {
     if (params.has('avg')) {
       this.monthlyAverage = params.get('avg') === '1';
     }
+    if (params.get('view') === 'time') this.reportView = 'time';
+    const range = TREND_RANGES.find(r => r === params.get('range'));
+    if (range) this.trendRange = range;
   }
 
   updateURL() {
@@ -812,6 +850,11 @@ export class ViewReports extends LitElement {
 
     if (this.monthlyAverage) {
       params.set('avg', '1');
+    }
+
+    if (this.reportView === 'time') {
+      params.set('view', 'time');
+      params.set('range', this.trendRange);
     }
 
     const newURL = `${window.location.pathname}?${params.toString()}`;
@@ -882,6 +925,7 @@ export class ViewReports extends LitElement {
 
   async loadData() {
     this.loading = true;
+    this.periodStale = false;
     this.updateURL(); // Save filters to URL
     try {
       // Build query params based on filter mode
@@ -1464,9 +1508,7 @@ export class ViewReports extends LitElement {
                 : ''}"
               @click="${() => {
                 this.showAccountSheet = false;
-                if (option.value === this.selectedAccountId) return;
-                this.selectedAccountId = option.value;
-                this.loadData();
+                this.selectAccount(option.value);
               }}">
               ${option.icon ? html`<span class="m-avatar">${option.icon}</span>` : nothing}
               <span class="m-row-main"><span class="m-row-primary">${option.label}</span></span>
@@ -1476,6 +1518,40 @@ export class ViewReports extends LitElement {
         </div>
       `,
     });
+  }
+
+  private renderViewSwitch() {
+    return segmented<ReportView>([
+      { value: 'period', label: i18n.t('trends.view_period') },
+      { value: 'time', label: i18n.t('trends.view_time') },
+    ], this.reportView, view => this.setReportView(view));
+  }
+
+  private renderRangePicker() {
+    return html`
+      <div class="r-ranges" role="group" aria-label="${i18n.t('trends.range')}">
+        ${TREND_RANGES.map(range => html`
+          <button
+            class="d-chip ${range === this.trendRange ? '' : 'outlined'}"
+            aria-pressed="${range === this.trendRange}"
+            @click="${() => { this.trendRange = range; this.updateURL(); }}">
+            <span>${i18n.t(`trends.range_${range}`)}</span>
+          </button>
+        `)}
+      </div>
+    `;
+  }
+
+  private renderTrends() {
+    const account = this.accounts.find(a => a.id === this.selectedAccountId);
+    return html`
+      <report-trends
+        .range="${this.trendRange}"
+        .accountId="${this.selectedAccountId}"
+        .accountName="${account?.name ?? ''}"
+        ?mobile="${this.isMobile}"
+        ?wide="${!this.isMobile && this.showSideCharts}"></report-trends>
+    `;
   }
 
   private renderMobileHeader() {
@@ -1488,7 +1564,9 @@ export class ViewReports extends LitElement {
         </button>
       </div>
 
-      ${monthStepper({
+      <div class="r-switch">${this.renderViewSwitch()}</div>
+
+      ${this.reportView === 'time' ? this.renderRangePicker() : monthStepper({
         label: this.periodLabel(),
         open: this.showPeriodSheet,
         onPrev: () => this.stepPeriod(-1),
@@ -1891,6 +1969,16 @@ export class ViewReports extends LitElement {
   }
 
   private renderMobile() {
+    if (this.reportView === 'time') {
+      return html`
+        <div class="m-screen">
+          ${this.renderMobileHeader()}
+          ${this.renderTrends()}
+          ${this.renderAccountSheet()}
+          ${snackbar(this.snack)}
+        </div>
+      `;
+    }
     if (this.drillCategoryId) return this.renderDrillDown();
 
     const tabs: { id: 'breakdown' | 'budget' | 'funding'; label: string }[] = [
@@ -1969,6 +2057,14 @@ export class ViewReports extends LitElement {
   }
 
   private renderDesktop() {
+    if (this.reportView === 'time') {
+      return html`
+        <div class="d-screen" @click="${() => this.closeDesktopMenus()}">
+          ${this.renderDesktopHeader()}
+          <div class="d-content scroll top">${this.renderTrends()}</div>
+        </div>
+      `;
+    }
     const showSide = this.showSideCharts;
 
     return html`
@@ -1997,10 +2093,12 @@ export class ViewReports extends LitElement {
     const account = this.accounts.find(a => a.id === this.selectedAccountId);
     // A single month has nothing to average over, so the chip is inert there
     const averageDisabled = this.dateFilterMode === 'month';
+    const overTime = this.reportView === 'time';
 
     return html`
       <div class="d-header">
         <h1>${i18n.t('nav.reports')}</h1>
+        ${this.renderViewSwitch()}
 
         <div class="dr-anchor" @click="${(e: Event) => e.stopPropagation()}">
           <button
@@ -2021,9 +2119,7 @@ export class ViewReports extends LitElement {
                   class="dr-pop-row ${option.value === this.selectedAccountId ? 'selected' : ''}"
                   @click="${() => {
                     this.showAccountMenu = false;
-                    if (option.value === this.selectedAccountId) return;
-                    this.selectedAccountId = option.value;
-                    this.loadData();
+                    this.selectAccount(option.value);
                   }}">
                   <span class="d-emoji">${option.icon ?? ''}</span>
                   <span style="flex: 1; min-width: 0">${option.label}</span>
@@ -2034,6 +2130,7 @@ export class ViewReports extends LitElement {
           ` : nothing}
         </div>
 
+        ${overTime ? this.renderRangePicker() : html`
         <div class="dr-anchor" @click="${(e: Event) => e.stopPropagation()}">
           ${periodStepper({
             label: this.periodLabel(),
@@ -2077,19 +2174,22 @@ export class ViewReports extends LitElement {
           ${!averageDisabled && this.monthlyAverage ? icon('check', 16) : nothing}
           <span>${i18n.t('reports.monthly_average')}</span>
         </button>
+        `}
 
         <div class="d-spacer"></div>
 
-        <button
-          class="d-icon-btn"
-          title="${i18n.t('desktop.export')}"
-          @click="${() => this.exportBreakdown()}">
-          ${icon('download', 20)}
-        </button>
+        ${overTime ? nothing : html`
+          <button
+            class="d-icon-btn"
+            title="${i18n.t('desktop.export')}"
+            @click="${() => this.exportBreakdown()}">
+            ${icon('download', 20)}
+          </button>
+        `}
         <button
           class="d-icon-btn"
           title="${i18n.t('reports.refresh')}"
-          @click="${() => this.loadData()}">
+          @click="${() => overTime ? this.renderRoot.querySelector('report-trends')?.reload() : this.loadData()}">
           ${icon('refresh', 20)}
         </button>
       </div>

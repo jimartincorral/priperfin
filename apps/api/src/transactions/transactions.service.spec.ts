@@ -835,6 +835,37 @@ describe('TransactionsService', () => {
     });
   });
 
+  describe('a payment booked into an investment', () => {
+    const payment = {
+      ...createMockTransaction({ id: 'tx-a', amount: new Decimal(-100) }),
+      isTransfer: true,
+      transferId: null,
+      investmentId: 'fund',
+    };
+    const written = () => prismaMock.transaction.update.mock.calls[0][0].data;
+
+    beforeEach(() => {
+      prismaMock.transaction.findFirst.mockResolvedValue(payment as any);
+      prismaMock.transaction.update.mockResolvedValue(payment as any);
+    });
+
+    it('cannot be moved to another investment through an edit', async () => {
+      await service.update('tx-a', 'profile-1', {
+        notes: 'x',
+        investmentId: 'someone-elses',
+      } as any);
+      expect(written()).toEqual({ notes: 'x' });
+    });
+
+    it('leaves the investment once it is no transfer any more', async () => {
+      await service.update('tx-a', 'profile-1', { isTransfer: false } as any);
+      expect(written()).toEqual({
+        isTransfer: false,
+        investment: { disconnect: true },
+      });
+    });
+  });
+
   describe('update on a transfer leg', () => {
     const leg = createMockTransaction({
       id: 'tx-a',

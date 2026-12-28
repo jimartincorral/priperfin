@@ -123,6 +123,17 @@ export type MonthlyBalance = $Result.DefaultSelection<Prisma.$MonthlyBalancePayl
  * 
  */
 export type AccountBalance = $Result.DefaultSelection<Prisma.$AccountBalancePayload>
+/**
+ * Model Investment
+ * Something held outside the accounts, such as a fund at a broker. Its worth
+ * is what the user last typed in; see investments/investment-engine.ts.
+ */
+export type Investment = $Result.DefaultSelection<Prisma.$InvestmentPayload>
+/**
+ * Model InvestmentValue
+ * What an investment was worth at the end of a day.
+ */
+export type InvestmentValue = $Result.DefaultSelection<Prisma.$InvestmentValuePayload>
 
 /**
  * Enums
@@ -537,6 +548,26 @@ export class PrismaClient<
     * ```
     */
   get accountBalance(): Prisma.AccountBalanceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.investment`: Exposes CRUD operations for the **Investment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Investments
+    * const investments = await prisma.investment.findMany()
+    * ```
+    */
+  get investment(): Prisma.InvestmentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.investmentValue`: Exposes CRUD operations for the **InvestmentValue** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more InvestmentValues
+    * const investmentValues = await prisma.investmentValue.findMany()
+    * ```
+    */
+  get investmentValue(): Prisma.InvestmentValueDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -990,7 +1021,9 @@ export namespace Prisma {
     Session: 'Session',
     BankBalance: 'BankBalance',
     MonthlyBalance: 'MonthlyBalance',
-    AccountBalance: 'AccountBalance'
+    AccountBalance: 'AccountBalance',
+    Investment: 'Investment',
+    InvestmentValue: 'InvestmentValue'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1006,7 +1039,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "investmentValue"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2490,6 +2523,154 @@ export namespace Prisma {
           }
         }
       }
+      Investment: {
+        payload: Prisma.$InvestmentPayload<ExtArgs>
+        fields: Prisma.InvestmentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.InvestmentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.InvestmentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>
+          }
+          findFirst: {
+            args: Prisma.InvestmentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.InvestmentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>
+          }
+          findMany: {
+            args: Prisma.InvestmentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>[]
+          }
+          create: {
+            args: Prisma.InvestmentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>
+          }
+          createMany: {
+            args: Prisma.InvestmentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.InvestmentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>[]
+          }
+          delete: {
+            args: Prisma.InvestmentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>
+          }
+          update: {
+            args: Prisma.InvestmentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>
+          }
+          deleteMany: {
+            args: Prisma.InvestmentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.InvestmentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.InvestmentUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>[]
+          }
+          upsert: {
+            args: Prisma.InvestmentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentPayload>
+          }
+          aggregate: {
+            args: Prisma.InvestmentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateInvestment>
+          }
+          groupBy: {
+            args: Prisma.InvestmentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<InvestmentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.InvestmentCountArgs<ExtArgs>
+            result: $Utils.Optional<InvestmentCountAggregateOutputType> | number
+          }
+        }
+      }
+      InvestmentValue: {
+        payload: Prisma.$InvestmentValuePayload<ExtArgs>
+        fields: Prisma.InvestmentValueFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.InvestmentValueFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.InvestmentValueFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>
+          }
+          findFirst: {
+            args: Prisma.InvestmentValueFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.InvestmentValueFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>
+          }
+          findMany: {
+            args: Prisma.InvestmentValueFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>[]
+          }
+          create: {
+            args: Prisma.InvestmentValueCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>
+          }
+          createMany: {
+            args: Prisma.InvestmentValueCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.InvestmentValueCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>[]
+          }
+          delete: {
+            args: Prisma.InvestmentValueDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>
+          }
+          update: {
+            args: Prisma.InvestmentValueUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>
+          }
+          deleteMany: {
+            args: Prisma.InvestmentValueDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.InvestmentValueUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.InvestmentValueUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>[]
+          }
+          upsert: {
+            args: Prisma.InvestmentValueUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvestmentValuePayload>
+          }
+          aggregate: {
+            args: Prisma.InvestmentValueAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateInvestmentValue>
+          }
+          groupBy: {
+            args: Prisma.InvestmentValueGroupByArgs<ExtArgs>
+            result: $Utils.Optional<InvestmentValueGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.InvestmentValueCountArgs<ExtArgs>
+            result: $Utils.Optional<InvestmentValueCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2618,6 +2799,8 @@ export namespace Prisma {
     bankBalance?: BankBalanceOmit
     monthlyBalance?: MonthlyBalanceOmit
     accountBalance?: AccountBalanceOmit
+    investment?: InvestmentOmit
+    investmentValue?: InvestmentValueOmit
   }
 
   /* Types for Logging */
@@ -2965,6 +3148,7 @@ export namespace Prisma {
     scenarios: number
     recurringPayments: number
     dismissedSuggestions: number
+    investments: number
   }
 
   export type ProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2981,6 +3165,7 @@ export namespace Prisma {
     scenarios?: boolean | ProfileCountOutputTypeCountScenariosArgs
     recurringPayments?: boolean | ProfileCountOutputTypeCountRecurringPaymentsArgs
     dismissedSuggestions?: boolean | ProfileCountOutputTypeCountDismissedSuggestionsArgs
+    investments?: boolean | ProfileCountOutputTypeCountInvestmentsArgs
   }
 
   // Custom InputTypes
@@ -3085,6 +3270,13 @@ export namespace Prisma {
     where?: DismissedSuggestionWhereInput
   }
 
+  /**
+   * ProfileCountOutputType without action
+   */
+  export type ProfileCountOutputTypeCountInvestmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvestmentWhereInput
+  }
+
 
   /**
    * Count Type BankConnectionCountOutputType
@@ -3114,6 +3306,46 @@ export namespace Prisma {
    */
   export type BankConnectionCountOutputTypeCountAccountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AccountWhereInput
+  }
+
+
+  /**
+   * Count Type InvestmentCountOutputType
+   */
+
+  export type InvestmentCountOutputType = {
+    values: number
+    transactions: number
+  }
+
+  export type InvestmentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    values?: boolean | InvestmentCountOutputTypeCountValuesArgs
+    transactions?: boolean | InvestmentCountOutputTypeCountTransactionsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * InvestmentCountOutputType without action
+   */
+  export type InvestmentCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentCountOutputType
+     */
+    select?: InvestmentCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * InvestmentCountOutputType without action
+   */
+  export type InvestmentCountOutputTypeCountValuesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvestmentValueWhereInput
+  }
+
+  /**
+   * InvestmentCountOutputType without action
+   */
+  export type InvestmentCountOutputTypeCountTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TransactionWhereInput
   }
 
 
@@ -8214,6 +8446,7 @@ export namespace Prisma {
     isTransfer: boolean | null
     transferId: string | null
     transferAccountId: string | null
+    investmentId: string | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -8239,6 +8472,7 @@ export namespace Prisma {
     isTransfer: boolean | null
     transferId: string | null
     transferAccountId: string | null
+    investmentId: string | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -8264,6 +8498,7 @@ export namespace Prisma {
     isTransfer: number
     transferId: number
     transferAccountId: number
+    investmentId: number
     externalId: number
     pending: number
     bankBookedOn: number
@@ -8299,6 +8534,7 @@ export namespace Prisma {
     isTransfer?: true
     transferId?: true
     transferAccountId?: true
+    investmentId?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -8324,6 +8560,7 @@ export namespace Prisma {
     isTransfer?: true
     transferId?: true
     transferAccountId?: true
+    investmentId?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -8349,6 +8586,7 @@ export namespace Prisma {
     isTransfer?: true
     transferId?: true
     transferAccountId?: true
+    investmentId?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -8461,6 +8699,7 @@ export namespace Prisma {
     isTransfer: boolean
     transferId: string | null
     transferAccountId: string | null
+    investmentId: string | null
     externalId: string | null
     pending: boolean
     bankBookedOn: string | null
@@ -8505,6 +8744,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: boolean
     transferAccountId?: boolean
+    investmentId?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -8518,6 +8758,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
+    investment?: boolean | Transaction$investmentArgs<ExtArgs>
     splits?: boolean | Transaction$splitsArgs<ExtArgs>
     _count?: boolean | TransactionCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
@@ -8538,6 +8779,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: boolean
     transferAccountId?: boolean
+    investmentId?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -8551,6 +8793,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
+    investment?: boolean | Transaction$investmentArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
 
   export type TransactionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -8569,6 +8812,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: boolean
     transferAccountId?: boolean
+    investmentId?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -8582,6 +8826,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
+    investment?: boolean | Transaction$investmentArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
 
   export type TransactionSelectScalar = {
@@ -8600,6 +8845,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: boolean
     transferAccountId?: boolean
+    investmentId?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -8609,7 +8855,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
   export type TransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
     account?: boolean | Transaction$accountArgs<ExtArgs>
@@ -8617,6 +8863,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
+    investment?: boolean | Transaction$investmentArgs<ExtArgs>
     splits?: boolean | Transaction$splitsArgs<ExtArgs>
     _count?: boolean | TransactionCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -8627,6 +8874,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
+    investment?: boolean | Transaction$investmentArgs<ExtArgs>
   }
   export type TransactionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
@@ -8635,6 +8883,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
+    investment?: boolean | Transaction$investmentArgs<ExtArgs>
   }
 
   export type $TransactionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8646,6 +8895,7 @@ export namespace Prisma {
       profile: Prisma.$ProfilePayload<ExtArgs>
       suggestedRule: Prisma.$CategorizationRulePayload<ExtArgs> | null
       transferAccount: Prisma.$AccountPayload<ExtArgs> | null
+      investment: Prisma.$InvestmentPayload<ExtArgs> | null
       splits: Prisma.$TransactionSplitPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -8664,6 +8914,12 @@ export namespace Prisma {
       isTransfer: boolean
       transferId: string | null
       transferAccountId: string | null
+      /**
+       * Money put into an investment (or taken out of it). Such a transaction is
+       * flagged as a transfer with no account on the other side, so it leaves the
+       * everyday balance without being spending.
+       */
+      investmentId: string | null
       externalId: string | null
       /**
        * Bank sync: the bank has not booked this yet, so amount and date may still
@@ -9088,6 +9344,7 @@ export namespace Prisma {
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     suggestedRule<T extends Transaction$suggestedRuleArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$suggestedRuleArgs<ExtArgs>>): Prisma__CategorizationRuleClient<$Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     transferAccount<T extends Transaction$transferAccountArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$transferAccountArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    investment<T extends Transaction$investmentArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$investmentArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     splits<T extends Transaction$splitsArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$splitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionSplitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -9133,6 +9390,7 @@ export namespace Prisma {
     readonly isTransfer: FieldRef<"Transaction", 'Boolean'>
     readonly transferId: FieldRef<"Transaction", 'String'>
     readonly transferAccountId: FieldRef<"Transaction", 'String'>
+    readonly investmentId: FieldRef<"Transaction", 'String'>
     readonly externalId: FieldRef<"Transaction", 'String'>
     readonly pending: FieldRef<"Transaction", 'Boolean'>
     readonly bankBookedOn: FieldRef<"Transaction", 'String'>
@@ -9626,6 +9884,25 @@ export namespace Prisma {
      */
     include?: AccountInclude<ExtArgs> | null
     where?: AccountWhereInput
+  }
+
+  /**
+   * Transaction.investment
+   */
+  export type Transaction$investmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    where?: InvestmentWhereInput
   }
 
   /**
@@ -16754,6 +17031,7 @@ export namespace Prisma {
     scenarios?: boolean | Profile$scenariosArgs<ExtArgs>
     recurringPayments?: boolean | Profile$recurringPaymentsArgs<ExtArgs>
     dismissedSuggestions?: boolean | Profile$dismissedSuggestionsArgs<ExtArgs>
+    investments?: boolean | Profile$investmentsArgs<ExtArgs>
     _count?: boolean | ProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profile"]>
 
@@ -16796,6 +17074,7 @@ export namespace Prisma {
     scenarios?: boolean | Profile$scenariosArgs<ExtArgs>
     recurringPayments?: boolean | Profile$recurringPaymentsArgs<ExtArgs>
     dismissedSuggestions?: boolean | Profile$dismissedSuggestionsArgs<ExtArgs>
+    investments?: boolean | Profile$investmentsArgs<ExtArgs>
     _count?: boolean | ProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -16817,6 +17096,7 @@ export namespace Prisma {
       scenarios: Prisma.$ScenarioPayload<ExtArgs>[]
       recurringPayments: Prisma.$RecurringPaymentPayload<ExtArgs>[]
       dismissedSuggestions: Prisma.$DismissedSuggestionPayload<ExtArgs>[]
+      investments: Prisma.$InvestmentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -17231,6 +17511,7 @@ export namespace Prisma {
     scenarios<T extends Profile$scenariosArgs<ExtArgs> = {}>(args?: Subset<T, Profile$scenariosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ScenarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     recurringPayments<T extends Profile$recurringPaymentsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$recurringPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     dismissedSuggestions<T extends Profile$dismissedSuggestionsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$dismissedSuggestionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DismissedSuggestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    investments<T extends Profile$investmentsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$investmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -17960,6 +18241,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DismissedSuggestionScalarFieldEnum | DismissedSuggestionScalarFieldEnum[]
+  }
+
+  /**
+   * Profile.investments
+   */
+  export type Profile$investmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    where?: InvestmentWhereInput
+    orderBy?: InvestmentOrderByWithRelationInput | InvestmentOrderByWithRelationInput[]
+    cursor?: InvestmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvestmentScalarFieldEnum | InvestmentScalarFieldEnum[]
   }
 
   /**
@@ -27032,6 +27337,2293 @@ export namespace Prisma {
 
 
   /**
+   * Model Investment
+   */
+
+  export type AggregateInvestment = {
+    _count: InvestmentCountAggregateOutputType | null
+    _avg: InvestmentAvgAggregateOutputType | null
+    _sum: InvestmentSumAggregateOutputType | null
+    _min: InvestmentMinAggregateOutputType | null
+    _max: InvestmentMaxAggregateOutputType | null
+  }
+
+  export type InvestmentAvgAggregateOutputType = {
+    openingAmount: Decimal | null
+  }
+
+  export type InvestmentSumAggregateOutputType = {
+    openingAmount: Decimal | null
+  }
+
+  export type InvestmentMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    profileId: string | null
+    openingAmount: Decimal | null
+    openingDay: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type InvestmentMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    profileId: string | null
+    openingAmount: Decimal | null
+    openingDay: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type InvestmentCountAggregateOutputType = {
+    id: number
+    name: number
+    profileId: number
+    openingAmount: number
+    openingDay: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type InvestmentAvgAggregateInputType = {
+    openingAmount?: true
+  }
+
+  export type InvestmentSumAggregateInputType = {
+    openingAmount?: true
+  }
+
+  export type InvestmentMinAggregateInputType = {
+    id?: true
+    name?: true
+    profileId?: true
+    openingAmount?: true
+    openingDay?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type InvestmentMaxAggregateInputType = {
+    id?: true
+    name?: true
+    profileId?: true
+    openingAmount?: true
+    openingDay?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type InvestmentCountAggregateInputType = {
+    id?: true
+    name?: true
+    profileId?: true
+    openingAmount?: true
+    openingDay?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type InvestmentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Investment to aggregate.
+     */
+    where?: InvestmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Investments to fetch.
+     */
+    orderBy?: InvestmentOrderByWithRelationInput | InvestmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: InvestmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Investments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Investments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Investments
+    **/
+    _count?: true | InvestmentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: InvestmentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: InvestmentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: InvestmentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: InvestmentMaxAggregateInputType
+  }
+
+  export type GetInvestmentAggregateType<T extends InvestmentAggregateArgs> = {
+        [P in keyof T & keyof AggregateInvestment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateInvestment[P]>
+      : GetScalarType<T[P], AggregateInvestment[P]>
+  }
+
+
+
+
+  export type InvestmentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvestmentWhereInput
+    orderBy?: InvestmentOrderByWithAggregationInput | InvestmentOrderByWithAggregationInput[]
+    by: InvestmentScalarFieldEnum[] | InvestmentScalarFieldEnum
+    having?: InvestmentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: InvestmentCountAggregateInputType | true
+    _avg?: InvestmentAvgAggregateInputType
+    _sum?: InvestmentSumAggregateInputType
+    _min?: InvestmentMinAggregateInputType
+    _max?: InvestmentMaxAggregateInputType
+  }
+
+  export type InvestmentGroupByOutputType = {
+    id: string
+    name: string
+    profileId: string
+    openingAmount: Decimal
+    openingDay: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: InvestmentCountAggregateOutputType | null
+    _avg: InvestmentAvgAggregateOutputType | null
+    _sum: InvestmentSumAggregateOutputType | null
+    _min: InvestmentMinAggregateOutputType | null
+    _max: InvestmentMaxAggregateOutputType | null
+  }
+
+  type GetInvestmentGroupByPayload<T extends InvestmentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<InvestmentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof InvestmentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], InvestmentGroupByOutputType[P]>
+            : GetScalarType<T[P], InvestmentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type InvestmentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    profileId?: boolean
+    openingAmount?: boolean
+    openingDay?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    values?: boolean | Investment$valuesArgs<ExtArgs>
+    transactions?: boolean | Investment$transactionsArgs<ExtArgs>
+    _count?: boolean | InvestmentCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["investment"]>
+
+  export type InvestmentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    profileId?: boolean
+    openingAmount?: boolean
+    openingDay?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["investment"]>
+
+  export type InvestmentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    profileId?: boolean
+    openingAmount?: boolean
+    openingDay?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["investment"]>
+
+  export type InvestmentSelectScalar = {
+    id?: boolean
+    name?: boolean
+    profileId?: boolean
+    openingAmount?: boolean
+    openingDay?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type InvestmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "profileId" | "openingAmount" | "openingDay" | "createdAt" | "updatedAt", ExtArgs["result"]["investment"]>
+  export type InvestmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    values?: boolean | Investment$valuesArgs<ExtArgs>
+    transactions?: boolean | Investment$transactionsArgs<ExtArgs>
+    _count?: boolean | InvestmentCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type InvestmentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type InvestmentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $InvestmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Investment"
+    objects: {
+      profile: Prisma.$ProfilePayload<ExtArgs>
+      values: Prisma.$InvestmentValuePayload<ExtArgs>[]
+      transactions: Prisma.$TransactionPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      profileId: string
+      /**
+       * Own money put in that no transaction here shows, for example before
+       * PriPerFin was used.
+       */
+      openingAmount: Prisma.Decimal
+      /**
+       * The day it was put in, YYYY-MM-DD. Null: before anything recorded here.
+       */
+      openingDay: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["investment"]>
+    composites: {}
+  }
+
+  type InvestmentGetPayload<S extends boolean | null | undefined | InvestmentDefaultArgs> = $Result.GetResult<Prisma.$InvestmentPayload, S>
+
+  type InvestmentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<InvestmentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: InvestmentCountAggregateInputType | true
+    }
+
+  export interface InvestmentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Investment'], meta: { name: 'Investment' } }
+    /**
+     * Find zero or one Investment that matches the filter.
+     * @param {InvestmentFindUniqueArgs} args - Arguments to find a Investment
+     * @example
+     * // Get one Investment
+     * const investment = await prisma.investment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends InvestmentFindUniqueArgs>(args: SelectSubset<T, InvestmentFindUniqueArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Investment that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {InvestmentFindUniqueOrThrowArgs} args - Arguments to find a Investment
+     * @example
+     * // Get one Investment
+     * const investment = await prisma.investment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends InvestmentFindUniqueOrThrowArgs>(args: SelectSubset<T, InvestmentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Investment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentFindFirstArgs} args - Arguments to find a Investment
+     * @example
+     * // Get one Investment
+     * const investment = await prisma.investment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends InvestmentFindFirstArgs>(args?: SelectSubset<T, InvestmentFindFirstArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Investment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentFindFirstOrThrowArgs} args - Arguments to find a Investment
+     * @example
+     * // Get one Investment
+     * const investment = await prisma.investment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends InvestmentFindFirstOrThrowArgs>(args?: SelectSubset<T, InvestmentFindFirstOrThrowArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Investments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Investments
+     * const investments = await prisma.investment.findMany()
+     * 
+     * // Get first 10 Investments
+     * const investments = await prisma.investment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const investmentWithIdOnly = await prisma.investment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends InvestmentFindManyArgs>(args?: SelectSubset<T, InvestmentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Investment.
+     * @param {InvestmentCreateArgs} args - Arguments to create a Investment.
+     * @example
+     * // Create one Investment
+     * const Investment = await prisma.investment.create({
+     *   data: {
+     *     // ... data to create a Investment
+     *   }
+     * })
+     * 
+     */
+    create<T extends InvestmentCreateArgs>(args: SelectSubset<T, InvestmentCreateArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Investments.
+     * @param {InvestmentCreateManyArgs} args - Arguments to create many Investments.
+     * @example
+     * // Create many Investments
+     * const investment = await prisma.investment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends InvestmentCreateManyArgs>(args?: SelectSubset<T, InvestmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Investments and returns the data saved in the database.
+     * @param {InvestmentCreateManyAndReturnArgs} args - Arguments to create many Investments.
+     * @example
+     * // Create many Investments
+     * const investment = await prisma.investment.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Investments and only return the `id`
+     * const investmentWithIdOnly = await prisma.investment.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends InvestmentCreateManyAndReturnArgs>(args?: SelectSubset<T, InvestmentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Investment.
+     * @param {InvestmentDeleteArgs} args - Arguments to delete one Investment.
+     * @example
+     * // Delete one Investment
+     * const Investment = await prisma.investment.delete({
+     *   where: {
+     *     // ... filter to delete one Investment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends InvestmentDeleteArgs>(args: SelectSubset<T, InvestmentDeleteArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Investment.
+     * @param {InvestmentUpdateArgs} args - Arguments to update one Investment.
+     * @example
+     * // Update one Investment
+     * const investment = await prisma.investment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends InvestmentUpdateArgs>(args: SelectSubset<T, InvestmentUpdateArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Investments.
+     * @param {InvestmentDeleteManyArgs} args - Arguments to filter Investments to delete.
+     * @example
+     * // Delete a few Investments
+     * const { count } = await prisma.investment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends InvestmentDeleteManyArgs>(args?: SelectSubset<T, InvestmentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Investments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Investments
+     * const investment = await prisma.investment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends InvestmentUpdateManyArgs>(args: SelectSubset<T, InvestmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Investments and returns the data updated in the database.
+     * @param {InvestmentUpdateManyAndReturnArgs} args - Arguments to update many Investments.
+     * @example
+     * // Update many Investments
+     * const investment = await prisma.investment.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Investments and only return the `id`
+     * const investmentWithIdOnly = await prisma.investment.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends InvestmentUpdateManyAndReturnArgs>(args: SelectSubset<T, InvestmentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Investment.
+     * @param {InvestmentUpsertArgs} args - Arguments to update or create a Investment.
+     * @example
+     * // Update or create a Investment
+     * const investment = await prisma.investment.upsert({
+     *   create: {
+     *     // ... data to create a Investment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Investment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends InvestmentUpsertArgs>(args: SelectSubset<T, InvestmentUpsertArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Investments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentCountArgs} args - Arguments to filter Investments to count.
+     * @example
+     * // Count the number of Investments
+     * const count = await prisma.investment.count({
+     *   where: {
+     *     // ... the filter for the Investments we want to count
+     *   }
+     * })
+    **/
+    count<T extends InvestmentCountArgs>(
+      args?: Subset<T, InvestmentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], InvestmentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Investment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends InvestmentAggregateArgs>(args: Subset<T, InvestmentAggregateArgs>): Prisma.PrismaPromise<GetInvestmentAggregateType<T>>
+
+    /**
+     * Group by Investment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends InvestmentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: InvestmentGroupByArgs['orderBy'] }
+        : { orderBy?: InvestmentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, InvestmentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetInvestmentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Investment model
+   */
+  readonly fields: InvestmentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Investment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__InvestmentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    values<T extends Investment$valuesArgs<ExtArgs> = {}>(args?: Subset<T, Investment$valuesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    transactions<T extends Investment$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, Investment$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Investment model
+   */
+  interface InvestmentFieldRefs {
+    readonly id: FieldRef<"Investment", 'String'>
+    readonly name: FieldRef<"Investment", 'String'>
+    readonly profileId: FieldRef<"Investment", 'String'>
+    readonly openingAmount: FieldRef<"Investment", 'Decimal'>
+    readonly openingDay: FieldRef<"Investment", 'String'>
+    readonly createdAt: FieldRef<"Investment", 'DateTime'>
+    readonly updatedAt: FieldRef<"Investment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Investment findUnique
+   */
+  export type InvestmentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * Filter, which Investment to fetch.
+     */
+    where: InvestmentWhereUniqueInput
+  }
+
+  /**
+   * Investment findUniqueOrThrow
+   */
+  export type InvestmentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * Filter, which Investment to fetch.
+     */
+    where: InvestmentWhereUniqueInput
+  }
+
+  /**
+   * Investment findFirst
+   */
+  export type InvestmentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * Filter, which Investment to fetch.
+     */
+    where?: InvestmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Investments to fetch.
+     */
+    orderBy?: InvestmentOrderByWithRelationInput | InvestmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Investments.
+     */
+    cursor?: InvestmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Investments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Investments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Investments.
+     */
+    distinct?: InvestmentScalarFieldEnum | InvestmentScalarFieldEnum[]
+  }
+
+  /**
+   * Investment findFirstOrThrow
+   */
+  export type InvestmentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * Filter, which Investment to fetch.
+     */
+    where?: InvestmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Investments to fetch.
+     */
+    orderBy?: InvestmentOrderByWithRelationInput | InvestmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Investments.
+     */
+    cursor?: InvestmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Investments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Investments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Investments.
+     */
+    distinct?: InvestmentScalarFieldEnum | InvestmentScalarFieldEnum[]
+  }
+
+  /**
+   * Investment findMany
+   */
+  export type InvestmentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * Filter, which Investments to fetch.
+     */
+    where?: InvestmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Investments to fetch.
+     */
+    orderBy?: InvestmentOrderByWithRelationInput | InvestmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Investments.
+     */
+    cursor?: InvestmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Investments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Investments.
+     */
+    skip?: number
+    distinct?: InvestmentScalarFieldEnum | InvestmentScalarFieldEnum[]
+  }
+
+  /**
+   * Investment create
+   */
+  export type InvestmentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Investment.
+     */
+    data: XOR<InvestmentCreateInput, InvestmentUncheckedCreateInput>
+  }
+
+  /**
+   * Investment createMany
+   */
+  export type InvestmentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Investments.
+     */
+    data: InvestmentCreateManyInput | InvestmentCreateManyInput[]
+  }
+
+  /**
+   * Investment createManyAndReturn
+   */
+  export type InvestmentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * The data used to create many Investments.
+     */
+    data: InvestmentCreateManyInput | InvestmentCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Investment update
+   */
+  export type InvestmentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Investment.
+     */
+    data: XOR<InvestmentUpdateInput, InvestmentUncheckedUpdateInput>
+    /**
+     * Choose, which Investment to update.
+     */
+    where: InvestmentWhereUniqueInput
+  }
+
+  /**
+   * Investment updateMany
+   */
+  export type InvestmentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Investments.
+     */
+    data: XOR<InvestmentUpdateManyMutationInput, InvestmentUncheckedUpdateManyInput>
+    /**
+     * Filter which Investments to update
+     */
+    where?: InvestmentWhereInput
+    /**
+     * Limit how many Investments to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Investment updateManyAndReturn
+   */
+  export type InvestmentUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * The data used to update Investments.
+     */
+    data: XOR<InvestmentUpdateManyMutationInput, InvestmentUncheckedUpdateManyInput>
+    /**
+     * Filter which Investments to update
+     */
+    where?: InvestmentWhereInput
+    /**
+     * Limit how many Investments to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Investment upsert
+   */
+  export type InvestmentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Investment to update in case it exists.
+     */
+    where: InvestmentWhereUniqueInput
+    /**
+     * In case the Investment found by the `where` argument doesn't exist, create a new Investment with this data.
+     */
+    create: XOR<InvestmentCreateInput, InvestmentUncheckedCreateInput>
+    /**
+     * In case the Investment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<InvestmentUpdateInput, InvestmentUncheckedUpdateInput>
+  }
+
+  /**
+   * Investment delete
+   */
+  export type InvestmentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+    /**
+     * Filter which Investment to delete.
+     */
+    where: InvestmentWhereUniqueInput
+  }
+
+  /**
+   * Investment deleteMany
+   */
+  export type InvestmentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Investments to delete
+     */
+    where?: InvestmentWhereInput
+    /**
+     * Limit how many Investments to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Investment.values
+   */
+  export type Investment$valuesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    where?: InvestmentValueWhereInput
+    orderBy?: InvestmentValueOrderByWithRelationInput | InvestmentValueOrderByWithRelationInput[]
+    cursor?: InvestmentValueWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvestmentValueScalarFieldEnum | InvestmentValueScalarFieldEnum[]
+  }
+
+  /**
+   * Investment.transactions
+   */
+  export type Investment$transactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transaction
+     */
+    select?: TransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transaction
+     */
+    omit?: TransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransactionInclude<ExtArgs> | null
+    where?: TransactionWhereInput
+    orderBy?: TransactionOrderByWithRelationInput | TransactionOrderByWithRelationInput[]
+    cursor?: TransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TransactionScalarFieldEnum | TransactionScalarFieldEnum[]
+  }
+
+  /**
+   * Investment without action
+   */
+  export type InvestmentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Investment
+     */
+    select?: InvestmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Investment
+     */
+    omit?: InvestmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model InvestmentValue
+   */
+
+  export type AggregateInvestmentValue = {
+    _count: InvestmentValueCountAggregateOutputType | null
+    _avg: InvestmentValueAvgAggregateOutputType | null
+    _sum: InvestmentValueSumAggregateOutputType | null
+    _min: InvestmentValueMinAggregateOutputType | null
+    _max: InvestmentValueMaxAggregateOutputType | null
+  }
+
+  export type InvestmentValueAvgAggregateOutputType = {
+    value: Decimal | null
+  }
+
+  export type InvestmentValueSumAggregateOutputType = {
+    value: Decimal | null
+  }
+
+  export type InvestmentValueMinAggregateOutputType = {
+    id: string | null
+    investmentId: string | null
+    day: string | null
+    value: Decimal | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type InvestmentValueMaxAggregateOutputType = {
+    id: string | null
+    investmentId: string | null
+    day: string | null
+    value: Decimal | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type InvestmentValueCountAggregateOutputType = {
+    id: number
+    investmentId: number
+    day: number
+    value: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type InvestmentValueAvgAggregateInputType = {
+    value?: true
+  }
+
+  export type InvestmentValueSumAggregateInputType = {
+    value?: true
+  }
+
+  export type InvestmentValueMinAggregateInputType = {
+    id?: true
+    investmentId?: true
+    day?: true
+    value?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type InvestmentValueMaxAggregateInputType = {
+    id?: true
+    investmentId?: true
+    day?: true
+    value?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type InvestmentValueCountAggregateInputType = {
+    id?: true
+    investmentId?: true
+    day?: true
+    value?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type InvestmentValueAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InvestmentValue to aggregate.
+     */
+    where?: InvestmentValueWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InvestmentValues to fetch.
+     */
+    orderBy?: InvestmentValueOrderByWithRelationInput | InvestmentValueOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: InvestmentValueWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InvestmentValues from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InvestmentValues.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned InvestmentValues
+    **/
+    _count?: true | InvestmentValueCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: InvestmentValueAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: InvestmentValueSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: InvestmentValueMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: InvestmentValueMaxAggregateInputType
+  }
+
+  export type GetInvestmentValueAggregateType<T extends InvestmentValueAggregateArgs> = {
+        [P in keyof T & keyof AggregateInvestmentValue]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateInvestmentValue[P]>
+      : GetScalarType<T[P], AggregateInvestmentValue[P]>
+  }
+
+
+
+
+  export type InvestmentValueGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvestmentValueWhereInput
+    orderBy?: InvestmentValueOrderByWithAggregationInput | InvestmentValueOrderByWithAggregationInput[]
+    by: InvestmentValueScalarFieldEnum[] | InvestmentValueScalarFieldEnum
+    having?: InvestmentValueScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: InvestmentValueCountAggregateInputType | true
+    _avg?: InvestmentValueAvgAggregateInputType
+    _sum?: InvestmentValueSumAggregateInputType
+    _min?: InvestmentValueMinAggregateInputType
+    _max?: InvestmentValueMaxAggregateInputType
+  }
+
+  export type InvestmentValueGroupByOutputType = {
+    id: string
+    investmentId: string
+    day: string
+    value: Decimal
+    createdAt: Date
+    updatedAt: Date
+    _count: InvestmentValueCountAggregateOutputType | null
+    _avg: InvestmentValueAvgAggregateOutputType | null
+    _sum: InvestmentValueSumAggregateOutputType | null
+    _min: InvestmentValueMinAggregateOutputType | null
+    _max: InvestmentValueMaxAggregateOutputType | null
+  }
+
+  type GetInvestmentValueGroupByPayload<T extends InvestmentValueGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<InvestmentValueGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof InvestmentValueGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], InvestmentValueGroupByOutputType[P]>
+            : GetScalarType<T[P], InvestmentValueGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type InvestmentValueSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    investmentId?: boolean
+    day?: boolean
+    value?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    investment?: boolean | InvestmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["investmentValue"]>
+
+  export type InvestmentValueSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    investmentId?: boolean
+    day?: boolean
+    value?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    investment?: boolean | InvestmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["investmentValue"]>
+
+  export type InvestmentValueSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    investmentId?: boolean
+    day?: boolean
+    value?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    investment?: boolean | InvestmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["investmentValue"]>
+
+  export type InvestmentValueSelectScalar = {
+    id?: boolean
+    investmentId?: boolean
+    day?: boolean
+    value?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type InvestmentValueOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "investmentId" | "day" | "value" | "createdAt" | "updatedAt", ExtArgs["result"]["investmentValue"]>
+  export type InvestmentValueInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    investment?: boolean | InvestmentDefaultArgs<ExtArgs>
+  }
+  export type InvestmentValueIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    investment?: boolean | InvestmentDefaultArgs<ExtArgs>
+  }
+  export type InvestmentValueIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    investment?: boolean | InvestmentDefaultArgs<ExtArgs>
+  }
+
+  export type $InvestmentValuePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "InvestmentValue"
+    objects: {
+      investment: Prisma.$InvestmentPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      investmentId: string
+      /**
+       * YYYY-MM-DD
+       */
+      day: string
+      value: Prisma.Decimal
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["investmentValue"]>
+    composites: {}
+  }
+
+  type InvestmentValueGetPayload<S extends boolean | null | undefined | InvestmentValueDefaultArgs> = $Result.GetResult<Prisma.$InvestmentValuePayload, S>
+
+  type InvestmentValueCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<InvestmentValueFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: InvestmentValueCountAggregateInputType | true
+    }
+
+  export interface InvestmentValueDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['InvestmentValue'], meta: { name: 'InvestmentValue' } }
+    /**
+     * Find zero or one InvestmentValue that matches the filter.
+     * @param {InvestmentValueFindUniqueArgs} args - Arguments to find a InvestmentValue
+     * @example
+     * // Get one InvestmentValue
+     * const investmentValue = await prisma.investmentValue.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends InvestmentValueFindUniqueArgs>(args: SelectSubset<T, InvestmentValueFindUniqueArgs<ExtArgs>>): Prisma__InvestmentValueClient<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one InvestmentValue that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {InvestmentValueFindUniqueOrThrowArgs} args - Arguments to find a InvestmentValue
+     * @example
+     * // Get one InvestmentValue
+     * const investmentValue = await prisma.investmentValue.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends InvestmentValueFindUniqueOrThrowArgs>(args: SelectSubset<T, InvestmentValueFindUniqueOrThrowArgs<ExtArgs>>): Prisma__InvestmentValueClient<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InvestmentValue that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentValueFindFirstArgs} args - Arguments to find a InvestmentValue
+     * @example
+     * // Get one InvestmentValue
+     * const investmentValue = await prisma.investmentValue.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends InvestmentValueFindFirstArgs>(args?: SelectSubset<T, InvestmentValueFindFirstArgs<ExtArgs>>): Prisma__InvestmentValueClient<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InvestmentValue that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentValueFindFirstOrThrowArgs} args - Arguments to find a InvestmentValue
+     * @example
+     * // Get one InvestmentValue
+     * const investmentValue = await prisma.investmentValue.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends InvestmentValueFindFirstOrThrowArgs>(args?: SelectSubset<T, InvestmentValueFindFirstOrThrowArgs<ExtArgs>>): Prisma__InvestmentValueClient<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more InvestmentValues that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentValueFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all InvestmentValues
+     * const investmentValues = await prisma.investmentValue.findMany()
+     * 
+     * // Get first 10 InvestmentValues
+     * const investmentValues = await prisma.investmentValue.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const investmentValueWithIdOnly = await prisma.investmentValue.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends InvestmentValueFindManyArgs>(args?: SelectSubset<T, InvestmentValueFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a InvestmentValue.
+     * @param {InvestmentValueCreateArgs} args - Arguments to create a InvestmentValue.
+     * @example
+     * // Create one InvestmentValue
+     * const InvestmentValue = await prisma.investmentValue.create({
+     *   data: {
+     *     // ... data to create a InvestmentValue
+     *   }
+     * })
+     * 
+     */
+    create<T extends InvestmentValueCreateArgs>(args: SelectSubset<T, InvestmentValueCreateArgs<ExtArgs>>): Prisma__InvestmentValueClient<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many InvestmentValues.
+     * @param {InvestmentValueCreateManyArgs} args - Arguments to create many InvestmentValues.
+     * @example
+     * // Create many InvestmentValues
+     * const investmentValue = await prisma.investmentValue.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends InvestmentValueCreateManyArgs>(args?: SelectSubset<T, InvestmentValueCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many InvestmentValues and returns the data saved in the database.
+     * @param {InvestmentValueCreateManyAndReturnArgs} args - Arguments to create many InvestmentValues.
+     * @example
+     * // Create many InvestmentValues
+     * const investmentValue = await prisma.investmentValue.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many InvestmentValues and only return the `id`
+     * const investmentValueWithIdOnly = await prisma.investmentValue.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends InvestmentValueCreateManyAndReturnArgs>(args?: SelectSubset<T, InvestmentValueCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a InvestmentValue.
+     * @param {InvestmentValueDeleteArgs} args - Arguments to delete one InvestmentValue.
+     * @example
+     * // Delete one InvestmentValue
+     * const InvestmentValue = await prisma.investmentValue.delete({
+     *   where: {
+     *     // ... filter to delete one InvestmentValue
+     *   }
+     * })
+     * 
+     */
+    delete<T extends InvestmentValueDeleteArgs>(args: SelectSubset<T, InvestmentValueDeleteArgs<ExtArgs>>): Prisma__InvestmentValueClient<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one InvestmentValue.
+     * @param {InvestmentValueUpdateArgs} args - Arguments to update one InvestmentValue.
+     * @example
+     * // Update one InvestmentValue
+     * const investmentValue = await prisma.investmentValue.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends InvestmentValueUpdateArgs>(args: SelectSubset<T, InvestmentValueUpdateArgs<ExtArgs>>): Prisma__InvestmentValueClient<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more InvestmentValues.
+     * @param {InvestmentValueDeleteManyArgs} args - Arguments to filter InvestmentValues to delete.
+     * @example
+     * // Delete a few InvestmentValues
+     * const { count } = await prisma.investmentValue.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends InvestmentValueDeleteManyArgs>(args?: SelectSubset<T, InvestmentValueDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InvestmentValues.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentValueUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many InvestmentValues
+     * const investmentValue = await prisma.investmentValue.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends InvestmentValueUpdateManyArgs>(args: SelectSubset<T, InvestmentValueUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InvestmentValues and returns the data updated in the database.
+     * @param {InvestmentValueUpdateManyAndReturnArgs} args - Arguments to update many InvestmentValues.
+     * @example
+     * // Update many InvestmentValues
+     * const investmentValue = await prisma.investmentValue.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more InvestmentValues and only return the `id`
+     * const investmentValueWithIdOnly = await prisma.investmentValue.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends InvestmentValueUpdateManyAndReturnArgs>(args: SelectSubset<T, InvestmentValueUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one InvestmentValue.
+     * @param {InvestmentValueUpsertArgs} args - Arguments to update or create a InvestmentValue.
+     * @example
+     * // Update or create a InvestmentValue
+     * const investmentValue = await prisma.investmentValue.upsert({
+     *   create: {
+     *     // ... data to create a InvestmentValue
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the InvestmentValue we want to update
+     *   }
+     * })
+     */
+    upsert<T extends InvestmentValueUpsertArgs>(args: SelectSubset<T, InvestmentValueUpsertArgs<ExtArgs>>): Prisma__InvestmentValueClient<$Result.GetResult<Prisma.$InvestmentValuePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of InvestmentValues.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentValueCountArgs} args - Arguments to filter InvestmentValues to count.
+     * @example
+     * // Count the number of InvestmentValues
+     * const count = await prisma.investmentValue.count({
+     *   where: {
+     *     // ... the filter for the InvestmentValues we want to count
+     *   }
+     * })
+    **/
+    count<T extends InvestmentValueCountArgs>(
+      args?: Subset<T, InvestmentValueCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], InvestmentValueCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a InvestmentValue.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentValueAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends InvestmentValueAggregateArgs>(args: Subset<T, InvestmentValueAggregateArgs>): Prisma.PrismaPromise<GetInvestmentValueAggregateType<T>>
+
+    /**
+     * Group by InvestmentValue.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvestmentValueGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends InvestmentValueGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: InvestmentValueGroupByArgs['orderBy'] }
+        : { orderBy?: InvestmentValueGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, InvestmentValueGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetInvestmentValueGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the InvestmentValue model
+   */
+  readonly fields: InvestmentValueFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for InvestmentValue.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__InvestmentValueClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    investment<T extends InvestmentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, InvestmentDefaultArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the InvestmentValue model
+   */
+  interface InvestmentValueFieldRefs {
+    readonly id: FieldRef<"InvestmentValue", 'String'>
+    readonly investmentId: FieldRef<"InvestmentValue", 'String'>
+    readonly day: FieldRef<"InvestmentValue", 'String'>
+    readonly value: FieldRef<"InvestmentValue", 'Decimal'>
+    readonly createdAt: FieldRef<"InvestmentValue", 'DateTime'>
+    readonly updatedAt: FieldRef<"InvestmentValue", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * InvestmentValue findUnique
+   */
+  export type InvestmentValueFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * Filter, which InvestmentValue to fetch.
+     */
+    where: InvestmentValueWhereUniqueInput
+  }
+
+  /**
+   * InvestmentValue findUniqueOrThrow
+   */
+  export type InvestmentValueFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * Filter, which InvestmentValue to fetch.
+     */
+    where: InvestmentValueWhereUniqueInput
+  }
+
+  /**
+   * InvestmentValue findFirst
+   */
+  export type InvestmentValueFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * Filter, which InvestmentValue to fetch.
+     */
+    where?: InvestmentValueWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InvestmentValues to fetch.
+     */
+    orderBy?: InvestmentValueOrderByWithRelationInput | InvestmentValueOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InvestmentValues.
+     */
+    cursor?: InvestmentValueWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InvestmentValues from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InvestmentValues.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InvestmentValues.
+     */
+    distinct?: InvestmentValueScalarFieldEnum | InvestmentValueScalarFieldEnum[]
+  }
+
+  /**
+   * InvestmentValue findFirstOrThrow
+   */
+  export type InvestmentValueFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * Filter, which InvestmentValue to fetch.
+     */
+    where?: InvestmentValueWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InvestmentValues to fetch.
+     */
+    orderBy?: InvestmentValueOrderByWithRelationInput | InvestmentValueOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InvestmentValues.
+     */
+    cursor?: InvestmentValueWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InvestmentValues from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InvestmentValues.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InvestmentValues.
+     */
+    distinct?: InvestmentValueScalarFieldEnum | InvestmentValueScalarFieldEnum[]
+  }
+
+  /**
+   * InvestmentValue findMany
+   */
+  export type InvestmentValueFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * Filter, which InvestmentValues to fetch.
+     */
+    where?: InvestmentValueWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InvestmentValues to fetch.
+     */
+    orderBy?: InvestmentValueOrderByWithRelationInput | InvestmentValueOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing InvestmentValues.
+     */
+    cursor?: InvestmentValueWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InvestmentValues from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InvestmentValues.
+     */
+    skip?: number
+    distinct?: InvestmentValueScalarFieldEnum | InvestmentValueScalarFieldEnum[]
+  }
+
+  /**
+   * InvestmentValue create
+   */
+  export type InvestmentValueCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * The data needed to create a InvestmentValue.
+     */
+    data: XOR<InvestmentValueCreateInput, InvestmentValueUncheckedCreateInput>
+  }
+
+  /**
+   * InvestmentValue createMany
+   */
+  export type InvestmentValueCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many InvestmentValues.
+     */
+    data: InvestmentValueCreateManyInput | InvestmentValueCreateManyInput[]
+  }
+
+  /**
+   * InvestmentValue createManyAndReturn
+   */
+  export type InvestmentValueCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * The data used to create many InvestmentValues.
+     */
+    data: InvestmentValueCreateManyInput | InvestmentValueCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * InvestmentValue update
+   */
+  export type InvestmentValueUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * The data needed to update a InvestmentValue.
+     */
+    data: XOR<InvestmentValueUpdateInput, InvestmentValueUncheckedUpdateInput>
+    /**
+     * Choose, which InvestmentValue to update.
+     */
+    where: InvestmentValueWhereUniqueInput
+  }
+
+  /**
+   * InvestmentValue updateMany
+   */
+  export type InvestmentValueUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update InvestmentValues.
+     */
+    data: XOR<InvestmentValueUpdateManyMutationInput, InvestmentValueUncheckedUpdateManyInput>
+    /**
+     * Filter which InvestmentValues to update
+     */
+    where?: InvestmentValueWhereInput
+    /**
+     * Limit how many InvestmentValues to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InvestmentValue updateManyAndReturn
+   */
+  export type InvestmentValueUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * The data used to update InvestmentValues.
+     */
+    data: XOR<InvestmentValueUpdateManyMutationInput, InvestmentValueUncheckedUpdateManyInput>
+    /**
+     * Filter which InvestmentValues to update
+     */
+    where?: InvestmentValueWhereInput
+    /**
+     * Limit how many InvestmentValues to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * InvestmentValue upsert
+   */
+  export type InvestmentValueUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * The filter to search for the InvestmentValue to update in case it exists.
+     */
+    where: InvestmentValueWhereUniqueInput
+    /**
+     * In case the InvestmentValue found by the `where` argument doesn't exist, create a new InvestmentValue with this data.
+     */
+    create: XOR<InvestmentValueCreateInput, InvestmentValueUncheckedCreateInput>
+    /**
+     * In case the InvestmentValue was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<InvestmentValueUpdateInput, InvestmentValueUncheckedUpdateInput>
+  }
+
+  /**
+   * InvestmentValue delete
+   */
+  export type InvestmentValueDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+    /**
+     * Filter which InvestmentValue to delete.
+     */
+    where: InvestmentValueWhereUniqueInput
+  }
+
+  /**
+   * InvestmentValue deleteMany
+   */
+  export type InvestmentValueDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InvestmentValues to delete
+     */
+    where?: InvestmentValueWhereInput
+    /**
+     * Limit how many InvestmentValues to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * InvestmentValue without action
+   */
+  export type InvestmentValueDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvestmentValue
+     */
+    select?: InvestmentValueSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvestmentValue
+     */
+    omit?: InvestmentValueOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvestmentValueInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -27122,6 +29714,7 @@ export namespace Prisma {
     isTransfer: 'isTransfer',
     transferId: 'transferId',
     transferAccountId: 'transferAccountId',
+    investmentId: 'investmentId',
     externalId: 'externalId',
     pending: 'pending',
     bankBookedOn: 'bankBookedOn',
@@ -27349,6 +29942,31 @@ export namespace Prisma {
   };
 
   export type AccountBalanceScalarFieldEnum = (typeof AccountBalanceScalarFieldEnum)[keyof typeof AccountBalanceScalarFieldEnum]
+
+
+  export const InvestmentScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    profileId: 'profileId',
+    openingAmount: 'openingAmount',
+    openingDay: 'openingDay',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type InvestmentScalarFieldEnum = (typeof InvestmentScalarFieldEnum)[keyof typeof InvestmentScalarFieldEnum]
+
+
+  export const InvestmentValueScalarFieldEnum: {
+    id: 'id',
+    investmentId: 'investmentId',
+    day: 'day',
+    value: 'value',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type InvestmentValueScalarFieldEnum = (typeof InvestmentValueScalarFieldEnum)[keyof typeof InvestmentValueScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -27860,6 +30478,7 @@ export namespace Prisma {
     isTransfer?: BoolFilter<"Transaction"> | boolean
     transferId?: StringNullableFilter<"Transaction"> | string | null
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
+    investmentId?: StringNullableFilter<"Transaction"> | string | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -27873,6 +30492,7 @@ export namespace Prisma {
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     suggestedRule?: XOR<CategorizationRuleNullableScalarRelationFilter, CategorizationRuleWhereInput> | null
     transferAccount?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
+    investment?: XOR<InvestmentNullableScalarRelationFilter, InvestmentWhereInput> | null
     splits?: TransactionSplitListRelationFilter
   }
 
@@ -27892,6 +30512,7 @@ export namespace Prisma {
     isTransfer?: SortOrder
     transferId?: SortOrderInput | SortOrder
     transferAccountId?: SortOrderInput | SortOrder
+    investmentId?: SortOrderInput | SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -27905,6 +30526,7 @@ export namespace Prisma {
     profile?: ProfileOrderByWithRelationInput
     suggestedRule?: CategorizationRuleOrderByWithRelationInput
     transferAccount?: AccountOrderByWithRelationInput
+    investment?: InvestmentOrderByWithRelationInput
     splits?: TransactionSplitOrderByRelationAggregateInput
   }
 
@@ -27928,6 +30550,7 @@ export namespace Prisma {
     isTransfer?: BoolFilter<"Transaction"> | boolean
     transferId?: StringNullableFilter<"Transaction"> | string | null
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
+    investmentId?: StringNullableFilter<"Transaction"> | string | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -27941,6 +30564,7 @@ export namespace Prisma {
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     suggestedRule?: XOR<CategorizationRuleNullableScalarRelationFilter, CategorizationRuleWhereInput> | null
     transferAccount?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
+    investment?: XOR<InvestmentNullableScalarRelationFilter, InvestmentWhereInput> | null
     splits?: TransactionSplitListRelationFilter
   }, "id" | "profileId_externalId">
 
@@ -27960,6 +30584,7 @@ export namespace Prisma {
     isTransfer?: SortOrder
     transferId?: SortOrderInput | SortOrder
     transferAccountId?: SortOrderInput | SortOrder
+    investmentId?: SortOrderInput | SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -27993,6 +30618,7 @@ export namespace Prisma {
     isTransfer?: BoolWithAggregatesFilter<"Transaction"> | boolean
     transferId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     transferAccountId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
+    investmentId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     externalId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     pending?: BoolWithAggregatesFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
@@ -28498,6 +31124,7 @@ export namespace Prisma {
     scenarios?: ScenarioListRelationFilter
     recurringPayments?: RecurringPaymentListRelationFilter
     dismissedSuggestions?: DismissedSuggestionListRelationFilter
+    investments?: InvestmentListRelationFilter
   }
 
   export type ProfileOrderByWithRelationInput = {
@@ -28519,6 +31146,7 @@ export namespace Prisma {
     scenarios?: ScenarioOrderByRelationAggregateInput
     recurringPayments?: RecurringPaymentOrderByRelationAggregateInput
     dismissedSuggestions?: DismissedSuggestionOrderByRelationAggregateInput
+    investments?: InvestmentOrderByRelationAggregateInput
   }
 
   export type ProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -28543,6 +31171,7 @@ export namespace Prisma {
     scenarios?: ScenarioListRelationFilter
     recurringPayments?: RecurringPaymentListRelationFilter
     dismissedSuggestions?: DismissedSuggestionListRelationFilter
+    investments?: InvestmentListRelationFilter
   }, "id" | "name">
 
   export type ProfileOrderByWithAggregationInput = {
@@ -29161,6 +31790,142 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"AccountBalance"> | Date | string
   }
 
+  export type InvestmentWhereInput = {
+    AND?: InvestmentWhereInput | InvestmentWhereInput[]
+    OR?: InvestmentWhereInput[]
+    NOT?: InvestmentWhereInput | InvestmentWhereInput[]
+    id?: StringFilter<"Investment"> | string
+    name?: StringFilter<"Investment"> | string
+    profileId?: StringFilter<"Investment"> | string
+    openingAmount?: DecimalFilter<"Investment"> | Decimal | DecimalJsLike | number | string
+    openingDay?: StringNullableFilter<"Investment"> | string | null
+    createdAt?: DateTimeFilter<"Investment"> | Date | string
+    updatedAt?: DateTimeFilter<"Investment"> | Date | string
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+    values?: InvestmentValueListRelationFilter
+    transactions?: TransactionListRelationFilter
+  }
+
+  export type InvestmentOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    profileId?: SortOrder
+    openingAmount?: SortOrder
+    openingDay?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    profile?: ProfileOrderByWithRelationInput
+    values?: InvestmentValueOrderByRelationAggregateInput
+    transactions?: TransactionOrderByRelationAggregateInput
+  }
+
+  export type InvestmentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: InvestmentWhereInput | InvestmentWhereInput[]
+    OR?: InvestmentWhereInput[]
+    NOT?: InvestmentWhereInput | InvestmentWhereInput[]
+    name?: StringFilter<"Investment"> | string
+    profileId?: StringFilter<"Investment"> | string
+    openingAmount?: DecimalFilter<"Investment"> | Decimal | DecimalJsLike | number | string
+    openingDay?: StringNullableFilter<"Investment"> | string | null
+    createdAt?: DateTimeFilter<"Investment"> | Date | string
+    updatedAt?: DateTimeFilter<"Investment"> | Date | string
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+    values?: InvestmentValueListRelationFilter
+    transactions?: TransactionListRelationFilter
+  }, "id">
+
+  export type InvestmentOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    profileId?: SortOrder
+    openingAmount?: SortOrder
+    openingDay?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: InvestmentCountOrderByAggregateInput
+    _avg?: InvestmentAvgOrderByAggregateInput
+    _max?: InvestmentMaxOrderByAggregateInput
+    _min?: InvestmentMinOrderByAggregateInput
+    _sum?: InvestmentSumOrderByAggregateInput
+  }
+
+  export type InvestmentScalarWhereWithAggregatesInput = {
+    AND?: InvestmentScalarWhereWithAggregatesInput | InvestmentScalarWhereWithAggregatesInput[]
+    OR?: InvestmentScalarWhereWithAggregatesInput[]
+    NOT?: InvestmentScalarWhereWithAggregatesInput | InvestmentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Investment"> | string
+    name?: StringWithAggregatesFilter<"Investment"> | string
+    profileId?: StringWithAggregatesFilter<"Investment"> | string
+    openingAmount?: DecimalWithAggregatesFilter<"Investment"> | Decimal | DecimalJsLike | number | string
+    openingDay?: StringNullableWithAggregatesFilter<"Investment"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Investment"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Investment"> | Date | string
+  }
+
+  export type InvestmentValueWhereInput = {
+    AND?: InvestmentValueWhereInput | InvestmentValueWhereInput[]
+    OR?: InvestmentValueWhereInput[]
+    NOT?: InvestmentValueWhereInput | InvestmentValueWhereInput[]
+    id?: StringFilter<"InvestmentValue"> | string
+    investmentId?: StringFilter<"InvestmentValue"> | string
+    day?: StringFilter<"InvestmentValue"> | string
+    value?: DecimalFilter<"InvestmentValue"> | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFilter<"InvestmentValue"> | Date | string
+    updatedAt?: DateTimeFilter<"InvestmentValue"> | Date | string
+    investment?: XOR<InvestmentScalarRelationFilter, InvestmentWhereInput>
+  }
+
+  export type InvestmentValueOrderByWithRelationInput = {
+    id?: SortOrder
+    investmentId?: SortOrder
+    day?: SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    investment?: InvestmentOrderByWithRelationInput
+  }
+
+  export type InvestmentValueWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    investmentId_day?: InvestmentValueInvestmentIdDayCompoundUniqueInput
+    AND?: InvestmentValueWhereInput | InvestmentValueWhereInput[]
+    OR?: InvestmentValueWhereInput[]
+    NOT?: InvestmentValueWhereInput | InvestmentValueWhereInput[]
+    investmentId?: StringFilter<"InvestmentValue"> | string
+    day?: StringFilter<"InvestmentValue"> | string
+    value?: DecimalFilter<"InvestmentValue"> | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFilter<"InvestmentValue"> | Date | string
+    updatedAt?: DateTimeFilter<"InvestmentValue"> | Date | string
+    investment?: XOR<InvestmentScalarRelationFilter, InvestmentWhereInput>
+  }, "id" | "investmentId_day">
+
+  export type InvestmentValueOrderByWithAggregationInput = {
+    id?: SortOrder
+    investmentId?: SortOrder
+    day?: SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: InvestmentValueCountOrderByAggregateInput
+    _avg?: InvestmentValueAvgOrderByAggregateInput
+    _max?: InvestmentValueMaxOrderByAggregateInput
+    _min?: InvestmentValueMinOrderByAggregateInput
+    _sum?: InvestmentValueSumOrderByAggregateInput
+  }
+
+  export type InvestmentValueScalarWhereWithAggregatesInput = {
+    AND?: InvestmentValueScalarWhereWithAggregatesInput | InvestmentValueScalarWhereWithAggregatesInput[]
+    OR?: InvestmentValueScalarWhereWithAggregatesInput[]
+    NOT?: InvestmentValueScalarWhereWithAggregatesInput | InvestmentValueScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"InvestmentValue"> | string
+    investmentId?: StringWithAggregatesFilter<"InvestmentValue"> | string
+    day?: StringWithAggregatesFilter<"InvestmentValue"> | string
+    value?: DecimalWithAggregatesFilter<"InvestmentValue"> | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeWithAggregatesFilter<"InvestmentValue"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"InvestmentValue"> | Date | string
+  }
+
   export type CategoryCreateInput = {
     id?: string
     name: string
@@ -29598,6 +32363,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -29617,6 +32383,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -29650,6 +32417,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -29669,6 +32437,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -29695,6 +32464,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -29739,6 +32509,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -30265,6 +33036,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateInput = {
@@ -30286,6 +33058,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUpdateInput = {
@@ -30307,6 +33080,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateInput = {
@@ -30328,6 +33102,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateManyInput = {
@@ -30994,6 +33769,145 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type InvestmentCreateInput = {
+    id?: string
+    name: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutInvestmentsInput
+    values?: InvestmentValueCreateNestedManyWithoutInvestmentInput
+    transactions?: TransactionCreateNestedManyWithoutInvestmentInput
+  }
+
+  export type InvestmentUncheckedCreateInput = {
+    id?: string
+    name: string
+    profileId: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: InvestmentValueUncheckedCreateNestedManyWithoutInvestmentInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutInvestmentInput
+  }
+
+  export type InvestmentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutInvestmentsNestedInput
+    values?: InvestmentValueUpdateManyWithoutInvestmentNestedInput
+    transactions?: TransactionUpdateManyWithoutInvestmentNestedInput
+  }
+
+  export type InvestmentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: InvestmentValueUncheckedUpdateManyWithoutInvestmentNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutInvestmentNestedInput
+  }
+
+  export type InvestmentCreateManyInput = {
+    id?: string
+    name: string
+    profileId: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type InvestmentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvestmentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvestmentValueCreateInput = {
+    id?: string
+    day: string
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    investment: InvestmentCreateNestedOneWithoutValuesInput
+  }
+
+  export type InvestmentValueUncheckedCreateInput = {
+    id?: string
+    investmentId: string
+    day: string
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type InvestmentValueUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    investment?: InvestmentUpdateOneRequiredWithoutValuesNestedInput
+  }
+
+  export type InvestmentValueUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    investmentId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvestmentValueCreateManyInput = {
+    id?: string
+    investmentId: string
+    day: string
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type InvestmentValueUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvestmentValueUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    investmentId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -31543,6 +34457,11 @@ export namespace Prisma {
     isNot?: CategorizationRuleWhereInput | null
   }
 
+  export type InvestmentNullableScalarRelationFilter = {
+    is?: InvestmentWhereInput | null
+    isNot?: InvestmentWhereInput | null
+  }
+
   export type TransactionProfileIdExternalIdCompoundUniqueInput = {
     profileId: string
     externalId: string
@@ -31564,6 +34483,7 @@ export namespace Prisma {
     isTransfer?: SortOrder
     transferId?: SortOrder
     transferAccountId?: SortOrder
+    investmentId?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -31593,6 +34513,7 @@ export namespace Prisma {
     isTransfer?: SortOrder
     transferId?: SortOrder
     transferAccountId?: SortOrder
+    investmentId?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -31618,6 +34539,7 @@ export namespace Prisma {
     isTransfer?: SortOrder
     transferId?: SortOrder
     transferAccountId?: SortOrder
+    investmentId?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -32041,6 +34963,12 @@ export namespace Prisma {
     none?: DismissedSuggestionWhereInput
   }
 
+  export type InvestmentListRelationFilter = {
+    every?: InvestmentWhereInput
+    some?: InvestmentWhereInput
+    none?: InvestmentWhereInput
+  }
+
   export type SessionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -32070,6 +34998,10 @@ export namespace Prisma {
   }
 
   export type DismissedSuggestionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type InvestmentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -32457,6 +35389,99 @@ export namespace Prisma {
 
   export type AccountBalanceSumOrderByAggregateInput = {
     balance?: SortOrder
+  }
+
+  export type InvestmentValueListRelationFilter = {
+    every?: InvestmentValueWhereInput
+    some?: InvestmentValueWhereInput
+    none?: InvestmentValueWhereInput
+  }
+
+  export type InvestmentValueOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type InvestmentCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    profileId?: SortOrder
+    openingAmount?: SortOrder
+    openingDay?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvestmentAvgOrderByAggregateInput = {
+    openingAmount?: SortOrder
+  }
+
+  export type InvestmentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    profileId?: SortOrder
+    openingAmount?: SortOrder
+    openingDay?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvestmentMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    profileId?: SortOrder
+    openingAmount?: SortOrder
+    openingDay?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvestmentSumOrderByAggregateInput = {
+    openingAmount?: SortOrder
+  }
+
+  export type InvestmentScalarRelationFilter = {
+    is?: InvestmentWhereInput
+    isNot?: InvestmentWhereInput
+  }
+
+  export type InvestmentValueInvestmentIdDayCompoundUniqueInput = {
+    investmentId: string
+    day: string
+  }
+
+  export type InvestmentValueCountOrderByAggregateInput = {
+    id?: SortOrder
+    investmentId?: SortOrder
+    day?: SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvestmentValueAvgOrderByAggregateInput = {
+    value?: SortOrder
+  }
+
+  export type InvestmentValueMaxOrderByAggregateInput = {
+    id?: SortOrder
+    investmentId?: SortOrder
+    day?: SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvestmentValueMinOrderByAggregateInput = {
+    id?: SortOrder
+    investmentId?: SortOrder
+    day?: SortOrder
+    value?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvestmentValueSumOrderByAggregateInput = {
+    value?: SortOrder
   }
 
   export type CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput = {
@@ -33215,6 +36240,12 @@ export namespace Prisma {
     connect?: AccountWhereUniqueInput
   }
 
+  export type InvestmentCreateNestedOneWithoutTransactionsInput = {
+    create?: XOR<InvestmentCreateWithoutTransactionsInput, InvestmentUncheckedCreateWithoutTransactionsInput>
+    connectOrCreate?: InvestmentCreateOrConnectWithoutTransactionsInput
+    connect?: InvestmentWhereUniqueInput
+  }
+
   export type TransactionSplitCreateNestedManyWithoutParentInput = {
     create?: XOR<TransactionSplitCreateWithoutParentInput, TransactionSplitUncheckedCreateWithoutParentInput> | TransactionSplitCreateWithoutParentInput[] | TransactionSplitUncheckedCreateWithoutParentInput[]
     connectOrCreate?: TransactionSplitCreateOrConnectWithoutParentInput | TransactionSplitCreateOrConnectWithoutParentInput[]
@@ -33289,6 +36320,16 @@ export namespace Prisma {
     delete?: AccountWhereInput | boolean
     connect?: AccountWhereUniqueInput
     update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutTransferTransactionsInput, AccountUpdateWithoutTransferTransactionsInput>, AccountUncheckedUpdateWithoutTransferTransactionsInput>
+  }
+
+  export type InvestmentUpdateOneWithoutTransactionsNestedInput = {
+    create?: XOR<InvestmentCreateWithoutTransactionsInput, InvestmentUncheckedCreateWithoutTransactionsInput>
+    connectOrCreate?: InvestmentCreateOrConnectWithoutTransactionsInput
+    upsert?: InvestmentUpsertWithoutTransactionsInput
+    disconnect?: InvestmentWhereInput | boolean
+    delete?: InvestmentWhereInput | boolean
+    connect?: InvestmentWhereUniqueInput
+    update?: XOR<XOR<InvestmentUpdateToOneWithWhereWithoutTransactionsInput, InvestmentUpdateWithoutTransactionsInput>, InvestmentUncheckedUpdateWithoutTransactionsInput>
   }
 
   export type TransactionSplitUpdateManyWithoutParentNestedInput = {
@@ -33626,6 +36667,13 @@ export namespace Prisma {
     connect?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
   }
 
+  export type InvestmentCreateNestedManyWithoutProfileInput = {
+    create?: XOR<InvestmentCreateWithoutProfileInput, InvestmentUncheckedCreateWithoutProfileInput> | InvestmentCreateWithoutProfileInput[] | InvestmentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: InvestmentCreateOrConnectWithoutProfileInput | InvestmentCreateOrConnectWithoutProfileInput[]
+    createMany?: InvestmentCreateManyProfileInputEnvelope
+    connect?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+  }
+
   export type SessionUncheckedCreateNestedManyWithoutProfileInput = {
     create?: XOR<SessionCreateWithoutProfileInput, SessionUncheckedCreateWithoutProfileInput> | SessionCreateWithoutProfileInput[] | SessionUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutProfileInput | SessionCreateOrConnectWithoutProfileInput[]
@@ -33715,6 +36763,13 @@ export namespace Prisma {
     connectOrCreate?: DismissedSuggestionCreateOrConnectWithoutProfileInput | DismissedSuggestionCreateOrConnectWithoutProfileInput[]
     createMany?: DismissedSuggestionCreateManyProfileInputEnvelope
     connect?: DismissedSuggestionWhereUniqueInput | DismissedSuggestionWhereUniqueInput[]
+  }
+
+  export type InvestmentUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<InvestmentCreateWithoutProfileInput, InvestmentUncheckedCreateWithoutProfileInput> | InvestmentCreateWithoutProfileInput[] | InvestmentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: InvestmentCreateOrConnectWithoutProfileInput | InvestmentCreateOrConnectWithoutProfileInput[]
+    createMany?: InvestmentCreateManyProfileInputEnvelope
+    connect?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
   }
 
   export type SessionUpdateManyWithoutProfileNestedInput = {
@@ -33899,6 +36954,20 @@ export namespace Prisma {
     deleteMany?: DismissedSuggestionScalarWhereInput | DismissedSuggestionScalarWhereInput[]
   }
 
+  export type InvestmentUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<InvestmentCreateWithoutProfileInput, InvestmentUncheckedCreateWithoutProfileInput> | InvestmentCreateWithoutProfileInput[] | InvestmentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: InvestmentCreateOrConnectWithoutProfileInput | InvestmentCreateOrConnectWithoutProfileInput[]
+    upsert?: InvestmentUpsertWithWhereUniqueWithoutProfileInput | InvestmentUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: InvestmentCreateManyProfileInputEnvelope
+    set?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+    disconnect?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+    delete?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+    connect?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+    update?: InvestmentUpdateWithWhereUniqueWithoutProfileInput | InvestmentUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: InvestmentUpdateManyWithWhereWithoutProfileInput | InvestmentUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: InvestmentScalarWhereInput | InvestmentScalarWhereInput[]
+  }
+
   export type SessionUncheckedUpdateManyWithoutProfileNestedInput = {
     create?: XOR<SessionCreateWithoutProfileInput, SessionUncheckedCreateWithoutProfileInput> | SessionCreateWithoutProfileInput[] | SessionUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutProfileInput | SessionCreateOrConnectWithoutProfileInput[]
@@ -34081,6 +37150,20 @@ export namespace Prisma {
     deleteMany?: DismissedSuggestionScalarWhereInput | DismissedSuggestionScalarWhereInput[]
   }
 
+  export type InvestmentUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<InvestmentCreateWithoutProfileInput, InvestmentUncheckedCreateWithoutProfileInput> | InvestmentCreateWithoutProfileInput[] | InvestmentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: InvestmentCreateOrConnectWithoutProfileInput | InvestmentCreateOrConnectWithoutProfileInput[]
+    upsert?: InvestmentUpsertWithWhereUniqueWithoutProfileInput | InvestmentUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: InvestmentCreateManyProfileInputEnvelope
+    set?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+    disconnect?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+    delete?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+    connect?: InvestmentWhereUniqueInput | InvestmentWhereUniqueInput[]
+    update?: InvestmentUpdateWithWhereUniqueWithoutProfileInput | InvestmentUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: InvestmentUpdateManyWithWhereWithoutProfileInput | InvestmentUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: InvestmentScalarWhereInput | InvestmentScalarWhereInput[]
+  }
+
   export type ProfileCreateNestedOneWithoutApiTokensInput = {
     create?: XOR<ProfileCreateWithoutApiTokensInput, ProfileUncheckedCreateWithoutApiTokensInput>
     connectOrCreate?: ProfileCreateOrConnectWithoutApiTokensInput
@@ -34245,6 +37328,118 @@ export namespace Prisma {
     delete?: AccountWhereInput | boolean
     connect?: AccountWhereUniqueInput
     update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutAccountBalancesInput, AccountUpdateWithoutAccountBalancesInput>, AccountUncheckedUpdateWithoutAccountBalancesInput>
+  }
+
+  export type ProfileCreateNestedOneWithoutInvestmentsInput = {
+    create?: XOR<ProfileCreateWithoutInvestmentsInput, ProfileUncheckedCreateWithoutInvestmentsInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutInvestmentsInput
+    connect?: ProfileWhereUniqueInput
+  }
+
+  export type InvestmentValueCreateNestedManyWithoutInvestmentInput = {
+    create?: XOR<InvestmentValueCreateWithoutInvestmentInput, InvestmentValueUncheckedCreateWithoutInvestmentInput> | InvestmentValueCreateWithoutInvestmentInput[] | InvestmentValueUncheckedCreateWithoutInvestmentInput[]
+    connectOrCreate?: InvestmentValueCreateOrConnectWithoutInvestmentInput | InvestmentValueCreateOrConnectWithoutInvestmentInput[]
+    createMany?: InvestmentValueCreateManyInvestmentInputEnvelope
+    connect?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+  }
+
+  export type TransactionCreateNestedManyWithoutInvestmentInput = {
+    create?: XOR<TransactionCreateWithoutInvestmentInput, TransactionUncheckedCreateWithoutInvestmentInput> | TransactionCreateWithoutInvestmentInput[] | TransactionUncheckedCreateWithoutInvestmentInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutInvestmentInput | TransactionCreateOrConnectWithoutInvestmentInput[]
+    createMany?: TransactionCreateManyInvestmentInputEnvelope
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+  }
+
+  export type InvestmentValueUncheckedCreateNestedManyWithoutInvestmentInput = {
+    create?: XOR<InvestmentValueCreateWithoutInvestmentInput, InvestmentValueUncheckedCreateWithoutInvestmentInput> | InvestmentValueCreateWithoutInvestmentInput[] | InvestmentValueUncheckedCreateWithoutInvestmentInput[]
+    connectOrCreate?: InvestmentValueCreateOrConnectWithoutInvestmentInput | InvestmentValueCreateOrConnectWithoutInvestmentInput[]
+    createMany?: InvestmentValueCreateManyInvestmentInputEnvelope
+    connect?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+  }
+
+  export type TransactionUncheckedCreateNestedManyWithoutInvestmentInput = {
+    create?: XOR<TransactionCreateWithoutInvestmentInput, TransactionUncheckedCreateWithoutInvestmentInput> | TransactionCreateWithoutInvestmentInput[] | TransactionUncheckedCreateWithoutInvestmentInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutInvestmentInput | TransactionCreateOrConnectWithoutInvestmentInput[]
+    createMany?: TransactionCreateManyInvestmentInputEnvelope
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+  }
+
+  export type ProfileUpdateOneRequiredWithoutInvestmentsNestedInput = {
+    create?: XOR<ProfileCreateWithoutInvestmentsInput, ProfileUncheckedCreateWithoutInvestmentsInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutInvestmentsInput
+    upsert?: ProfileUpsertWithoutInvestmentsInput
+    connect?: ProfileWhereUniqueInput
+    update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutInvestmentsInput, ProfileUpdateWithoutInvestmentsInput>, ProfileUncheckedUpdateWithoutInvestmentsInput>
+  }
+
+  export type InvestmentValueUpdateManyWithoutInvestmentNestedInput = {
+    create?: XOR<InvestmentValueCreateWithoutInvestmentInput, InvestmentValueUncheckedCreateWithoutInvestmentInput> | InvestmentValueCreateWithoutInvestmentInput[] | InvestmentValueUncheckedCreateWithoutInvestmentInput[]
+    connectOrCreate?: InvestmentValueCreateOrConnectWithoutInvestmentInput | InvestmentValueCreateOrConnectWithoutInvestmentInput[]
+    upsert?: InvestmentValueUpsertWithWhereUniqueWithoutInvestmentInput | InvestmentValueUpsertWithWhereUniqueWithoutInvestmentInput[]
+    createMany?: InvestmentValueCreateManyInvestmentInputEnvelope
+    set?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+    disconnect?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+    delete?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+    connect?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+    update?: InvestmentValueUpdateWithWhereUniqueWithoutInvestmentInput | InvestmentValueUpdateWithWhereUniqueWithoutInvestmentInput[]
+    updateMany?: InvestmentValueUpdateManyWithWhereWithoutInvestmentInput | InvestmentValueUpdateManyWithWhereWithoutInvestmentInput[]
+    deleteMany?: InvestmentValueScalarWhereInput | InvestmentValueScalarWhereInput[]
+  }
+
+  export type TransactionUpdateManyWithoutInvestmentNestedInput = {
+    create?: XOR<TransactionCreateWithoutInvestmentInput, TransactionUncheckedCreateWithoutInvestmentInput> | TransactionCreateWithoutInvestmentInput[] | TransactionUncheckedCreateWithoutInvestmentInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutInvestmentInput | TransactionCreateOrConnectWithoutInvestmentInput[]
+    upsert?: TransactionUpsertWithWhereUniqueWithoutInvestmentInput | TransactionUpsertWithWhereUniqueWithoutInvestmentInput[]
+    createMany?: TransactionCreateManyInvestmentInputEnvelope
+    set?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    disconnect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    delete?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    update?: TransactionUpdateWithWhereUniqueWithoutInvestmentInput | TransactionUpdateWithWhereUniqueWithoutInvestmentInput[]
+    updateMany?: TransactionUpdateManyWithWhereWithoutInvestmentInput | TransactionUpdateManyWithWhereWithoutInvestmentInput[]
+    deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
+  }
+
+  export type InvestmentValueUncheckedUpdateManyWithoutInvestmentNestedInput = {
+    create?: XOR<InvestmentValueCreateWithoutInvestmentInput, InvestmentValueUncheckedCreateWithoutInvestmentInput> | InvestmentValueCreateWithoutInvestmentInput[] | InvestmentValueUncheckedCreateWithoutInvestmentInput[]
+    connectOrCreate?: InvestmentValueCreateOrConnectWithoutInvestmentInput | InvestmentValueCreateOrConnectWithoutInvestmentInput[]
+    upsert?: InvestmentValueUpsertWithWhereUniqueWithoutInvestmentInput | InvestmentValueUpsertWithWhereUniqueWithoutInvestmentInput[]
+    createMany?: InvestmentValueCreateManyInvestmentInputEnvelope
+    set?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+    disconnect?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+    delete?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+    connect?: InvestmentValueWhereUniqueInput | InvestmentValueWhereUniqueInput[]
+    update?: InvestmentValueUpdateWithWhereUniqueWithoutInvestmentInput | InvestmentValueUpdateWithWhereUniqueWithoutInvestmentInput[]
+    updateMany?: InvestmentValueUpdateManyWithWhereWithoutInvestmentInput | InvestmentValueUpdateManyWithWhereWithoutInvestmentInput[]
+    deleteMany?: InvestmentValueScalarWhereInput | InvestmentValueScalarWhereInput[]
+  }
+
+  export type TransactionUncheckedUpdateManyWithoutInvestmentNestedInput = {
+    create?: XOR<TransactionCreateWithoutInvestmentInput, TransactionUncheckedCreateWithoutInvestmentInput> | TransactionCreateWithoutInvestmentInput[] | TransactionUncheckedCreateWithoutInvestmentInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutInvestmentInput | TransactionCreateOrConnectWithoutInvestmentInput[]
+    upsert?: TransactionUpsertWithWhereUniqueWithoutInvestmentInput | TransactionUpsertWithWhereUniqueWithoutInvestmentInput[]
+    createMany?: TransactionCreateManyInvestmentInputEnvelope
+    set?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    disconnect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    delete?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    update?: TransactionUpdateWithWhereUniqueWithoutInvestmentInput | TransactionUpdateWithWhereUniqueWithoutInvestmentInput[]
+    updateMany?: TransactionUpdateManyWithWhereWithoutInvestmentInput | TransactionUpdateManyWithWhereWithoutInvestmentInput[]
+    deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
+  }
+
+  export type InvestmentCreateNestedOneWithoutValuesInput = {
+    create?: XOR<InvestmentCreateWithoutValuesInput, InvestmentUncheckedCreateWithoutValuesInput>
+    connectOrCreate?: InvestmentCreateOrConnectWithoutValuesInput
+    connect?: InvestmentWhereUniqueInput
+  }
+
+  export type InvestmentUpdateOneRequiredWithoutValuesNestedInput = {
+    create?: XOR<InvestmentCreateWithoutValuesInput, InvestmentUncheckedCreateWithoutValuesInput>
+    connectOrCreate?: InvestmentCreateOrConnectWithoutValuesInput
+    upsert?: InvestmentUpsertWithoutValuesInput
+    connect?: InvestmentWhereUniqueInput
+    update?: XOR<XOR<InvestmentUpdateToOneWithWhereWithoutValuesInput, InvestmentUpdateWithoutValuesInput>, InvestmentUncheckedUpdateWithoutValuesInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -34762,6 +37957,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCategoriesInput = {
@@ -34782,6 +37978,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCategoriesInput = {
@@ -34811,6 +38008,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -34829,6 +38027,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -35140,6 +38339,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCategoriesInput = {
@@ -35160,6 +38360,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -35197,6 +38398,7 @@ export namespace Prisma {
     isTransfer?: BoolFilter<"Transaction"> | boolean
     transferId?: StringNullableFilter<"Transaction"> | string | null
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
+    investmentId?: StringNullableFilter<"Transaction"> | string | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -35459,6 +38661,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutAccountsInput = {
@@ -35479,6 +38682,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutAccountsInput = {
@@ -35570,6 +38774,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -35588,6 +38793,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -35629,6 +38835,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -35647,6 +38854,7 @@ export namespace Prisma {
     suggestedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -35747,6 +38955,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutAccountsInput = {
@@ -35767,6 +38976,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type BankConnectionUpsertWithoutAccountsInput = {
@@ -35945,6 +39155,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCostObjectsInput = {
@@ -35965,6 +39176,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCostObjectsInput = {
@@ -35994,6 +39206,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -36012,6 +39225,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -36089,6 +39303,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCostObjectsInput = {
@@ -36109,6 +39324,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutCostObjectInput = {
@@ -36284,6 +39500,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutTransactionsInput = {
@@ -36304,6 +39521,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutTransactionsInput = {
@@ -36397,6 +39615,33 @@ export namespace Prisma {
   export type AccountCreateOrConnectWithoutTransferTransactionsInput = {
     where: AccountWhereUniqueInput
     create: XOR<AccountCreateWithoutTransferTransactionsInput, AccountUncheckedCreateWithoutTransferTransactionsInput>
+  }
+
+  export type InvestmentCreateWithoutTransactionsInput = {
+    id?: string
+    name: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutInvestmentsInput
+    values?: InvestmentValueCreateNestedManyWithoutInvestmentInput
+  }
+
+  export type InvestmentUncheckedCreateWithoutTransactionsInput = {
+    id?: string
+    name: string
+    profileId: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: InvestmentValueUncheckedCreateNestedManyWithoutInvestmentInput
+  }
+
+  export type InvestmentCreateOrConnectWithoutTransactionsInput = {
+    where: InvestmentWhereUniqueInput
+    create: XOR<InvestmentCreateWithoutTransactionsInput, InvestmentUncheckedCreateWithoutTransactionsInput>
   }
 
   export type TransactionSplitCreateWithoutParentInput = {
@@ -36598,6 +39843,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutTransactionsInput = {
@@ -36618,6 +39864,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type CategorizationRuleUpsertWithoutSuggestedTransactionsInput = {
@@ -36720,6 +39967,39 @@ export namespace Prisma {
     accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
   }
 
+  export type InvestmentUpsertWithoutTransactionsInput = {
+    update: XOR<InvestmentUpdateWithoutTransactionsInput, InvestmentUncheckedUpdateWithoutTransactionsInput>
+    create: XOR<InvestmentCreateWithoutTransactionsInput, InvestmentUncheckedCreateWithoutTransactionsInput>
+    where?: InvestmentWhereInput
+  }
+
+  export type InvestmentUpdateToOneWithWhereWithoutTransactionsInput = {
+    where?: InvestmentWhereInput
+    data: XOR<InvestmentUpdateWithoutTransactionsInput, InvestmentUncheckedUpdateWithoutTransactionsInput>
+  }
+
+  export type InvestmentUpdateWithoutTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutInvestmentsNestedInput
+    values?: InvestmentValueUpdateManyWithoutInvestmentNestedInput
+  }
+
+  export type InvestmentUncheckedUpdateWithoutTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: InvestmentValueUncheckedUpdateManyWithoutInvestmentNestedInput
+  }
+
   export type TransactionSplitUpsertWithWhereUniqueWithoutParentInput = {
     where: TransactionSplitWhereUniqueInput
     update: XOR<TransactionSplitUpdateWithoutParentInput, TransactionSplitUncheckedUpdateWithoutParentInput>
@@ -36801,6 +40081,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCategorizationRulesInput = {
@@ -36821,6 +40102,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCategorizationRulesInput = {
@@ -36850,6 +40132,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -36868,6 +40151,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -36969,6 +40253,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCategorizationRulesInput = {
@@ -36989,6 +40274,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutSuggestedRuleInput = {
@@ -37025,6 +40311,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutDismissedSuggestionsInput = {
@@ -37045,6 +40332,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutDismissedSuggestionsInput = {
@@ -37081,6 +40369,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutDismissedSuggestionsInput = {
@@ -37101,6 +40390,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type CategoryCreateWithoutRuleSuggestionsInput = {
@@ -37168,6 +40458,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutRuleSuggestionsInput = {
@@ -37188,6 +40479,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutRuleSuggestionsInput = {
@@ -37277,6 +40569,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutRuleSuggestionsInput = {
@@ -37297,6 +40590,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionCreateWithoutSplitsInput = {
@@ -37322,6 +40616,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
   }
 
   export type TransactionUncheckedCreateWithoutSplitsInput = {
@@ -37340,6 +40635,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -37462,6 +40758,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
   }
 
   export type TransactionUncheckedUpdateWithoutSplitsInput = {
@@ -37480,6 +40777,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37640,6 +40938,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutSavingsGoalsInput = {
@@ -37660,6 +40959,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutSavingsGoalsInput = {
@@ -37749,6 +41049,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutSavingsGoalsInput = {
@@ -37769,6 +41070,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type SessionCreateWithoutProfileInput = {
@@ -37957,6 +41259,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -37975,6 +41278,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -38266,6 +41570,37 @@ export namespace Prisma {
 
   export type DismissedSuggestionCreateManyProfileInputEnvelope = {
     data: DismissedSuggestionCreateManyProfileInput | DismissedSuggestionCreateManyProfileInput[]
+  }
+
+  export type InvestmentCreateWithoutProfileInput = {
+    id?: string
+    name: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: InvestmentValueCreateNestedManyWithoutInvestmentInput
+    transactions?: TransactionCreateNestedManyWithoutInvestmentInput
+  }
+
+  export type InvestmentUncheckedCreateWithoutProfileInput = {
+    id?: string
+    name: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: InvestmentValueUncheckedCreateNestedManyWithoutInvestmentInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutInvestmentInput
+  }
+
+  export type InvestmentCreateOrConnectWithoutProfileInput = {
+    where: InvestmentWhereUniqueInput
+    create: XOR<InvestmentCreateWithoutProfileInput, InvestmentUncheckedCreateWithoutProfileInput>
+  }
+
+  export type InvestmentCreateManyProfileInputEnvelope = {
+    data: InvestmentCreateManyProfileInput | InvestmentCreateManyProfileInput[]
   }
 
   export type SessionUpsertWithWhereUniqueWithoutProfileInput = {
@@ -38598,6 +41933,35 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"DismissedSuggestion"> | Date | string
   }
 
+  export type InvestmentUpsertWithWhereUniqueWithoutProfileInput = {
+    where: InvestmentWhereUniqueInput
+    update: XOR<InvestmentUpdateWithoutProfileInput, InvestmentUncheckedUpdateWithoutProfileInput>
+    create: XOR<InvestmentCreateWithoutProfileInput, InvestmentUncheckedCreateWithoutProfileInput>
+  }
+
+  export type InvestmentUpdateWithWhereUniqueWithoutProfileInput = {
+    where: InvestmentWhereUniqueInput
+    data: XOR<InvestmentUpdateWithoutProfileInput, InvestmentUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type InvestmentUpdateManyWithWhereWithoutProfileInput = {
+    where: InvestmentScalarWhereInput
+    data: XOR<InvestmentUpdateManyMutationInput, InvestmentUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type InvestmentScalarWhereInput = {
+    AND?: InvestmentScalarWhereInput | InvestmentScalarWhereInput[]
+    OR?: InvestmentScalarWhereInput[]
+    NOT?: InvestmentScalarWhereInput | InvestmentScalarWhereInput[]
+    id?: StringFilter<"Investment"> | string
+    name?: StringFilter<"Investment"> | string
+    profileId?: StringFilter<"Investment"> | string
+    openingAmount?: DecimalFilter<"Investment"> | Decimal | DecimalJsLike | number | string
+    openingDay?: StringNullableFilter<"Investment"> | string | null
+    createdAt?: DateTimeFilter<"Investment"> | Date | string
+    updatedAt?: DateTimeFilter<"Investment"> | Date | string
+  }
+
   export type ProfileCreateWithoutApiTokensInput = {
     id?: string
     name: string
@@ -38616,6 +41980,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutApiTokensInput = {
@@ -38636,6 +42001,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutApiTokensInput = {
@@ -38672,6 +42038,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutApiTokensInput = {
@@ -38692,6 +42059,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutScenariosInput = {
@@ -38712,6 +42080,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutScenariosInput = {
@@ -38732,6 +42101,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutScenariosInput = {
@@ -38768,6 +42138,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutScenariosInput = {
@@ -38788,6 +42159,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutRecurringPaymentsInput = {
@@ -38808,6 +42180,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutRecurringPaymentsInput = {
@@ -38828,6 +42201,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutRecurringPaymentsInput = {
@@ -38864,6 +42238,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutRecurringPaymentsInput = {
@@ -38884,6 +42259,7 @@ export namespace Prisma {
     apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutBankConnectionsInput = {
@@ -38904,6 +42280,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutBankConnectionsInput = {
@@ -38924,6 +42301,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutBankConnectionsInput = {
@@ -39013,6 +42391,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutBankConnectionsInput = {
@@ -39033,6 +42412,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutBankConnectionInput = {
@@ -39069,6 +42449,7 @@ export namespace Prisma {
     scenarios?: ScenarioCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutSessionsInput = {
@@ -39089,6 +42470,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
     recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutSessionsInput = {
@@ -39125,6 +42507,7 @@ export namespace Prisma {
     scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutSessionsInput = {
@@ -39145,6 +42528,7 @@ export namespace Prisma {
     scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
     recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AccountCreateWithoutBankBalancesInput = {
@@ -39459,6 +42843,296 @@ export namespace Prisma {
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
   }
 
+  export type ProfileCreateWithoutInvestmentsInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionCreateNestedManyWithoutProfileInput
+    categories?: CategoryCreateNestedManyWithoutProfileInput
+    accounts?: AccountCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectCreateNestedManyWithoutProfileInput
+    transactions?: TransactionCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileUncheckedCreateWithoutInvestmentsInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionUncheckedCreateNestedManyWithoutProfileInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutProfileInput
+    accounts?: AccountUncheckedCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectUncheckedCreateNestedManyWithoutProfileInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileCreateOrConnectWithoutInvestmentsInput = {
+    where: ProfileWhereUniqueInput
+    create: XOR<ProfileCreateWithoutInvestmentsInput, ProfileUncheckedCreateWithoutInvestmentsInput>
+  }
+
+  export type InvestmentValueCreateWithoutInvestmentInput = {
+    id?: string
+    day: string
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type InvestmentValueUncheckedCreateWithoutInvestmentInput = {
+    id?: string
+    day: string
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type InvestmentValueCreateOrConnectWithoutInvestmentInput = {
+    where: InvestmentValueWhereUniqueInput
+    create: XOR<InvestmentValueCreateWithoutInvestmentInput, InvestmentValueUncheckedCreateWithoutInvestmentInput>
+  }
+
+  export type InvestmentValueCreateManyInvestmentInputEnvelope = {
+    data: InvestmentValueCreateManyInvestmentInput | InvestmentValueCreateManyInvestmentInput[]
+  }
+
+  export type TransactionCreateWithoutInvestmentInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutTransactionsInput
+    account?: AccountCreateNestedOneWithoutTransactionsInput
+    costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
+    profile: ProfileCreateNestedOneWithoutTransactionsInput
+    suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    splits?: TransactionSplitCreateNestedManyWithoutParentInput
+  }
+
+  export type TransactionUncheckedCreateWithoutInvestmentInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    categoryId?: string | null
+    accountId?: string | null
+    costObjectId?: string | null
+    profileId: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    suggestedByRuleId?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    transferAccountId?: string | null
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    splits?: TransactionSplitUncheckedCreateNestedManyWithoutParentInput
+  }
+
+  export type TransactionCreateOrConnectWithoutInvestmentInput = {
+    where: TransactionWhereUniqueInput
+    create: XOR<TransactionCreateWithoutInvestmentInput, TransactionUncheckedCreateWithoutInvestmentInput>
+  }
+
+  export type TransactionCreateManyInvestmentInputEnvelope = {
+    data: TransactionCreateManyInvestmentInput | TransactionCreateManyInvestmentInput[]
+  }
+
+  export type ProfileUpsertWithoutInvestmentsInput = {
+    update: XOR<ProfileUpdateWithoutInvestmentsInput, ProfileUncheckedUpdateWithoutInvestmentsInput>
+    create: XOR<ProfileCreateWithoutInvestmentsInput, ProfileUncheckedCreateWithoutInvestmentsInput>
+    where?: ProfileWhereInput
+  }
+
+  export type ProfileUpdateToOneWithWhereWithoutInvestmentsInput = {
+    where?: ProfileWhereInput
+    data: XOR<ProfileUpdateWithoutInvestmentsInput, ProfileUncheckedUpdateWithoutInvestmentsInput>
+  }
+
+  export type ProfileUpdateWithoutInvestmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileUncheckedUpdateWithoutInvestmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUncheckedUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUncheckedUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUncheckedUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type InvestmentValueUpsertWithWhereUniqueWithoutInvestmentInput = {
+    where: InvestmentValueWhereUniqueInput
+    update: XOR<InvestmentValueUpdateWithoutInvestmentInput, InvestmentValueUncheckedUpdateWithoutInvestmentInput>
+    create: XOR<InvestmentValueCreateWithoutInvestmentInput, InvestmentValueUncheckedCreateWithoutInvestmentInput>
+  }
+
+  export type InvestmentValueUpdateWithWhereUniqueWithoutInvestmentInput = {
+    where: InvestmentValueWhereUniqueInput
+    data: XOR<InvestmentValueUpdateWithoutInvestmentInput, InvestmentValueUncheckedUpdateWithoutInvestmentInput>
+  }
+
+  export type InvestmentValueUpdateManyWithWhereWithoutInvestmentInput = {
+    where: InvestmentValueScalarWhereInput
+    data: XOR<InvestmentValueUpdateManyMutationInput, InvestmentValueUncheckedUpdateManyWithoutInvestmentInput>
+  }
+
+  export type InvestmentValueScalarWhereInput = {
+    AND?: InvestmentValueScalarWhereInput | InvestmentValueScalarWhereInput[]
+    OR?: InvestmentValueScalarWhereInput[]
+    NOT?: InvestmentValueScalarWhereInput | InvestmentValueScalarWhereInput[]
+    id?: StringFilter<"InvestmentValue"> | string
+    investmentId?: StringFilter<"InvestmentValue"> | string
+    day?: StringFilter<"InvestmentValue"> | string
+    value?: DecimalFilter<"InvestmentValue"> | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFilter<"InvestmentValue"> | Date | string
+    updatedAt?: DateTimeFilter<"InvestmentValue"> | Date | string
+  }
+
+  export type TransactionUpsertWithWhereUniqueWithoutInvestmentInput = {
+    where: TransactionWhereUniqueInput
+    update: XOR<TransactionUpdateWithoutInvestmentInput, TransactionUncheckedUpdateWithoutInvestmentInput>
+    create: XOR<TransactionCreateWithoutInvestmentInput, TransactionUncheckedCreateWithoutInvestmentInput>
+  }
+
+  export type TransactionUpdateWithWhereUniqueWithoutInvestmentInput = {
+    where: TransactionWhereUniqueInput
+    data: XOR<TransactionUpdateWithoutInvestmentInput, TransactionUncheckedUpdateWithoutInvestmentInput>
+  }
+
+  export type TransactionUpdateManyWithWhereWithoutInvestmentInput = {
+    where: TransactionScalarWhereInput
+    data: XOR<TransactionUpdateManyMutationInput, TransactionUncheckedUpdateManyWithoutInvestmentInput>
+  }
+
+  export type InvestmentCreateWithoutValuesInput = {
+    id?: string
+    name: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutInvestmentsInput
+    transactions?: TransactionCreateNestedManyWithoutInvestmentInput
+  }
+
+  export type InvestmentUncheckedCreateWithoutValuesInput = {
+    id?: string
+    name: string
+    profileId: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    transactions?: TransactionUncheckedCreateNestedManyWithoutInvestmentInput
+  }
+
+  export type InvestmentCreateOrConnectWithoutValuesInput = {
+    where: InvestmentWhereUniqueInput
+    create: XOR<InvestmentCreateWithoutValuesInput, InvestmentUncheckedCreateWithoutValuesInput>
+  }
+
+  export type InvestmentUpsertWithoutValuesInput = {
+    update: XOR<InvestmentUpdateWithoutValuesInput, InvestmentUncheckedUpdateWithoutValuesInput>
+    create: XOR<InvestmentCreateWithoutValuesInput, InvestmentUncheckedCreateWithoutValuesInput>
+    where?: InvestmentWhereInput
+  }
+
+  export type InvestmentUpdateToOneWithWhereWithoutValuesInput = {
+    where?: InvestmentWhereInput
+    data: XOR<InvestmentUpdateWithoutValuesInput, InvestmentUncheckedUpdateWithoutValuesInput>
+  }
+
+  export type InvestmentUpdateWithoutValuesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutInvestmentsNestedInput
+    transactions?: TransactionUpdateManyWithoutInvestmentNestedInput
+  }
+
+  export type InvestmentUncheckedUpdateWithoutValuesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: TransactionUncheckedUpdateManyWithoutInvestmentNestedInput
+  }
+
   export type CategoryBudgetHistoryCreateManyCategoryInput = {
     id?: string
     untilMonth: string
@@ -39496,6 +43170,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -39662,6 +43337,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -39680,6 +43356,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39705,6 +43382,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39906,6 +43584,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -39930,6 +43609,7 @@ export namespace Prisma {
     suggestedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -40008,6 +43688,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -40026,6 +43707,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40051,6 +43733,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40082,6 +43765,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -40100,6 +43784,7 @@ export namespace Prisma {
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40125,6 +43810,7 @@ export namespace Prisma {
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40200,6 +43886,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -40241,6 +43928,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -40259,6 +43947,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40284,6 +43973,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40378,6 +44068,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -40409,6 +44100,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -40427,6 +44119,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40452,6 +44145,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40526,6 +44220,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
+    investmentId?: string | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -40632,6 +44327,15 @@ export namespace Prisma {
     key: string
     until?: Date | string | null
     createdAt?: Date | string
+  }
+
+  export type InvestmentCreateManyProfileInput = {
+    id?: string
+    name: string
+    openingAmount?: Decimal | DecimalJsLike | number | string
+    openingDay?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type SessionUpdateWithoutProfileInput = {
@@ -40834,6 +44538,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -40852,6 +44557,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40877,6 +44583,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -41187,6 +44894,37 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type InvestmentUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: InvestmentValueUpdateManyWithoutInvestmentNestedInput
+    transactions?: TransactionUpdateManyWithoutInvestmentNestedInput
+  }
+
+  export type InvestmentUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: InvestmentValueUncheckedUpdateManyWithoutInvestmentNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutInvestmentNestedInput
+  }
+
+  export type InvestmentUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    openingAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    openingDay?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AccountCreateManyBankConnectionInput = {
     id?: string
     name: string
@@ -41261,6 +44999,140 @@ export namespace Prisma {
     syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvestmentValueCreateManyInvestmentInput = {
+    id?: string
+    day: string
+    value: Decimal | DecimalJsLike | number | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TransactionCreateManyInvestmentInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    categoryId?: string | null
+    accountId?: string | null
+    costObjectId?: string | null
+    profileId: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    suggestedByRuleId?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    transferAccountId?: string | null
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type InvestmentValueUpdateWithoutInvestmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvestmentValueUncheckedUpdateWithoutInvestmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvestmentValueUncheckedUpdateManyWithoutInvestmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TransactionUpdateWithoutInvestmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutTransactionsNestedInput
+    account?: AccountUpdateOneWithoutTransactionsNestedInput
+    costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
+    suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    splits?: TransactionSplitUpdateManyWithoutParentNestedInput
+  }
+
+  export type TransactionUncheckedUpdateWithoutInvestmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    splits?: TransactionSplitUncheckedUpdateManyWithoutParentNestedInput
+  }
+
+  export type TransactionUncheckedUpdateManyWithoutInvestmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

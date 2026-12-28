@@ -9,6 +9,10 @@ import {
   RuleMode,
   Transaction,
 } from '../generated/client';
+import {
+  dismissedPaymentKey,
+  InvestmentsService,
+} from '../investments/investments.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { addMonths, monthOf, round2 } from '../budgets/budget-engine';
@@ -63,6 +67,19 @@ export interface CategoriseSuggestion {
 
 type Keyed<T> = T & { key: string };
 
+/** A payment that looks like one into, or out of, an investment. */
+export interface InvestmentSuggestion {
+  kind: 'investment-payment';
+  investmentId: string;
+  investment: string;
+  transaction: {
+    id: string;
+    date: string;
+    amount: number;
+    description: string;
+  };
+}
+
 export interface Suggestions {
   categorise: CategoriseSuggestion[];
   rules: Keyed<
@@ -73,6 +90,7 @@ export interface Suggestions {
   >[];
   budgets: Keyed<BudgetSuggestion>[];
   categories: Keyed<CategorySuggestion>[];
+  investments: Keyed<InvestmentSuggestion>[];
   /** Suggestions, not transactions: one payee is one decision. */
   total: number;
 }
@@ -117,6 +135,7 @@ export class SuggestionsService {
     private evaluator: RuleEvaluatorService,
     private rules: RulesService,
     private budgets: BudgetsService,
+    private investments: InvestmentsService,
   ) {}
 
   private matches = (conditionsJson: string, entry: Entry) =>
@@ -194,7 +213,11 @@ export class SuggestionsService {
   }
 
   async getAll(profileId: string, now = new Date()): Promise<Suggestions> {
-    const { entries, rules, categories, no } = await this.load(profileId, now);
+    const [{ entries, rules, categories, no }, investments] = await Promise.all(
+      [this.load(profileId, now), this.investmentPayments(profileId, now)],
+    );
+    // Not something to file under a category as well
+    const invested = new Set(investments.map((s) => s.transaction.id));
     const facts: RuleFacts[] = rules;
     const byId = new Map(
       rules.map((r) => [r.id, { name: r.name, categoryId: r.categoryId }]),
@@ -209,7 +232,7 @@ export class SuggestionsService {
         .map((c) => c.ruleId),
     );
     const { groups, unknown } = this.categorise(
-      entries,
+      entries.filter((e) => e.categoryId || !invested.has(e.id)),
       rules.filter((r) => !doubted.has(r.id)),
       no,
     );
@@ -274,12 +297,36 @@ export class SuggestionsService {
       rules: ruleSuggestions,
       budgets,
       categories: categorySuggestions,
+      investments,
       total:
         groups.length +
         ruleSuggestions.length +
         budgets.length +
-        categorySuggestions.length,
+        categorySuggestions.length +
+        investments.length,
     };
+  }
+
+  /**
+   * One suggestion per payment, under the key that `InvestmentsService` keeps
+   * for a payment that was turned down.
+   */
+  private async investmentPayments(
+    profileId: string,
+    now: Date,
+  ): Promise<Suggestions['investments']> {
+    const seen = new Set<string>();
+    return (await this.investments.findAll(profileId, now)).flatMap((i) =>
+      i.likely
+        .filter((p) => !seen.has(p.id) && seen.add(p.id))
+        .map(({ id, day, amount, description }) => ({
+          key: dismissedPaymentKey(i.id, id),
+          kind: 'investment-payment' as const,
+          investmentId: i.id,
+          investment: i.name,
+          transaction: { id, date: day, amount, description },
+        })),
+    );
   }
 
   /** Transactions without a category, one group per payee and category. */
@@ -531,9 +578,13 @@ export class SuggestionsService {
   async accept(items: AcceptItemDto[], profileId: string) {
     const all = await this.getAll(profileId);
     const byKey = new Map(
-      [...all.categorise, ...all.rules, ...all.budgets, ...all.categories].map(
-        (s) => [s.key, s],
-      ),
+      [
+        ...all.categorise,
+        ...all.rules,
+        ...all.budgets,
+        ...all.categories,
+        ...all.investments,
+      ].map((s) => [s.key, s]),
     );
     const chosen = items.map((item) => ({ item, s: byKey.get(item.key) }));
     if (chosen.some(({ s }) => !s)) {
@@ -565,6 +616,13 @@ export class SuggestionsService {
         case 'category-new':
         case 'category-split':
           await this.createCategory(s!, item, profileId);
+          break;
+        case 'investment-payment':
+          await this.investments.addPayments(
+            s!.investmentId,
+            [s!.transaction.id],
+            profileId,
+          );
           break;
       }
     }

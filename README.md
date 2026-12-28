@@ -11,6 +11,7 @@ A comprehensive personal finance management system for Home Assistant.
 - **Reports & Analytics**: 
   - Category breakdown charts
   - Monthly and yearly summaries
+  - Spending per category, net worth and investments over time, see [Over time](#reports-over-time)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Suggestions**: Proposes categories, rules and budgets from what you did before, on your own installation; nothing changes until you accept it, see [Suggestions](#suggestions)
@@ -211,6 +212,31 @@ Assistant sensors all show the same figures.
 In a year view, only the months that had a budget are compared, and it says how
 many those were.
 
+## Reports over time
+
+The switch at the top of **Reports** goes from **This period** to **Over time**.
+
+- **Spending per month**, for everything or for the category you choose, with
+  its average and, if it has a monthly budget, that budget as it was in each
+  month. The current month is lighter and does not count in the average.
+- **Net worth**: all accounts and investments, minus what is owed on credit
+  cards, at the end of each month and today. It always covers every account,
+  also when you look at the spending of one.
+- **Investments**: for a fund, shares or a pension plan that no bank sync
+  reaches. Add it with the name your bank uses in the payments.
+  - Type in what it is worth whenever you look it up. Between two values it
+    moves with what you put in or take out.
+  - Add the payments that went into it. PriPerFin suggests the ones that look
+    like it, also on the **Suggestions** screen, and you can search for others.
+    They stop counting as spending or income, as a transfer does, because the
+    money is still yours. The Simulator leaves them out too.
+  - With **Put in earlier** you add money that is not among your transactions.
+  - Deleting an investment deletes its values. Its payments stay, and count as
+    spending or income again.
+
+Pointing at a month, tapping it or using the arrow keys shows its figures, and
+**Show as a table** lists them all.
+
 ## Suggestions
 
 PriPerFin looks at what you did before and proposes what to do next. It works
@@ -235,6 +261,8 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
 - **Categories.** One for a kind of spending that has none, a subcategory for a
   shop that is a large part of a category, and merging a subcategory you hardly
   use into its group. A merge cannot be undone.
+- **Investments.** A payment that looks like one into an
+  [investment](#reports-over-time) you added.
 
 **No, thanks** turns a suggestion down for good; a budget may be suggested again
 after six months.
@@ -247,8 +275,8 @@ others from the same payee that have none.
 Besides running as an add-on, PriPerFin can feed **entities** into Home
 Assistant: one device per profile with sensors for uncategorized transactions,
 pending rule suggestions, this month's income, expenses and net, the total
-balance and one balance sensor per account, categories over budget and budget
-remaining, savings goals (saved, left, behind schedule), the last bank sync, a
+balance, net worth and one balance sensor per account, categories over budget and
+budget remaining, savings goals (saved, left, behind schedule), the last bank sync, a
 "bank consent expired" problem sensor and the days until the earliest consent
 expires. For [recurring payments](#recurring-payments) there are the next bill,
 what is still due this month, the monthly cost, late bills and a calendar. It
@@ -290,7 +318,9 @@ itself by default, so publish it on your network first (see the comment in
 | `sensor.<profile>_uncategorized_transactions` | Transactions with no category (transfers excluded) |
 | `sensor.<profile>_pending_rule_suggestions` | Rule suggestions waiting for a decision |
 | `sensor.<profile>_income_this_month`, `..._expenses_this_month`, `..._net_this_month` | Same rules as the reports: transfers excluded, refunds netted |
-| `sensor.<profile>_total_balance`, `sensor.<profile>_<account>_balance` | Initial balance plus movements, credit cards subtracted |
+| `sensor.<profile>_total_balance` | All accounts together, minus what is owed on credit cards |
+| `sensor.<profile>_<account>_balance` | The balance of one account; for a credit card, what is owed on it |
+| `sensor.<profile>_net_worth` | The total balance plus the investments, split in the attributes `accounts`, `cards` (negative), `investments` and `no_account` |
 | `sensor.<profile>_categories_over_budget`, `..._budget_remaining` | Against this month's budgets, with what was carried over; a parent category counts its children's spend. Yearly budgets count as over budget once the year's amount is spent, but are not part of what remains this month |
 | `sensor.<profile>_goals_saved`, `..._left_to_reach_goals`, `..._goals_behind_schedule` | As the Goals screen shows them |
 | `sensor.<profile>_last_bank_sync`, `..._bank_consent_days_left`, `binary_sensor.<profile>_bank_consent_expired` | Bank sync state; unavailable until a bank is connected |
@@ -300,8 +330,8 @@ itself by default, so publish it on your network first (see the comment in
 | `sensor.<profile>_late_bills` | How many are late, with their names in `bills` |
 | `calendar.<profile>_bills` | Recurring payments as all-day events, with the amount in the description; those already paid start with ✓ |
 
-The bill entities need PriPerFin 1.34 or later and appear by themselves once it
-is updated.
+The bill entities need PriPerFin 1.34 or later and net worth needs 1.38. They
+appear by themselves once it is updated.
 
 ### Events
 

@@ -26,6 +26,11 @@ const SPANISH: Record<string, string> = {
   // The bank check
   'The difference with the bank has changed since it was shown': 'La diferencia con el banco ha cambiado desde que se mostró',
 
+  // Investments
+  'Investment not found': 'No se encontró la inversión',
+  'That day has not come yet': 'Ese día aún no ha llegado',
+  'One of these payments is already used elsewhere. Load the page again.': 'Uno de estos pagos ya se usa en otro sitio. Vuelve a cargar la página.',
+
   // Profiles, PINs and tokens
   'Invalid or revoked API token': 'El token de API no es válido o se ha revocado',
   'No session token provided': 'No has iniciado sesión',

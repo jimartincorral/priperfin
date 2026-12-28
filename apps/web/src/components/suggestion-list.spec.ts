@@ -27,7 +27,7 @@ const split = {
   key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
   fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
 };
-const waiting = (over: object = {}) => ({ categorise: [], rules: [], budgets: [], categories: [], total: 0, ...over });
+const waiting = (over: object = {}) => ({ categorise: [], rules: [], budgets: [], categories: [], investments: [], total: 0, ...over });
 
 const settle = async (el: any) => {
   await new Promise((r) => setTimeout(r, 10));
@@ -61,6 +61,24 @@ describe('suggestion-list', () => {
     window.removeEventListener('priperfin-notify', onToast);
     document.body.innerHTML = '';
     vi.restoreAllMocks();
+  });
+
+  it('offers what looks like a payment into an investment, one by one or all', async () => {
+    const payment = (id: string, amount: number) => ({
+      key: `investment-payment:i:${id}`, kind: 'investment-payment', investmentId: 'i', investment: 'Fund',
+      transaction: { id, date: '2026-12-08', amount, description: 'SUBSCRIPTION' },
+    });
+    suggestionsApi.getAll.mockResolvedValue(waiting({ investments: [payment('a', -500), payment('b', 20)] }));
+    const el = await mount();
+    expect(text(el)).toMatch(/Count .500\.00 as money put into Fund/);
+    expect(text(el)).toMatch(/Count .20\.00 as money taken out of Fund/);
+    button(el, 'No, thanks').click();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenCalledWith('investment-payment:i:a');
+    button(el, 'Accept all').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: 'investment-payment:i:a' }, { key: 'investment-payment:i:b' }]);
+    expect(toasts.at(-1).message).toBe('Added to the investment.');
   });
 
   it('accepts a whole group, and can take it back', async () => {

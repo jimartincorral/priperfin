@@ -41,6 +41,10 @@ describe('how suggestions read', () => {
       category({}),
       category({ kind: 'category-new', name: null, basis: { kind: 'mcc', text: '5995' }, fromId: null, intoId: null }),
       category({ kind: 'category-merge', basis: null, name: null, fromId: 'fun' }),
+      ...[-500, 500].map((amount) => ({
+        key: 'k', kind: 'investment-payment' as const, investmentId: 'i', investment: 'Fund',
+        transaction: { id: 'a', date: '2026-12-08', amount, description: 'SUBSCRIPTION' },
+      })),
     ];
     for (const language of ['en', 'es'] as const) {
       i18n.setLocale(language);
