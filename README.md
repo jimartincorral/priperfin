@@ -18,6 +18,7 @@ A comprehensive personal finance management system for Home Assistant.
 - **CSV Import**: Bulk import transactions from CSV files
 - **Backup & Restore**: Encrypted backup and restore functionality
 - **Bank Sync**: Optional automatic import from European banks via Enable Banking (PSD2), see [Bank sync](#bank-sync-enable-banking)
+- **Bank check**: Compares each linked account with the balance your bank reports, and helps you find what is off, see [Bank check](#bank-check)
 - **Home Assistant entities**: A HACS integration exposes each profile as a device with finance sensors, a calendar of bills, and events for imports and bills, see [Home Assistant integration](#home-assistant-integration)
 - **Responsive UI**: Modern web interface built with Lit web components
 
@@ -477,6 +478,35 @@ code automatically when that address is its own Settings page. So:
   transactions with the same code sit almost all in one category, the rule
   suggestions offer a rule for it. Codes spread over several categories, such
   as 5999 (miscellaneous shops), are never suggested.
+
+### Bank check
+
+Every sync also brings the balance your bank reports. PriPerFin keeps one per
+day and compares it with its own. While they match you hear nothing. When they
+do not, a line on the Expenses screen leads to the **Bank check** screen, which
+you can also open from the bank sync section in Settings.
+
+It shows how much an account is off and since when, and lists what would
+explain the exact amount:
+
+- **The starting balance** was never set, or looks wrong. One button corrects it.
+- **A payment that may be here twice**, for example typed in and then synced.
+- **A payment you typed in** that your bank does not have.
+- **A payment in another account**, or in none, that is exactly the missing
+  amount. One button moves it.
+
+When nothing explains it, it says what to look for and between which days.
+Nothing changes until you choose it. **Leave this difference** silences one you
+are happy with; you only hear about that account again if the amount changes.
+
+- A payment your bank is still processing makes the two differ for a day or so,
+  so a difference has to show up on two days before you are told. An account
+  that never had a starting balance is reported at once.
+- Some banks report what a card can still spend instead of what you owe. If the
+  figures of a card have never matched, it is shown as one that cannot be
+  compared.
+- The screen also shows a bank that stopped answering, or whose access has ended
+  or is about to.
 
 ### Consent expiry
 
