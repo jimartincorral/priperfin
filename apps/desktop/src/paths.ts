@@ -25,6 +25,8 @@ export interface AppPaths {
   serverEntry: string;
   prismaCli: string;
   schemaPath: string;
+  phoneLink: string;
+  phoneLinkDir: string;
 }
 
 /**
@@ -58,6 +60,10 @@ export function getAppPaths(): AppPaths {
     serverEntry: path.join(serverRoot, 'dist', 'src', 'main.js'),
     prismaCli: path.join(serverRoot, 'node_modules', 'prisma', 'build', 'index.js'),
     schemaPath: path.join('prisma', 'schema.prisma'),
+    // Built into the server tree by scripts/stage-server.mjs. Its directory holds
+    // the identity of this computer's address, so it stays when the app updates.
+    phoneLink: path.join(serverRoot, 'bin', process.platform === 'win32' ? 'priperfin-phone.exe' : 'priperfin-phone'),
+    phoneLinkDir: path.join(userData, 'data', 'phone-access'),
   };
 }
 
@@ -82,7 +88,10 @@ export function ensureDirectories(paths: AppPaths): void {
  *   inherited from the user's shell would brick the app.
  * - DATABASE_URL is absolute. PrismaService treats a path containing ':' as
  *   absolute, so a Windows drive letter works, and resolves anything else
- *   against process.cwd(). * - PRIPERFIN_LOCAL_ADMIN_SECRET lets this process, and only it, call the
+ *   against process.cwd().
+ * - PRIPERFIN_PHONE_LINK_* say where the "Use on your phone" helper is and
+ *   where it keeps its identity. Without them the server doesn't offer it.
+ * - PRIPERFIN_LOCAL_ADMIN_SECRET lets this process, and only it, call the
  *   server's local-admin routes (the "Reset a Profile's PIN" menu item). It is
  *   new on every launch and never reaches the renderer.
  */
@@ -100,6 +109,8 @@ export function buildServerEnv(paths: AppPaths, port: number): NodeJS.ProcessEnv
     STATIC_PATH: paths.clientRoot,
     BACKUP_DIR: paths.backupDir,
     PRIPERFIN_LOCAL_ADMIN_SECRET: localAdminSecret,
+    PRIPERFIN_PHONE_LINK_PATH: paths.phoneLink,
+    PRIPERFIN_PHONE_LINK_DIR: paths.phoneLinkDir,
   };
   delete env.BACKUP_ENCRYPTION_KEY;
   return env;

@@ -1,6 +1,7 @@
 # Plan: PriPerFin on your phone
 
-Status: proposal, nothing built yet. Written against v1.37.0.
+Status: step 0 is built and waiting to be tried on real phones: see
+[phone-test.md](phone-test.md). Written against v1.37.0.
 
 ## Goal
 
@@ -10,7 +11,7 @@ have. Android and iPhone; Home Assistant, desktop and Docker.
 
 **What the user does**, the same in every version:
 
-1. In PriPerFin: **Settings → Use on your phone → Turn on**.
+1. In PriPerFin: **Settings → Use on your phone → Set up**.
 2. A Tailscale page opens. Sign in with Google, Apple or Microsoft and approve.
    Once only.
 3. A QR code appears. Scan it with the phone's camera.
@@ -57,7 +58,9 @@ install from there too.
 ## Step 0: prove it on real phones
 
 Before building the rest, a rough version tried on one Android phone and one
-iPhone. It answers what can't be checked any other way:
+iPhone. It has the manifest and icons from step 1 and all of step 2 except the
+warning before Tailscale's sign-in runs out and **Keep PriPerFin running**. It
+answers what can't be checked any other way:
 
 - How many Tailscale pages the user really sees, and whether they make sense to
   someone who doesn't know what Tailscale is.
@@ -129,7 +132,8 @@ only 5 tries a minute.
 - One card with one button. Then the steps one at a time, never all at once.
 - A list of connected phones with name, last use and **Remove**. Removing cuts it
   off at once, which is the answer to a lost phone.
-- **Turn off** closes the address and disconnects everything.
+- **Turn off** closes the address. The phones stay on the list and work again when
+  it is turned back on.
 - Tailscale asks for a new sign-in every 180 days by default. PriPerFin warns two
   weeks ahead, on the computer and on the phone, with a **Sign in again** button.
 - All wording in English and Spanish, without technical terms.
@@ -166,9 +170,9 @@ and on iPhone.
   isn't secret: certificate names are published.
 - **Computer off, phone off.** This can't be solved for the desktop version. Only
   Home Assistant or another always-on machine avoids it.
-- **Tailscale's own logs.** The library sends Tailscale technical logs about the
-  connection, not its contents. Check whether that can be switched off, and
-  mention it on the screen if not.
+- **Tailscale's own logs.** The library normally sends Tailscale technical logs
+  about the connection, not its contents. PriPerFin switches that off, which also
+  means Tailscale can't help with a problem.
 - **Keeping it current.** The helper faces the internet, so Tailscale's security
   fixes need a prompt PriPerFin release. Automate the update notice.
 - **Bank connections.** The bank must return to the exact address registered with
@@ -183,8 +187,9 @@ without the button, the app part is no use to the people this is for.
 
 - **PriPerFin:** its code.
 - **Tailscale library:** the source of v1.106.8, for the sign-in link, the approval
-  link and encryption ending inside PriPerFin. A test program was compiled but
-  **never connected**: that needs an account and real phones.
+  link and encryption ending inside PriPerFin. The helper signs in against
+  Tailscale's own test server, but has **never connected to the real one**: that
+  needs an account.
 - **Not tried yet:** installing on any phone.
 
 Sources:

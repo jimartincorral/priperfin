@@ -165,6 +165,12 @@ jobs:
           node-version: 20
           cache: 'pnpm'
 
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/phone-link/go.mod
+          cache-dependency-path: apps/phone-link/go.sum
+
       # The Electron binary is ~100MB per platform and is otherwise fetched on
       # every cold runner. Keyed on the lockfile so an Electron bump busts it.
       - name: Cache Electron downloads

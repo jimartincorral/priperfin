@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-PriPerFin is a personal finance tracking application built as a pnpm monorepo with two main packages:
+PriPerFin is a personal finance tracking application built as a pnpm monorepo with two main packages, plus the desktop shell (`apps/desktop`) and the phone connection helper (`apps/phone-link`, Go):
 - **api**: NestJS backend with Prisma ORM and SQLite database
 - **web**: Lit-based web frontend using Vite
 
@@ -26,6 +26,12 @@ pnpm test:watch       # Run tests in watch mode
 pnpm test:e2e         # Run e2e tests
 pnpm lint             # ESLint with auto-fix
 pnpm format           # Prettier formatting
+```
+
+### Phone connection helper (from apps/phone-link, needs Go)
+```bash
+go test ./...         # Includes a sign-in against Tailscale's own test server
+go vet ./... && gofmt -l .
 ```
 
 ### Database (from apps/api)
@@ -62,6 +68,8 @@ NestJS modular architecture with these domain modules:
 - **SuggestionsModule**: Suggested categories, rules, budgets and category changes. All of it is worked out from the last 24 months on every request (`GET /api/suggestions`), so nothing goes stale; only what the user turned down is stored (`DismissedSuggestion`, by key; budgets for six months, the rest for good). Pure functions per kind: `history.ts` (what past choices say about a transaction), `rule-suggestions.ts`, `budget-suggestions.ts`, `category-suggestions.ts`. They hold no word lists: which words are filler comes from the data. `POST /api/suggestions/accept` works everything out again and applies by key, so an old page cannot apply something that no longer holds. **Suggestions never change anything until the user accepts them**; keep it that way. On the web `components/suggestion-list` loads, shows and answers them on its own, for `view-suggestions` and, folded, for Rules and Categories; wording lives in `utils/suggestions.ts`
 - **HaModule**: `GET /api/ha/summary` (per-profile figures for the Home Assistant integration, bills included) and `GET /api/ha/bills?from&to` (recurring payments made and due, for its calendar) are the only routes that accept a long-lived `ApiToken` via `Authorization: Bearer pfp_…`, see `@AllowApiToken()`; `GET /api/ha/info` takes a session. Tokens are managed under `/api/auth/api-tokens`; the Ingress user → profile mapping under `/api/auth/ha-user`. Imports record `ha_last_import_profile_<id>` so the integration can fire `priperfin_import`.
 
+- **PhoneAccessModule** (`src/phone`): "Use on your phone". While it is on, `PhoneAccessService` opens a second HTTP entrance on a random loopback port and runs the connection helper (`apps/phone-link`, Go, Tailscale's `tsnet` + Funnel; shipped as `priperfin-phone`), which gives that entrance a public HTTPS address. **Everything from the internet comes in there and nowhere else**, through `PhoneGate`: it lets in only phones that were connected with a code (`PhoneDevice`, key in a `__Host-` cookie, sha256 stored), strips the headers Home Assistant and the desktop app are believed by, and marks the request (`getPhone(req)`). `@NotFromPhone()` closes a handler to phones: put it on anything that manages the installation or bypasses the PIN. `phone-access.spec.ts` checks every route as a stranger. The helper only reports state (JSON lines on stdout) and is stopped by closing its stdin; sign-in links must never be logged. Offered only where `PRIPERFIN_PHONE_LINK_PATH` and `PRIPERFIN_PHONE_LINK_DIR` are set (Dockerfile, desktop `paths.ts`). The web card is `components/phone-access`; plan and test steps in `docs/pwa-plan.md` and `docs/phone-test.md`
+
 **Database**: SQLite via Prisma with better-sqlite3 adapter. Schema at `apps/api/prisma/schema.prisma`. Database path configured via `DATABASE_URL` env var.
 
 **API pattern**: REST endpoints at `/api/*`. Controllers use DTOs with class-validator for validation.
@@ -85,6 +93,7 @@ Lit web components with Material Design 3 theming:
 - **Account**: name, initialBalance, type (DEBIT/CREDIT), bank link and its last sync problem
 - **BankBalance**: what the bank said an account held, one per day
 - **RecurringPayment**: name, status (ACTIVE/ENDED/DISMISSED), cadence, amount (always positive), anchorDate (one of its due dates), matchText/matchIban
+- **PhoneDevice**: a connected phone of a profile, by the sha256 of its key
 - **DismissedSuggestion**: key of a suggestion turned down, until (null: for good)
 - **SavingsGoal**: name, targetAmount, targetDate, savedAmount, category
 - **MonthlyBalance**: month, balance, account (unique per month+account)

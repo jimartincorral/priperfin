@@ -4,5 +4,7 @@
 ; handles open and make an upgrade-over-install fail to replace files.
 !macro customCheckAppRunning
   nsExec::Exec 'taskkill /IM "PriPerFin.exe" /F /T'
+  ; The phone connection helper stops with the server; this is for one left behind.
+  nsExec::Exec 'taskkill /IM "priperfin-phone.exe" /F'
   Sleep 500
 !macroend

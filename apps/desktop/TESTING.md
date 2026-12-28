@@ -80,8 +80,8 @@ on both platforms.
 
 ## Tier 3 — lifecycle
 
-1. Quit the app. No `PriPerFin` process should remain in Task Manager /
-   Activity Monitor.
+1. With **Settings → Use on your phone** turned on, quit the app. No `PriPerFin`
+   or `priperfin-phone` process should remain in Task Manager / Activity Monitor.
 2. Relaunch. It should start cleanly — proves no stale SQLite WAL lock.
 3. **Hard-kill** the app (Task Manager → End task) and relaunch. This exercises
    the pidfile reaper in `server-process.ts`; without it an orphaned server

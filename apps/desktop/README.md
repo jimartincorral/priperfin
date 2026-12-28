@@ -46,6 +46,9 @@ and avoids a Windows Firewall prompt.
 
 ## Building
 
+Needs [Go](https://go.dev/dl/) as well as Node: `scripts/stage-server.mjs` builds the
+phone connection helper (`apps/phone-link`) into the server tree.
+
 ```bash
 pnpm -F api build && pnpm -F web build
 

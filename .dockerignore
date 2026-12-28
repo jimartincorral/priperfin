@@ -18,6 +18,10 @@ coverage
 apps/desktop/build
 apps/desktop/release
 
+# A phone connection helper built by hand; the image builds its own
+apps/phone-link/phone-link
+apps/phone-link/phone-link.exe
+
 # Home Assistant integration: not part of the add-on image
 custom_components/
 tests/

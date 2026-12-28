@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
-import { apiDir, stageDir } from './paths.mjs';
+import { apiDir, phoneLinkDir, stageDir } from './paths.mjs';
 
 /**
  * Build apps/desktop/build/server: a self-contained production copy of the API.
@@ -121,5 +121,23 @@ for (const [label, relative] of [
 ]) {
   assert(existsSync(path.join(stageDir, relative)), `${label} is missing from the staged tree (${relative}).`);
 }
+
+// 8. The connection helper behind "Use on your phone": a single Go program, built
+//    for this machine like the native modules above. src/paths.ts tells the
+//    server where it is. Not called phone-link: Windows has an app of that name,
+//    and this one shows up in firewall questions and the Task Manager.
+step('Building the phone connection helper');
+const helper = path.join(stageDir, 'bin', process.platform === 'win32' ? 'priperfin-phone.exe' : 'priperfin-phone');
+try {
+  execFileSync('go', ['build', '-trimpath', '-ldflags=-s -w', '-o', helper, '.'], {
+    cwd: phoneLinkDir,
+    stdio: 'inherit',
+    env: { ...process.env, CGO_ENABLED: '0' },
+  });
+} catch (error) {
+  assert(error.code !== 'ENOENT', 'Go is not installed. Get it from https://go.dev/dl/ and run this again.');
+  throw error;
+}
+assert(existsSync(helper), 'The phone connection helper was not built.');
 
 step('Staged server is ready');

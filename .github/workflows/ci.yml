@@ -49,6 +49,30 @@ jobs:
       - name: Build Packages
         run: pnpm build
 
+  phone-link:
+    name: Phone connection helper
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/phone-link
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/phone-link/go.mod
+          cache-dependency-path: apps/phone-link/go.sum
+
+      - name: Check
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+
+      - name: Test
+        run: go test ./...
+
   addon-image:
     name: Add-on Image Build
     runs-on: ubuntu-latest

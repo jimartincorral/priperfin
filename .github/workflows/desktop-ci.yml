@@ -10,6 +10,7 @@ on:
       - main
     paths:
       - 'apps/desktop/**'
+      - 'apps/phone-link/**'
       - 'apps/api/package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/desktop-ci.yml'
@@ -60,6 +61,12 @@ jobs:
         with:
           node-version: 20
           cache: 'pnpm'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/phone-link/go.mod
+          cache-dependency-path: apps/phone-link/go.sum
 
       - name: Cache Electron downloads
         uses: actions/cache@v4

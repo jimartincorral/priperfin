@@ -8,6 +8,8 @@ release/
 apps/*/release/
 apps/desktop/build/server/
 apps/desktop/build/dev-resources/
+apps/phone-link/phone-link
+apps/phone-link/phone-link.exe
 
 # Database (local dev only)
 *.db

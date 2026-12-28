@@ -39,6 +39,17 @@ WORKDIR /app/apps/web
 RUN npm run build
 RUN echo "=== Web build complete ===" && ls -la dist/ || echo "Web build missing!"
 
+# The connection helper behind "Use on your phone". Go cross-compiles it, so this
+# also runs on the builder's own CPU.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS phone-link
+ARG TARGETARCH
+WORKDIR /src
+COPY apps/phone-link/go.mod apps/phone-link/go.sum ./
+RUN go mod download
+COPY apps/phone-link/*.go ./
+RUN CGO_ENABLED=0 GOARCH="${TARGETARCH:-$(go env GOARCH)}" \
+    go build -trimpath -ldflags="-s -w" -o /priperfin-phone .
+
 # Production stage
 FROM node:20-alpine AS runner
 WORKDIR /app
@@ -87,6 +98,11 @@ COPY --from=builder /app/apps/api/dist/src/generated ./dist/src/generated
 
 # Copy frontend build
 COPY --from=builder /app/apps/web/dist ./client
+
+# Copy the phone connection helper, and say where it keeps its identity
+COPY --from=phone-link /priperfin-phone ./bin/priperfin-phone
+ENV PRIPERFIN_PHONE_LINK_PATH=/app/bin/priperfin-phone \
+    PRIPERFIN_PHONE_LINK_DIR=/data/phone-access
 
 # Copy startup script
 COPY run.sh /run.sh
