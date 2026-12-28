@@ -21,7 +21,7 @@ const spending = {
   ],
 };
 const point = (day: string, accounts: number, cards: number, investments: number) =>
-  ({ day, total: accounts + cards + investments, accounts, cards, investments, other: 0 });
+  ({ day, total: accounts + cards + investments, accounts, cards, investments, assets: 0, loans: 0, other: 0 });
 const netWorth = {
   points: [point('2026-10-31', 1000, -50, 0), point('2026-11-30', 1100, -60, 500), point('2026-12-28', 1200, -80, 600)],
   parts: [

@@ -1,22 +1,23 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { addDays, type Day } from '../monthly-balances/ledger';
 import { InvestmentFacts, looksLike, standing } from './investment-engine';
+import {
+  allOrNone,
+  checkDay,
+  dayOf,
+  free,
+  freePayments,
+  paymentOf,
+  searchIn,
+  textOf,
+} from './payments';
 import {
   CreateInvestmentDto,
   InvestmentDto,
   InvestmentValueDto,
 } from './investments.dto';
 
-/** How many payments the picker lists at most. */
-const LISTED = 50;
-
-const dayOf = (date: Date): Day => date.toISOString().slice(0, 10);
 /** What a payment that is not one is remembered by, among the suggestions. */
 export const dismissedPaymentKey = (
   investmentId: string,
@@ -41,20 +42,6 @@ type InvestmentRow = Prisma.InvestmentGetPayload<{
   include: typeof WITH_FACTS;
 }>;
 
-const PAYMENT_SELECT = {
-  id: true,
-  date: true,
-  amount: true,
-  description: true,
-  notes: true,
-  merchant: true,
-  account: { select: { id: true, name: true } },
-} satisfies Prisma.TransactionSelect;
-
-type PaymentRow = Prisma.TransactionGetPayload<{
-  select: typeof PAYMENT_SELECT;
-}>;
-
 /** From the investment's side: what left an account went into it. */
 const factsOf = (row: InvestmentRow): InvestmentFacts => ({
   openingAmount: row.openingAmount.toNumber(),
@@ -66,19 +53,6 @@ const factsOf = (row: InvestmentRow): InvestmentFacts => ({
   })),
 });
 
-const paymentOf = (
-  t: Pick<PaymentRow, 'id' | 'date' | 'amount' | 'description' | 'account'>,
-) => ({
-  id: t.id,
-  day: dayOf(t.date),
-  amount: t.amount.toNumber(),
-  description: t.description,
-  accountName: t.account?.name ?? null,
-});
-
-const textOf = (t: PaymentRow) =>
-  [t.description, t.merchant, t.notes].filter(Boolean).join(' ');
-
 /** Investments held outside the accounts. See investment-engine.ts. */
 @Injectable()
 export class InvestmentsService {
@@ -89,7 +63,7 @@ export class InvestmentsService {
     const rows = await this.load(profileId);
     if (rows.length === 0) return [];
     const [free, dismissed] = await Promise.all([
-      this.freePayments(profileId),
+      freePayments(this.prisma, profileId),
       this.prisma.dismissedSuggestion.findMany({
         where: { profileId, key: { startsWith: 'investment-payment:' } },
         select: { key: true },
@@ -133,25 +107,12 @@ export class InvestmentsService {
   /** Payments to pick from, the newest first. */
   async searchPayments(id: string, profileId: string, search = '') {
     await this.owned(id, profileId);
-    const plain = (text: string) =>
-      text
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
-    const wanted = plain(search).split(/\s+/).filter(Boolean);
-    const free = await this.freePayments(profileId);
-    return free
-      .filter((t) => {
-        const text = `${plain(textOf(t))} ${Math.abs(t.amount.toNumber()).toFixed(2)}`;
-        return wanted.every((w) => text.includes(w.replace(',', '.')));
-      })
-      .slice(0, LISTED)
-      .map(paymentOf);
+    return searchIn(await freePayments(this.prisma, profileId), search);
   }
 
   async create(dto: CreateInvestmentDto, profileId: string) {
-    if (dto.worth) this.checkDay(dto.worth.day);
-    if (dto.openingDay) this.checkDay(dto.openingDay);
+    if (dto.worth) checkDay(dto.worth.day);
+    if (dto.openingDay) checkDay(dto.openingDay);
     const { id } = await this.prisma.investment.create({
       data: {
         profileId,
@@ -167,7 +128,7 @@ export class InvestmentsService {
 
   async update(id: string, dto: Partial<InvestmentDto>, profileId: string) {
     await this.owned(id, profileId);
-    if (dto.openingDay) this.checkDay(dto.openingDay);
+    if (dto.openingDay) checkDay(dto.openingDay);
     await this.prisma.investment.update({
       where: { id },
       data: {
@@ -198,7 +159,7 @@ export class InvestmentsService {
   /** Types in what it was worth on a day, over any earlier figure for it. */
   async setValue(id: string, dto: InvestmentValueDto, profileId: string) {
     await this.owned(id, profileId);
-    this.checkDay(dto.day);
+    checkDay(dto.day);
     await this.prisma.investmentValue.upsert({
       where: { investmentId_day: { investmentId: id, day: dto.day } },
       create: { investmentId: id, day: dto.day, value: dto.value },
@@ -224,7 +185,7 @@ export class InvestmentsService {
     const ids = [...new Set(transactionIds)];
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.transaction.updateMany({
-        where: { id: { in: ids }, ...this.free(profileId) },
+        where: { id: { in: ids }, ...free(profileId) },
         data: {
           investmentId: id,
           isTransfer: true,
@@ -234,12 +195,7 @@ export class InvestmentsService {
           suggestedByRuleId: null,
         },
       });
-      // All or none: half of what was asked for is worse than an answer.
-      if (count !== ids.length) {
-        throw new BadRequestException(
-          'One of these payments is already used elsewhere. Load the page again.',
-        );
-      }
+      allOrNone(count, ids.length);
       return { id };
     });
   }
@@ -279,43 +235,11 @@ export class InvestmentsService {
     });
   }
 
-  /** Transactions that can be booked into an investment. */
-  private free(profileId: string) {
-    return {
-      profileId,
-      investmentId: null,
-      // One leg of a transfer between two accounts is accounted for already
-      transferId: null,
-      // A pending amount can still change
-      pending: false,
-      splits: { none: {} },
-    } satisfies Prisma.TransactionWhereInput;
-  }
-
-  private freePayments(profileId: string): Promise<PaymentRow[]> {
-    return this.prisma.transaction.findMany({
-      where: this.free(profileId),
-      orderBy: { date: 'desc' },
-      select: PAYMENT_SELECT,
-    });
-  }
-
   private async owned(id: string, profileId: string) {
     const row = await this.prisma.investment.findFirst({
       where: { id, profileId },
       select: { id: true },
     });
     if (!row) throw new NotFoundException('Investment not found');
-  }
-
-  private checkDay(day: Day) {
-    const date = new Date(`${day}T00:00:00.000Z`);
-    if (Number.isNaN(date.getTime()) || dayOf(date) !== day) {
-      throw new BadRequestException(`${day} is not a date`);
-    }
-    // A day of slack for those ahead of UTC.
-    if (day > addDays(dayOf(new Date()), 1)) {
-      throw new BadRequestException('That day has not come yet');
-    }
   }
 }

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { addMonths, monthOf } from '../budgets/budget-engine';
+import { AssetsService } from '../assets/assets.service';
 import { InvestmentsService } from '../investments/investments.service';
+import { LoansService } from '../loans/loans.service';
 import { BalancesService } from '../monthly-balances/balances.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -19,6 +21,8 @@ export class NetWorthService {
     private prisma: PrismaService,
     private balances: BalancesService,
     private investments: InvestmentsService,
+    private assets: AssetsService,
+    private loans: LoansService,
   ) {}
 
   /** At the end of each of the last `months` months (or all), and today. */
@@ -43,25 +47,28 @@ export class NetWorthService {
   }
 
   private async load(profileId: string): Promise<NetWorthFacts> {
-    const [accounts, entries, allStarts, investments] = await Promise.all([
-      this.prisma.account.findMany({
-        where: { profileId },
-        orderBy: { name: 'asc' },
-        select: {
-          id: true,
-          name: true,
-          type: true,
-          initialBalance: true,
-          monthlyBalances: { select: { month: true, balance: true } },
-        },
-      }),
-      this.prisma.transaction.findMany({
-        where: { profileId },
-        select: { date: true, amount: true, accountId: true },
-      }),
-      this.balances.allAccountsStarts(profileId),
-      this.investments.facts(profileId),
-    ]);
+    const [accounts, entries, allStarts, investments, assets, loans] =
+      await Promise.all([
+        this.prisma.account.findMany({
+          where: { profileId },
+          orderBy: { name: 'asc' },
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            initialBalance: true,
+            monthlyBalances: { select: { month: true, balance: true } },
+          },
+        }),
+        this.prisma.transaction.findMany({
+          where: { profileId },
+          select: { date: true, amount: true, accountId: true },
+        }),
+        this.balances.allAccountsStarts(profileId),
+        this.investments.facts(profileId),
+        this.assets.facts(profileId),
+        this.loans.facts(profileId),
+      ]);
     return {
       accounts: accounts.map((a) => ({
         id: a.id,
@@ -80,6 +87,8 @@ export class NetWorthService {
         accountId: t.accountId,
       })),
       investments,
+      assets,
+      loans,
     };
   }
 }

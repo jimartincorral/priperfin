@@ -25,6 +25,7 @@ import {
 } from '../styles/desktop-ui';
 
 import 'emoji-picker-element';
+import '../components/auto-backups';
 import { currencySymbol } from '../utils/currency';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
@@ -525,6 +526,13 @@ export class ViewSettings extends LitElement {
             padding: 0;
             margin: 0;
             border-radius: 0;
+        }
+        /* The mobile styles take the shape off every button */
+        .s-subscreen :is(.btn-primary, .btn-secondary, .btn-danger) {
+            min-height: 44px;
+            padding: 0 20px;
+            border-radius: 22px;
+            font: 500 14px/20px 'Roboto', sans-serif;
         }
         .s-subscreen .table-container { margin: 0; border-right: none; }
     /* ---------- desktop ---------- */
@@ -3408,6 +3416,7 @@ export class ViewSettings extends LitElement {
         return html`
             <!-- Backup & Restore -->
             <div class="section-title">${i18n.t('settings.backup_restore')}</div>
+            <div class="settings-group"><auto-backups></auto-backups></div>
             <div class="settings-group">
                 <div class="form-group">
                     <label>${i18n.t('settings.create_backup')}</label>
@@ -4590,6 +4599,7 @@ export class ViewSettings extends LitElement {
 
     private renderDesktopBackup() {
         return html`
+            <div class="ds-card" style="margin-bottom: 16px"><auto-backups></auto-backups></div>
             <div class="ds-cards">
                 <div class="ds-card">
                     <div class="ds-card-head">
@@ -4647,7 +4657,7 @@ export class ViewSettings extends LitElement {
                             </span>
                             <input
                                 type="file"
-                                accept=".json,.enc"
+                                accept=".tar,.enc"
                                 style="display: none"
                                 ?disabled="${this.restoreLoading}"
                                 @change="${this.restoreBackup}" />

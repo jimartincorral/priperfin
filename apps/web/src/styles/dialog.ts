@@ -40,6 +40,7 @@ export const dialogStyles = css`
     font: 400 15px/20px 'Roboto', sans-serif;
   }
   .field input:focus, .field select:focus { outline: 2px solid var(--md-sys-color-primary); outline-offset: -1px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
   .check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--md-sys-color-primary); flex-shrink: 0; }
   .error { margin: 0; color: var(--md-sys-color-error); }

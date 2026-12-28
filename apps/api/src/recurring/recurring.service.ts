@@ -81,7 +81,8 @@ export class RecurringService {
       this.prisma.transaction.findMany({
         where: {
           profileId,
-          isTransfer: false,
+          // A loan's repayment charged on its own is flagged as a transfer
+          OR: [{ isTransfer: false }, { loanId: { not: null } }],
           amount: { lt: 0 },
           date: { gte: addMonths(today, -HISTORY_MONTHS) },
         },

@@ -48,6 +48,8 @@ export class PriPerFinApp extends LitElement {
       /* App-specific colors used by the mobile layouts.
          Status pills need translucent fills that read on surface-container. */
       --pf-positive: #16a34a;
+      /* A chart's second line, next to one in the primary colour */
+      --pf-compared: #c2410c;
       --pf-over-budget: #ef4444;
       --pf-status-ok-bg: rgba(22, 163, 74, 0.18);
       --pf-status-ok-text: #14532d;
@@ -141,6 +143,7 @@ export class PriPerFinApp extends LitElement {
         --md-sys-color-outline: #8c9199;
         --md-sys-color-outline-variant: #42474e;
 
+        --pf-compared: #d97706;
         --pf-status-ok-bg: rgba(22, 163, 74, 0.28);
         --pf-status-ok-text: #dcfce7;
         --pf-status-behind-bg: rgba(147, 0, 10, 0.50);
@@ -191,6 +194,7 @@ export class PriPerFinApp extends LitElement {
         --md-sys-color-outline: #8c9199;
         --md-sys-color-outline-variant: #42474e;
 
+        --pf-compared: #d97706;
         --pf-status-ok-bg: rgba(22, 163, 74, 0.28);
         --pf-status-ok-text: #dcfce7;
         --pf-status-behind-bg: rgba(147, 0, 10, 0.50);
@@ -307,6 +311,7 @@ export class PriPerFinApp extends LitElement {
       main:has(> view-recurring),
       main:has(> view-suggestions),
       main:has(> view-bank-check),
+      main:has(> view-loans),
       main:has(> view-categories),
       main:has(> view-settings) {
         padding: 0;
@@ -575,6 +580,15 @@ export class PriPerFinApp extends LitElement {
         component: 'view-bank-check',
       },
       {
+        path: '/loans',
+        action: async (context, commands) => {
+          const auth = this.authGuard(context, commands);
+          if (auth) return auth;
+          await import('./views/view-loans');
+        },
+        component: 'view-loans',
+      },
+      {
         path: '/categories',
         action: async (context, commands) => {
           const auth = this.authGuard(context, commands);
@@ -632,7 +646,7 @@ export class PriPerFinApp extends LitElement {
               <div class="icon-container"><span class="material-symbols-outlined">savings</span></div>
               <span class="nav-label">${i18n.t('nav.goals')}</span>
           </a>
-          <a href="reports${this.getCurrentQueryParams()}" class="nav-item ${this.currentPath === '/reports' ? 'active' : ''}">
+          <a href="reports${this.getCurrentQueryParams()}" class="nav-item ${['/reports', '/loans'].includes(this.currentPath) ? 'active' : ''}">
                <div class="icon-container"><span class="material-symbols-outlined">bar_chart</span></div>
                <span class="nav-label">${i18n.t('nav.reports')}</span>
           </a>

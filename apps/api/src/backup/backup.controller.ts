@@ -2,6 +2,7 @@ import {
   Controller,
   Post,
   Get,
+  Put,
   Param,
   Res,
   UseInterceptors,
@@ -9,10 +10,14 @@ import {
   Body,
   Logger,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { AutoBackupService } from './auto-backup.service';
 import { BackupService } from './backup.service';
 import { Response } from 'express';
+import { IsBoolean, IsNotEmpty, IsString } from 'class-validator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { promises as fs } from 'fs';
@@ -22,12 +27,28 @@ import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
 
+class AutomaticDto {
+  @IsBoolean()
+  enabled: boolean;
+}
+
+class RestoreAutomaticDto {
+  @IsString()
+  @IsNotEmpty()
+  filename: string;
+}
+
+const checked = new ValidationPipe({ transform: true, whitelist: true });
+
 @Controller('backup')
 @UseGuards(SessionAuthGuard)
 export class BackupController {
   private readonly logger = new Logger(BackupController.name);
 
-  constructor(private readonly backupService: BackupService) {}
+  constructor(
+    private readonly backupService: BackupService,
+    private readonly automatic: AutoBackupService,
+  ) {}
 
   @Post('create')
   @Throttle({ default: { limit: 25, ttl: 3600000 } })
@@ -52,6 +73,29 @@ export class BackupController {
   @Get('list')
   async listBackups(@CurrentProfile() profile: Profile) {
     return this.backupService.listBackups(profile.id);
+  }
+
+  /** The backups made by themselves, one a day. */
+  @Get('automatic')
+  getAutomatic(@CurrentProfile() profile: Profile) {
+    return this.automatic.get(profile.id);
+  }
+
+  @Put('automatic')
+  @UsePipes(checked)
+  setAutomatic(@Body() dto: AutomaticDto, @CurrentProfile() profile: Profile) {
+    return this.automatic.setEnabled(profile.id, dto.enabled);
+  }
+
+  @Post('automatic/restore')
+  @UsePipes(checked)
+  @Throttle({ default: { limit: 25, ttl: 3600000 } })
+  async restoreAutomatic(
+    @Body() dto: RestoreAutomaticDto,
+    @CurrentProfile() profile: Profile,
+  ) {
+    await this.automatic.restore(profile.id, dto.filename);
+    return { restored: true };
   }
 
   @Get('download/:filename')

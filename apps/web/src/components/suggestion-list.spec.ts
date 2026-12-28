@@ -27,7 +27,7 @@ const split = {
   key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
   fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
 };
-const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], total: 0, ...over });
+const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], loans: [], total: 0, ...over });
 
 const settle = async (el: any) => {
   await new Promise((r) => setTimeout(r, 10));
@@ -101,6 +101,32 @@ describe('suggestion-list', () => {
     await settle(el);
     expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: 'investment-payment:i:a' }, { key: 'investment-payment:i:b' }]);
     expect(toasts.at(-1).message).toBe('Added to the investment.');
+  });
+
+  it('offers the payments of a loan together, or only some of them', async () => {
+    const loan = {
+      key: 'loan-payments|l', kind: 'loan-payments', loanId: 'l', loan: 'Mortgage',
+      transactions: ['a', 'b', 'c'].map((id) => ({ id, date: '2026-12-05', amount: -665.52, description: `LOAN ${id}` })),
+    };
+    suggestionsApi.getAll.mockResolvedValue(waiting({ loans: [loan], total: 1 }));
+    const el = await mount();
+    expect(text(el)).toContain('Add 3 payments to Mortgage');
+    expect(text(el)).toContain('Only the interest then counts as spending');
+    button(el, 'Accept').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: loan.key }]);
+    expect(toasts.at(-1).message).toBe('Added to the loan.');
+
+    (el.renderRoot.querySelector('[aria-expanded="false"]') as HTMLButtonElement).click();
+    await settle(el);
+    const boxes = [...el.renderRoot.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
+    expect(boxes).toHaveLength(3);
+    boxes[2].checked = false;
+    boxes[2].dispatchEvent(new Event('change'));
+    await settle(el);
+    ([...el.renderRoot.querySelectorAll('button')].find((b: any) => /^Accept/.test(b.textContent.trim())) as HTMLButtonElement).click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: loan.key, transactionIds: ['a', 'b'] }]);
   });
 
   it('accepts a whole group, and can take it back', async () => {

@@ -196,7 +196,9 @@ export class HaSummaryService {
         net: monthTotals.net,
       },
       accounts,
-      totalBalance: round2(worth.totals.total - worth.totals.investments),
+      totalBalance: round2(
+        worth.totals.accounts + worth.totals.cards + worth.totals.other,
+      ),
       netWorth: worth.totals,
       budgets: {
         budgetedCategories: budgets.items.length,

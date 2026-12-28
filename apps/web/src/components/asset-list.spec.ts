@@ -1,0 +1,173 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '../i18n/i18n';
+
+const { api, assetsApi, loansApi, autoBackupApi } = vi.hoisted(() => ({
+  api: { download: vi.fn() },
+  assetsApi: { getAll: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), setValue: vi.fn(), removeValue: vi.fn() },
+  loansApi: { getAll: vi.fn() },
+  autoBackupApi: { get: vi.fn(), setEnabled: vi.fn(), restore: vi.fn() },
+}));
+vi.mock('../api/client', () => ({ api, assetsApi, loansApi, autoBackupApi }));
+
+const asset = (extra = {}) => ({
+  id: 'home', name: 'Flat', kind: 'HOME', worth: 150000, yearlyChange: null, valuedOn: '2026-06-01',
+  values: [{ day: '2026-06-01', value: 150000 }, { day: '2020-01-05', value: 120000 }], ...extra,
+});
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+let el: any;
+const settle = async () => {
+  for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r));
+  await el.updateComplete;
+};
+async function mount(tag: string) {
+  await Promise.all([import('./asset-list'), import('./loan-list'), import('./auto-backups')]);
+  el = document.createElement(tag);
+  document.body.append(el);
+  await settle();
+  return el.shadowRoot as ShadowRoot;
+}
+const press = async (root: ShadowRoot, label: string) => {
+  const button = [...root.querySelectorAll('button')].find((b) => text(b).includes(label) || b.title === label);
+  if (!button) throw new Error(`No button "${label}"`);
+  button.click();
+  await settle();
+};
+const type = async (root: ShadowRoot, name: string, value: string) => {
+  const input = root.querySelector(`[name="${name}"]`) as HTMLInputElement;
+  input.value = value;
+  input.dispatchEvent(new Event(input.type === 'date' || input.tagName === 'SELECT' ? 'change' : 'input'));
+  await settle();
+};
+const submit = async (root: ShadowRoot) => {
+  root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+  await settle();
+};
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T12:00:00') });
+  i18n.setLocale('en');
+  localStorage.setItem('priperfin_currency', 'EUR');
+  assetsApi.getAll.mockResolvedValue([asset()]);
+});
+afterEach(() => {
+  el?.remove();
+  vi.useRealTimers();
+  vi.resetAllMocks();
+  vi.restoreAllMocks();
+  localStorage.removeItem('priperfin_currency');
+});
+
+describe('home and valuables', () => {
+  it('says what each is worth and since when', async () => {
+    assetsApi.getAll.mockResolvedValue([
+      asset(),
+      asset({ id: 'car', name: 'Car', kind: 'CAR', worth: 9200, yearlyChange: -15 }),
+      asset({ id: 'old', name: 'Old car', kind: 'CAR', worth: 0, values: [{ day: '2026-06-01', value: 0 }, { day: '2020-01-05', value: 8000 }] }),
+    ]);
+    const root = await mount('asset-list');
+    const [flat, car, old] = [...root.querySelectorAll('article')].map(text);
+    expect(flat).toMatch(/Flat €150,000\.00 Value from .*Jun.*\./);
+    expect(car).toMatch(/Car €9,200\.00 €150,000\.00 on .*Jun.*, going down 15% a year\./);
+    expect(old).toMatch(/Not yours since .*Jun.*\./);
+  });
+
+  it('saves a new value and tells the screen around it', async () => {
+    const root = await mount('asset-list');
+    const changed = vi.fn();
+    el.addEventListener('changed', changed);
+    await press(root, 'Update value');
+    await type(root, 'value', '155000');
+    assetsApi.setValue.mockResolvedValue(undefined);
+    await submit(root);
+    expect(assetsApi.setValue).toHaveBeenCalledWith('home', '2026-12-28', 155000);
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('form')).toBeNull();
+  });
+
+  it('adds a car that loses value, bought some years ago', async () => {
+    assetsApi.getAll.mockResolvedValue([]);
+    const root = await mount('asset-list');
+    await press(root, 'Add something you own');
+    const editor = root.querySelector('asset-editor')!.shadowRoot!;
+    await type(editor, 'name', 'Car');
+    await type(editor, 'kind', 'CAR');
+    await type(editor, 'worth', '9000');
+    await type(editor, 'change', '-15');
+    assetsApi.create.mockResolvedValue({ id: 'car' });
+    await submit(editor);
+    expect(assetsApi.create).toHaveBeenCalledWith(expect.objectContaining({
+      name: 'Car', kind: 'CAR', yearlyChange: -15, worth: { day: '2026-12-28', value: 9000 },
+    }));
+  });
+
+  it('keeps the last value it has', async () => {
+    assetsApi.getAll.mockResolvedValue([asset({ values: [{ day: '2026-06-01', value: 150000 }] })]);
+    const root = await mount('asset-list');
+    await press(root, 'Details');
+    expect(root.querySelector('[title="Delete this value"]')).toBeNull();
+  });
+});
+
+it('lists the loans, with those that wait for an answer', async () => {
+  const likely = [{ id: 'n1' }, { id: 'n2' }];
+  loansApi.getAll.mockResolvedValue([
+    { id: 'l', name: 'Mortgage', owed: 100000, next: { due: '2027-01-05', amount: 665.52 }, endsOn: '2042-09-05', likely },
+    { id: 'p', name: 'Car', owed: 0, next: null, endsOn: null, likely: [] },
+  ]);
+  const root = await mount('loan-list');
+  const [first, second] = [...root.querySelectorAll('.d-panel > a')];
+  expect(first.getAttribute('href')).toBe('loans?loan=l');
+  expect(text(first)).toMatch(/^Mortgage €665\.52 on .*5.*\. Ends in September 2042\. 2 payments look like this loan’s\. €100,000\.00/);
+  expect(text(second)).toMatch(/^Car Paid off €0\.00/);
+});
+
+describe('automatic backups', () => {
+  const day = (n: number) => `2026-12-${String(n).padStart(2, '0')}T06:00:00.000Z`;
+  const backups = (count: number) => Array.from({ length: count }, (_, i) => ({ filename: `auto_${28 - i}.tar`, at: day(28 - i), size: 2048 }));
+
+  it('lists the last ones, and all of them on request', async () => {
+    autoBackupApi.get.mockResolvedValue({ enabled: true, kept: 14, backups: backups(7) });
+    const root = await mount('auto-backups');
+    expect(text(root)).toContain('PriPerFin keeps the last 14');
+    expect(root.querySelectorAll('li')).toHaveLength(5);
+    await press(root, 'Show all 7');
+    expect(root.querySelectorAll('li')).toHaveLength(7);
+  });
+
+  it('is switched off without losing those there are', async () => {
+    autoBackupApi.get.mockResolvedValue({ enabled: true, kept: 14, backups: backups(1) });
+    autoBackupApi.setEnabled.mockResolvedValue({ enabled: false, kept: 14, backups: backups(1) });
+    const root = await mount('auto-backups');
+    const box = root.querySelector('input') as HTMLInputElement;
+    box.checked = false;
+    box.dispatchEvent(new Event('change'));
+    await settle();
+    expect(autoBackupApi.setEnabled).toHaveBeenCalledWith(false);
+    expect(root.querySelectorAll('li')).toHaveLength(1);
+  });
+
+  it('puts the switch back when it could not change it', async () => {
+    autoBackupApi.get.mockResolvedValue({ enabled: true, kept: 14, backups: [] });
+    autoBackupApi.setEnabled.mockRejectedValue(new Error('no connection'));
+    const root = await mount('auto-backups');
+    const box = root.querySelector('input') as HTMLInputElement;
+    box.checked = false;
+    box.dispatchEvent(new Event('change'));
+    await settle();
+    expect(box.checked).toBe(true);
+    expect(text(root.querySelector('.error'))).toBe('Could not change the automatic backups: no connection');
+  });
+
+  it('restores only after asking, and says what went wrong', async () => {
+    autoBackupApi.get.mockResolvedValue({ enabled: true, kept: 14, backups: backups(1) });
+    const root = await mount('auto-backups');
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await press(root, 'Restore');
+    expect(autoBackupApi.restore).not.toHaveBeenCalled();
+    ask.mockReturnValue(true);
+    autoBackupApi.restore.mockRejectedValue(new Error('it is damaged'));
+    await press(root, 'Restore');
+    expect(autoBackupApi.restore).toHaveBeenCalledWith('auto_28.tar');
+    expect(text(root.querySelector('.error'))).toContain('it is damaged');
+  });
+});

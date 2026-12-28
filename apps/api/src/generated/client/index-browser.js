@@ -187,6 +187,8 @@ exports.Prisma.TransactionScalarFieldEnum = {
   transferId: 'transferId',
   transferAccountId: 'transferAccountId',
   investmentId: 'investmentId',
+  loanId: 'loanId',
+  debtPart: 'debtPart',
   externalId: 'externalId',
   pending: 'pending',
   bankBookedOn: 'bankBookedOn',
@@ -379,6 +381,54 @@ exports.Prisma.InvestmentScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.AssetScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  kind: 'kind',
+  profileId: 'profileId',
+  yearlyChange: 'yearlyChange',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AssetValueScalarFieldEnum = {
+  id: 'id',
+  assetId: 'assetId',
+  day: 'day',
+  value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LoanScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  profileId: 'profileId',
+  assetId: 'assetId',
+  amount: 'amount',
+  firstPayment: 'firstPayment',
+  months: 'months',
+  rate: 'rate',
+  reviewMonths: 'reviewMonths',
+  firstReview: 'firstReview',
+  followPayments: 'followPayments',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LoanChangeScalarFieldEnum = {
+  id: 'id',
+  loanId: 'loanId',
+  day: 'day',
+  kind: 'kind',
+  rate: 'rate',
+  amount: 'amount',
+  shorter: 'shorter',
+  months: 'months',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.InvestmentValueScalarFieldEnum = {
   id: 'id',
   investmentId: 'investmentId',
@@ -440,6 +490,18 @@ exports.RecurringCadence = exports.$Enums.RecurringCadence = {
   YEARLY: 'YEARLY'
 };
 
+exports.AssetKind = exports.$Enums.AssetKind = {
+  HOME: 'HOME',
+  CAR: 'CAR',
+  OTHER: 'OTHER'
+};
+
+exports.LoanChangeKind = exports.$Enums.LoanChangeKind = {
+  RATE: 'RATE',
+  EXTRA: 'EXTRA',
+  BALANCE: 'BALANCE'
+};
+
 exports.Prisma.ModelName = {
   Category: 'Category',
   CategoryBudgetHistory: 'CategoryBudgetHistory',
@@ -462,6 +524,10 @@ exports.Prisma.ModelName = {
   MonthlyBalance: 'MonthlyBalance',
   AccountBalance: 'AccountBalance',
   Investment: 'Investment',
+  Asset: 'Asset',
+  AssetValue: 'AssetValue',
+  Loan: 'Loan',
+  LoanChange: 'LoanChange',
   InvestmentValue: 'InvestmentValue'
 };
 

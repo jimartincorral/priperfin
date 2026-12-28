@@ -7,6 +7,7 @@ import {
   NotFoundException,
   OnApplicationBootstrap,
 } from '@nestjs/common';
+import { autoBackupKey } from '../backup/auto-backup.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { profileSettingPrefix } from '../settings/setting-keys';
 import * as bcrypt from 'bcrypt';
@@ -386,6 +387,7 @@ export class AuthService implements OnApplicationBootstrap {
         OR: [
           { key: { startsWith: 'ha_user_profile_' }, value: profileId },
           { key: `ha_last_import_profile_${profileId}` },
+          { key: autoBackupKey(profileId) },
           // Its own savings pot and starting balances.
           { key: { startsWith: profileSettingPrefix(profileId) } },
         ],

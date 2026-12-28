@@ -11,6 +11,8 @@ const facts = (over: Partial<NetWorthFacts> = {}): NetWorthFacts => ({
   allStarts: [],
   entries: [],
   investments: [],
+  assets: [],
+  loans: [],
   ...over,
 });
 const account = (id: string, over: object = {}) => ({
@@ -47,7 +49,66 @@ describe('net worth', () => {
       cards: -200.5,
       other: 0,
       investments: 0,
+      assets: 0,
+      loans: 0,
     });
+  });
+
+  it('adds a home from the day it was theirs and takes off what is owed on it', () => {
+    const f = facts({
+      accounts: [account('bank', { initialBalance: 50000 })],
+      entries: [
+        { day: '2026-01-01', amount: -40000, accountId: 'bank' },
+        // The first payment, two days after it was due
+        { day: '2026-02-03', amount: -672.93, accountId: 'bank' },
+      ],
+      assets: [
+        {
+          id: 'h',
+          name: 'Home',
+          facts: {
+            yearlyChange: null,
+            values: [{ day: '2026-01-01', value: 190000 }],
+          },
+        },
+      ],
+      loans: [
+        {
+          id: 'l',
+          name: 'Mortgage',
+          facts: {
+            amount: 150000,
+            firstPayment: '2026-02-01',
+            months: 300,
+            rate: 2.5,
+            reviewMonths: null,
+            firstReview: null,
+            changes: [],
+            payments: [{ id: 't', day: '2026-02-03', amount: 672.93 }],
+          },
+        },
+      ],
+    });
+    const [before, bought, due, paid] = at(
+      f,
+      '2025-12-31',
+      '2026-01-01',
+      '2026-02-02',
+      '2026-02-03',
+    );
+    expect(before).toMatchObject({ total: 50000, assets: 0, loans: 0 });
+    // Buying a home does not make anyone poorer
+    expect(bought).toMatchObject({
+      total: 50000,
+      accounts: 10000,
+      assets: 190000,
+      loans: -150000,
+    });
+    // Nor does the debt go down before the money leaves
+    expect(due.total).toBe(50000);
+    // Only the interest is gone
+    expect(paid.total).toBe(50000 - 312.5);
+    expect(firstDay(f)).toBe('2026-01-01');
   });
 
   it('does not change when money goes into an investment, only when that moves', () => {

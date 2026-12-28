@@ -4,6 +4,7 @@ import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { InvestmentsService } from '../investments/investments.service';
+import { LoansService } from '../loans/loans.service';
 import { SavingsPotService } from '../savings-goals/savings-pot.service';
 import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
 import { RulesService } from '../rules/rules.service';
@@ -42,6 +43,7 @@ describe('SuggestionsService', () => {
   };
   const rules = { create: jest.fn(), update: jest.fn() };
   const investments = { findAll: jest.fn(), addPayments: jest.fn() };
+  const loans = { findAll: jest.fn(), addPayments: jest.fn() };
   const savingsPot = { get: jest.fn(), assign: jest.fn() };
   let service: SuggestionsService;
 
@@ -106,6 +108,7 @@ describe('SuggestionsService', () => {
     prisma.$transaction.mockImplementation((run) => run(prisma));
     budgets.getFacts.mockResolvedValue([]);
     investments.findAll.mockResolvedValue([]);
+    loans.findAll.mockResolvedValue([]);
     savingsPot.get.mockResolvedValue({ division: null, unassigned: 0 });
     const module = await Test.createTestingModule({
       providers: [
@@ -115,12 +118,67 @@ describe('SuggestionsService', () => {
         { provide: BudgetsService, useValue: budgets },
         { provide: RulesService, useValue: rules },
         { provide: InvestmentsService, useValue: investments },
+        { provide: LoansService, useValue: loans },
         { provide: SavingsPotService, useValue: savingsPot },
       ],
     }).compile();
     service = module.get(SuggestionsService);
   });
   afterEach(() => jest.useRealTimers());
+
+  describe('payments of a loan', () => {
+    const payment = (id: string, day: string) => ({
+      id,
+      day,
+      amount: -700,
+      description: 'RECIBO PRESTAMO',
+      accountName: 'Main',
+    });
+    beforeEach(() =>
+      loans.findAll.mockResolvedValue([
+        {
+          id: 'l',
+          name: 'Mortgage',
+          likely: [payment('new', '2026-12-01'), payment('old', '2026-11-02')],
+        },
+        { id: 'quiet', name: 'Car', likely: [] },
+      ]),
+    );
+
+    it('are one suggestion, asked again when another payment arrives', async () => {
+      const all = await service.getAll('p1', now);
+      expect(all.loans).toHaveLength(1);
+      expect(all.loans[0]).toMatchObject({
+        key: 'loan-payments|l|new',
+        loan: 'Mortgage',
+        transactions: [{ id: 'new', date: '2026-12-01' }, { id: 'old' }],
+      });
+      expect(all.total).toBe(1);
+
+      prisma.dismissedSuggestion.findMany.mockResolvedValue([
+        { key: 'loan-payments|l|new' },
+      ]);
+      expect((await service.getAll('p1', now)).loans).toEqual([]);
+      loans.findAll.mockResolvedValue([
+        { id: 'l', name: 'Mortgage', likely: [payment('newer', '2026-12-31')] },
+      ]);
+      expect((await service.getAll('p1', now)).loans).toHaveLength(1);
+    });
+
+    it('go into it only once accepted, all or the ones picked', async () => {
+      const key = 'loan-payments|l|new';
+      await service.getAll('p1', now);
+      expect(loans.addPayments).not.toHaveBeenCalled();
+      await service.accept([{ key }], 'p1');
+      expect(loans.addPayments).toHaveBeenLastCalledWith(
+        'l',
+        ['new', 'old'],
+        'p1',
+      );
+      await service.accept([{ key, transactionIds: ['old', 'other'] }], 'p1');
+      expect(loans.addPayments).toHaveBeenLastCalledWith('l', ['old'], 'p1');
+    });
+  });
 
   describe('payments into an investment', () => {
     const payment = {

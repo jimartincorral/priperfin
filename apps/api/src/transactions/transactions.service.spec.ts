@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionsService } from './transactions.service';
 import { DateFilterMode } from './get-transactions.dto';
+import { LoansService } from '../loans/loans.service';
 import { RulesService } from '../rules/rules.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
@@ -18,18 +19,21 @@ describe('TransactionsService', () => {
   let service: TransactionsService;
   let prismaMock: PrismaMock;
   let rulesServiceMock: { evaluateTransaction: jest.Mock };
+  let loansMock: { settle: jest.Mock; followPayments: jest.Mock };
 
   beforeEach(async () => {
     prismaMock = createPrismaMock();
     rulesServiceMock = {
       evaluateTransaction: jest.fn(),
     };
+    loansMock = { settle: jest.fn(), followPayments: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TransactionsService,
         { provide: PrismaService, useValue: prismaMock },
         { provide: RulesService, useValue: rulesServiceMock },
+        { provide: LoansService, useValue: loansMock },
       ],
     }).compile();
 
@@ -863,6 +867,80 @@ describe('TransactionsService', () => {
         isTransfer: false,
         investment: { disconnect: true },
       });
+    });
+  });
+
+  describe('a payment on a loan', () => {
+    const payment = (over: object = {}) =>
+      ({
+        ...createMockTransaction({ id: 'tx-a', amount: new Decimal(-700) }),
+        accountId: 'acc-1',
+        isTransfer: false,
+        transferId: null,
+        loanId: 'loan',
+        debtPart: new Decimal(-500),
+        splits: [],
+        ...over,
+      }) as any;
+    const written = () => prismaMock.transaction.update.mock.calls[0][0].data;
+
+    beforeEach(() => {
+      prismaMock.transaction.findFirst.mockResolvedValue(payment());
+      prismaMock.transaction.update.mockResolvedValue(payment());
+    });
+
+    it('has its interest worked out again when it is edited or deleted', async () => {
+      await service.update('tx-a', 'profile-1', {
+        amount: -720,
+        loanId: 'someone-elses',
+        debtPart: -1,
+      } as any);
+      expect(written()).toEqual({ amount: -720 });
+      expect(loansMock.settle).toHaveBeenCalledWith('loan');
+      loansMock.settle.mockClear();
+      await service.remove('tx-a', 'profile-1');
+      expect(loansMock.settle).toHaveBeenCalledWith('loan');
+    });
+
+    it('that only paid off debt leaves the loan once it is spending again', async () => {
+      prismaMock.transaction.findFirst.mockResolvedValue(
+        payment({ isTransfer: true }),
+      );
+      await service.update('tx-a', 'profile-1', { isTransfer: false } as any);
+      expect(written()).toEqual({
+        isTransfer: false,
+        loan: { disconnect: true },
+        debtPart: null,
+      });
+    });
+
+    it('is not split, nor made one leg of a transfer', async () => {
+      const partOfALoan = /belongs to a loan/;
+      await expect(
+        service.createSplits('tx-a', { splits: [] }, 'profile-1'),
+      ).rejects.toThrow(partOfALoan);
+      prismaMock.transaction.findFirst
+        .mockResolvedValueOnce(payment())
+        .mockResolvedValueOnce(
+          payment({ id: 'tx-b', accountId: 'acc-2', loanId: null }),
+        );
+      await expect(
+        service.linkAsTransfer(
+          { transactionAId: 'tx-a', transactionBId: 'tx-b' },
+          'profile-1',
+        ),
+      ).rejects.toThrow(partOfALoan);
+    });
+
+    it('cannot be claimed when it is typed in', async () => {
+      prismaMock.transaction.create.mockResolvedValue(payment());
+      await service.create(
+        { amount: -1, isTransfer: true, loanId: 'x', debtPart: -1 } as any,
+        'profile-1',
+      );
+      const { data } = prismaMock.transaction.create.mock.calls[0][0];
+      expect(data).not.toHaveProperty('loanId');
+      expect(data).not.toHaveProperty('debtPart');
     });
   });
 

@@ -104,13 +104,15 @@ describe('HaSummaryService', () => {
     expect(recurring.getSummary).toHaveBeenCalledWith('profile-1', now);
   });
 
-  it('takes what is owed on a card off the total, and adds investments to net worth', async () => {
+  it('takes what is owed off, and counts what is no money in net worth only', async () => {
     const parts = [
       { kind: 'account', id: 'a1', name: 'Checking', values: [1500.46] },
       // What is owed, as money: 200 to pay
       { kind: 'card', id: 'a2', name: 'Card', values: [-200] },
       { kind: 'other', id: null, name: '', values: [50] },
       { kind: 'investment', id: 'i1', name: 'Fund', values: [1000] },
+      { kind: 'asset', id: 'h', name: 'Home', values: [200000] },
+      { kind: 'loan', id: 'l', name: 'Mortgage', values: [-120000] },
     ] as NetWorthPart[];
     netWorth.today.mockResolvedValue({ parts, totals: totalsAt(parts, 0) });
 
@@ -123,11 +125,13 @@ describe('HaSummaryService', () => {
     ]);
     expect(summary.totalBalance).toBe(1350.46);
     expect(summary.netWorth).toEqual({
-      total: 2350.46,
+      total: 82350.46,
       accounts: 1500.46,
       cards: -200,
       other: 50,
       investments: 1000,
+      assets: 200000,
+      loans: -120000,
     });
   });
 

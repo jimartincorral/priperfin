@@ -25,7 +25,9 @@ import { SimulatorModule } from './simulator/simulator.module';
 import { RecurringModule } from './recurring/recurring.module';
 import { BudgetsModule } from './budgets/budgets.module';
 import { SuggestionsModule } from './suggestions/suggestions.module';
+import { AssetsModule } from './assets/assets.module';
 import { InvestmentsModule } from './investments/investments.module';
+import { LoansModule } from './loans/loans.module';
 import { TrendsModule } from './trends/trends.module';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -77,6 +79,8 @@ import { ScheduleModule } from '@nestjs/schedule';
           BudgetsModule,
           SuggestionsModule,
           InvestmentsModule,
+          AssetsModule,
+          LoansModule,
           TrendsModule,
         ],
       },
@@ -103,6 +107,8 @@ import { ScheduleModule } from '@nestjs/schedule';
     BudgetsModule,
     SuggestionsModule,
     InvestmentsModule,
+    AssetsModule,
+    LoansModule,
     TrendsModule,
   ],
   controllers: [AppController],

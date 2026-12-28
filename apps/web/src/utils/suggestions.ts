@@ -115,6 +115,13 @@ export function describe(
       detail: t('investment_detail', { text: description, date: formatDay(date, new Date().toISOString().slice(0, 10)) }),
     };
   }
+  if (s.kind === 'loan-payments') {
+    return {
+      icon: '📉',
+      title: countText('loan', s.transactions.length, { loan: s.loan }),
+      detail: t('loan_detail'),
+    };
+  }
   const category = nameOf(categories, s.kind.startsWith('category-') ? null : (s as { categoryId: string | null }).categoryId);
   const iconOf = (id: string | null) => categories.find((c) => c.id === id)?.icon || '🏷️';
 
@@ -180,6 +187,7 @@ export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind.startsWith('budget-')) return t('done_budget');
   if (s.kind === 'savings-division') return i18n.t('savings.divided');
   if (s.kind === 'investment-payment') return t('done_investment');
+  if (s.kind === 'loan-payments') return t('done_loan');
   return t(s.kind === 'category-merge' ? 'done_merge' : 'done_category');
 }
 
