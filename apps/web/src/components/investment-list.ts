@@ -52,9 +52,12 @@ export class InvestmentList extends LitElement {
     return i18n.t(`investments.${key}`, params);
   }
 
+  /** The day here, but never one the server, which counts in UTC, has yet to start. */
   private get today() {
     const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const here = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const there = now.toISOString().slice(0, 10);
+    return here < there ? here : there;
   }
 
   async load() {

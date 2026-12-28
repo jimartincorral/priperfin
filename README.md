@@ -11,6 +11,7 @@ A comprehensive personal finance management system for Home Assistant.
 - **Reports & Analytics**: 
   - Category breakdown charts
   - Monthly and yearly summaries
+  - Spending per category, net worth and investments over time, see [Over time](#reports-over-time)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Suggestions**: Proposes categories, rules and budgets from what you did before, on your own installation; nothing changes until you accept it, see [Suggestions](#suggestions)
@@ -211,6 +212,31 @@ Assistant sensors all show the same figures.
 In a year view, only the months that had a budget are compared, and it says how
 many those were.
 
+## Reports over time
+
+The switch at the top of **Reports** goes from **This period** to **Over time**.
+
+- **Spending per month**, for everything or for the category you choose, with
+  its average and, if it has a monthly budget, that budget as it was in each
+  month. The current month is lighter and does not count in the average.
+- **Net worth**: all accounts and investments, minus what is owed on credit
+  cards, at the end of each month and today. It always covers every account,
+  also when you look at the spending of one.
+- **Investments**: for a fund, shares or a pension plan that no bank sync
+  reaches. Add it with the name your bank uses in the payments.
+  - Type in what it is worth whenever you look it up. Between two values it
+    moves with what you put in or take out.
+  - Add the payments that went into it. PriPerFin suggests the ones that look
+    like it, also on the **Suggestions** screen, and you can search for others.
+    They stop counting as spending or income, as a transfer does, because the
+    money is still yours. The Simulator leaves them out too.
+  - With **Put in earlier** you add money that is not among your transactions.
+  - Deleting an investment deletes its values. Its payments stay, and count as
+    spending or income again.
+
+Pointing at a month, tapping it or using the arrow keys shows its figures, and
+**Show as a table** lists them all.
+
 ## Suggestions
 
 PriPerFin looks at what you did before and proposes what to do next. It works
@@ -235,6 +261,8 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
 - **Categories.** One for a kind of spending that has none, a subcategory for a
   shop that is a large part of a category, and merging a subcategory you hardly
   use into its group. A merge cannot be undone.
+- **Investments.** A payment that looks like one into an
+  [investment](#reports-over-time) you added.
 
 **No, thanks** turns a suggestion down for good; a budget may be suggested again
 after six months.
@@ -247,8 +275,8 @@ others from the same payee that have none.
 Besides running as an add-on, PriPerFin can feed **entities** into Home
 Assistant: one device per profile with sensors for uncategorized transactions,
 pending rule suggestions, this month's income, expenses and net, the total
-balance and one balance sensor per account, categories over budget and budget
-remaining, savings goals (saved, left, behind schedule), the last bank sync, a
+balance, net worth and one balance sensor per account, categories over budget and
+budget remaining, savings goals (saved, left, behind schedule), the last bank sync, a
 "bank consent expired" problem sensor and the days until the earliest consent
 expires. For [recurring payments](#recurring-payments) there are the next bill,
 what is still due this month, the monthly cost, late bills and a calendar. It

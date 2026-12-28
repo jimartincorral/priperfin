@@ -118,6 +118,33 @@ describe('spending over time', () => {
   });
 });
 
+it('has something to say to someone who has just started', async () => {
+  trendsApi.getSpending.mockResolvedValue({ months: ['2026-12'], total: [0], uncategorized: [0], categories: [] });
+  trendsApi.getNetWorth.mockResolvedValue({ points: [point('2026-12-28', 0, 0, 0)], parts: [] });
+  investmentsApi.getAll.mockResolvedValue([]);
+  const root = await mount();
+  expect(text(root.querySelector('.spending'))).toContain('The average appears once a month is complete.');
+  expect(root.textContent).toContain('No spending in this time.');
+  expect(root.textContent).toContain('The chart starts once a month is complete.');
+  await press(investments(), 'Add an investment');
+  const editor = investments().querySelector('investment-editor')!.shadowRoot!;
+  const type = (name: string, value: string) => {
+    const input = editor.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+    input.value = value;
+    input.dispatchEvent(new Event(input.type === 'date' ? 'change' : 'input'));
+  };
+  type('name', ' Fund ');
+  type('value', '4615.2');
+  type('opening', '4500');
+  await settle();
+  editor.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+  await settle();
+  expect(investmentsApi.create).toHaveBeenCalledWith({
+    name: 'Fund', openingAmount: 4500, openingDay: null, worth: { day: '2026-12-28', value: 4615.2 },
+  });
+  expect(investments().querySelector('investment-editor')!.shadowRoot!.querySelector('form')).toBeNull();
+});
+
 describe('net worth', () => {
   it('shows today, the change, and what it is made of', async () => {
     const root = await mount();
