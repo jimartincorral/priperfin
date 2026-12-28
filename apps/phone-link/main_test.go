@@ -188,3 +188,40 @@ func TestSignInThenAllowed(t *testing.T) {
 		t.Fatalf("signed in but never allowed: %v", err)
 	}
 }
+
+// With no internet, or with Tailscale blocked, the user must not be left looking
+// at "Starting"; and it has to go on by itself once Tailscale answers.
+func TestNoAnswerFromTailscale(t *testing.T) {
+	netns.SetEnabled(false)
+	defer netns.SetEnabled(true)
+	defer func(d time.Duration) { quietFor = d }(quietFor)
+	quietFor = time.Second
+
+	srv := &tsnet.Server{
+		Dir: t.TempDir(), Hostname: "priperfin", ControlURL: "http://127.0.0.1:1",
+		UserLogf: logger.Discard, Logf: logger.Discard,
+	}
+	defer srv.Close()
+	if err := srv.Start(); err != nil {
+		t.Fatal(err)
+	}
+	lc, err := srv.LocalClient()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	out := &syncBuffer{}
+	go waitUntilAllowed(ctx, lc, &reporter{out: out})
+	for {
+		if e, ok := out.find(stateError); ok {
+			if e.Message == "" {
+				t.Error("no reason given")
+			}
+			return
+		}
+		if err := sleep(ctx, 100*time.Millisecond); err != nil {
+			t.Fatal("nothing was reported")
+		}
+	}
+}

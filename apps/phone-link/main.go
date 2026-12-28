@@ -157,11 +157,16 @@ func serve(ctx context.Context, srv *tsnet.Server, target string, r *reporter) e
 	}
 }
 
+// quietFor is how long Tailscale may have nothing to say before the user hears
+// that something is wrong. A variable for the test.
+var quietFor = 30 * time.Second
+
 // waitUntilAllowed returns once this node is signed in and may be reached from
 // the internet, reporting what the user has to do until then.
 func waitUntilAllowed(ctx context.Context, lc *local.Client, r *reporter) (*ipnstate.Status, error) {
 	var lastLogin, lastQuery time.Time
 	var approval event
+	heard := time.Now()
 	for {
 		st, err := lc.StatusWithoutPeers(ctx)
 		if err != nil {
@@ -179,7 +184,13 @@ func waitUntilAllowed(ctx context.Context, lc *local.Client, r *reporter) (*ipns
 					r.report(event{State: stateError, Message: err.Error()})
 				}
 			}
+			fallthrough
+		case doWait:
+			if time.Since(heard) > quietFor {
+				r.report(event{State: stateError, Message: "No answer from Tailscale"})
+			}
 		case doAskApproval:
+			heard = time.Now()
 			if time.Since(lastQuery) > 30*time.Second {
 				lastQuery = time.Now()
 				answer, err := lc.QueryFeature(ctx, "funnel")
@@ -187,6 +198,7 @@ func waitUntilAllowed(ctx context.Context, lc *local.Client, r *reporter) (*ipns
 			}
 			r.report(approval)
 		case doReport:
+			heard = time.Now()
 			r.report(e)
 		}
 		if err := sleep(ctx, time.Second); err != nil {
