@@ -36,6 +36,20 @@ async def test_net_worth_with_its_parts(hass: HomeAssistant) -> None:
         "investments": 4615.2,
         "no_account": -14.7,
     }
+    # This server is too old to know of them
+    assert "valuables" not in state.attributes
+    assert "loans" not in state.attributes
+
+
+async def test_net_worth_with_a_home_and_its_loan(hass: HomeAssistant) -> None:
+    """Servers from 1.40 on count them too."""
+    summary = _summary()
+    summary["netWorth"] |= {"total": 80900.5, "assets": 180000, "loans": -105000}
+    await _setup(hass, summary)
+    state = hass.states.get(NET_WORTH)
+    assert state.state == "80900.5"
+    assert state.attributes["valuables"] == 180000
+    assert state.attributes["loans"] == -105000
 
 
 async def test_net_worth_waits_for_the_server(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:

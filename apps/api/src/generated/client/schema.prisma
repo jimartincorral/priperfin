@@ -149,6 +149,14 @@ model Transaction {
   investmentId String?
   investment   Investment? @relation(fields: [investmentId], references: [id], onDelete: SetNull)
 
+  /// A payment on a loan. LoansService alone writes both.
+  loanId   String?
+  loan     Loan?    @relation(fields: [loanId], references: [id], onDelete: SetNull)
+  /// The part of `amount` that paid off the debt, with the same sign. It left
+  /// the account but is not spending; what is left of `amount` is the interest.
+  /// When it is all of it, the payment is flagged as a transfer as well.
+  debtPart Decimal?
+
   externalId           String? // Import dedup key, unique within a profile
   /// Bank sync: the bank has not booked this yet, so amount and date may still
   /// change. Updated in place once booked; deleted if the bank drops it.
@@ -175,6 +183,7 @@ model Transaction {
   @@index([isTransfer])
   @@index([transferId])
   @@index([investmentId])
+  @@index([loanId])
 }
 
 model CategorizationRule {
@@ -328,6 +337,8 @@ model Profile {
   recurringPayments    RecurringPayment[]
   dismissedSuggestions DismissedSuggestion[]
   investments          Investment[]
+  assets               Asset[]
+  loans                Loan[]
 
   @@index([name])
 }
@@ -541,6 +552,108 @@ model Investment {
 }
 
 /// What an investment was worth at the end of a day.
+enum AssetKind {
+  HOME
+  CAR
+  OTHER
+}
+
+/// Something the user owns besides money: a home, a car, other valuables.
+model Asset {
+  id           String       @id @default(uuid())
+  name         String
+  kind         AssetKind    @default(HOME)
+  profileId    String
+  profile      Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /// Per cent a year its worth changes by after the last figure (-15: it loses
+  /// 15 % a year). Null: it stays at that figure.
+  yearlyChange Decimal?
+  /// The first one is from the day it was the user's.
+  values       AssetValue[]
+  loans        Loan[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([profileId])
+}
+
+model AssetValue {
+  id        String   @id @default(uuid())
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  /// YYYY-MM-DD
+  day       String
+  value     Decimal
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([assetId, day])
+}
+
+/// A mortgage or another loan with a monthly payment, the same every month
+/// until something changes (French amortisation). What is owed on a day is
+/// worked out from here; see src/loans/loan-engine.ts.
+model Loan {
+  id             String        @id @default(uuid())
+  name           String
+  profileId      String
+  profile        Profile       @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /// What it paid for, to show how much of it is the user's own.
+  assetId        String?
+  asset          Asset?        @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  /// Owed one month before the first payment: what was borrowed, or what was
+  /// still owed when the loan was added here.
+  amount         Decimal
+  /// YYYY-MM-DD; the others are due on the same day of each month.
+  firstPayment   String
+  /// How many payments, counted from the first one.
+  months         Int
+  /// Per cent a year.
+  rate           Decimal
+  /// Variable rate: months between reviews. Null: the rate is fixed.
+  reviewMonths   Int?
+  /// YYYY-MM-DD of the first review.
+  firstReview    String?
+  /// The user asked for new payments that look like the ones already in it to
+  /// be added as they arrive.
+  followPayments Boolean       @default(false)
+  changes        LoanChange[]
+  transactions   Transaction[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([profileId])
+}
+
+enum LoanChangeKind {
+  RATE // a new yearly rate
+  EXTRA // an early repayment
+  BALANCE // what the bank says is owed
+}
+
+/// Something that happened to a loan on a day.
+model LoanChange {
+  id        String         @id @default(uuid())
+  loanId    String
+  loan      Loan           @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  /// YYYY-MM-DD
+  day       String
+  kind      LoanChangeKind
+  /// RATE: per cent a year.
+  rate      Decimal?
+  /// EXTRA: how much was repaid. BALANCE: how much is owed.
+  amount    Decimal?
+  /// EXTRA: the end comes nearer and the payment stays; otherwise the other
+  /// way round.
+  shorter   Boolean        @default(false)
+  /// BALANCE: how many payments are left, when that is known too.
+  months    Int?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([loanId, day, kind])
+}
+
 model InvestmentValue {
   id           String     @id @default(uuid())
   investmentId String

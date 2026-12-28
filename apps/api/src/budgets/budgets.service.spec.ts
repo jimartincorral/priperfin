@@ -97,6 +97,19 @@ describe('BudgetsService', () => {
     });
   });
 
+  it('counts only the interest of a loan payment', async () => {
+    prisma.category.findMany.mockResolvedValue([
+      category('home', { budget: D(400) }),
+    ]);
+    prisma.transaction.findMany.mockResolvedValue([
+      { ...tx('2026-06-01', -672.93, 'home'), debtPart: D(-360.43) },
+    ]);
+    const [home] = (await service.getReport(month(), 'p1')).items;
+    expect([home.spent, home.remaining]).toEqual([312.5, 87.5]);
+    const { select } = prisma.transaction.findMany.mock.calls[0][0];
+    expect(select.debtPart).toBe(true);
+  });
+
   it('counts each part of a split, and refunds against spending', async () => {
     prisma.category.findMany.mockResolvedValue([
       category('food', { budget: D(100) }),

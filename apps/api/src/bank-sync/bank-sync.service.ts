@@ -1151,6 +1151,11 @@ export class BankSyncService {
           accountDuplicatesCount += result.duplicateCount;
         }
 
+        // What was pending did not arrive as new, and can be a loan payment.
+        if (bookedCount > 0) {
+          await this.transactionsService.followLoans(profileId);
+        }
+
         const pendingAfter = await this.prisma.transaction.aggregate({
           where: { accountId: account.id, profileId, pending: true },
           _min: { date: true },

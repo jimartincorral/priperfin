@@ -82,6 +82,8 @@ export class AdminController {
     await this.prisma.investment.deleteMany({
       where: { profileId: profile.id },
     });
+    await this.prisma.loan.deleteMany({ where: { profileId: profile.id } });
+    await this.prisma.asset.deleteMany({ where: { profileId: profile.id } });
     await this.prisma.categorizationRule.deleteMany({
       where: { profileId: profile.id },
     });

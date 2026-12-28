@@ -57,6 +57,18 @@ describe('time-chart', () => {
     expect(root.querySelectorAll('.reference')[0].getAttribute('d')!.match(/M/g)).toHaveLength(2);
   });
 
+  it('can compare two ways to go on, with one point a year', async () => {
+    const root = await chart({
+      kind: 'line',
+      points: [2025, 2026, 2027].map((y, i) => ({ month: String(y), title: `End of ${y}`, value: 300 - i * 100, open: y > 2025 })),
+      comparison: { own: 'As it goes now', label: 'Sooner done', values: [250, 100, null] },
+    });
+    expect([...root.querySelectorAll('.legend span')].map(text)).toEqual(['As it goes now', 'Sooner done']);
+    expect(root.querySelector('.line.compared')!.getAttribute('d')).toMatch(/^M/);
+    // The table for those who cannot see it speaks of years
+    expect(text(root.querySelector('table th'))).toBe('Year');
+  });
+
   it('reads each month with the arrow keys', async () => {
     const root = await chart({ points });
     const tooltip = () => text(root.querySelector('.tooltip'));

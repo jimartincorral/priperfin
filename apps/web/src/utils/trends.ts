@@ -61,6 +61,13 @@ export function monthTicks(months: string[], width: number, room = 46): MonthTic
   });
 }
 
+/** As many years as fit, for a chart with one point a year; round ones. */
+export function yearTicks(years: string[], width: number, room = 46): MonthTick[] {
+  const fits = Math.max(1, Math.floor(width / room));
+  const every = [1, 2, 5, 10, 20].find((n) => years.length / n <= fits) ?? 50;
+  return years.flatMap((label, index) => (Number(label) % every === 0 ? [{ index, label, year: false }] : []));
+}
+
 const mean = (list: number[]) => list.reduce((sum, n) => sum + n, 0) / list.length;
 
 /** Per complete month; the last one is still running. Null before there is any. */
@@ -129,9 +136,14 @@ export function spendingRows(data: SpendingTrends, range: TrendRange, selected: 
   ];
 }
 
+/** Everything, or without what cannot be spent soon: home, valuables and loans. */
+export type NetWorthScope = 'all' | 'money';
+
 /** The history the range shows, with what changed over it. */
-export function netWorthInRange(data: NetWorthHistory, range: TrendRange) {
-  const points = inRange(data.points, range);
+export function netWorthInRange(data: NetWorthHistory, range: TrendRange, scope: NetWorthScope = 'all') {
+  const points = inRange(data.points, range).map((p) => scope === 'all'
+    ? p
+    : { ...p, total: Math.round((p.total - p.assets - p.loans) * 100) / 100, assets: 0, loans: 0 });
   const first = points[0];
   const now = points[points.length - 1];
   return { points, first, now, change: now && first ? Math.round((now.total - first.total) * 100) / 100 : 0 };

@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.40.0 - 2026-12-28
+
+Your home, your mortgage and what else you own, and a backup every day.
+
+- **Loans.** Add your mortgage, or any loan with a monthly payment, under **Reports → Over time**. You see what you still owe, when it ends, the interest paid and still to pay, and how it goes down year by year. Fixed, variable and mixed rates all work, and PriPerFin reminds you two weeks before a rate is reviewed.
+- **Only the interest is spending.** PriPerFin recognises the payments of a loan and suggests adding them. Once you accept, the part that pays off your debt no longer counts in your spending and budgets, also in past months. Your balances do not change, and you can take a payment out again.
+- **What if you repay early?** Once, every month, or up to a fixed sum a month: see what you save with a shorter loan or with a lower payment, from what you owe today and after your bank's fee.
+- **Buying a home.** What you need to have saved, with the usual taxes of each Spanish region and the other costs, and what the loan would cost.
+- **Home and valuables.** Type in what your home, car or anything else is worth now and then, or let it go up or down by a percentage each year.
+- **Net worth is now complete.** It includes what you own and what you owe on loans. **Money only** on the chart leaves both out. In Home Assistant, the net worth sensor has them in its attributes; update the integration in HACS too.
+- **A backup every day**, made by itself. The last fourteen are kept, and those you make yourself are never deleted. Restore, download or switch them off in **Settings**.
+- **Corrected:** the desktop app did not let you choose a backup made without a password when restoring. On a phone, the buttons in **Settings** have their shape back.
+
 ## v1.39.0 - 2026-12-28
 
 Savings goals that follow your real savings.

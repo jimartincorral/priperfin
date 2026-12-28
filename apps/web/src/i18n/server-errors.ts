@@ -31,6 +31,15 @@ const SPANISH: Record<string, string> = {
   'That day has not come yet': 'Ese día aún no ha llegado',
   'One of these payments is already used elsewhere. Load the page again.': 'Uno de estos pagos ya se usa en otro sitio. Vuelve a cargar la página.',
 
+  // Loans, a home and other valuables
+  'Loan not found': 'No se encontró el préstamo',
+  'That day is before the loan starts': 'Ese día es anterior al préstamo',
+  'Something about this loan is dated before it starts': 'Hay algo de este préstamo con una fecha anterior a su inicio',
+  'What it paid for is not here': 'No se encontró lo que se pagó con el préstamo',
+  'This payment belongs to a loan. Take it out of the loan first.': 'Este pago es de un préstamo. Sácalo antes del préstamo.',
+  'It needs at least one value': 'Debe quedar al menos un valor',
+  'Not found among your valuables': 'No se encontró entre tus bienes',
+
   // Profiles, PINs and tokens
   'Invalid or revoked API token': 'El token de API no es válido o se ha revocado',
   'No session token provided': 'No has iniciado sesión',
@@ -172,6 +181,15 @@ const FIELDS: Record<string, string> = {
   targetDate: 'fecha objetivo',
   targetMonths: 'meses',
   savedAmount: 'ahorrado',
+  day: 'fecha',
+  value: 'valor',
+  worth: 'valor de hoy',
+  firstPayment: 'primera cuota',
+  firstReview: 'primera revisión',
+  reviewMonths: 'meses entre revisiones',
+  months: 'plazo',
+  rate: 'interés',
+  yearlyChange: 'subida o bajada al año',
 };
 
 const EXACT = new Map(Object.entries(SPANISH));

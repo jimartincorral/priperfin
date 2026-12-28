@@ -3,7 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '../generated/client';
+
+import { Paid, spendingOf } from '../loans/spending';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReportsService } from '../reports/reports.service';
 import { GetReportsDto } from '../reports/dto/get-reports.dto';
@@ -233,6 +234,7 @@ export class BudgetsService {
       select: {
         date: true,
         amount: true,
+        debtPart: true,
         accountId: true,
         categoryId: true,
         splits: { select: { amount: true, categoryId: true } },
@@ -244,11 +246,11 @@ export class BudgetsService {
     const add = (
       map: SpendMap,
       month: Month,
-      line: { amount: Prisma.Decimal; categoryId: string | null },
+      line: Paid & { categoryId: string | null },
     ) => {
       if (!line.categoryId) return;
       const months = map.get(line.categoryId) ?? new Map<Month, number>();
-      months.set(month, (months.get(month) ?? 0) - line.amount.toNumber());
+      months.set(month, (months.get(month) ?? 0) - spendingOf(line));
       map.set(line.categoryId, months);
     };
     for (const t of transactions) {

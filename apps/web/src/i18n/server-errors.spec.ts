@@ -26,6 +26,11 @@ function apiMessages(): Map<string, string> {
       for (let depth = 1; depth > 0; end++) depth += code[end] === '(' ? 1 : code[end] === ')' ? -1 : 0;
       add(code.slice(start, end - 1), name);
     }
+    // A message kept in a constant because more than one place throws it
+    for (const [, constant] of code.matchAll(/new \w+Exception\((\w+)\)/g)) {
+      const value = code.match(new RegExp(`const ${constant} =\\s*((['"\`]).*?\\2);`))?.[1];
+      if (value) add(value, name);
+    }
     if (/dtos?[./]/.test(name)) {
       for (const m of code.matchAll(/message:\s*(['"`].*['"`])/g)) add(m[1], name);
     }

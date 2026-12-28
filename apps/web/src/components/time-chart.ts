@@ -1,15 +1,15 @@
 import { LitElement, html, css, nothing, svg, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { i18n } from '../i18n/i18n';
-import { axisFor, monthTicks } from '../utils/trends';
+import { axisFor, monthTicks, yearTicks } from '../utils/trends';
 
 export interface ChartPoint {
-  /** YYYY-MM, for the axis. */
+  /** YYYY-MM, for the axis; YYYY in a chart with one point a year. */
   month: string;
   /** The point's name in the tooltip and the table. */
   title: string;
   value: number;
-  /** The figure can still change, as in a month that is not over. */
+  /** The figure can still change, as in a month that is not over, or has yet to come. */
   open?: boolean;
   /** More figures for the tooltip and the table; the same ones on every point. */
   details?: { label: string; value: number | null }[];
@@ -17,6 +17,14 @@ export interface ChartPoint {
 
 /** A level to compare the points with, which may change from month to month. */
 export interface ChartReference {
+  label: string;
+  values: (number | null)[];
+}
+
+/** A second line to compare the first one with, named above the chart. */
+export interface ChartComparison {
+  /** What the chart's own line is called next to it. */
+  own: string;
   label: string;
   values: (number | null)[];
 }
@@ -37,6 +45,8 @@ export class TimeChart extends LitElement {
   @property() kind: 'bars' | 'line' = 'bars';
   @property({ attribute: false }) points: ChartPoint[] = [];
   @property({ attribute: false }) references: ChartReference[] = [];
+  /** Only in a line chart. */
+  @property({ attribute: false }) comparison: ChartComparison | null = null;
   @property({ attribute: false }) money: (value: number) => string = String;
   /** What the chart shows, for screen readers and the table. */
   @property() label = '';
@@ -125,6 +135,17 @@ export class TimeChart extends LitElement {
     return path;
   }
 
+  /** A line through the points that have a value. */
+  private through(values: (number | null)[], y: (v: number) => number): string {
+    let drawn = false;
+    return values.map((v, i) => {
+      if (v === null) { drawn = false; return ''; }
+      const to = `${drawn ? 'L' : 'M'}${this.x(i).toFixed(1)},${y(v).toFixed(1)}`;
+      drawn = true;
+      return to;
+    }).join('');
+  }
+
   private shortMoney(value: number, step: number): string {
     const digits = step < 1 ? 2 : 0;
     if (Math.abs(value) < 10_000) return value.toLocaleString(i18n.getLocale(), { maximumFractionDigits: digits });
@@ -132,9 +153,9 @@ export class TimeChart extends LitElement {
   }
 
   render() {
-    const { points, references } = this;
+    const { points, references, comparison } = this;
     if (!points.length) return nothing;
-    const levels = references.flatMap((r) => r.values.filter((v): v is number => v !== null));
+    const levels = [...references.flatMap((r) => r.values), ...(comparison?.values ?? [])].filter((v): v is number => v !== null);
     const axis = axisFor([...points.map((p) => p.value), ...levels], this.kind === 'bars');
     const y = (v: number) => TOP + (1 - (v - axis.lo) / (axis.hi - axis.lo)) * (HEIGHT - TOP - BOTTOM);
     const step = axis.ticks[1] - axis.ticks[0];
@@ -142,7 +163,14 @@ export class TimeChart extends LitElement {
     const zero = y(Math.max(axis.lo, 0));
     const band = this.plotWidth / points.length;
     const barWidth = Math.max(1, Math.min(24, band - 2, band * 0.7));
-    const line = points.map((p, i) => `${i ? 'L' : 'M'}${this.x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('');
+    const line = this.through(points.map((p) => p.value), y);
+    // What has yet to come is dashed, from the last figure that is known.
+    const known = this.kind === 'line' ? points.filter((p) => !p.open).length : points.length;
+    const past = this.through(points.map((p, i) => (i < known ? p.value : null)), y);
+    const ahead = known < points.length ? this.through(points.map((p, i) => (i >= known - 1 ? p.value : null)), y) : '';
+    const yearly = !points[0].month.includes('-');
+    const ticks = (yearly ? yearTicks : monthTicks)(points.map((p) => p.month), this.plotWidth);
+    const resting = Math.max(0, known - 1);
     const at = this.at === null ? null : points[this.at];
 
     // Named where they end; the higher one above its line and the lower below,
@@ -153,6 +181,12 @@ export class TimeChart extends LitElement {
       .sort((a, b) => b.last - a.last);
 
     return html`
+      ${comparison ? html`
+        <div class="legend" aria-hidden="true">
+          <span><i></i>${comparison.own}</span>
+          <span><i class="compared"></i>${comparison.label}</span>
+        </div>
+      ` : nothing}
       <div
         class="plot"
         role="group"
@@ -168,7 +202,7 @@ export class TimeChart extends LitElement {
             <line class="grid ${v === 0 ? 'zero' : ''}" x1="${AXIS_WIDTH}" x2="${right}" y1="${y(v)}" y2="${y(v)}"></line>
             <text class="tick" x="${AXIS_WIDTH - 8}" y="${y(v) + 4}" text-anchor="end">${this.shortMoney(v, step)}</text>
           `)}
-          ${monthTicks(points.map((p) => p.month), this.plotWidth).map((t) => svg`
+          ${ticks.map((t) => svg`
             <text class="tick ${t.year ? 'year' : ''}" x="${this.x(t.index)}" y="${HEIGHT - 6}"
               text-anchor="${this.kind === 'line' && t.index === points.length - 1 ? 'end' : 'middle'}">${t.label}</text>
           `)}
@@ -180,7 +214,9 @@ export class TimeChart extends LitElement {
               `)
             : svg`
                 ${axis.lo <= 0 ? svg`<path class="area" d="${line}V${zero}H${this.x(0)}Z"></path>` : nothing}
-                <path class="line" d="${line}"></path>
+                <path class="line" d="${past}"></path>
+                ${ahead ? svg`<path class="line ahead" d="${ahead}"></path>` : nothing}
+                ${comparison ? svg`<path class="line compared" d="${this.through(comparison.values, y)}"></path>` : nothing}
               `}
 
           ${named.map((r, i) => svg`
@@ -192,7 +228,7 @@ export class TimeChart extends LitElement {
 
           ${this.kind === 'line' ? svg`
             ${at ? svg`<line class="cross" x1="${this.x(this.at!)}" x2="${this.x(this.at!)}" y1="${TOP}" y2="${HEIGHT - BOTTOM}"></line>` : nothing}
-            <circle class="dot" r="5" cx="${this.x(this.at ?? points.length - 1)}" cy="${y((at ?? points[points.length - 1]).value)}"></circle>
+            <circle class="dot" r="5" cx="${this.x(this.at ?? resting)}" cy="${y((at ?? points[resting]).value)}"></circle>
           ` : nothing}
         </svg>
         ${at ? this.renderTooltip(at) : nothing}
@@ -205,13 +241,13 @@ export class TimeChart extends LitElement {
             <caption>${this.label}</caption>
             <thead>
               <tr>
-                <th scope="col">${i18n.t('trends.month')}</th>
+                <th scope="col">${i18n.t(yearly ? 'trends.year' : 'trends.month')}</th>
                 <th scope="col">${this.valueLabel}</th>
                 ${(points[0].details ?? []).map((d) => html`<th scope="col">${d.label}</th>`)}
               </tr>
             </thead>
             <tbody>
-              ${[...points].reverse().map((p) => html`
+              ${(yearly ? points : [...points].reverse()).map((p) => html`
                 <tr>
                   <th scope="row">${p.title}</th>
                   <td>${this.money(p.value)}</td>
@@ -253,6 +289,12 @@ export class TimeChart extends LitElement {
     .bar.open { opacity: 0.45; }
     .bar.back { opacity: 0.35; }
     .line { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .line.ahead { stroke-dasharray: 5 5; }
+    .line.compared { stroke: var(--pf-compared); }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 4px; color: var(--md-sys-color-on-surface); font: 400 13px/18px 'Roboto', sans-serif; }
+    .legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .legend i { width: 18px; height: 0; border-top: 2px solid var(--md-sys-color-primary); }
+    .legend i.compared { border-color: var(--pf-compared); }
     .area { fill: var(--md-sys-color-primary); opacity: 0.1; }
     .dot { fill: var(--md-sys-color-primary); stroke: var(--md-sys-color-surface-container-lowest); stroke-width: 2; }
     .cross { stroke: var(--md-sys-color-outline); stroke-width: 1; }

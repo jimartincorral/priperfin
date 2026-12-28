@@ -185,6 +185,14 @@ export class BackupService {
       where: { profileId },
       include: { values: true },
     });
+    const assets = await this.prisma.asset.findMany({
+      where: { profileId },
+      include: { values: true },
+    });
+    const loans = await this.prisma.loan.findMany({
+      where: { profileId },
+      include: { changes: true },
+    });
     const accountIds = new Set(accounts.map((account) => account.id));
     const settings = await this.prisma.setting.findMany();
     const scopedSettings = this.exportSettings(settings, accountIds, profileId);
@@ -207,6 +215,8 @@ export class BackupService {
       monthlyBalances,
       bankBalances,
       investments,
+      assets,
+      loans,
       settings: scopedSettings,
     };
   }
@@ -262,6 +272,8 @@ export class BackupService {
         await tx.investment.deleteMany({
           where: { profileId: targetProfileId },
         });
+        await tx.loan.deleteMany({ where: { profileId: targetProfileId } });
+        await tx.asset.deleteMany({ where: { profileId: targetProfileId } });
         await tx.costObject.deleteMany({
           where: { profileId: targetProfileId },
         });
@@ -409,6 +421,29 @@ export class BackupService {
             await tx.investmentValue.createMany({ data: values });
         }
 
+        // Valuables and loans (absent from backups made before v1.40), the
+        // valuables first: a loan may say which one it paid for
+        if (data.assets?.length) {
+          await tx.asset.createMany({
+            data: data.assets.map(({ values: _, ...a }: any) => ({
+              ...a,
+              profileId: targetProfileId,
+            })),
+          });
+          const values = data.assets.flatMap((a: any) => a.values ?? []);
+          if (values.length) await tx.assetValue.createMany({ data: values });
+        }
+        if (data.loans?.length) {
+          await tx.loan.createMany({
+            data: data.loans.map(({ changes: _, ...l }: any) => ({
+              ...l,
+              profileId: targetProfileId,
+            })),
+          });
+          const changes = data.loans.flatMap((l: any) => l.changes ?? []);
+          if (changes.length) await tx.loanChange.createMany({ data: changes });
+        }
+
         // Transactions
         if (data.transactions?.length) {
           // Create transactions without splits first
@@ -511,9 +546,11 @@ export class BackupService {
     this.logger.log('Profile data import completed.');
   }
 
+  /** One made by itself is named `auto_`, so only those are ever cleaned up. */
   async createBackup(
     profileId: string,
     userEncryptionKey?: string,
+    kind: 'backup' | 'auto' = 'backup',
   ): Promise<{ filename: string; filePath: string }> {
     this.logger.log(`Initiating backup process for profile ${profileId}...`);
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -525,7 +562,7 @@ export class BackupService {
       this.backupDir,
       `export_${profileId}_${timestamp}.json`,
     );
-    const archiveFileName = `backup_${timestamp}_${profileId}.tar`;
+    const archiveFileName = `${kind}_${timestamp}_${profileId}.tar`;
     const archiveFilePath = path.join(this.backupDir, archiveFileName);
     const encryptedArchiveFileName = `${archiveFileName}.enc`;
     const encryptedArchiveFilePath = path.join(
@@ -583,6 +620,9 @@ export class BackupService {
       }
     } catch (error) {
       this.logger.error(`Backup failed: ${error.message}`, error.stack);
+      // Half a backup looks like a whole one in the list
+      await fs.unlink(archiveFilePath).catch(() => null);
+      await fs.unlink(encryptedArchiveFilePath).catch(() => null);
       throw error;
     } finally {
       await fs.unlink(exportFilePath).catch(() => null);
@@ -693,7 +733,7 @@ export class BackupService {
    */
   private isOwnBackup(filename: string, profileId: string): boolean {
     return (
-      filename.startsWith('backup_') &&
+      /^(backup|auto)_/.test(filename) &&
       (filename.endsWith(`_${profileId}.tar`) ||
         filename.endsWith(`_${profileId}.tar.enc`))
     );
@@ -721,10 +761,15 @@ export class BackupService {
     return [fileStream, 'application/octet-stream'];
   }
 
+  /** The newest first, whoever made them. */
   async listBackups(profileId: string): Promise<string[]> {
+    const madeAt = (f: string) => f.slice(f.indexOf('_') + 1);
     return (await fs.readdir(this.backupDir))
       .filter((f) => this.isOwnBackup(f, profileId))
-      .sort()
-      .reverse();
+      .sort((a, b) => madeAt(b).localeCompare(madeAt(a)));
+  }
+
+  pathOf(filename: string): string {
+    return path.join(this.backupDir, filename);
   }
 }

@@ -107,8 +107,8 @@ on both platforms.
    `PriPerFin.exe` by image name, which electron-builder's own kill-by-appId
    may not match.
 2. Confirm existing data survived the upgrade.
-3. Uninstall, and confirm `%APPDATA%\PriPerFin` /
-   `~/Library/Application Support/PriPerFin` **still exists**.
+3. Uninstall, and confirm `%APPDATA%\desktop` /
+   `~/Library/Application Support/desktop` **still exists**.
    `nsis.deleteAppDataOnUninstall: false` protects it; deleting someone's
    financial records on uninstall would be the worst bug this app could have.
 

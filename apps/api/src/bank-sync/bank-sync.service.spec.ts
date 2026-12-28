@@ -59,6 +59,7 @@ describe('BankSyncService', () => {
 
     mockTransactionsService = {
       createMany: jest.fn(),
+      followLoans: jest.fn(),
       generateHash: jest.fn().mockReturnValue('mock-hash'),
       calculateDescriptionSimilarity: jest.fn().mockReturnValue(0),
       findTransferMatches: jest.fn().mockResolvedValue([]),

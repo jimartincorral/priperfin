@@ -684,6 +684,15 @@ export interface InvestmentSuggestion {
     transaction: { id: string; date: string; amount: number; description: string };
 }
 
+/** Payments that look like the ones of a loan. */
+export interface LoanSuggestion {
+    key: string;
+    kind: 'loan-payments';
+    loanId: string;
+    loan: string;
+    transactions: { id: string; date: string; amount: number; description: string }[];
+}
+
 /** What a goal would get of the savings no goal has yet. */
 export interface GoalShare {
     goalId: string;
@@ -747,7 +756,8 @@ export type Suggestion =
     | RuleSuggestion
     | BudgetSuggestion
     | CategorySuggestion
-    | InvestmentSuggestion;
+    | InvestmentSuggestion
+    | LoanSuggestion;
 
 export interface Suggestions {
     savings: SavingsSuggestion[];
@@ -756,12 +766,13 @@ export interface Suggestions {
     budgets: BudgetSuggestion[];
     categories: CategorySuggestion[];
     investments: InvestmentSuggestion[];
+    loans: LoanSuggestion[];
     total: number;
 }
 
 export interface AcceptSuggestion {
     key: string;
-    /** Categories: only these of its transactions. */
+    /** Categories and loans: only these of its transactions. */
     transactionIds?: string[];
     /** New categories and rules. */
     name?: string;
@@ -930,6 +941,10 @@ export interface NetWorthPoint {
     /** Money that is in no account. */
     other: number;
     investments: number;
+    /** A home, a car and other valuables. */
+    assets: number;
+    /** What is owed on loans, as a negative figure. */
+    loans: number;
 }
 
 export interface NetWorthHistory {
@@ -937,7 +952,7 @@ export interface NetWorthHistory {
     points: NetWorthPoint[];
     /** What today's total, and each one before, is made of. */
     parts: {
-        kind: 'account' | 'card' | 'other' | 'investment';
+        kind: 'account' | 'card' | 'other' | 'investment' | 'asset' | 'loan';
         id: string | null;
         name: string;
         values: number[];
@@ -1017,5 +1032,171 @@ export const investmentsApi = {
     },
     async removePayment(id: string, transactionId: string) {
         return api.delete(`/investments/${id}/payments/${transactionId}`);
+    },
+};
+
+export type LoanChange = { id: string; day: string } & (
+    | { kind: 'RATE'; rate: number }
+    /** Repaid early; `shorter` when it ends sooner instead of costing less a month. */
+    | { kind: 'EXTRA'; amount: number; shorter: boolean }
+    /** What the bank says is owed, and how many payments are left. */
+    | { kind: 'BALANCE'; amount: number; months: number | null }
+);
+
+export interface LoanPayment extends InvestmentPayment {
+    /** What it was; `unknown` when no payment was due around that day. */
+    kind: 'payment' | 'interest' | 'principal' | 'extra' | 'unknown';
+    interest: number;
+    /** What it paid off. */
+    debt: number;
+}
+
+export interface LoanYear {
+    year: number;
+    interest: number;
+    principal: number;
+    /** Repaid early. */
+    extra: number;
+    /** At the end of the year. */
+    owed: number;
+}
+
+export interface LoanInput {
+    name: string;
+    assetId: string | null;
+    /** Owed one month before the first payment. */
+    amount: number;
+    firstPayment: string;
+    months: number;
+    /** Per cent a year. */
+    rate: number;
+    /** Variable rate: how often it is reviewed, and when first. */
+    reviewMonths: number | null;
+    firstReview: string | null;
+    followPayments: boolean;
+}
+
+export interface Loan extends Omit<LoanInput, 'rate'> {
+    id: string;
+    startsOn: string;
+    firstRate: number;
+    owed: number;
+    /** Today's. */
+    rate: number;
+    /** Null once it is paid off. */
+    next: { due: string; amount: number; interest: number; principal: number } | null;
+    paymentsLeft: number;
+    endsOn: string | null;
+    interestPaid: number;
+    interestLeft: number;
+    repaid: number;
+    /** A review that has no new rate yet; it can have passed. */
+    nextReview: string | null;
+    /** The oldest first. */
+    changes: LoanChange[];
+    years: LoanYear[];
+    payments: LoanPayment[];
+    likely: InvestmentPayment[];
+}
+
+export const loansApi = {
+    async getAll(): Promise<Loan[]> {
+        return api.get('/loans');
+    },
+    async create(data: LoanInput): Promise<{ id: string }> {
+        return api.post('/loans', data);
+    },
+    async update(id: string, data: LoanInput) {
+        return api.put(`/loans/${id}`, data);
+    },
+    async remove(id: string) {
+        return api.delete(`/loans/${id}`);
+    },
+    /** One of a kind per day: the same day again replaces it. */
+    async setChange(
+        id: string,
+        change: { day: string } & (
+            | { kind: 'RATE'; rate: number }
+            | { kind: 'EXTRA'; amount: number; shorter: boolean }
+            | { kind: 'BALANCE'; amount: number; months?: number }
+        ),
+    ) {
+        return api.put(`/loans/${id}/changes`, change);
+    },
+    async removeChange(id: string, changeId: string) {
+        return api.delete(`/loans/${id}/changes/${changeId}`);
+    },
+    async searchPayments(id: string, search: string): Promise<InvestmentPayment[]> {
+        return api.get(`/loans/${id}/payments`, { search });
+    },
+    async addPayments(id: string, transactionIds: string[]) {
+        return api.post(`/loans/${id}/payments`, { transactionIds });
+    },
+    /** They are not payments on it: stop asking. */
+    async dismissPayments(id: string, transactionIds: string[]) {
+        return api.post(`/loans/${id}/payments/dismiss`, { transactionIds });
+    },
+    async removePayment(id: string, transactionId: string) {
+        return api.delete(`/loans/${id}/payments/${transactionId}`);
+    },
+};
+
+export type AssetKind = 'HOME' | 'CAR' | 'OTHER';
+
+export interface AssetInput {
+    name: string;
+    kind: AssetKind;
+    /** Per cent a year it goes up or down from its last value; null: it stays. */
+    yearlyChange: number | null;
+}
+
+/** What is owned besides money: a home, a car, other valuables. */
+export interface Asset extends AssetInput {
+    id: string;
+    worth: number;
+    valuedOn?: string;
+    /** The newest first. The oldest is the day it became theirs. */
+    values: { day: string; value: number }[];
+}
+
+export const assetsApi = {
+    async getAll(): Promise<Asset[]> {
+        return api.get('/assets');
+    },
+    async create(data: AssetInput & { worth: { day: string; value: number } }): Promise<{ id: string }> {
+        return api.post('/assets', data);
+    },
+    async update(id: string, data: AssetInput) {
+        return api.put(`/assets/${id}`, data);
+    },
+    async remove(id: string) {
+        return api.delete(`/assets/${id}`);
+    },
+    async setValue(id: string, day: string, value: number) {
+        return api.put(`/assets/${id}/values`, { day, value });
+    },
+    async removeValue(id: string, day: string) {
+        return api.delete(`/assets/${id}/values/${day}`);
+    },
+};
+
+/** The backup PriPerFin makes by itself every day. */
+export interface AutoBackups {
+    enabled: boolean;
+    /** How many are kept. */
+    kept: number;
+    /** The newest first. */
+    backups: { filename: string; at: string; size: number }[];
+}
+
+export const autoBackupApi = {
+    async get(): Promise<AutoBackups> {
+        return api.get('/backup/automatic');
+    },
+    async setEnabled(enabled: boolean): Promise<AutoBackups> {
+        return api.put('/backup/automatic', { enabled });
+    },
+    async restore(filename: string) {
+        return api.post('/backup/automatic/restore', { filename });
     },
 };

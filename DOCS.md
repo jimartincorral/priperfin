@@ -8,7 +8,7 @@ The `database_path` option specifies where the SQLite database file is stored. T
 
 ## Backup Directory
 
-The `backup_dir` option specifies where backup files are stored. Backups can be created through the web interface.
+The `backup_dir` option specifies where backup files are stored. PriPerFin makes one a day for each profile and keeps the last fourteen; you can also create them through the web interface.
 
 **Default**: `/backup/priperfin`
 
@@ -88,6 +88,13 @@ spending of any category with its average and budget, your net worth, and
 investments that bank sync cannot reach. For those you type in the value now and
 then, and the money you put in stops counting as spending.
 
+Below them you can add your **loans**, such as a mortgage, and your **home and
+valuables**. Net worth then counts both. Of each loan payment you add, only the
+interest counts as spending, because the rest pays off your debt. For each loan
+you see what you still owe, when it ends and what repaying early would save, and
+**Buying a home** works out what you need to have saved. Full guide in the
+[README](https://github.com/jimartincorral/priperfin#loans-home-and-valuables).
+
 ## Home Assistant entities (optional)
 
 A companion integration, installed through HACS, turns each PriPerFin profile
@@ -138,6 +145,11 @@ running PriPerFin, is in the
 [README](https://github.com/jimartincorral/priperfin#bank-sync-enable-banking).
 
 ## Backup and Restore
+
+### Automatic backups
+PriPerFin makes a backup of each profile once a day and keeps the last fourteen.
+Restore or download one, or switch them off, in Settings. Backups you make
+yourself are never deleted.
 
 ### Creating a Backup
 1. Go to Settings

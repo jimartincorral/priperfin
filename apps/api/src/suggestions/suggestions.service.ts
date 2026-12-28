@@ -13,6 +13,7 @@ import {
   dismissedPaymentKey,
   InvestmentsService,
 } from '../investments/investments.service';
+import { LoansService } from '../loans/loans.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { addMonths, monthOf, round2 } from '../budgets/budget-engine';
@@ -87,6 +88,19 @@ export interface InvestmentSuggestion {
   };
 }
 
+/** Payments that look like the ones of a loan. */
+export interface LoanSuggestion {
+  kind: 'loan-payments';
+  loanId: string;
+  loan: string;
+  transactions: {
+    id: string;
+    date: string;
+    amount: number;
+    description: string;
+  }[];
+}
+
 /** How new savings could be divided between the goals. */
 export type SavingsSuggestion = Division & {
   kind: 'savings-division';
@@ -106,6 +120,7 @@ export interface Suggestions {
   budgets: Keyed<BudgetSuggestion>[];
   categories: Keyed<CategorySuggestion>[];
   investments: Keyed<InvestmentSuggestion>[];
+  loans: Keyed<LoanSuggestion>[];
   /** Suggestions, not transactions: one payee is one decision. */
   total: number;
 }
@@ -154,6 +169,7 @@ export class SuggestionsService {
     private rules: RulesService,
     private budgets: BudgetsService,
     private investments: InvestmentsService,
+    private loans: LoansService,
     private savingsPot: SavingsPotService,
   ) {}
 
@@ -232,12 +248,14 @@ export class SuggestionsService {
   }
 
   async getAll(profileId: string, now = new Date()): Promise<Suggestions> {
-    const [{ entries, rules, categories, no }, investments, savings] =
+    const [{ entries, rules, categories, no }, investments, allLoans, savings] =
       await Promise.all([
         this.load(profileId, now),
         this.investmentPayments(profileId, now),
+        this.loanPayments(profileId, now),
         this.newSavings(profileId, now),
       ]);
+    const loans = allLoans.filter((s) => !no.has(s.key));
     // Not something to file under a category as well
     const invested = new Set(investments.map((s) => s.transaction.id));
     const facts: RuleFacts[] = rules;
@@ -321,13 +339,15 @@ export class SuggestionsService {
       budgets,
       categories: categorySuggestions,
       investments,
+      loans,
       total:
         savings.length +
         groups.length +
         ruleSuggestions.length +
         budgets.length +
         categorySuggestions.length +
-        investments.length,
+        investments.length +
+        loans.length,
     };
   }
 
@@ -360,6 +380,37 @@ export class SuggestionsService {
           investment: i.name,
           transaction: { id, date: day, amount, description },
         })),
+    );
+  }
+
+  /**
+   * One suggestion per loan, however many payments: years of them are one
+   * decision. The newest one is in its key, so turning it down lasts until
+   * another payment arrives.
+   */
+  private async loanPayments(
+    profileId: string,
+    now: Date,
+  ): Promise<Suggestions['loans']> {
+    return (await this.loans.findAll(profileId, now)).flatMap((loan) =>
+      loan.likely.length
+        ? [
+            {
+              key: `loan-payments|${loan.id}|${loan.likely[0].id}`,
+              kind: 'loan-payments' as const,
+              loanId: loan.id,
+              loan: loan.name,
+              transactions: loan.likely.map(
+                ({ id, day, amount, description }) => ({
+                  id,
+                  date: day,
+                  amount,
+                  description,
+                }),
+              ),
+            },
+          ]
+        : [],
     );
   }
 
@@ -621,6 +672,7 @@ export class SuggestionsService {
         ...all.budgets,
         ...all.categories,
         ...all.investments,
+        ...all.loans,
       ].map((s) => [s.key, s]),
     );
     const chosen = items.map((item) => ({ item, s: byKey.get(item.key) }));
@@ -660,6 +712,16 @@ export class SuggestionsService {
             profileId,
           );
           break;
+        case 'loan-payments': {
+          const only = item.transactionIds && new Set(item.transactionIds);
+          const ids = s!.transactions
+            .map((t) => t.id)
+            .filter((id) => !only || only.has(id));
+          if (ids.length) {
+            await this.loans.addPayments(s!.loanId, ids, profileId);
+          }
+          break;
+        }
         case 'investment-payment':
           await this.investments.addPayments(
             s!.investmentId,

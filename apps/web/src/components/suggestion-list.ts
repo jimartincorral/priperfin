@@ -6,6 +6,7 @@ import {
   type AcceptSuggestion,
   type CategoriseSuggestion,
   type CategorySuggestion,
+  type LoanSuggestion,
   type RuleSuggestion,
   type Suggestion,
   type Suggestions,
@@ -19,8 +20,8 @@ import { countText, describe, doneText, newCategoryName, newRuleName, type Named
 import { NOTIFY_EVENT, type ToastDetail } from './app-toast';
 import './rule-editor';
 
-export type SuggestionSection = 'savings' | 'investments' | 'categorise' | 'rules' | 'budgets' | 'categories';
-const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'categorise', 'rules', 'budgets', 'categories'];
+export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'categorise' | 'rules' | 'budgets' | 'categories';
+const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'categorise', 'rules', 'budgets', 'categories'];
 
 /**
  * What PriPerFin suggests, with the buttons to accept it or turn it down. The
@@ -171,7 +172,7 @@ export class SuggestionList extends LitElement {
     `;
   }
 
-  private renderTransactions(s: CategoriseSuggestion) {
+  private renderTransactions(s: CategoriseSuggestion | LoanSuggestion) {
     const today = new Date().toISOString().slice(0, 10);
     return html`
       <ul class="transactions">
@@ -199,6 +200,7 @@ export class SuggestionList extends LitElement {
   private renderActions(s: Suggestion) {
     const no = this.button(this.t('dismiss'), () => this.dismiss(s));
     switch (s.kind) {
+      case 'loan-payments':
       case 'categorise': {
         const all = s.transactions.length;
         const picked = s.transactions.filter((x) => !this.skipped.has(x.id)).map((x) => x.id);
@@ -283,7 +285,7 @@ export class SuggestionList extends LitElement {
           <div class="title">${title}</div>
           <p class="muted">
             ${detail}
-            ${s.kind === 'categorise' ? html`
+            ${s.kind === 'categorise' || s.kind === 'loan-payments' ? html`
               <button
                 class="toggle"
                 aria-expanded="${open}"
@@ -293,7 +295,7 @@ export class SuggestionList extends LitElement {
               </button>
             ` : nothing}
           </p>
-          ${s.kind === 'categorise' && open ? this.renderTransactions(s) : nothing}
+          ${(s.kind === 'categorise' || s.kind === 'loan-payments') && open ? this.renderTransactions(s) : nothing}
         </div>
         <div class="acts">${this.renderActions(s)}</div>
       </li>
