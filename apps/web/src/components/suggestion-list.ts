@@ -19,8 +19,8 @@ import { countText, describe, doneText, newCategoryName, newRuleName, type Named
 import { NOTIFY_EVENT, type ToastDetail } from './app-toast';
 import './rule-editor';
 
-export type SuggestionSection = 'investments' | 'categorise' | 'rules' | 'budgets' | 'categories';
-const SECTIONS: SuggestionSection[] = ['investments', 'categorise', 'rules', 'budgets', 'categories'];
+export type SuggestionSection = 'savings' | 'investments' | 'categorise' | 'rules' | 'budgets' | 'categories';
+const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'categorise', 'rules', 'budgets', 'categories'];
 
 /**
  * What PriPerFin suggests, with the buttons to accept it or turn it down. The
@@ -131,7 +131,9 @@ export class SuggestionList extends LitElement {
     return this.change(async () => {
       await suggestionsApi.dismiss(s.key);
       return {
-        message: this.t(s.kind.startsWith('budget-') ? 'dismissed_budget' : 'dismissed'),
+        message: s.kind === 'savings-division'
+          ? i18n.t('savings.dismissed')
+          : this.t(s.kind.startsWith('budget-') ? 'dismissed_budget' : 'dismissed'),
         action: {
           label: this.t('undo'),
           run: () => void this.change(async () => { await suggestionsApi.dismiss(s.key, true); }),
@@ -237,6 +239,14 @@ export class SuggestionList extends LitElement {
           ${no}
         `;
       }
+      case 'savings-division':
+        return html`
+          ${this.button(i18n.t('savings.divide'), () => this.accept([s]), true)}
+          <a class="${this.isMobile ? 'm-btn short outlined' : 'd-btn-outlined'}" href="goals">
+            <span>${this.t('savings_change')}</span>
+          </a>
+          ${this.button(i18n.t('savings.not_now'), () => this.dismiss(s))}
+        `;
       case 'investment-payment':
         return html`${this.button(this.t('accept'), () => this.accept([s]), true)}${no}`;
       case 'category-merge':
@@ -374,7 +384,8 @@ export class SuggestionList extends LitElement {
     .sections { display: flex; flex-direction: column; gap: 16px; }
     .sections > .d-panel { height: auto; overflow: visible; }
     .d-btn { border: none; }
-    .acts button, .head button { flex-shrink: 0; white-space: nowrap; }
+    .acts a { text-decoration: none; }
+    .acts a, .acts button, .head button { flex-shrink: 0; white-space: nowrap; }
     .bar {
       display: flex;
       align-items: center;
