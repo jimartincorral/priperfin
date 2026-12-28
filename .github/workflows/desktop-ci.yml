@@ -120,6 +120,12 @@ jobs:
             codesign --display --verbose=2 "${app}" 2>&1 | grep -E '^(Identifier|Format|Signature|TeamIdentifier)=' || true
           done
 
+      # A first launch, on a computer that has never had PriPerFin. Building
+      # proves nothing about that: the main process only runs in the real app.
+      - name: Start the App
+        timeout-minutes: 5
+        run: node apps/desktop/scripts/smoke.mjs
+
       - name: Upload Installer
         uses: actions/upload-artifact@v4
         with:

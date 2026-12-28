@@ -7,8 +7,11 @@ import * as path from 'node:path';
  * Where everything lives at runtime.
  *
  * User data goes under Electron's per-user data directory:
- *   Windows  %APPDATA%\PriPerFin
- *   macOS    ~/Library/Application Support/PriPerFin
+ *   Windows  %APPDATA%\desktop
+ *   macOS    ~/Library/Application Support/desktop
+ *
+ * Electron names it after package.json's `name`. Changing that name, or adding a
+ * `productName` there, would leave everybody's data behind in the old folder.
  *
  * The server and the built frontend ship as extraResources, i.e. outside the
  * asar archive, so they are ordinary directories on disk.

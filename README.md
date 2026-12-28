@@ -156,13 +156,13 @@ upgrades and is never written into the application folder:
 
 | | Location |
 | --- | --- |
-| Windows | `%APPDATA%\PriPerFin` |
-| macOS | `~/Library/Application Support/PriPerFin` |
+| Windows | `%APPDATA%\desktop` |
+| macOS | `~/Library/Application Support/desktop` |
 
-Inside it, `data/` holds the SQLite database, `backups/` the backups and
-`logs/` the application logs. The app menu has **Open Data Folder**,
-**Open Backups Folder** and **Open Logs Folder** entries so you do not have to
-find them by hand. Uninstalling does not delete this folder.
+The folder really is called `desktop`, not PriPerFin. The app menu has **Open
+Data Folder**, **Open Backups Folder** and **Open Logs Folder** entries, so you
+do not have to find it by hand. Inside it, `data/` holds the SQLite database,
+`backups/` the backups and `logs/` the application logs. Uninstalling does not delete this folder.
 
 The app runs its own server on a loopback port that is chosen at startup, so it
 never listens on your local network and does not conflict with a Home Assistant

@@ -145,8 +145,10 @@ then spawns `dist/src/main.js` as a child process using Electron's own binary
 with `ELECTRON_RUN_AS_NODE=1`, on a loopback port picked at startup. It waits
 for `GET /health` before loading the window.
 
-**Data** lives under `app.getPath('userData')` (`%APPDATA%/PriPerFin`,
-`~/Library/Application Support/PriPerFin`), in `data/`, `backups/` and `logs/`.
+**Data** lives under `app.getPath('userData')` (`%APPDATA%/desktop`,
+`~/Library/Application Support/desktop`: Electron takes the name from
+`apps/desktop/package.json`, so never change `name` or add a `productName` there),
+in `data/`, `backups/` and `logs/`.
 
 **Local builds**: `pnpm desktop:win` / `pnpm desktop:mac`. A `.dmg` can only be
 produced on macOS and an `.exe` only on Windows, because the native modules
