@@ -191,7 +191,8 @@ BILL_SENSORS: tuple[PriPerFinSensorDescription, ...] = (
     ),
 )
 
-# Accounts and investments together; servers older than 1.38 do not send it.
+# All they have, minus what they owe; servers older than 1.38 do not send it,
+# and those older than 1.40 know of no valuables or loans.
 NET_WORTH_SENSOR = PriPerFinSensorDescription(
     key="net_worth",
     translation_key="net_worth",
@@ -200,10 +201,16 @@ NET_WORTH_SENSOR = PriPerFinSensorDescription(
     monetary=True,
     value_fn=lambda d: d["netWorth"]["total"],
     attributes_fn=lambda d: {
-        "accounts": d["netWorth"]["accounts"],
-        "cards": d["netWorth"]["cards"],
-        "investments": d["netWorth"]["investments"],
-        "no_account": d["netWorth"]["other"],
+        name: d["netWorth"][key]
+        for name, key in (
+            ("accounts", "accounts"),
+            ("cards", "cards"),
+            ("investments", "investments"),
+            ("valuables", "assets"),
+            ("loans", "loans"),
+            ("no_account", "other"),
+        )
+        if key in d["netWorth"]
     },
 )
 

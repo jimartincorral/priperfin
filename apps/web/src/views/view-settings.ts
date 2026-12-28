@@ -527,6 +527,13 @@ export class ViewSettings extends LitElement {
             margin: 0;
             border-radius: 0;
         }
+        /* The mobile styles take the shape off every button */
+        .s-subscreen :is(.btn-primary, .btn-secondary, .btn-danger) {
+            min-height: 44px;
+            padding: 0 20px;
+            border-radius: 22px;
+            font: 500 14px/20px 'Roboto', sans-serif;
+        }
         .s-subscreen .table-container { margin: 0; border-right: none; }
     /* ---------- desktop ---------- */
 

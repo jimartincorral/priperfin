@@ -122,12 +122,14 @@ export class AutoBackupList extends LitElement {
 
   static styles = [mobileUI, desktopUI, css`
     :host { display: block; color: var(--md-sys-color-on-surface); font: 400 14px/20px 'Roboto', sans-serif; }
+    button { border: none; }
+    h2 .m-icon { color: var(--md-sys-color-primary); }
     h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 15px/20px 'Roboto', sans-serif; }
     .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; }
     .switch input { width: 20px; height: 20px; margin: 0; accent-color: var(--md-sys-color-primary); }
     .hint { margin: 0; font-size: 13px; line-height: 18px; color: var(--md-sys-color-on-surface-variant); text-wrap: pretty; }
     .error { margin: 8px 0 0; color: var(--md-sys-color-error); white-space: pre-line; }
-    ul { list-style: none; margin: 8px 0 0; padding: 0; }
+    ul { list-style: none; margin: 12px 0 0; padding: 0; }
     li { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--md-sys-color-outline-variant); }
     .when { flex: 1; min-width: 0; }
     .size { font: 400 12px/16px 'Roboto Mono', ui-monospace, monospace; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }

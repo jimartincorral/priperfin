@@ -117,7 +117,7 @@ export function describe(
   }
   if (s.kind === 'loan-payments') {
     return {
-      icon: '🏠',
+      icon: '📉',
       title: countText('loan', s.transactions.length, { loan: s.loan }),
       detail: t('loan_detail'),
     };

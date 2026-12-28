@@ -11,6 +11,7 @@ import {
   recentChange,
   spendingRows,
   staleDays,
+  yearTicks,
 } from './trends';
 
 const months = (from: string, count: number) => {
@@ -146,6 +147,21 @@ it('says how net worth changed over the range', () => {
   expect(shown).toHaveLength(13);
   expect([first.day, now.day]).toEqual(['2025-12-28', '2026-12-28']);
   expect(change).toBe(121.2);
+});
+
+it('can leave out what cannot be spent soon', () => {
+  const point = (day: string, accounts: number, assets: number, loans: number) =>
+    ({ day, total: accounts + assets + loans, accounts, cards: 0, investments: 0, assets, loans, other: 0 });
+  const data = { points: [point('2026-11-30', 1000, 150000, -100000), point('2026-12-28', 1100.5, 150000, -99000)], parts: [] };
+  expect(netWorthInRange(data, '12', 'all').now.total).toBe(52100.5);
+  const money = netWorthInRange(data, '12', 'money');
+  expect([money.now.total, money.change, money.now.assets, money.now.loans]).toEqual([1100.5, 100.5, 0, 0]);
+});
+
+it('puts only round years under a chart that has no room for all', () => {
+  const years = Array.from({ length: 25 }, (_, i) => String(2024 + i));
+  expect(yearTicks(years, 1300).map((tick) => tick.label)).toEqual(years);
+  expect(yearTicks(years, 300).map((tick) => tick.label)).toEqual(['2025', '2030', '2035', '2040', '2045']);
 });
 
 describe('investments', () => {

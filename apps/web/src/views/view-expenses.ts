@@ -2851,11 +2851,7 @@ export class ViewExpenses extends LitElement {
             @click="${() => { this.sheetTx = null; this.openCreateRuleModal(tx); }}">
             ${icon('rule', 20)} ${i18n.t('mobile.rule')}
           </button>
-          ${tx.loan ? html`
-            <button class="m-btn outlined" style="flex: 1" @click="${() => this.unlinkTransfer(tx)}">
-              ${icon('link_off', 20)} ${this.unlinkLabel(tx)}
-            </button>
-          ` : html`
+          ${tx.loan ? nothing : html`
             <button
               class="m-btn outlined"
               style="flex: 1"
@@ -2867,6 +2863,11 @@ export class ViewExpenses extends LitElement {
             ${i18n.t('common.save')}
           </button>
         </div>
+        ${tx.loan ? html`
+          <button class="m-btn outlined block" @click="${() => this.unlinkTransfer(tx)}">
+            ${icon('link_off', 20)} ${this.unlinkLabel(tx)}
+          </button>
+        ` : nothing}
         ${this.renderRecurringAction(tx, 'm-btn outlined block', 20)}
       `,
     });

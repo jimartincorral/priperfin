@@ -110,8 +110,8 @@ describe('suggestion-list', () => {
     };
     suggestionsApi.getAll.mockResolvedValue(waiting({ loans: [loan], total: 1 }));
     const el = await mount();
-    expect(text(el)).toContain('Count 3 payments as ones on Mortgage');
-    expect(text(el)).toContain('Only their interest then counts as spending');
+    expect(text(el)).toContain('Add 3 payments to Mortgage');
+    expect(text(el)).toContain('Only the interest then counts as spending');
     button(el, 'Accept').click();
     await settle(el);
     expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: loan.key }]);

@@ -328,7 +328,7 @@ export class ReportTrends extends LitElement {
         <ul class="parts">
           ${parts.map((p) => html`
             <li>
-              ${icon({ account: 'account_balance', card: 'credit_card', investment: 'trending_up', asset: 'home', loan: 'real_estate_agent', other: 'help' }[p.kind], 18)}
+              ${icon({ account: 'account_balance', card: 'credit_card', investment: 'trending_up', asset: 'key', loan: 'request_quote', other: 'help' }[p.kind], 18)}
               <span class="name">${p.kind === 'other' ? this.t('other') : p.name}</span>
               <span class="figure">${signedMoney(p.now)}</span>
             </li>
