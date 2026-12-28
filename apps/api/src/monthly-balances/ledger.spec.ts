@@ -51,3 +51,43 @@ describe('AccountLedger', () => {
     expect(addDays('2026-03-30', -2)).toBe('2026-03-28');
   });
 });
+
+describe('looking back over years', () => {
+  const entries = [
+    { day: '2026-08-10', amount: 100 },
+    { day: '2026-10-10', amount: -30 },
+  ];
+
+  it('is the usual balance from the first starting balance on', () => {
+    const ledger = new AccountLedger(
+      { type: 'DEBIT', initialBalance: 7 },
+      [{ month: '2026-09', balance: 500 }],
+      entries,
+    );
+    expect(ledger.over('2026-10-31')).toBe(ledger.at('2026-10-31'));
+    // Before it: back from the 500, whatever the initial balance says
+    expect(ledger.over('2026-08-31')).toBe(50000);
+    expect(ledger.over('2026-08-09')).toBe(40000);
+    expect(ledger.at('2026-08-09')).toBe(700);
+  });
+
+  it('goes on from the initial balance when none was ever set', () => {
+    const ledger = new AccountLedger(
+      { type: 'DEBIT', initialBalance: 7 },
+      [],
+      entries,
+    );
+    expect(ledger.over('2026-08-09')).toBe(700);
+    expect(ledger.over('2026-08-10')).toBe(10700);
+  });
+
+  it('takes what is owed on a card as minus', () => {
+    const ledger = new AccountLedger(
+      { type: 'CREDIT', initialBalance: 0 },
+      [{ month: '2026-09', balance: 200 }],
+      [{ day: '2026-08-10', amount: -80 }],
+    );
+    expect(ledger.over('2026-08-31')).toBe(-20000);
+    expect(ledger.over('2026-08-01')).toBe(-12000);
+  });
+});

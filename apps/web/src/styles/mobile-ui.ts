@@ -31,7 +31,7 @@ export function watchMobileViewport(host: { isMobile: boolean }): () => void {
 
 /** Material Symbols glyph. Icons are already loaded in index.html. */
 export function icon(name: string, size = 24): TemplateResult {
-  return html`<span class="m-icon" style="font-size: ${size}px">${name}</span>`;
+  return html`<span class="m-icon" aria-hidden="true" style="font-size: ${size}px">${name}</span>`;
 }
 
 export interface MonthStepperOptions {

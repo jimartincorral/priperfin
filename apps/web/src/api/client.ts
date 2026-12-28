@@ -675,13 +675,87 @@ export interface CategorySuggestion {
     share: number | null;
 }
 
-export type Suggestion = CategoriseSuggestion | RuleSuggestion | BudgetSuggestion | CategorySuggestion;
+/** A payment that looks like one into, or out of, an investment. */
+export interface InvestmentSuggestion {
+    key: string;
+    kind: 'investment-payment';
+    investmentId: string;
+    investment: string;
+    transaction: { id: string; date: string; amount: number; description: string };
+}
+
+/** What a goal would get of the savings no goal has yet. */
+export interface GoalShare {
+    goalId: string;
+    name: string;
+    targetAmount: number;
+    savedAmount: number;
+    /** YYYY-MM-DD, when it should be full. */
+    due: string | null;
+    amount: number;
+}
+
+export interface SavingsSuggestion {
+    key: string;
+    kind: 'savings-division';
+    /** What there is to divide. */
+    amount: number;
+    shares: GoalShare[];
+    /** What is left once every goal is full. */
+    left: number;
+}
+
+export interface SavingsOption {
+    kind: 'account' | 'investment';
+    id: string;
+    name: string;
+    amount: number;
+    /** Whether it counts as savings. */
+    counted: boolean;
+}
+
+/** What the savings goals are filled from. */
+export interface SavingsPot {
+    /** Added up from accounts and investments, or typed in. */
+    source: 'followed' | 'typed';
+    total: number;
+    assigned: number;
+    /** Below zero when the goals hold more than there is. */
+    unassigned: number;
+    options: SavingsOption[];
+    division: Pick<SavingsSuggestion, 'key' | 'shares' | 'left'> | null;
+}
+
+/** Every answer is the savings as they are after it. */
+export const savingsApi = {
+    async get(): Promise<SavingsPot> {
+        return api.get('/savings-goals/savings');
+    },
+    /** Everything that counts as savings from now on; nothing: a typed total. */
+    async setSources(sources: { accountIds: string[]; investmentIds: string[] }): Promise<SavingsPot> {
+        return api.put('/savings-goals/savings/sources', sources);
+    },
+    /** Puts savings no goal has yet into goals, or takes them out again. */
+    async assign(amounts: { goalId: string; amount: number }[], undo = false): Promise<SavingsPot> {
+        return api.post('/savings-goals/savings/assign', { amounts, undo });
+    },
+};
+
+export type Suggestion =
+    | SavingsSuggestion
+    | CategoriseSuggestion
+    | RuleSuggestion
+    | BudgetSuggestion
+    | CategorySuggestion
+    | InvestmentSuggestion;
 
 export interface Suggestions {
+    savings: SavingsSuggestion[];
     categorise: CategoriseSuggestion[];
     rules: RuleSuggestion[];
     budgets: BudgetSuggestion[];
     categories: CategorySuggestion[];
+    investments: InvestmentSuggestion[];
     total: number;
 }
 
@@ -824,5 +898,124 @@ export const phoneAccessApi = {
     },
     async remove(id: string): Promise<PhoneAccess> {
         return api.delete(`/phone-access/phones/${id}`);
+    },
+};
+
+export interface CategoryTrend {
+    id: string;
+    name: string;
+    icon: string;
+    color: string | null;
+    parentId: string | null;
+    /** Per month; a group's includes its subcategories. */
+    spent: number[];
+    /** The budget in each month; empty when only one account is looked at. */
+    budgets: ({ amount: number; period: BudgetPeriod } | null)[];
+}
+
+export interface SpendingTrends {
+    /** YYYY-MM. The last one is the current month, still running. */
+    months: string[];
+    total: number[];
+    uncategorized: number[];
+    categories: CategoryTrend[];
+}
+
+export interface NetWorthPoint {
+    day: string;
+    total: number;
+    accounts: number;
+    /** What is owed, as a negative figure. */
+    cards: number;
+    /** Money that is in no account. */
+    other: number;
+    investments: number;
+}
+
+export interface NetWorthHistory {
+    /** The end of each month, then today. */
+    points: NetWorthPoint[];
+    /** What today's total, and each one before, is made of. */
+    parts: {
+        kind: 'account' | 'card' | 'other' | 'investment';
+        id: string | null;
+        name: string;
+        values: number[];
+    }[];
+}
+
+export const trendsApi = {
+    /** Everything recorded; the screen shows the part it wants. */
+    async getSpending(accountId?: string): Promise<SpendingTrends> {
+        return api.get('/trends/spending', accountId ? { accountId } : undefined);
+    },
+    async getNetWorth(): Promise<NetWorthHistory> {
+        return api.get('/trends/net-worth');
+    },
+};
+
+export interface InvestmentPayment {
+    id: string;
+    day: string;
+    amount: number;
+    description: string;
+    accountName: string | null;
+}
+
+export interface Investment {
+    id: string;
+    name: string;
+    /** Put in before, or outside, the payments PriPerFin knows. */
+    openingAmount: number;
+    openingDay: string | null;
+    worth: number;
+    putIn: number;
+    gain: number;
+    gainRate: number | null;
+    /** The day the last value was typed in for. */
+    valuedOn: string | null;
+    values: { day: string; value: number }[];
+    payments: InvestmentPayment[];
+    /** Payments that look like it and wait for an answer. */
+    likely: InvestmentPayment[];
+}
+
+export interface InvestmentInput {
+    name: string;
+    openingAmount?: number;
+    openingDay?: string | null;
+}
+
+export const investmentsApi = {
+    async getAll(): Promise<Investment[]> {
+        return api.get('/investments');
+    },
+    async create(data: InvestmentInput & { worth?: { day: string; value: number } }): Promise<{ id: string }> {
+        return api.post('/investments', data);
+    },
+    async update(id: string, data: Partial<InvestmentInput>) {
+        return api.patch(`/investments/${id}`, data);
+    },
+    async remove(id: string) {
+        return api.delete(`/investments/${id}`);
+    },
+    async setValue(id: string, day: string, value: number) {
+        return api.put(`/investments/${id}/values`, { day, value });
+    },
+    async removeValue(id: string, day: string) {
+        return api.delete(`/investments/${id}/values/${day}`);
+    },
+    async searchPayments(id: string, search: string): Promise<InvestmentPayment[]> {
+        return api.get(`/investments/${id}/payments`, { search });
+    },
+    async addPayments(id: string, transactionIds: string[]) {
+        return api.post(`/investments/${id}/payments`, { transactionIds });
+    },
+    /** They are not payments into it: stop asking. */
+    async dismissPayments(id: string, transactionIds: string[]) {
+        return api.post(`/investments/${id}/payments/dismiss`, { transactionIds });
+    },
+    async removePayment(id: string, transactionId: string) {
+        return api.delete(`/investments/${id}/payments/${transactionId}`);
     },
 };

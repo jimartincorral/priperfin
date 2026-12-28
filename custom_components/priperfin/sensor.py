@@ -191,11 +191,27 @@ BILL_SENSORS: tuple[PriPerFinSensorDescription, ...] = (
     ),
 )
 
+# Accounts and investments together; servers older than 1.38 do not send it.
+NET_WORTH_SENSOR = PriPerFinSensorDescription(
+    key="net_worth",
+    translation_key="net_worth",
+    device_class=SensorDeviceClass.MONETARY,
+    state_class=SensorStateClass.TOTAL,
+    monetary=True,
+    value_fn=lambda d: d["netWorth"]["total"],
+    attributes_fn=lambda d: {
+        "accounts": d["netWorth"]["accounts"],
+        "cards": d["netWorth"]["cards"],
+        "investments": d["netWorth"]["investments"],
+        "no_account": d["netWorth"]["other"],
+    },
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: PriPerFinConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    """Create the fixed sensors, those for bills and one balance sensor per account."""
+    """Create the fixed sensors, those newer servers feed and one balance sensor per account."""
     coordinator = entry.runtime_data
     async_add_entities(PriPerFinSensor(coordinator, description) for description in SENSORS)
 
@@ -220,7 +236,12 @@ async def async_setup_entry(
     def _add_bills() -> None:
         async_add_entities(PriPerFinSensor(coordinator, description) for description in BILL_SENSORS)
 
-    coordinator.async_when_bills(_add_bills)
+    @callback
+    def _add_net_worth() -> None:
+        async_add_entities([PriPerFinSensor(coordinator, NET_WORTH_SENSOR)])
+
+    coordinator.async_when_sent("bills", _add_bills)
+    coordinator.async_when_sent("netWorth", _add_net_worth)
 
 
 class PriPerFinSensor(PriPerFinEntity, SensorEntity):

@@ -61,14 +61,14 @@ class PriPerFinCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._sent_alerts = set(stored.get("sent", []))
 
     @callback
-    def async_when_bills(self, add: Callable[[], None]) -> None:
-        """Call add once the server sends bills: now, or after it is updated."""
+    def async_when_sent(self, field: str, add: Callable[[], None]) -> None:
+        """Call add once the server sends a field: now, or after it is updated."""
         done = False
 
         @callback
         def _check() -> None:
             nonlocal done
-            if not done and "bills" in self.data:
+            if not done and field in self.data:
                 done = True
                 add()
 

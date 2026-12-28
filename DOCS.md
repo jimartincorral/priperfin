@@ -69,6 +69,10 @@ Once the add-on is running, click the "Open Web UI" button in the Home Assistant
 4. Optionally set a start date
 5. Track progress as you save
 
+To keep your savings total up to date by itself, choose "Follow my savings
+accounts" and tick the accounts you save in. When new money arrives, PriPerFin
+suggests how to divide it between your goals; nothing changes until you accept.
+
 ## Viewing Reports
 
 The "Reports" tab provides:
@@ -79,11 +83,16 @@ The "Reports" tab provides:
 Pick a month, a year, a range of dates or everything, and switch on the monthly
 average to compare periods of different length.
 
+**Over time**, at the top, shows how things go from month to month instead: the
+spending of any category with its average and budget, your net worth, and
+investments that bank sync cannot reach. For those you type in the value now and
+then, and the money you put in stops counting as spending.
+
 ## Home Assistant entities (optional)
 
 A companion integration, installed through HACS, turns each PriPerFin profile
 into a Home Assistant device with sensors (uncategorized transactions, this
-month's totals, balances, budgets, goals, bank sync state) and fires a
+month's totals, balances, net worth, budgets, goals, bank sync state) and fires a
 `priperfin_import` event when an import adds transactions. In the add-on, open
 **Settings → Home Assistant** to see the address to enter and to create the
 API token the integration uses. The same page lets you pre-select your profile

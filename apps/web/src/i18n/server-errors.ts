@@ -26,6 +26,11 @@ const SPANISH: Record<string, string> = {
   // The bank check
   'The difference with the bank has changed since it was shown': 'La diferencia con el banco ha cambiado desde que se mostró',
 
+  // Investments
+  'Investment not found': 'No se encontró la inversión',
+  'That day has not come yet': 'Ese día aún no ha llegado',
+  'One of these payments is already used elsewhere. Load the page again.': 'Uno de estos pagos ya se usa en otro sitio. Vuelve a cargar la página.',
+
   // Profiles, PINs and tokens
   'Invalid or revoked API token': 'El token de API no es válido o se ha revocado',
   'No session token provided': 'No has iniciado sesión',
@@ -95,6 +100,7 @@ const SPANISH: Record<string, string> = {
   'Category not found or access denied': 'No se encontró la categoría',
   'Cost object not found or access denied': 'No se encontró el objeto de coste',
   'Savings goal not found or access denied': 'No se encontró el objetivo',
+  'That is more than the savings no goal has yet': 'Es más de lo que queda por asignar en tus ahorros',
   'This budget does not roll over': 'Este presupuesto no se acumula',
   'Only expense categories have a budget': 'Solo las categorías de gasto tienen presupuesto',
   'month must be YYYY-MM': 'El mes debe tener la forma AAAA-MM',

@@ -41,6 +41,9 @@ export const TRANSFERS_OUT = '__transfers_out__';
  */
 export const GOAL_SAVINGS = '__goal_savings__';
 
+/** The id spending without a category is reported under. */
+export const UNCATEGORIZED = 'uncategorized';
+
 @Injectable()
 export class ReportsService {
   constructor(private prisma: PrismaService) {}
@@ -575,6 +578,74 @@ export class ReportsService {
         subcategories,
       };
     });
+  }
+
+  /**
+   * What each expense category took in each calendar month (UTC), by the rules
+   * of getCategoryBreakdown, so a month here is the same figure as in the
+   * report of that month: refunds are taken off, never below zero, and money
+   * out without a category is under UNCATEGORIZED. Also the first month there
+   * is anything recorded at all.
+   */
+  async getMonthlySpending(
+    profileId: string,
+    from: Date,
+    months: number,
+    accountId?: string,
+  ): Promise<{ spent: Map<string, number[]>; firstRecorded: Date | null }> {
+    const start = from.getUTCFullYear() * 12 + from.getUTCMonth();
+    const lt = new Date(
+      Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + months, 1),
+    );
+    const scope = { profileId, ...(accountId ? { accountId } : {}) };
+    const [rows, first] = await Promise.all([
+      this.prisma.transaction.findMany({
+        where: { ...scope, isTransfer: false, date: { gte: from, lt } },
+        select: {
+          date: true,
+          amount: true,
+          category: { select: { id: true, type: true } },
+          splits: {
+            select: {
+              amount: true,
+              category: { select: { id: true, type: true } },
+            },
+          },
+        },
+      }),
+      this.prisma.transaction.findFirst({
+        where: scope,
+        orderBy: { date: 'asc' },
+        select: { date: true },
+      }),
+    ]);
+
+    const spent = new Map<string, number[]>();
+    for (const row of rows) {
+      const month =
+        row.date.getUTCFullYear() * 12 + row.date.getUTCMonth() - start;
+      for (const line of row.splits.length > 0 ? row.splits : [row]) {
+        const { category } = line;
+        if (category && category.type !== 'EXPENSE') continue;
+        const amount = line.amount.toNumber();
+        // Money in without a category is income waiting for one.
+        if (!category && amount > 0) continue;
+        const id = category?.id ?? UNCATEGORIZED;
+        let figures = spent.get(id);
+        if (!figures) {
+          figures = new Array<number>(months).fill(0);
+          spent.set(id, figures);
+        }
+        figures[month] -= amount;
+      }
+    }
+    for (const [id, figures] of spent) {
+      spent.set(
+        id,
+        figures.map((n) => Math.max(0, Math.round(n * 100) / 100)),
+      );
+    }
+    return { spent, firstRecorded: first?.date ?? null };
   }
 
   async getCostObjectBreakdown(query: GetReportsDto, profileId: string) {

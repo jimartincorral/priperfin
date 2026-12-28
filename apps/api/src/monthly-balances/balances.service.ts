@@ -81,36 +81,43 @@ export class BalancesService {
   }
 
   /**
+   * The all-accounts starting balances set on the Expenses screen, the oldest
+   * first (`starting_balance_all_YYYY-MM`, see setting-keys.ts).
+   */
+  async allAccountsStarts(
+    profileId: string,
+  ): Promise<Array<{ month: string; balance: number }>> {
+    const prefix = profileSettingKey(profileId, 'starting_balance_all_');
+    const settings = await this.prisma.setting.findMany({
+      where: { key: { startsWith: prefix } },
+    });
+    return settings
+      .map((s) => ({
+        month: s.key.slice(prefix.length),
+        balance: Number(s.value),
+      }))
+      .filter(
+        (s) => /^\d{4}-\d{2}$/.test(s.month) && Number.isFinite(s.balance),
+      )
+      .sort((a, b) => a.month.localeCompare(b.month));
+  }
+
+  /**
    * The all-accounts balance from the profile's latest all-accounts starting
-   * balance (`starting_balance_all_YYYY-MM`, see setting-keys.ts) plus every
-   * transaction since that month began. Null when none was ever set.
+   * balance plus every transaction since that month began. Null when none was ever set.
    */
   async allAccountsBalance(
     profileId: string,
     moment: BalanceMoment,
   ): Promise<number | null> {
-    const prefix = profileSettingKey(profileId, 'starting_balance_all_');
-    const settings = await this.prisma.setting.findMany({
-      where: { key: { startsWith: prefix } },
-    });
-    const latest = settings
-      .map((s) => ({
-        month: s.key.slice(prefix.length),
-        value: Number(s.value),
-      }))
-      .filter(
-        (s) =>
-          /^\d{4}-\d{2}$/.test(s.month) &&
-          s.month <= moment.month &&
-          Number.isFinite(s.value),
-      )
-      .sort((a, b) => b.month.localeCompare(a.month))[0];
+    const starts = await this.allAccountsStarts(profileId);
+    const latest = starts.filter((s) => s.month <= moment.month).pop();
     if (!latest) return null;
     const sum = await this.prisma.transaction.aggregate({
       where: { profileId, ...this.dated(monthStart(latest.month), moment) },
       _sum: { amount: true },
     });
-    return latest.value + (sum._sum.amount?.toNumber() ?? 0);
+    return latest.balance + (sum._sum.amount?.toNumber() ?? 0);
   }
 
   /** What the transactions recorded without an account add up to. */

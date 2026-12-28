@@ -1,7 +1,9 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api } from '../api/client';
+import { api, savingsApi, type SavingsPot } from '../api/client';
 import '../components/filterable-select';
+import '../components/savings-division';
+import '../components/savings-sources';
 import type { SelectOption } from '../components/filterable-select';
 import {
   appBar,
@@ -26,6 +28,7 @@ import {
 
 import { i18n } from '../i18n/i18n';
 import { currencySymbol } from '../utils/currency';
+import { sourcesText } from '../utils/savings';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 interface Filter {
@@ -44,6 +47,9 @@ export class ViewGoals extends LitElement {
   @state() loading = false;
   @state() currency = 'USD';
 
+  /** What the goals are filled from; `totalSavings` is its total. */
+  @state() private pot: SavingsPot | null = null;
+  @state() private choosingSources = false;
   @state() totalSavings: number = 0;
   @state() unassigned: number = 0;
 
@@ -570,6 +576,13 @@ export class ViewGoals extends LitElement {
     }
     .g-tile-btn:active { background: var(--md-sys-color-surface-container-high); }
     .g-tile-btn .m-icon { color: var(--md-sys-color-on-surface-variant); }
+    .g-sources, .g-follow span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .g-follow { max-width: 220px; }
 
     .g-cards {
       display: flex;
@@ -896,16 +909,6 @@ export class ViewGoals extends LitElement {
     // using it would pick it up.
     localStorage.removeItem('priperfin_total_savings');
 
-    try {
-      const persistedTotal = await api.get(
-        `/settings/${this.totalSavingsSettingKey}`,
-      );
-      const parsed = parseFloat(persistedTotal ?? '');
-      if (!Number.isNaN(parsed)) this.totalSavings = parsed;
-    } catch (e) {
-      console.warn('Failed to load persisted total savings setting', e);
-    }
-
     const storedCurrency = localStorage.getItem('priperfin_currency');
     if (storedCurrency) this.currency = storedCurrency;
 
@@ -961,10 +964,13 @@ export class ViewGoals extends LitElement {
   async loadData() {
     this.loading = true;
     try {
-      const [goals, allCats] = await Promise.all([
+      const [goals, allCats, pot] = await Promise.all([
         api.get('/savings-goals'),
-        api.get('/categories')
+        api.get('/categories'),
+        savingsApi.get(),
       ]);
+      this.pot = pot;
+      this.totalSavings = pot.total;
       this.goals = (Array.isArray(goals) ? goals : []) as any[];
       this.categories = allCats.filter((c: any) => c.type === 'GOAL');
       this.calculateUnassigned();
@@ -1045,7 +1051,30 @@ export class ViewGoals extends LitElement {
     }
   }
 
+  private get followed() {
+    return this.pot?.source === 'followed';
+  }
+
+  /** Nothing to follow without an account or investment. */
+  private get canFollow() {
+    return !!this.pot?.options.length;
+  }
+
+  private renderSources() {
+    return html`
+      <savings-sources
+        .pot="${this.choosingSources ? this.pot : null}"
+        @close="${() => { this.choosingSources = false; }}"
+        @saved="${() => { this.choosingSources = false; void this.loadData(); }}">
+      </savings-sources>
+    `;
+  }
+
   private openTotalSavingsSheet() {
+    if (this.followed) {
+      this.choosingSources = true;
+      return;
+    }
     this.totalSavingsDraft = this.totalSavings ? String(this.totalSavings) : '';
     this.showTotalSavingsSheet = true;
   }
@@ -1578,9 +1607,10 @@ export class ViewGoals extends LitElement {
           <button class="m-tile g-tile-btn" @click="${() => this.openTotalSavingsSheet()}">
             <div class="m-tile-label">${i18n.t('mobile.saved_so_far')}</div>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="m-tile-value">${this.money(this.totalSavings)}</span>
+              <span class="m-tile-value">${this.totalSavings < 0 ? '−' : ''}${this.money(this.totalSavings)}</span>
               ${icon('edit', 16)}
             </div>
+            ${this.followed ? html`<div class="m-tile-label g-sources">${sourcesText(this.pot!)}</div>` : nothing}
           </button>
           <div class="m-tile">
             <div class="m-tile-label">${i18n.t('mobile.unassigned')}</div>
@@ -1605,6 +1635,8 @@ export class ViewGoals extends LitElement {
             <span class="m-tile-value">${this.money(this.remainingToGoals)}</span>
           </div>
         </div>
+
+        <savings-division .pot="${this.pot}" @changed="${() => this.loadData()}"></savings-division>
 
         ${this.loading ? html`
           <div class="g-cards">
@@ -2176,6 +2208,13 @@ export class ViewGoals extends LitElement {
           @click="${() => this.saveTotalSavings(value)}">
           ${i18n.t('common.save')}
         </button>
+        ${this.canFollow ? html`
+          <button
+            class="m-btn block outlined"
+            @click="${() => { this.showTotalSavingsSheet = false; this.choosingSources = true; }}">
+            ${i18n.t('savings.choose')}
+          </button>
+        ` : nothing}
       `,
     });
   }
@@ -2298,6 +2337,10 @@ export class ViewGoals extends LitElement {
           class="d-content scroll top"
           style="grid-template-columns: ${showSide ? 'minmax(0, 1fr) 360px' : 'minmax(0, 1fr)'}">
           <div style="min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <savings-division
+              style="margin-bottom: 6px"
+              .pot="${this.pot}"
+              @changed="${() => this.loadData()}"></savings-division>
             ${this.loading
               ? this.renderDesktopSkeletons()
               : this.sortedGoals.map(goal => this.renderGoalCard(goal))}
@@ -2522,17 +2565,30 @@ export class ViewGoals extends LitElement {
         <div class="d-strip-cell">
           <div>
             <div class="d-strip-label">${i18n.t('desktop.savings_pot')}</div>
-            <div class="d-strip-edit">
-              <span class="d-strip-prefix" style="font-size: 15px">${this.symbol}</span>
-              <input
-                class="d-strip-input lead"
-                style="width: 124px"
-                type="number"
-                step="0.01"
-                .value="${this.totalSavings}"
-                @input="${this.handleTotalSavingsChange}" />
-            </div>
+            ${this.followed ? html`
+              <div class="d-strip-value">${this.totalSavings < 0 ? '−' : ''}${this.money(this.totalSavings, 2)}</div>
+            ` : html`
+              <div class="d-strip-edit">
+                <span class="d-strip-prefix" style="font-size: 15px">${this.symbol}</span>
+                <input
+                  class="d-strip-input lead"
+                  style="width: 124px"
+                  type="number"
+                  step="0.01"
+                  .value="${this.totalSavings}"
+                  @input="${this.handleTotalSavingsChange}" />
+              </div>
+            `}
           </div>
+          ${this.canFollow ? html`
+            <button
+              class="d-btn-tonal tiny g-follow"
+              title="${i18n.t(this.followed ? 'savings.change_sources' : 'savings.choose')}"
+              @click="${() => { this.choosingSources = true; }}">
+              ${icon('account_balance', 16)}
+              <span>${this.followed ? sourcesText(this.pot!) : i18n.t('savings.choose')}</span>
+            </button>
+          ` : nothing}
         </div>
 
         <div class="d-strip-divider"></div>
@@ -3152,6 +3208,6 @@ export class ViewGoals extends LitElement {
   }
 
   render() {
-    return this.isMobile ? this.renderMobile() : this.renderDesktop();
+    return html`${this.isMobile ? this.renderMobile() : this.renderDesktop()}${this.renderSources()}`;
   }
 }

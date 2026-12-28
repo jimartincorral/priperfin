@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.39.0 - 2026-12-28
+
+Savings goals that follow your real savings.
+
+- **Your savings total keeps itself up to date.** On **Goals**, choose which accounts are savings. Their balance becomes your savings total, so you no longer type it in. Investments can count too; they are off until you tick them. With nothing ticked, everything stays as it was.
+- **New savings, divided.** When money arrives that belongs to no goal yet, PriPerFin suggests how to divide it: the goal with the nearest date is filled first, then the next one. Change the amounts if you like. Nothing changes until you choose **Divide**, and you can undo it.
+- **Also under Suggestions**, where you can accept it as it is. **Not now** puts it off until more money arrives, or for a month.
+- **When you take money out of savings**, Goals says how much more your goals hold than you have saved. It leaves the goals alone: you decide which one to lower.
+
+## v1.38.0 - 2026-12-28
+
+See how things go over time: spending, net worth and your investments.
+
+- **Reports, over time.** A switch at the top of **Reports** goes from **This period** to **Over time**: what you spend each month, on everything or on one category, with its average and its budget, over 12 months, 24 months or everything.
+- **Net worth.** All your accounts and investments, minus what you owe on cards, month by month, with what it is made of today.
+- **Investments that no bank sync reaches**, such as a fund at your bank's broker. Type in what it is worth now and then, and PriPerFin shows what you put in and what it gained or lost. It reminds you when the value is more than five weeks old.
+- **Buying more of a fund is not spending.** PriPerFin recognises the payments that go into an investment and suggests adding them, there and on the **Suggestions** screen. Once you accept, they no longer count in your spending and budgets. On **Expenses** they say where they went, and can be taken out again.
+- **In Home Assistant**, a new **Net worth** sensor, with accounts, cards and investments in its attributes. Update the integration in HACS too.
+- **Corrected in Home Assistant: Total balance.** It added what you owe on credit cards instead of subtracting it, and did not take monthly starting balances into account. It now agrees with Expenses and the Simulator, so the figure may change after this update.
+
 ## v1.37.0 - 2026-12-28
 
 PriPerFin now checks itself against your bank, and helps you find what is off.
