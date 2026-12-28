@@ -4,6 +4,7 @@ import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { InvestmentsService } from '../investments/investments.service';
+import { SavingsPotService } from '../savings-goals/savings-pot.service';
 import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
 import { RulesService } from '../rules/rules.service';
 import { SuggestionsService } from './suggestions.service';
@@ -41,6 +42,7 @@ describe('SuggestionsService', () => {
   };
   const rules = { create: jest.fn(), update: jest.fn() };
   const investments = { findAll: jest.fn(), addPayments: jest.fn() };
+  const savingsPot = { get: jest.fn(), assign: jest.fn() };
   let service: SuggestionsService;
 
   let next = 0;
@@ -104,6 +106,7 @@ describe('SuggestionsService', () => {
     prisma.$transaction.mockImplementation((run) => run(prisma));
     budgets.getFacts.mockResolvedValue([]);
     investments.findAll.mockResolvedValue([]);
+    savingsPot.get.mockResolvedValue({ division: null, unassigned: 0 });
     const module = await Test.createTestingModule({
       providers: [
         SuggestionsService,
@@ -112,6 +115,7 @@ describe('SuggestionsService', () => {
         { provide: BudgetsService, useValue: budgets },
         { provide: RulesService, useValue: rules },
         { provide: InvestmentsService, useValue: investments },
+        { provide: SavingsPotService, useValue: savingsPot },
       ],
     }).compile();
     service = module.get(SuggestionsService);
@@ -164,6 +168,46 @@ describe('SuggestionsService', () => {
       expect(investments.addPayments).not.toHaveBeenCalled();
       await service.accept([{ key: 'investment-payment:a:x' }], 'p1');
       expect(investments.addPayments).toHaveBeenCalledWith('a', ['x'], 'p1');
+    });
+  });
+
+  describe('new savings', () => {
+    const share = (goalId: string, amount: number) => ({
+      goalId,
+      name: goalId,
+      targetAmount: 1000,
+      savedAmount: 0,
+      due: '2027-06-01',
+      amount,
+    });
+    const division = {
+      key: 'savings-division|80000',
+      shares: [share('trip', 300), share('car', 0)],
+      left: 0,
+    };
+    beforeEach(() =>
+      savingsPot.get.mockResolvedValue({ division, unassigned: 300 }),
+    );
+
+    it('are divided only once accepted', async () => {
+      const all = await service.getAll('p1', now);
+      expect(all.savings).toEqual([
+        { ...division, kind: 'savings-division', amount: 300 },
+      ]);
+      expect(all.total).toBe(1);
+      expect(savingsPot.assign).not.toHaveBeenCalled();
+
+      await service.accept([{ key: 'savings-division|80000' }], 'p1');
+      expect(savingsPot.assign).toHaveBeenCalledWith(
+        [division.shares[0]],
+        'p1',
+      );
+    });
+
+    it('are asked about again after a month', async () => {
+      await service.dismiss('savings-division|80000', 'p1');
+      const { create } = prisma.dismissedSuggestion.upsert.mock.calls[0][0];
+      expect(create.until.getTime() - now.getTime()).toBe(30 * 86_400_000);
     });
   });
 

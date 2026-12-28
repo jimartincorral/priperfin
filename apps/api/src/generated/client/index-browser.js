@@ -155,6 +155,7 @@ exports.Prisma.AccountScalarFieldEnum = {
   syncProblemAt: 'syncProblemAt',
   syncProblemText: 'syncProblemText',
   ignoredBankDifference: 'ignoredBankDifference',
+  isSavings: 'isSavings',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -373,6 +374,7 @@ exports.Prisma.InvestmentScalarFieldEnum = {
   profileId: 'profileId',
   openingAmount: 'openingAmount',
   openingDay: 'openingDay',
+  isSavings: 'isSavings',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

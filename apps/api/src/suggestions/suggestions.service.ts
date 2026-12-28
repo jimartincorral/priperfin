@@ -18,6 +18,11 @@ import { BudgetsService } from '../budgets/budgets.service';
 import { addMonths, monthOf, round2 } from '../budgets/budget-engine';
 import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
 import { RulesService } from '../rules/rules.service';
+import { Division } from '../savings-goals/savings-division';
+import {
+  DIVISION_KEY,
+  SavingsPotService,
+} from '../savings-goals/savings-pot.service';
 import {
   Entry,
   History,
@@ -47,6 +52,8 @@ import { AcceptItemDto, CategorisedDto } from './suggestions.dto';
 const HISTORY_MONTHS = 24;
 /** What was right to turn down in spring can be worth asking in autumn. */
 const BUDGET_SNOOZE_MONTHS = 6;
+/** Or until more money arrives; see SavingsPotService. */
+const SAVINGS_SNOOZE_DAYS = 30;
 /** Prisma turns `in` lists into query parameters, and SQLite limits those. */
 const CHUNK = 500;
 
@@ -80,7 +87,15 @@ export interface InvestmentSuggestion {
   };
 }
 
+/** How new savings could be divided between the goals. */
+export type SavingsSuggestion = Division & {
+  kind: 'savings-division';
+  /** What there is to divide. */
+  amount: number;
+};
+
 export interface Suggestions {
+  savings: Keyed<SavingsSuggestion>[];
   categorise: CategoriseSuggestion[];
   rules: Keyed<
     (NewRule | RuleChange) & {
@@ -102,6 +117,9 @@ function monthsBefore(now: Date, months: number): Date {
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1),
   );
 }
+
+const daysFrom = (now: Date, days: number) =>
+  new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
 
 function chunks<T>(list: T[]): T[][] {
   const result: T[][] = [];
@@ -136,6 +154,7 @@ export class SuggestionsService {
     private rules: RulesService,
     private budgets: BudgetsService,
     private investments: InvestmentsService,
+    private savingsPot: SavingsPotService,
   ) {}
 
   private matches = (conditionsJson: string, entry: Entry) =>
@@ -213,9 +232,12 @@ export class SuggestionsService {
   }
 
   async getAll(profileId: string, now = new Date()): Promise<Suggestions> {
-    const [{ entries, rules, categories, no }, investments] = await Promise.all(
-      [this.load(profileId, now), this.investmentPayments(profileId, now)],
-    );
+    const [{ entries, rules, categories, no }, investments, savings] =
+      await Promise.all([
+        this.load(profileId, now),
+        this.investmentPayments(profileId, now),
+        this.newSavings(profileId, now),
+      ]);
     // Not something to file under a category as well
     const invested = new Set(investments.map((s) => s.transaction.id));
     const facts: RuleFacts[] = rules;
@@ -293,18 +315,30 @@ export class SuggestionsService {
       .filter((s) => !no.has(s.key));
 
     return {
+      savings,
       categorise: groups,
       rules: ruleSuggestions,
       budgets,
       categories: categorySuggestions,
       investments,
       total:
+        savings.length +
         groups.length +
         ruleSuggestions.length +
         budgets.length +
         categorySuggestions.length +
         investments.length,
     };
+  }
+
+  private async newSavings(
+    profileId: string,
+    now: Date,
+  ): Promise<Suggestions['savings']> {
+    const { division, unassigned } = await this.savingsPot.get(profileId, now);
+    return division
+      ? [{ ...division, kind: 'savings-division', amount: unassigned }]
+      : [];
   }
 
   /**
@@ -562,7 +596,9 @@ export class SuggestionsService {
     }
     const until = key.startsWith('budget-')
       ? monthsBefore(new Date(), -BUDGET_SNOOZE_MONTHS)
-      : null;
+      : key.startsWith(DIVISION_KEY)
+        ? daysFrom(new Date(), SAVINGS_SNOOZE_DAYS)
+        : null;
     await this.prisma.dismissedSuggestion.upsert({
       where: { profileId_key: { profileId, key } },
       create: { profileId, key, until },
@@ -579,6 +615,7 @@ export class SuggestionsService {
     const all = await this.getAll(profileId);
     const byKey = new Map(
       [
+        ...all.savings,
         ...all.categorise,
         ...all.rules,
         ...all.budgets,
@@ -616,6 +653,12 @@ export class SuggestionsService {
         case 'category-new':
         case 'category-split':
           await this.createCategory(s!, item, profileId);
+          break;
+        case 'savings-division':
+          await this.savingsPot.assign(
+            s!.shares.filter((share) => share.amount > 0),
+            profileId,
+          );
           break;
         case 'investment-payment':
           await this.investments.addPayments(
