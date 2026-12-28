@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.40.1 - 2026-12-28
+
+Corrects a problem in the Windows and macOS app. Nothing changes in Home Assistant or Docker.
+
+- **Corrected: "PriPerFin could not start"** when opening the desktop app for the first time on a computer. If you saw it, install this version over the one you have.
+- **Corrected in the guide:** where the desktop app keeps your data and backups. The folder is called `desktop`; your data has not moved. **Open Data Folder** in the app's menu takes you there.
+
 ## v1.40.0 - 2026-12-28
 
 Your home, your mortgage and what else you own, and a backup every day.
