@@ -1,247 +1,198 @@
-# Plan: PriPerFin as an installable phone app (PWA)
+# Plan: PriPerFin on your phone
 
 Status: proposal, nothing built yet. Written against v1.37.0.
 
 ## Goal
 
-Open PriPerFin on a phone from its own icon, full screen, against the server you
-already run: Home Assistant add-on, Docker or desktop app. Android and iPhone.
-No app store, no second copy of the data.
+Someone who has never opened a terminal can put PriPerFin on their phone in a few
+minutes. It gets its own icon, opens full screen and uses the data they already
+have. Android and iPhone; Home Assistant, desktop and Docker.
 
-**Not in this plan:** entering expenses offline, syncing between servers, push
-notifications, a standalone app without a server.
+**What the user does**, the same in every version:
 
-## The two problems to solve
+1. In PriPerFin: **Settings → Use on your phone → Turn on**.
+2. A Tailscale page opens. Sign in with Google, Apple or Microsoft and approve.
+   Once only.
+3. A QR code appears. Scan it with the phone's camera.
+4. Add it to the home screen: an **Install** button on Android, two taps shown
+   with pictures on iPhone.
+5. Enter the PIN.
 
-1. **HTTPS.** Phones only install a PWA from an HTTPS address. PriPerFin serves
-   plain HTTP.
-2. **Reach.** Every version is closed to phones today, on purpose:
+**What the user never sees:** certificates, domains, ports, routers, terminals,
+HACS, or anything else to install on the computer or the phone.
 
-| Version | Who can reach it today |
+**Not in this plan:** adding expenses offline, push notifications, a standalone
+app without a server.
+
+## How it works
+
+Phones only install a web app from an HTTPS address, and PriPerFin is closed to
+phones today. Tailscale publishes its connection software as a library, so it can
+be **built into PriPerFin**. It gets an HTTPS address and a way in, with a free
+account and no domain (a feature called Funnel).
+
+```
+Phone ── HTTPS ──> Tailscale relay ── still encrypted ──> PriPerFin
+                   (can't read it)                        on your computer
+```
+
+The address can be reached from the internet, so PriPerFin adds its own gate:
+**only phones that scanned the QR code get in**. Anyone else sees a page saying
+the phone isn't connected. They get no login screen, no profile names and no way
+to try PINs.
+
+### Why not the others
+
+| Option | Why it isn't the easy one |
 | --- | --- |
-| Add-on | Home Assistant Ingress only. Ingress needs a live Home Assistant browser session, so it can't back an installed app |
-| Docker | The same computer (`127.0.0.1:3000`) |
-| Desktop | The same computer, on a port that changes at each launch |
+| Cloudflare Tunnel | Needs a domain, and Cloudflare can read the traffic |
+| Let's Encrypt | Needs a domain name and network setup, and only works at home |
+| Tailscale's own app | One more app and sign-in on the computer and on every phone, always connected |
+| Home Assistant integration | Needs HACS, a token copied by hand, an HTTPS address and two sign-ins |
+| Plain address on the home network | Android won't install it, and the PIN would travel unencrypted |
 
-PriPerFin will **not** handle certificates itself. It keeps serving HTTP, and
-something in front adds HTTPS: Home Assistant for the add-on, a tunnel or proxy
-for Docker and desktop. The app then works with any of them, and there is no
-certificate code to maintain.
+People who already have their own HTTPS address can still use it. The app will
+install from there too.
 
-## HTTPS for Docker and desktop
+## Step 0: prove it on real phones
 
-Cloudflare Tunnel and Let's Encrypt both work. They solve different halves of the
-problem: Let's Encrypt only issues the certificate, while a tunnel also provides
-the way in.
+Before building the rest, a rough version tried on one Android phone and one
+iPhone. It answers what can't be checked any other way:
 
-| | Tailscale | Cloudflare Tunnel | Let's Encrypt + own proxy |
-| --- | --- | --- | --- |
-| Who can open the address | Only your own devices | Anyone on the internet, so a sign-in in front is required | Devices on your home network |
-| On the phone | Tailscale app, connected | Nothing | Nothing |
-| Works away from home | Yes | Yes | No, unless you open a router port |
-| You need | Free account | Free account **and a domain on Cloudflare** | A domain; a free DuckDNS name works |
-| Who can read the traffic | Nobody in between | Cloudflare, which decrypts it on its servers | Nobody in between |
-| Opens a port at home | No | No | Yes, on the home network |
-| Setup | Short | Medium | Longest |
+- How many Tailscale pages the user really sees, and whether they make sense to
+  someone who doesn't know what Tailscale is.
+- Whether an iPhone stays connected after adding to the home screen. The installed
+  app doesn't share storage with Safari, so it needs its own code (see below).
+- Whether Windows or macOS shows a firewall or network prompt.
+- Whether the address stays the same after signing in to Tailscale again.
+- Whether speed is fine. Tailscale limits it and doesn't say by how much.
 
-- **Recommended: Tailscale.** The address is private and no third party can read
-  the data. Its certificates come from Let's Encrypt.
-- **Cloudflare Tunnel** if you have a domain and don't want an app on each phone.
-  It must have **Cloudflare Access** in front, which asks for a sign-in before
-  PriPerFin is reached. Its free "quick tunnels" are no use here: the address is
-  random and meant for testing, and an installed app needs one that stays.
-- **Let's Encrypt** if nothing may leave your home. The certificate is obtained
-  through DNS, so no router port is opened. Some routers refuse public names that
-  point to a home address, and need an exception.
+**If it fails**, the fallback is Tailscale's own app on the computer and phone,
+with PriPerFin doing as much of the setup as it can.
 
-Docker gets all three as optional compose profiles, off by default. Desktop gets
-Tailscale and Cloudflare, which are installed on the computer and pointed at
-PriPerFin's port. Let's Encrypt on desktop would need certificate code inside the
-app, so it is left out.
+## Step 1: the installable app
 
-## Phase 1: installable app, safer login, Docker
+### Web (`apps/web`)
 
-### Safer login
-
-This comes first, because it must exist before anything is exposed. PINs have 4
-to 6 digits, and the only limit is 5 attempts a minute per address. That allows
-all 10,000 four-digit PINs in about 33 hours. Behind a tunnel, every visitor also
-shares one address.
-
-- Count wrong PINs **per profile**. The fifth in a row locks it for 1 minute, and
-  each one after that doubles the wait, up to 1 hour. Trying every four-digit PIN
-  then takes over a year.
-- Two new `Profile` columns, `failedPins` and `lockedUntil`, so a restart doesn't
-  clear the count. Both have safe defaults for `prisma db push`.
-- A correct PIN or a PIN reset clears it. Devices already signed in are not
-  affected.
-- The login screen says when to try again, in English and Spanish
-  (`server-errors.ts`).
-- Accepted trade-off: someone who can reach the login screen can keep a profile
-  locked, for up to an hour at a time. The sign-in in front limits who that is.
-
-### App files (`apps/web`)
-
-- **Manifest and icons.** Relative `start_url` and `scope`, so one file works
-  both at `/` and under Home Assistant. Icons at 192, 512, maskable and Apple
-  sizes, made from the desktop app's 1024 px icon.
-- **Manifest link** with `crossorigin="use-credentials"`. Without it, Cloudflare
-  Access answers with its login page instead of the manifest.
-- **Service worker**, small and written by hand:
-  - keeps the program files (scripts, styles, fonts, icons), never anything from
-    the API, so **no financial data is stored by it**;
-  - fetches the main page from the network first, so updates arrive and an
-    expired Cloudflare sign-in can show its page;
-  - without a connection, shows "can't reach the server" and a Retry button.
-- It registers only on HTTPS, and never inside Ingress or the desktop window.
-- **Bundled fonts.** Text and icons come from Google Fonts today. They move into
-  the app, with the icon font cut down to the icons in use, and a test that fails
-  when a used icon is missing.
-- **Screen edges:** `viewport-fit=cover`, and room for the notch at the top.
+- **Manifest and icons**, made from the desktop app's 1024 px icon.
+- **Service worker**, small and written by hand. It keeps the program files and
+  never anything from the API, so **it stores no financial data**. It doesn't
+  register inside Ingress or the desktop window.
+- **When the server can't be reached**, a plain message: "Your computer is off,
+  asleep, or PriPerFin is closed", with a Retry button.
+- **Bundled fonts.** Text and icons come from Google Fonts today. The icon font is
+  cut down to the icons in use, with a test that fails if one is missing.
+- **Screen edges:** room for the notch and the bottom bar.
 
 ### Server (`apps/api`)
 
 - `app.controller.ts` serves only `/assets/*` and answers everything else with
-  the main page. Add the manifest, service worker and icons, with the right
-  content types, and no long caching for the service worker and main page.
+  the main page. Add the manifest, service worker and icons.
 
-### Docker
+### Safer login
 
-- Compose profiles `tailscale`, `cloudflare` and `letsencrypt`, each with its
-  settings in `.env`. The port stays on `127.0.0.1`.
-- `docker-compose.yml` still defaults to image **1.28.0**, so
-  `docker compose pull` never updates anyone. Set it to the current version, and
-  have CI check it against `config.yaml`.
-- README: "Use it on your phone", with one short guide per option. Each starts
-  with creating your profile, because until one exists anyone who reaches the
-  server can create it.
+A lost phone is already past the gate, and PINs have 4 to 6 digits with a limit of
+only 5 tries a minute.
 
-**Done when** the app installs on an Android phone and an iPhone through
-Tailscale, opens full screen, survives a server update and shows the offline
-screen in flight mode.
+- The fifth wrong PIN in a row locks the profile for 1 minute, and each one after
+  that doubles the wait, up to 1 hour. Trying every four-digit PIN then takes over
+  a year.
+- The login screen says when to try again, in English and Spanish.
 
-## Phase 2: Home Assistant
+## Step 2: "Use on your phone"
 
-The PriPerFin integration serves the app on Home Assistant's own address:
+### Connection helper
 
-```
-Phone ── HTTPS ──> Home Assistant ──> PriPerFin integration ──> add-on
-                   /api/priperfin/app/
-```
+- A small program (Go, using Tailscale's `tsnet` library) shipped inside all
+  three versions and started by the server only while the feature is on.
+- Checked: it compiles for Windows, macOS (Apple silicon) and both Home Assistant
+  architectures, and adds 21 to 23 MB to each.
+- It forwards to a **separate, phone-only entrance** on the server. Everything
+  that comes in there is treated as a phone, whatever it claims to be. It can
+  never pass as Home Assistant or the desktop app, and can't create the first
+  profile or reset a PIN.
+- Its Tailscale key is kept next to the database and left out of backups.
 
-You sign in to Home Assistant once, then enter your PIN. If Home Assistant already
-has an HTTPS address (Nabu Casa or your own), there is nothing else to set up.
-Without one, the app can't be installed.
+### Connecting a phone
 
-### Integration (`custom_components/priperfin`)
+- The QR code holds a random single-use code, valid for 10 minutes.
+- The phone swaps it for its own key, kept in a protected cookie. The server
+  stores only a fingerprint of it.
+- On iPhone, a second single-use code goes into the installed app's start address,
+  because the app can't read what Safari has. On Android this isn't needed.
+- If that fails, the app asks for a short code shown on the computer.
+- The profile that showed the QR code is already selected, so only the PIN is
+  left.
 
-- **Program files:** `/api/priperfin/app/…`, no sign-in. They are the same files
-  that are public on GitHub.
-- **Data:** `/api/priperfin/app/api/…`, requires a Home Assistant sign-in. It
-  forwards the request and streams the answer, as Home Assistant's own Ingress
-  does.
-- **Off by default.** It is an option on the PriPerFin entry. Only one entry can
-  have it on, since each profile has an entry but they share a server.
-- The address starts with `/api/` for a reason: Home Assistant's own service
-  worker stores most pages it sees, but skips `/api/`.
+### Settings screen
 
-### Server
+- One card with one button. Then the steps one at a time, never all at once.
+- A list of connected phones with name, last use and **Remove**. Removing cuts it
+  off at once, which is the answer to a lost phone.
+- **Turn off** closes the address and disconnects everything.
+- Tailscale asks for a new sign-in every 180 days by default. PriPerFin warns two
+  weeks ahead, on the computer and on the phone, with a **Sign in again** button.
+- All wording in English and Spanish, without technical terms.
 
-- `ingress-security.middleware.ts` refuses everything from Home Assistant except
-  `/api/ha/*`. Allow the rest only when **both** hold:
-  - the request carries a valid API token, added by the integration;
-  - a new setting, "Allow the phone app through Home Assistant", is on.
-- The token only lets the request reach PriPerFin. The PIN is still required, so
-  existing tokens don't become a way to read more data.
-- The Home Assistant user is passed on, so their profile is already selected at
-  login, as in Ingress.
+### Per version
 
-### Web
-
-- Sign in through Home Assistant's own login page (OAuth with PKCE). PriPerFin
-  never sees that password.
-- Renew the Home Assistant access *before* it runs out (30 minutes). Home
-  Assistant counts an expired one as a failed login, and can ban the phone's
-  address if IP banning is on.
-- `router-paths.ts` and `client.ts` each recognise the Ingress path on their own.
-  Replace both with one function that also knows the new path.
-
-This also works for a Docker server that Home Assistant can reach, as an
-alternative to a tunnel.
-
-**Done when** it installs and works through Nabu Casa and a home HTTPS address,
-stays signed in after a day unused, and turning the option off closes it.
-
-## Phase 3: desktop app
-
-- **File → Use on Your Phone…**, off by default. It explains the Tailscale and
-  Cloudflare steps and shows the port to point them at.
-- When on, the server uses one fixed port, because an installed app is tied to
-  its address. If the port is taken, it says so instead of choosing another.
-- It keeps listening on `127.0.0.1` only: no firewall prompt, nothing open on the
-  network.
-- The phone only works while the computer is awake and PriPerFin is open. On
-  Windows, closing the window quits it, so add **Keep running in the background**
-  with a tray icon.
-- Side effect to know about: with a fixed port the desktop window stays signed in
-  between launches, for up to 7 days.
-
-**Done when** the checks in `apps/desktop/TESTING.md`, extended for this, pass on
-Windows and macOS.
+| Version | What's specific |
+| --- | --- |
+| **Home Assistant** | Best experience, because it is always on. No HACS, no Nabu Casa and no change to Ingress |
+| **Desktop** | Works while the computer is awake. Turning the feature on also offers **Keep PriPerFin running** (tray icon, starts with the computer) |
+| **Docker** | The same button. Also fix `docker-compose.yml`, which is stuck on image 1.28.0, so updating never gets anyone a newer version |
 
 ## Testing
 
 | What | How |
 | --- | --- |
-| Login lock, middleware, file serving | Jest |
-| Path handling, token renewal, icon list | Vitest |
-| Integration: sign-in required, streaming, option off | pytest |
-| Manifest, service worker, offline screen, nothing from the API stored | Playwright in Chromium |
-| Installing, iPhone behaviour, tunnels, Nabu Casa | **By hand on real phones**; it can't be automated here |
+| The gate: no request without a phone key gets anything but the "not connected" page | Jest, over **every** route, so a new one can't be forgotten |
+| Codes: single use, expiry, removal | Jest |
+| Login lock | Jest |
+| Settings steps, icon list, wording | Vitest |
+| Install, offline message, nothing from the API stored | Playwright in Chromium |
+| The whole journey | **By hand on real phones, by someone non-technical**, without help |
+
+**Done when** that person finishes on their own in under five minutes, on Android
+and on iPhone.
 
 ## Risks
 
-- **iPhone.** Signing in to Home Assistant leaves the app and comes back, which
-  iOS handles differently from Android. Test it at the start of phase 2, before
-  building the rest.
-- **Bank connections.** The bank must return to the exact registered address, so
-  a new HTTPS address has to be registered with Enable Banking. On iPhone the bank
-  may return to Safari instead of the app. **Paste Callback** covers that.
-- **Lost phone.** A signed-in phone stays in for up to 7 days. Changing the PIN
-  signs out every device.
-- **Shared address.** Custom cards and other scripts on the Home Assistant address
-  could read PriPerFin's sign-in. That is already so with Ingress.
+- **Depends on Tailscale.** The free plan is for personal use, and Funnel is
+  labelled beta. If either changes, phone access stops until there is another way.
+  PriPerFin on the computer is not affected.
+- **On the public internet.** The gate is the main protection, so it is small,
+  comes before everything else and is tested on every route. The address itself
+  isn't secret: certificate names are published.
+- **Computer off, phone off.** This can't be solved for the desktop version. Only
+  Home Assistant or another always-on machine avoids it.
+- **Tailscale's own logs.** The library sends Tailscale technical logs about the
+  connection, not its contents. Check whether that can be switched off, and
+  mention it on the screen if not.
+- **Keeping it current.** The helper faces the internet, so Tailscale's security
+  fixes need a prompt PriPerFin release. Automate the update notice.
+- **Bank connections.** The bank must return to the exact address registered with
+  Enable Banking, so connect banks on the computer, as today.
 
 ## Order and releases
 
-Each phase is its own release and is useful alone. Phase 2 needs phase 1. Phase 3
-needs phase 1 but not phase 2.
-
-## Decisions for you
-
-1. **HTTPS options.** Ship all three for Docker, or start with Tailscale and
-   Cloudflare? *Suggestion: start with two, and add Let's Encrypt if someone
-   asks. It is the most work to support.*
-2. **Order.** Docker first, or Home Assistant right after the shared work?
-   *Suggestion: as written. Docker needs the least, so it proves the app on real
-   phones soonest.*
+Step 0 decides whether to go on. Steps 1 and 2 go out together as one release:
+without the button, the app part is no use to the people this is for.
 
 ## What this is based on
 
-Checked in the code: everything said about PriPerFin itself.
-
-Checked in Home Assistant 2026.12.3 and its frontend 20261223.0: the service
-worker skipping `/api/`, failed-login counting, 30-minute access, same-address
-sign-in without extra registration, and how Ingress forwards requests.
-
-Not tried yet: installing on any phone, and any of the tunnels.
+- **PriPerFin:** its code.
+- **Tailscale library:** the source of v1.106.8, for the sign-in link, the approval
+  link and encryption ending inside PriPerFin. A test program was compiled but
+  **never connected**: that needs an account and real phones.
+- **Not tried yet:** installing on any phone.
 
 Sources:
-[Making PWAs installable (MDN)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable) ·
-[Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) ·
-[Tailscale HTTPS certificates](https://tailscale.com/docs/how-to/set-up-https-certificates) ·
+[Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) ·
+[tsnet](https://pkg.go.dev/tailscale.com/tsnet) ·
 [Tailscale pricing](https://tailscale.com/pricing/) ·
-[Cloudflare Tunnel: get started](https://developers.cloudflare.com/tunnel/get-started/) ·
+[Tailscale key expiry](https://tailscale.com/docs/features/access-control/key-expiry) ·
+[Making PWAs installable (MDN)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable) ·
+[Home screen apps don't share storage with Safari (WebKit)](https://bugs.webkit.org/show_bug.cgi?id=181849) ·
 [Cloudflare quick tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) ·
-[Cloudflare Access and manifests (Chatwoot issue)](https://www.github.com/chatwoot/chatwoot/issues/9281) ·
-[Let's Encrypt with DuckDNS, no open ports](https://github.com/jgillula/duckdns-and-letsencrypt)
+[Let's Encrypt with DuckDNS](https://github.com/jgillula/duckdns-and-letsencrypt)
