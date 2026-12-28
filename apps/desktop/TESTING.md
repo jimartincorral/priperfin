@@ -6,8 +6,7 @@ the one above it passed.
 
 Most of what can go wrong here is invisible to the Linux CI: the native modules
 (`better-sqlite3`, `bcrypt`) are only compiled for Electron's ABI at package
-time, and the Electron main process never runs at all until someone launches an
-installed app.
+time, and the Electron main process only runs in a packaged app.
 
 ## Tier 0 — CI (no hardware needed)
 
@@ -25,6 +24,11 @@ the guard in `scripts/rebuild-natives.mjs`: `bcrypt` ships a prebuilt binary
 and never compiles from source, so if `@electron/rebuild` fails to produce
 `build/Release/*.node` the job fails here rather than shipping an app that
 cannot start (the packaging filter drops `prebuilds/`).
+
+They then start the packaged app with an empty data folder
+(`scripts/smoke.mjs`) and wait for its window to load, and check that the phone
+connection helper is in the package. This is not an installation: the installer
+itself, SmartScreen, Gatekeeper and firewall prompts are only covered below.
 
 Download the two artifacts from the PR run — that is what you install below.
 

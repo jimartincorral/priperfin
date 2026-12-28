@@ -60,7 +60,7 @@ async function bootstrap(): Promise<void> {
     // Rebuild the menu so "Open in Browser" picks up the server URL.
     Menu.setApplicationMenu(buildMenu({ paths, getServerUrl: () => server?.url, getWindow: () => mainWindow }));
 
-    await mainWindow!.loadURL(server.url);
+    await loadApp(mainWindow!, server.url);
     log('Application window loaded');
   } catch (error) {
     logError('Startup failed', error);
@@ -110,6 +110,20 @@ function createWindow(): void {
     event.preventDefault();
     if (/^https?:/i.test(url)) void shell.openExternal(url);
   });
+}
+
+/**
+ * Load the app's first page. The page may send itself elsewhere before it has
+ * finished loading: with no profile yet it goes to /login and on to /setup.
+ * Electron reports the page it left as ERR_ABORTED, which is not a failure.
+ */
+async function loadApp(window: BrowserWindow, url: string): Promise<void> {
+  try {
+    await window.loadURL(url);
+  } catch (error) {
+    if ((error as { code?: string }).code !== 'ERR_ABORTED') throw error;
+    log('The first page moved on before it finished loading');
+  }
 }
 
 /** Update the splash text, if the splash is still the loaded document. */
@@ -237,7 +251,7 @@ app.on('activate', () => {
   }
   if (server) {
     createWindow();
-    void mainWindow!.loadURL(server.url);
+    void loadApp(mainWindow!, server.url).catch((error) => logError('Could not load the window', error));
   }
 });
 
