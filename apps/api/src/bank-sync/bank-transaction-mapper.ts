@@ -8,6 +8,7 @@ export type BankDto = CreateTransactionDto & {
   pending?: boolean;
   counterpartyIban?: string | null;
   merchantCategoryCode?: string | null;
+  bankBookedOn?: string | null;
 };
 
 /** A merchant category code as four digits ("742" → "0742"), or null. */
@@ -167,6 +168,7 @@ export function mapBankTransaction(
     externalId,
     counterpartyIban,
     merchantCategoryCode: normalizeMcc(tx.merchant_category_code),
+    bankBookedOn: isoDate(tx.booking_date),
   };
 }
 
@@ -183,16 +185,28 @@ const BALANCE_PREFERENCE: Array<{ names: string[]; booked: boolean }> = [
   { names: ['CLAV', 'closingAvailable'], booked: false },
 ];
 
-/**
- * @returns the amount, and whether it is a booked balance (one that leaves
- *   out pending transactions), or null when the bank sent none.
- */
+/** The day in a bank's date or timestamp, or null. */
+function isoDate(value: string | null | undefined): string | null {
+  return /^\d{4}-\d{2}-\d{2}/.exec(value ?? '')?.[0] ?? null;
+}
+
+/** What the bank says an account holds. */
+export interface PickedBalance {
+  amount: number;
+  /** Leaves out pending transactions. */
+  booked: boolean;
+  /** The day the figure is for, when the bank says. */
+  asOf: string | null;
+}
+
+/** The balance to go by, or null when the bank sent none. */
 export function pickBankBalance(
   balances: Array<{
     balance_type?: string;
     balance_amount?: { amount?: string };
+    reference_date?: string | null;
   }>,
-): { amount: number; booked: boolean } | null {
+): PickedBalance | null {
   if (!Array.isArray(balances) || balances.length === 0) return null;
   let chosen = balances[0];
   let booked = false;
@@ -209,5 +223,6 @@ export function pickBankBalance(
     }
   }
   const value = parseFloat(chosen?.balance_amount?.amount ?? '');
-  return Number.isFinite(value) ? { amount: value, booked } : null;
+  if (!Number.isFinite(value)) return null;
+  return { amount: value, booked, asOf: isoDate(chosen.reference_date) };
 }

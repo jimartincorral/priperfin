@@ -23,6 +23,9 @@ const SPANISH: Record<string, string> = {
   'Service Unavailable': 'El servidor no está disponible',
   'Gateway Timeout': 'El servidor tarda demasiado en responder',
 
+  // The bank check
+  'The difference with the bank has changed since it was shown': 'La diferencia con el banco ha cambiado desde que se mostró',
+
   // Profiles, PINs and tokens
   'Invalid or revoked API token': 'El token de API no es válido o se ha revocado',
   'No session token provided': 'No has iniciado sesión',

@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.37.0 - 2026-12-28
+
+PriPerFin now checks itself against your bank, and helps you find what is off.
+
+- **Bank check.** After every sync, each linked account is compared with the balance your bank reports. When they differ, PriPerFin says by how much and since when. Open it from **Expenses** when there is something to see, or from **Settings** at any time.
+- **What would explain it.** It looks for a starting balance that was never set, a payment that is here twice, one you typed in that your bank does not have, or one that sits in another account. Some can be put right with one button. Nothing changes until you choose it.
+- **No false alarms.** A payment your bank is still processing makes the two differ for a day or so. PriPerFin waits until a difference stays before it tells you. If a difference is fine as it is, choose **Leave this difference**.
+- **Syncs that fail are no longer silent.** Expenses shows when a bank stopped answering and since when, and warns before its access ends.
+- **Good to know:** the check starts with the first sync after this update, and usually needs a second day before it is sure. Some banks report what a card can still spend instead of what you owe. Such a card is shown as one that cannot be compared.
+
 ## v1.36.2 - 2026-12-27
 
 Error messages that say what went wrong, in your language.

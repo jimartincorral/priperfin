@@ -178,6 +178,9 @@ export class BackupService {
     const monthlyBalances = await this.prisma.monthlyBalance.findMany({
       where: { account: { profileId } },
     });
+    const bankBalances = await this.prisma.bankBalance.findMany({
+      where: { account: { profileId } },
+    });
     const accountIds = new Set(accounts.map((account) => account.id));
     const settings = await this.prisma.setting.findMany();
     const scopedSettings = this.exportSettings(settings, accountIds, profileId);
@@ -198,6 +201,7 @@ export class BackupService {
       recurringPayments,
       accountBalances,
       monthlyBalances,
+      bankBalances,
       settings: scopedSettings,
     };
   }
@@ -245,6 +249,9 @@ export class BackupService {
           where: { account: { profileId: targetProfileId } },
         });
         await tx.accountBalance.deleteMany({
+          where: { account: { profileId: targetProfileId } },
+        });
+        await tx.bankBalance.deleteMany({
           where: { account: { profileId: targetProfileId } },
         });
         await tx.costObject.deleteMany({
@@ -439,6 +446,11 @@ export class BackupService {
               balance: b.balance,
             })),
           });
+        }
+
+        // What the bank said on past days (missing from older backups)
+        if (data.bankBalances?.length) {
+          await tx.bankBalance.createMany({ data: data.bankBalances });
         }
 
         // Settings related to balances/reconciliation/goals

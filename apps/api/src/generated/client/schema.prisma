@@ -61,25 +61,35 @@ model CategoryBudgetHistory {
 }
 
 model Account {
-  id                   String           @id @default(uuid())
-  name                 String
-  initialBalance       Decimal          @default(0)
-  type                 AccountType      @default(DEBIT)
-  profileId            String
-  profile              Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  bankConnectionId     String?
-  bankConnection       BankConnection?  @relation(fields: [bankConnectionId], references: [id], onDelete: SetNull)
-  bankAccountUid       String?
-  lastSyncedAt         DateTime?
+  id                    String           @id @default(uuid())
+  name                  String
+  initialBalance        Decimal          @default(0)
+  type                  AccountType      @default(DEBIT)
+  profileId             String
+  profile               Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  bankConnectionId      String?
+  bankConnection        BankConnection?  @relation(fields: [bankConnectionId], references: [id], onDelete: SetNull)
+  bankAccountUid        String?
+  lastSyncedAt          DateTime?
   /// Date of the oldest pending transaction on the account after the last
   /// sync; the next sync reaches back to it to see it booked or dropped.
-  bankPendingFrom      DateTime?
-  transactions         Transaction[]
-  transferTransactions Transaction[]    @relation("AccountTransferTarget")
-  monthlyBalances      MonthlyBalance[]
-  accountBalances      AccountBalance[]
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
+  bankPendingFrom       DateTime?
+  /// Why the last sync brought nothing: ERROR, EXPIRED or REVOKED. Null once
+  /// one works.
+  syncProblem           String?
+  syncProblemAt         DateTime?
+  /// What the bank answered when it was an ERROR.
+  syncProblemText       String?
+  /// A difference with the bank's balance the user chose to live with; a
+  /// different one is reported again.
+  ignoredBankDifference Decimal?
+  bankBalances          BankBalance[]
+  transactions          Transaction[]
+  transferTransactions  Transaction[]    @relation("AccountTransferTarget")
+  monthlyBalances       MonthlyBalance[]
+  accountBalances       AccountBalance[]
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
 
   @@index([profileId])
 }
@@ -135,6 +145,9 @@ model Transaction {
   /// Bank sync: the bank has not booked this yet, so amount and date may still
   /// change. Updated in place once booked; deleted if the bank drops it.
   pending              Boolean            @default(false)
+  /// Bank sync: the day the bank booked it, YYYY-MM-DD. `date` is the day it
+  /// counts from, often the day a card was used.
+  bankBookedOn         String?
   /// Bank sync: the other party's IBAN (who was paid, or who paid). When it is
   /// the IBAN of another of the profile's linked accounts, the transaction is
   /// one leg of a transfer between the user's own accounts.
@@ -429,6 +442,26 @@ enum CategoryType {
   INCOME
   EXPENSE
   GOAL
+}
+
+/// What the bank said an account held, one a day (the last sync's). Compared
+/// with the transactions to tell since when an account has been off.
+model BankBalance {
+  id        String   @id @default(uuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  /// The day the bank was asked, YYYY-MM-DD.
+  day       String
+  /// The day the figure is for: a closing balance is often yesterday's.
+  asOf      String
+  /// As the bank sent it. Banks disagree on the sign of a credit card's.
+  amount    Decimal
+  /// A booked balance leaves out transactions that are still pending.
+  booked    Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([accountId, day])
 }
 
 model MonthlyBalance {

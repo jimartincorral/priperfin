@@ -695,6 +695,65 @@ export interface AcceptSuggestion {
 /** What an accept changed on transactions, to take it back with. */
 export type Categorised = { categoryId: string; transactionIds: string[] }[];
 
+export interface BankCheckTransaction {
+    id: string;
+    day: string;
+    amount: number;
+    description: string;
+    pending: boolean;
+    /** Typed in, and not matched with anything from the bank or a file. */
+    byHand: boolean;
+    /** Where it is recorded, when that is another account. */
+    accountName?: string | null;
+}
+
+export type BankCheckCause =
+    | { kind: 'start'; month: string | null; current: number; corrected: number }
+    | { kind: 'duplicate' | 'by_hand' | 'elsewhere' | 'by_hand_other'; transactions: BankCheckTransaction[] };
+
+/** How a bank-linked account compares with its bank, and whether it still syncs. */
+export interface BankCheck {
+    accountId: string;
+    accountName: string;
+    accountType: string;
+    bankName: string;
+    sync: {
+        state: 'OK' | 'EXPIRING' | 'FAILED' | 'EXPIRED' | 'REVOKED';
+        lastSyncedAt: string | null;
+        failedAt: string | null;
+        message: string | null;
+        daysLeft: number;
+    };
+    balance: {
+        state: 'MATCH' | 'OFF' | 'IGNORED' | 'CHECKING' | 'UNKNOWN';
+        /** The bank's figure minus PriPerFin's, in money (what is owed is negative). */
+        difference: number;
+        bank: number | null;
+        asOf: string | null;
+        booked: boolean;
+        lastMatch: string | null;
+        since: string | null;
+        always: boolean;
+        causes: BankCheckCause[];
+        window: { from: string; to: string } | null;
+    };
+}
+
+/** Every answer is the accounts as they are after it. */
+export const bankCheckApi = {
+    async getAll(): Promise<BankCheck[]> {
+        return api.get('/bank-check');
+    },
+    /** Makes the account start from what the bank's balance implies. */
+    async correctStart(accountId: string, difference: number): Promise<BankCheck[]> {
+        return api.post(`/bank-check/${accountId}/start`, { difference });
+    },
+    /** Stops reporting a difference; null reports it again. */
+    async ignore(accountId: string, difference: number | null): Promise<BankCheck[]> {
+        return api.post(`/bank-check/${accountId}/ignore`, { difference });
+    },
+};
+
 /** Categories, rules and budgets PriPerFin suggests; nothing changes until one is accepted. */
 export const suggestionsApi = {
     async getAll(): Promise<Suggestions> {

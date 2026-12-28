@@ -876,10 +876,15 @@ export class ViewSettings extends LitElement {
     async firstUpdated() {
         const storedCurrency = localStorage.getItem('priperfin_currency');
         if (storedCurrency) this.currency = storedCurrency;
+        const params = new URLSearchParams(window.location.search);
+        // The bank check sends people here to connect a bank again
+        if (params.get('section') === 'bankSync') {
+            this.desktopSection = 'bankSync';
+            this.mobileSection = 'bankSync';
+        }
         await this.loadData();
 
         // Support opening add form via URL parameter
-        const params = new URLSearchParams(window.location.search);
         if (params.get('add') === 'true') {
             this.showAddForm = true;
         }
@@ -2893,6 +2898,7 @@ export class ViewSettings extends LitElement {
                                   >
                                       ${this.bankSyncLoading ? '⏳ ' + i18n.t('bank_sync.syncing') : '🔄 ' + i18n.t('bank_sync.sync_all')}
                                   </button>
+                                  <a class="btn-secondary" style="text-decoration: none" href="bank-check">⚖️ ${i18n.t('bank_check.title')}</a>
                               `
                             : ''}
                     </div>
@@ -4194,6 +4200,10 @@ export class ViewSettings extends LitElement {
                                 ${icon('sync', 16)}
                                 <span>${this.bankSyncLoading ? i18n.t('bank_sync.syncing') : i18n.t('bank_sync.sync_all')}</span>
                             </button>
+                            <a class="d-btn-outlined" style="text-decoration: none" href="bank-check">
+                                ${icon('balance', 16)}
+                                <span>${i18n.t('bank_check.title')}</span>
+                            </a>
                         ` : nothing}
                         <button
                             class="d-btn-outlined"

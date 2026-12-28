@@ -119,6 +119,11 @@ duplicated. The credentials are kept in the add-on's database and are **not**
 part of backups, so after a restore they must be entered again and the banks
 reconnected.
 
+After each sync PriPerFin compares every linked account with the balance your
+bank reports. If one does not match, or a bank stops answering, the Expenses
+screen says so and leads to **Bank check**, which shows how much is off, since
+when and what would explain it.
+
 The full guide, including how to choose the redirect URL for each way of
 running PriPerFin, is in the
 [README](https://github.com/jimartincorral/priperfin#bank-sync-enable-banking).

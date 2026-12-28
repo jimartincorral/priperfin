@@ -5,7 +5,9 @@ import {
   bankSyncApi,
   budgetsApi,
   recurringApi,
+  bankCheckApi,
   suggestionsApi,
+  type BankCheck,
   type BudgetItem,
   type BudgetReport,
   type RecurringOverview,
@@ -16,6 +18,7 @@ import '../components/rule-editor';
 import '../components/filterable-select';
 import '../components/recurring-editor';
 import '../components/suggestion-teaser';
+import '../components/bank-check-teaser';
 import '../components/upcoming-payments';
 import 'emoji-picker-element';
 import type { SelectOption } from '../components/filterable-select';
@@ -572,9 +575,31 @@ export class ViewExpenses extends LitElement {
   }
 
   /** How many suggestions wait, for the way to the Suggestions screen. */
+  @state() private bankChecks: BankCheck[] = [];
   @state() private suggestionCount = 0;
   /** The suggested category of each transaction that has none. */
   @state() private suggested = byTransaction(null);
+
+  private async loadBankChecks() {
+    try {
+      this.bankChecks = await bankCheckApi.getAll();
+    } catch (e) {
+      console.error('Failed to compare with the bank', e);
+    }
+  }
+
+  /**
+   * How far the accounts on show are from their bank now, or empty when they
+   * match. Not the two figures next to it: ours is for the period on screen,
+   * the bank's for today. Several accounts are counted, as their differences
+   * added up would mean nothing.
+   */
+  private get bankDifference(): string {
+    const shown = new Set(this.syncedAccounts.map((a: any) => a.id));
+    const off = this.bankChecks.filter(c => c.balance.state === 'OFF' && shown.has(c.accountId));
+    if (off.length > 1) return i18n.t('desktop.accounts_off', { n: off.length });
+    return off.length ? i18n.t('desktop.off_by', { amount: this.money(off[0].balance.difference) }) : '';
+  }
 
   private async loadSuggestions() {
     try {
@@ -1703,6 +1728,7 @@ export class ViewExpenses extends LitElement {
     this.updateURL(); // Save filters to URL
     this.loadRecurring();
     void this.loadSuggestions();
+    void this.loadBankChecks();
     try {
       // Build query params based on filter mode
       const txQuery: any = { filterMode: this.dateFilterMode };
@@ -3249,6 +3275,7 @@ export class ViewExpenses extends LitElement {
         ${this.bulkMode ? this.renderBulkBar() : html`
           ${this.renderMobileHeader()}
           ${this.renderMobileSummary()}
+          <bank-check-teaser .checks="${this.bankChecks}"></bank-check-teaser>
           <upcoming-payments compact .overview="${this.recurring}"></upcoming-payments>
           <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
           ${this.renderMobileChips()}
@@ -4072,12 +4099,13 @@ export class ViewExpenses extends LitElement {
   private renderDesktopStrip() {
     const totalBalance = Number.isFinite(this.totalBalance) ? this.totalBalance : null;
     const verified = Number.isFinite(this.verifiedBalance) ? this.verifiedBalance : null;
-    // Synced accounts have no meaningful discrepancy: the bank figure is the
-    // current closing balance while the system figure is scoped to the selected
-    // period, so the cell reports sync freshness instead.
+    // For synced accounts the two figures here cannot be subtracted: the bank's
+    // is its balance now, ours is scoped to the selected period. The cell says
+    // how fresh the bank's is, or how far off the bank check found them.
     const bankSynced = this.isBankSynced;
     const difference = !bankSynced && totalBalance !== null && verified !== null ? verified - totalBalance : null;
     const balanced = difference !== null && Math.abs(difference) < 0.01;
+    const bankOff = bankSynced ? this.bankDifference : '';
     const net = this.monthlyStats.income - this.monthlyStats.expense;
     const reviewCount = this.needsReviewTransactions.length;
 
@@ -4087,13 +4115,13 @@ export class ViewExpenses extends LitElement {
           <span
             class="m-icon"
             style="font-size: 20px; color: ${bankSynced
-              ? 'var(--pf-positive)'
+              ? bankOff ? 'var(--md-sys-color-error)' : 'var(--pf-positive)'
               : difference === null
                 ? 'var(--md-sys-color-outline)'
                 : balanced
                   ? 'var(--pf-positive)'
                   : 'var(--md-sys-color-error)'}">
-            ${bankSynced ? 'sync' : difference === null ? 'help' : balanced ? 'check_circle' : 'warning'}
+            ${bankSynced ? bankOff ? 'warning' : 'sync' : difference === null ? 'help' : balanced ? 'check_circle' : 'warning'}
           </span>
           <div>
             <div class="d-strip-label">
@@ -4101,7 +4129,9 @@ export class ViewExpenses extends LitElement {
             </div>
             <div class="d-strip-value text">
               ${bankSynced
-                ? this.formatSyncTimestamp(this.bankBalanceAsOf)
+                ? bankOff
+                  ? html`<a href="bank-check" style="color: var(--md-sys-color-error)">${bankOff}</a>`
+                  : this.formatSyncTimestamp(this.bankBalanceAsOf)
                 : difference === null
                   ? '—'
                   : balanced
@@ -4879,6 +4909,7 @@ export class ViewExpenses extends LitElement {
 
     return html`
       <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+        <bank-check-teaser .checks="${this.bankChecks}"></bank-check-teaser>
         <upcoming-payments .overview="${this.recurring}"></upcoming-payments>
         <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
         <div class="d-panel pad grow">

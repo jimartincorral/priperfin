@@ -194,19 +194,34 @@ describe('pickBankBalance', () => {
         { balance_type: 'ITAV', balance_amount: { amount: '90' } },
         { balance_type: 'ITBD', balance_amount: { amount: '100' } },
       ]),
-    ).toEqual({ amount: 100, booked: true });
+    ).toEqual({ amount: 100, booked: true, asOf: null });
     expect(
       pickBankBalance([
         { balance_type: 'ITBD', balance_amount: { amount: '100' } },
         { balance_type: 'closingBooked', balance_amount: { amount: '120' } },
       ]),
-    ).toEqual({ amount: 120, booked: true });
+    ).toEqual({ amount: 120, booked: true, asOf: null });
     expect(
       pickBankBalance([
         { balance_type: 'XPCD', balance_amount: { amount: '80' } },
         { balance_type: 'ITAV', balance_amount: { amount: '90' } },
       ]),
-    ).toEqual({ amount: 80, booked: false });
+    ).toEqual({ amount: 80, booked: false, asOf: null });
+  });
+
+  it('passes on the day the figure is for', () => {
+    const dated = (reference_date: string | null) =>
+      pickBankBalance([
+        {
+          balance_type: 'CLBD',
+          balance_amount: { amount: '1' },
+          reference_date,
+        },
+      ])?.asOf;
+    expect(dated('2026-12-24')).toBe('2026-12-24');
+    expect(dated('2026-12-24T23:00:00Z')).toBe('2026-12-24');
+    expect(dated('yesterday')).toBeNull();
+    expect(dated(null)).toBeNull();
   });
 
   it('falls back to the first balance, and to null when there is none', () => {
@@ -214,7 +229,7 @@ describe('pickBankBalance', () => {
       pickBankBalance([
         { balance_type: 'OTHR', balance_amount: { amount: '-5.5' } },
       ]),
-    ).toEqual({ amount: -5.5, booked: false });
+    ).toEqual({ amount: -5.5, booked: false, asOf: null });
     expect(pickBankBalance([])).toBeNull();
     expect(pickBankBalance(undefined as any)).toBeNull();
   });
