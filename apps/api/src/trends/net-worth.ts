@@ -5,8 +5,8 @@
  *
  * The everyday money follows the rule of BalancesService.parts, so today's
  * figure is the all-accounts balance of the Expenses screen plus the
- * investments and valuables, less the loans. Looking back, AccountLedger.over keeps the line from jumping
- * where a starting balance was set.
+ * investments and valuables, less the loans. Looking back, AccountLedger.over
+ * keeps the line from jumping where a starting balance was set.
  */
 import {
   AccountLedger,

@@ -12,12 +12,13 @@ A comprehensive personal finance management system for Home Assistant.
   - Category breakdown charts
   - Monthly and yearly summaries
   - Spending per category, net worth and investments over time, see [Over time](#reports-over-time)
+- **Loans and property**: What you owe on a mortgage or another loan, what your home or car is worth, and what repaying early would save, see [Loans, home and valuables](#loans-home-and-valuables)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Suggestions**: Proposes categories, rules and budgets from what you did before, on your own installation; nothing changes until you accept it, see [Suggestions](#suggestions)
 - **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, a cancelled subscription, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
 - **CSV Import**: Bulk import transactions from CSV files
-- **Backup & Restore**: Encrypted backup and restore functionality
+- **Backup & Restore**: A backup every day by itself, and encrypted ones when you want them, see [Backups](#backups)
 - **Bank Sync**: Optional automatic import from European banks via Enable Banking (PSD2), see [Bank sync](#bank-sync-enable-banking)
 - **Bank check**: Compares each linked account with the balance your bank reports, and helps you find what is off, see [Bank check](#bank-check)
 - **Home Assistant entities**: A HACS integration exposes each profile as a device with finance sensors, a calendar of bills, and events for imports and bills, see [Home Assistant integration](#home-assistant-integration)
@@ -240,9 +241,11 @@ The switch at the top of **Reports** goes from **This period** to **Over time**.
 - **Spending per month**, for everything or for the category you choose, with
   its average and, if it has a monthly budget, that budget as it was in each
   month. The current month is lighter and does not count in the average.
-- **Net worth**: all accounts and investments, minus what is owed on credit
-  cards, at the end of each month and today. It always covers every account,
-  also when you look at the spending of one.
+- **Net worth**: all accounts and investments, your
+  [home and valuables](#loans-home-and-valuables), minus what is owed on credit
+  cards and loans, at the end of each month and today. **Money only** leaves out
+  the valuables and the loans. It always covers every account, also when you
+  look at the spending of one.
 - **Investments**: for a fund, shares or a pension plan that no bank sync
   reaches. Add it with the name your bank uses in the payments.
   - Type in what it is worth whenever you look it up. Between two values it
@@ -257,6 +260,50 @@ The switch at the top of **Reports** goes from **This period** to **Over time**.
 
 Pointing at a month, tapping it or using the arrow keys shows its figures, and
 **Show as a table** lists them all.
+
+## Loans, home and valuables
+
+Both are under **Reports → Over time**, below the net worth chart.
+
+### Loans
+
+For a mortgage, a car loan or any other loan with a monthly payment that stays
+the same until something changes (the *French* system, usual in Spain).
+
+- **Add it** from the day you signed it, so your past net worth and payments are
+  right, or from what you owe now if you do not have the first figures at hand.
+  Use the name your bank writes in the payments.
+- **Fixed, variable or mixed rate.** For the last two, say when the first review
+  is and how often it is reviewed after that. PriPerFin reminds you on Expenses
+  two weeks before; type in the new rate and the payment is worked out again.
+- **Payments.** PriPerFin suggests the ones that look like the loan's, also on
+  the **Suggestions** screen. In a payment you add, **only the interest counts as
+  spending**. The rest pays off your debt, so reports and budgets leave it out.
+  Balances and the Simulator still use the whole payment, because all of it
+  leaves your account. Switch on **Add new payments by itself**
+  to have those with the same text added as they arrive; it is off until you do.
+- **What has changed.** Add an early repayment, a new rate, or what the bank says
+  you owe when its figure differs from the one here.
+- **What if you repay early?** What you save by paying more once, every month, or
+  up to a fixed sum a month, with a shorter loan or a lower payment. Nothing in
+  it is saved.
+- Deleting a loan leaves its payments in your accounts, and they count as
+  spending in full again.
+
+**Buying a home**, next to your loans, works out what you need to have saved: the
+deposit, the tax of the region and the other costs. The taxes are the usual rates
+of the Spanish regions. They change, and some depend on the price or on you, so
+check them before you decide. Elsewhere, type in the tax yourself.
+
+### Home and valuables
+
+A home, a car or anything else of value, by what you type in now and then.
+
+- With **Yours since** and **You paid** it counts in past months too.
+- It can go up or down by a percentage a year after the last value you typed in,
+  for example −15 for a car.
+- When you sell it, type in a value of 0. Deleting it takes it out of the past as
+  well.
 
 ## Suggestions
 
@@ -284,6 +331,8 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
   use into its group. A merge cannot be undone.
 - **Investments.** A payment that looks like one into an
   [investment](#reports-over-time) you added.
+- **Loans.** Payments that look like those of a
+  [loan](#loans-home-and-valuables) you added.
 - **Savings goals.** How to divide new savings, when your total
   [follows your accounts](#savings-goals).
 
@@ -340,10 +389,10 @@ itself by default, so publish it on your network first (see the comment in
 | --- | --- |
 | `sensor.<profile>_uncategorized_transactions` | Transactions with no category (transfers excluded) |
 | `sensor.<profile>_pending_rule_suggestions` | Rule suggestions waiting for a decision |
-| `sensor.<profile>_income_this_month`, `..._expenses_this_month`, `..._net_this_month` | Same rules as the reports: transfers excluded, refunds netted |
+| `sensor.<profile>_income_this_month`, `..._expenses_this_month`, `..._net_this_month` | Same rules as the reports: transfers excluded, refunds netted, and only the interest of loan payments |
 | `sensor.<profile>_total_balance` | All accounts together, minus what is owed on credit cards |
 | `sensor.<profile>_<account>_balance` | The balance of one account; for a credit card, what is owed on it |
-| `sensor.<profile>_net_worth` | The total balance plus the investments, split in the attributes `accounts`, `cards` (negative), `investments` and `no_account` |
+| `sensor.<profile>_net_worth` | The total balance plus the investments and what you own, minus what you owe on loans, split in the attributes `accounts`, `cards` (negative), `investments`, `no_account`, `valuables` and `loans` (negative) |
 | `sensor.<profile>_categories_over_budget`, `..._budget_remaining` | Against this month's budgets, with what was carried over; a parent category counts its children's spend. Yearly budgets count as over budget once the year's amount is spent, but are not part of what remains this month |
 | `sensor.<profile>_goals_saved`, `..._left_to_reach_goals`, `..._goals_behind_schedule` | As the Goals screen shows them |
 | `sensor.<profile>_last_bank_sync`, `..._bank_consent_days_left`, `binary_sensor.<profile>_bank_consent_expired` | Bank sync state; unavailable until a bank is connected |
@@ -353,8 +402,8 @@ itself by default, so publish it on your network first (see the comment in
 | `sensor.<profile>_late_bills` | How many are late, with their names in `bills` |
 | `calendar.<profile>_bills` | Recurring payments as all-day events, with the amount in the description; those already paid start with ✓ |
 
-The bill entities need PriPerFin 1.34 or later and net worth needs 1.38. They
-appear by themselves once it is updated.
+The bill entities need PriPerFin 1.34 or later and net worth needs 1.38, with
+valuables and loans from 1.40. They appear by themselves once it is updated.
 
 ### Events
 
@@ -644,6 +693,20 @@ link. Until the new PIN is chosen, anyone who can open the sign-in screen can
 choose it, so finish the reset straight away. The name is matched ignoring
 upper and lower case; the add-on log says which profile was reset, or lists
 the profile names if none matched.
+
+## Backups
+
+PriPerFin makes a backup of each profile once a day while it is running, and
+keeps the last fourteen of them. If it was off all day, it makes one soon after
+it starts. They are in the backup folder next to the ones you make yourself,
+which are never deleted.
+
+In **Settings**, in the backup section, you can restore or download one, or switch
+them off. The ones already there stay when you do.
+
+Automatic backups are encrypted only if `backup_encryption_key` is set. They are
+on the same computer as your data, so copy one elsewhere now and then, or include
+the backup folder in what you already back up.
 
 ## Configuration
 
