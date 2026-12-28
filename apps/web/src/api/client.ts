@@ -671,13 +671,28 @@ export interface CategorySuggestion {
     share: number | null;
 }
 
-export type Suggestion = CategoriseSuggestion | RuleSuggestion | BudgetSuggestion | CategorySuggestion;
+/** A payment that looks like one into, or out of, an investment. */
+export interface InvestmentSuggestion {
+    key: string;
+    kind: 'investment-payment';
+    investmentId: string;
+    investment: string;
+    transaction: { id: string; date: string; amount: number; description: string };
+}
+
+export type Suggestion =
+    | CategoriseSuggestion
+    | RuleSuggestion
+    | BudgetSuggestion
+    | CategorySuggestion
+    | InvestmentSuggestion;
 
 export interface Suggestions {
     categorise: CategoriseSuggestion[];
     rules: RuleSuggestion[];
     budgets: BudgetSuggestion[];
     categories: CategorySuggestion[];
+    investments: InvestmentSuggestion[];
     total: number;
 }
 

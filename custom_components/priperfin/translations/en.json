@@ -46,6 +46,7 @@
       "month_expenses": { "name": "Expenses this month" },
       "month_net": { "name": "Net this month" },
       "total_balance": { "name": "Total balance" },
+      "net_worth": { "name": "Net worth" },
       "categories_over_budget": { "name": "Categories over budget" },
       "budget_remaining": { "name": "Budget remaining" },
       "goals_saved": { "name": "Goals saved" },

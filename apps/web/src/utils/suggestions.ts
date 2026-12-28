@@ -9,7 +9,7 @@ import type {
 import { en } from '../i18n/en';
 import { i18n } from '../i18n/i18n';
 import { budgetLabel } from './budgets';
-import { money } from './recurring';
+import { formatDay, money } from './recurring';
 
 /** How suggestions read, wherever they are shown. */
 
@@ -99,6 +99,14 @@ export function describe(
   s: Suggestion,
   categories: NamedCategory[],
 ): { icon: string; title: string; detail: string } {
+  if (s.kind === 'investment-payment') {
+    const { amount, date, description } = s.transaction;
+    return {
+      icon: '📈',
+      title: t(amount < 0 ? 'investment_in' : 'investment_out', { amount: money(amount), investment: s.investment }),
+      detail: t('investment_detail', { text: description, date: formatDay(date, new Date().toISOString().slice(0, 10)) }),
+    };
+  }
   const category = nameOf(categories, s.kind.startsWith('category-') ? null : (s as { categoryId: string | null }).categoryId);
   const iconOf = (id: string | null) => categories.find((c) => c.id === id)?.icon || '🏷️';
 
@@ -162,6 +170,7 @@ export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind === 'rule-new') return t('done_rule');
   if (s.kind.startsWith('rule-')) return t('done_rule_change');
   if (s.kind.startsWith('budget-')) return t('done_budget');
+  if (s.kind === 'investment-payment') return t('done_investment');
   return t(s.kind === 'category-merge' ? 'done_merge' : 'done_category');
 }
 

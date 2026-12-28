@@ -46,6 +46,7 @@
       "month_expenses": { "name": "Gastos este mes" },
       "month_net": { "name": "Neto este mes" },
       "total_balance": { "name": "Saldo total" },
+      "net_worth": { "name": "Patrimonio" },
       "categories_over_budget": { "name": "Categorías por encima del presupuesto" },
       "budget_remaining": { "name": "Presupuesto restante" },
       "goals_saved": { "name": "Ahorrado para objetivos" },

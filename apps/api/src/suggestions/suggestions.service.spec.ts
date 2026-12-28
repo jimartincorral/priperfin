@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
+import { InvestmentsService } from '../investments/investments.service';
 import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
 import { RulesService } from '../rules/rules.service';
 import { SuggestionsService } from './suggestions.service';
@@ -39,6 +40,7 @@ describe('SuggestionsService', () => {
     setBudget: jest.fn(),
   };
   const rules = { create: jest.fn(), update: jest.fn() };
+  const investments = { findAll: jest.fn(), addPayments: jest.fn() };
   let service: SuggestionsService;
 
   let next = 0;
@@ -101,6 +103,7 @@ describe('SuggestionsService', () => {
     prisma.transaction.updateMany.mockResolvedValue({ count: 1 });
     prisma.$transaction.mockImplementation((run) => run(prisma));
     budgets.getFacts.mockResolvedValue([]);
+    investments.findAll.mockResolvedValue([]);
     const module = await Test.createTestingModule({
       providers: [
         SuggestionsService,
@@ -108,11 +111,61 @@ describe('SuggestionsService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: BudgetsService, useValue: budgets },
         { provide: RulesService, useValue: rules },
+        { provide: InvestmentsService, useValue: investments },
       ],
     }).compile();
     service = module.get(SuggestionsService);
   });
   afterEach(() => jest.useRealTimers());
+
+  describe('payments into an investment', () => {
+    const payment = {
+      id: 'x',
+      day: '2026-12-08',
+      amount: -500,
+      description: 'Netflix',
+      accountName: 'Main',
+    };
+    const fund = (id: string) => ({
+      id,
+      name: `Fund ${id}`,
+      likely: [payment],
+    });
+
+    it('are one suggestion each, and not filed under a category as well', async () => {
+      prisma.transaction.findMany.mockResolvedValue([
+        ...netflix(3),
+        transaction(12, 'Netflix', null, { id: 'x' }),
+      ]);
+      investments.findAll.mockResolvedValue([fund('a'), fund('b')]);
+      const all = await service.getAll('p1', now);
+      expect(all.investments).toEqual([
+        {
+          // Also what the Investments panel remembers a "no" by
+          key: 'investment-payment:a:x',
+          kind: 'investment-payment',
+          investmentId: 'a',
+          investment: 'Fund a',
+          transaction: {
+            id: 'x',
+            date: '2026-12-08',
+            amount: -500,
+            description: 'Netflix',
+          },
+        },
+      ]);
+      expect(all.categorise).toEqual([]);
+      expect(all.total).toBe(1);
+    });
+
+    it('move there only once accepted', async () => {
+      investments.findAll.mockResolvedValue([fund('a')]);
+      await service.getAll('p1', now);
+      expect(investments.addPayments).not.toHaveBeenCalled();
+      await service.accept([{ key: 'investment-payment:a:x' }], 'p1');
+      expect(investments.addPayments).toHaveBeenCalledWith('a', ['x'], 'p1');
+    });
+  });
 
   describe('categories', () => {
     it('groups what is waiting by payee', async () => {

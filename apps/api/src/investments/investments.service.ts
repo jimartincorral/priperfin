@@ -17,8 +17,11 @@ import {
 const LISTED = 50;
 
 const dayOf = (date: Date): Day => date.toISOString().slice(0, 10);
-const dismissedKey = (investmentId: string, transactionId: string) =>
-  `investment-payment:${investmentId}:${transactionId}`;
+/** What a payment that is not one is remembered by, among the suggestions. */
+export const dismissedPaymentKey = (
+  investmentId: string,
+  transactionId: string,
+) => `investment-payment:${investmentId}:${transactionId}`;
 
 const WITH_FACTS = {
   values: { orderBy: { day: 'asc' } },
@@ -109,7 +112,7 @@ export class InvestmentsService {
         likely: free
           .filter(
             (t) =>
-              !turnedDown.has(dismissedKey(row.id, t.id)) &&
+              !turnedDown.has(dismissedPaymentKey(row.id, t.id)) &&
               looksLike(row.name, textOf(t), known),
           )
           .map(paymentOf),
@@ -185,7 +188,7 @@ export class InvestmentsService {
         data: { investmentId: null, isTransfer: false },
       }),
       this.prisma.dismissedSuggestion.deleteMany({
-        where: { profileId, key: { startsWith: dismissedKey(id, '') } },
+        where: { profileId, key: { startsWith: dismissedPaymentKey(id, '') } },
       }),
       this.prisma.investment.delete({ where: { id } }),
     ]);
@@ -258,7 +261,7 @@ export class InvestmentsService {
   ) {
     await this.owned(id, profileId);
     for (const transactionId of new Set(transactionIds)) {
-      const key = dismissedKey(id, transactionId);
+      const key = dismissedPaymentKey(id, transactionId);
       await this.prisma.dismissedSuggestion.upsert({
         where: { profileId_key: { profileId, key } },
         create: { profileId, key },

@@ -290,7 +290,9 @@ itself by default, so publish it on your network first (see the comment in
 | `sensor.<profile>_uncategorized_transactions` | Transactions with no category (transfers excluded) |
 | `sensor.<profile>_pending_rule_suggestions` | Rule suggestions waiting for a decision |
 | `sensor.<profile>_income_this_month`, `..._expenses_this_month`, `..._net_this_month` | Same rules as the reports: transfers excluded, refunds netted |
-| `sensor.<profile>_total_balance`, `sensor.<profile>_<account>_balance` | Initial balance plus movements, credit cards subtracted |
+| `sensor.<profile>_total_balance` | All accounts together, minus what is owed on credit cards |
+| `sensor.<profile>_<account>_balance` | The balance of one account; for a credit card, what is owed on it |
+| `sensor.<profile>_net_worth` | The total balance plus the investments, split in the attributes `accounts`, `cards` (negative), `investments` and `no_account` |
 | `sensor.<profile>_categories_over_budget`, `..._budget_remaining` | Against this month's budgets, with what was carried over; a parent category counts its children's spend. Yearly budgets count as over budget once the year's amount is spent, but are not part of what remains this month |
 | `sensor.<profile>_goals_saved`, `..._left_to_reach_goals`, `..._goals_behind_schedule` | As the Goals screen shows them |
 | `sensor.<profile>_last_bank_sync`, `..._bank_consent_days_left`, `binary_sensor.<profile>_bank_consent_expired` | Bank sync state; unavailable until a bank is connected |
@@ -300,8 +302,8 @@ itself by default, so publish it on your network first (see the comment in
 | `sensor.<profile>_late_bills` | How many are late, with their names in `bills` |
 | `calendar.<profile>_bills` | Recurring payments as all-day events, with the amount in the description; those already paid start with ✓ |
 
-The bill entities need PriPerFin 1.34 or later and appear by themselves once it
-is updated.
+The bill entities need PriPerFin 1.34 or later and net worth needs 1.38. They
+appear by themselves once it is updated.
 
 ### Events
 

@@ -30,7 +30,7 @@ async def async_setup_entry(
     def _add() -> None:
         async_add_entities([BillsCalendar(coordinator)])
 
-    coordinator.async_when_bills(_add)
+    coordinator.async_when_sent("bills", _add)
 
 
 class BillsCalendar(PriPerFinEntity, CalendarEntity):
