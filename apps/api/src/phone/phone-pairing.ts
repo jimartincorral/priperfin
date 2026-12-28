@@ -77,6 +77,12 @@ export class PhonePairing {
     return profileId;
   }
 
+  /** Whether the profile's code is still waiting for a phone to use it. */
+  isWaiting(profileId: string): boolean {
+    const grant = this.grants.get(profileId);
+    return !!grant && grant.expiresAt > this.now();
+  }
+
   clear() {
     this.grants.clear();
   }

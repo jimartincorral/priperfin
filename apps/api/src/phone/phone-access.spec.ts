@@ -142,6 +142,7 @@ process.stdin.on('end', () => process.exit(0));`,
       available: true,
       fromPhone: false,
       state: 'off',
+      codeWaiting: false,
       phones: [],
     });
     await asAna(home().post('/api/phone-access/codes')).expect(409);
@@ -238,6 +239,7 @@ process.stdin.on('end', () => process.exit(0));`,
     it('connects a phone with the QR code, once', async () => {
       const { url, code, shortCode } = await newCode();
       expect(url).toBe(`${outside}/phone/connect#${code}`);
+      expect((await status()).codeWaiting).toBe(true);
 
       const res = await phone()
         .post('/phone/pair')
@@ -253,7 +255,8 @@ process.stdin.on('end', () => process.exit(0));`,
       await phone().post('/phone/pair').send({ code }).expect(403);
       await phone().post('/phone/pair').send({ short: shortCode }).expect(403);
 
-      const { phones } = await status();
+      const { phones, codeWaiting } = await status();
+      expect(codeWaiting).toBe(false);
       expect(phones).toHaveLength(1);
       expect(phones[0].name).toBe('Android');
       // Neither the key nor anything it can be found by.

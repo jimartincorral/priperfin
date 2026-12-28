@@ -82,7 +82,7 @@ const TEXT = {
     connecting: 'Conectando…',
     connectTitle: 'Conecta este móvil',
     connectHow:
-      'En el ordenador, abre PriPerFin, ve a Ajustes y elige «Usar en el móvil». Después escanea el código QR con la cámara de este móvil o escribe el código que aparece al lado.',
+      'En el ordenador, abre PriPerFin, ve a Configuración y elige «Usar en el móvil». Después escanea el código QR con la cámara de este móvil o escribe el código que aparece al lado.',
     codeLabel: 'Código',
     connect: 'Conectar',
     invalid:
@@ -93,7 +93,7 @@ const TEXT = {
       'PriPerFin no responde. Comprueba que el ordenador está encendido y PriPerFin abierto, y vuelve a intentarlo.',
     almostTitle: 'Solo falta un paso',
     almostHow:
-      'Hay que conectar este móvil una vez más. En el ordenador, abre PriPerFin, ve a Ajustes y elige «Usar en el móvil». Después escribe aquí el código que aparece.',
+      'Hay que conectar este móvil una vez más. En el ordenador, abre PriPerFin, ve a Configuración y elige «Usar en el móvil». Después escribe aquí el código que aparece.',
     installTitle: 'Móvil conectado',
     installHow:
       'Añade PriPerFin a la pantalla de inicio para usarlo como cualquier otra app.',
@@ -134,7 +134,7 @@ const STYLE = `
   .icon { width: 76px; height: 76px; }
   h1 { font-size: 1.5rem; line-height: 1.25; margin: 16px 0 8px; }
   p { margin: 0 0 20px; color: var(--soft); }
-  .bad { color: var(--bad); }
+  .bad { margin: 12px 0 0; color: var(--bad); }
   label { display: block; text-align: left; font-size: .85rem; color: var(--soft); margin-bottom: 4px; }
   input { width: 100%; padding: 14px; font: inherit; font-size: 1.4rem; letter-spacing: .12em; text-align: center; text-transform: uppercase; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 12px; }
   button { width: 100%; margin-top: 14px; padding: 15px; font: inherit; font-weight: 600; color: var(--on); background: var(--main); border: 0; border-radius: 14px; }

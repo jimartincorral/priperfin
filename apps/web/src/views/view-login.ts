@@ -179,12 +179,13 @@ export class ViewLogin extends LitElement {
     try {
       const [profiles, haUser] = await Promise.all([
         authApi.getProfiles(),
-        // Only answers with a user when opened through Home Assistant Ingress.
+        // Knows a user through Home Assistant Ingress, and on a connected phone
+        // the profile it was connected from.
         authApi.getHaUser().catch(() => null),
       ]);
       this.profiles = profiles;
       if (profiles.length > 0) {
-        // Pre-select the profile mapped to the Home Assistant user, if any.
+        // Pre-select the profile mapped to the Home Assistant user or phone, if any.
         // The PIN is still required: this is a convenience, not a sign-in.
         const mapped = haUser?.mappedProfileName;
         const preselect = mapped && profiles.some((p: any) => p.name === mapped)
@@ -192,9 +193,9 @@ export class ViewLogin extends LitElement {
           : profiles[0].name;
         this.selectedProfile = preselect;
         this.pinLength = this.getProfilePinLength(this.selectedProfile);
-        if (mapped && preselect === mapped) {
+        if (haUser?.user && mapped && preselect === mapped) {
           this.haHint = i18n.t('auth.login.haSignedInAs', {
-            name: haUser?.user?.displayName || haUser?.user?.name || mapped,
+            name: haUser.user.displayName || haUser.user.name || mapped,
           });
         }
       }

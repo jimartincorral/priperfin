@@ -29,12 +29,16 @@ export async function readApiError(response: Response): Promise<ApiError> {
 
 /** `fetch`, with words of our own when the server cannot be reached at all. */
 export async function request(url: string, init?: RequestInit): Promise<Response> {
+    let response: Response;
     try {
-        return await fetch(url, init);
+        response = await fetch(url, init);
     } catch (e) {
         console.error('[ApiClient] No answer from the server:', e);
         throw new Error(i18n.t('common.server_unreachable'));
     }
+    // This phone was removed: loading again shows the page to connect it.
+    if (response.headers?.get('X-PriPerFin-Phone') === 'not-connected') window.location.reload();
+    return response;
 }
 
 // Session management
@@ -778,5 +782,47 @@ export const suggestionsApi = {
     },
     async undoCategories(categorised: Categorised) {
         return api.post('/suggestions/undo-categories', { categorised });
+    },
+};
+
+/** "Use on your phone": how far the setup is, and the phones of this profile. */
+export interface PhoneAccess {
+    /** False where the connection helper is missing, and on a phone itself. */
+    available: boolean;
+    fromPhone: boolean;
+    state: 'off' | 'starting' | 'sign-in' | 'approve' | 'preparing' | 'ready' | 'error';
+    /** sign-in and approve: the page to open. */
+    url?: string;
+    address?: string;
+    /** When Tailscale will ask to sign in again. */
+    expires?: string;
+    message?: string;
+    /** Whether the last code is still waiting for a phone. */
+    codeWaiting: boolean;
+    phones: { id: string; name: string; createdAt: string; lastUsedAt: string }[];
+}
+
+export interface PhoneCode {
+    /** What the QR code holds. */
+    url: string;
+    shortCode: string;
+    expiresAt: string;
+}
+
+export const phoneAccessApi = {
+    async get(): Promise<PhoneAccess> {
+        return api.get('/phone-access');
+    },
+    async start(): Promise<PhoneAccess> {
+        return api.post('/phone-access/start', {});
+    },
+    async stop(): Promise<PhoneAccess> {
+        return api.post('/phone-access/stop', {});
+    },
+    async createCode(): Promise<PhoneCode> {
+        return api.post('/phone-access/codes', {});
+    },
+    async remove(id: string): Promise<PhoneAccess> {
+        return api.delete(`/phone-access/phones/${id}`);
     },
 };

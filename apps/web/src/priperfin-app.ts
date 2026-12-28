@@ -2,7 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { Router } from '@vaadin/router';
 import { i18n } from './i18n/i18n';
-import { api } from './api/client';
+import { api, getApiBaseUrl, request } from './api/client';
 import { getAppBasePath, getAppPath, getCanonicalAppUrl } from './utils/router-paths';
 import './components/app-toast';
 
@@ -411,6 +411,12 @@ export class PriPerFinApp extends LitElement {
     // Unhandled promise rejection handler
     window.addEventListener('unhandledrejection', (e) => {
       console.error('[PriPerFin] Unhandled promise rejection:', e.reason);
+    });
+
+    // A screen's code could not be loaded. On a phone that was removed any
+    // answer from the API says so, and `request` then shows how to connect it.
+    window.addEventListener('vite:preloadError', () => {
+      request(`${getApiBaseUrl()}/auth/status`).catch(() => {});
     });
     
     this.applyTheme(localStorage.getItem('priperfin_theme') || 'auto');

@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api, getApiBaseUrl, authApi, bankSyncApi, haApi, readApiError, request } from '../api/client';
+import { api, getApiBaseUrl, authApi, bankSyncApi, haApi, phoneAccessApi, readApiError, request, type PhoneAccess } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { translateServerError } from '../i18n/server-errors';
 import { getAppBasePath } from '../utils/router-paths';
@@ -27,6 +27,7 @@ import {
 import 'emoji-picker-element';
 import { currencySymbol } from '../utils/currency';
 import { NOTIFY_EVENT } from '../components/app-toast';
+import '../components/phone-access';
 
 /** Countries offered when connecting a bank; the browser supplies their names. */
 const BANK_COUNTRIES = [
@@ -48,6 +49,7 @@ type SettingsSection =
   | 'accounts'
   | 'bankSync'
   | 'homeAssistant'
+  | 'phoneAccess'
   | 'costObjects'
   | 'backup'
   | 'danger';
@@ -129,6 +131,8 @@ export class ViewSettings extends LitElement {
     // --- Mobile layer (<= 600px). The desktop scroll above the breakpoint is untouched. ---
     @state() isMobile = false;
     /** Sub-screen being shown, or null for the navigation list. */
+    /** Null until known; the section is left out where it can't be offered. */
+    @state() private phoneAccess: PhoneAccess | null = null;
     @state() mobileSection: SettingsSection | null = null;
     /** Which single-choice picker sheet is open, if any. */
     @state() enumSheet: 'language' | 'currency' | 'theme' | null = null;
@@ -965,7 +969,7 @@ export class ViewSettings extends LitElement {
     async loadData() {
         this.loading = true;
         try {
-            const [cats, accts, costObjs, profile, allProfiles, bankSettings, bankConns, haUser, haInfo, tokens] = await Promise.all([
+            const [cats, accts, costObjs, profile, allProfiles, bankSettings, bankConns, haUser, haInfo, tokens, phoneAccess] = await Promise.all([
                 api.get('/categories'),
                 api.get('/accounts'),
                 api.get('/cost-objects'),
@@ -976,7 +980,9 @@ export class ViewSettings extends LitElement {
                 authApi.getHaUser().catch(() => null),
                 haApi.getInfo().catch(() => null),
                 authApi.listApiTokens().catch(() => []),
+                phoneAccessApi.get().catch(() => null),
             ]);
+            this.phoneAccess = phoneAccess;
             this.haUser = haUser?.user ?? null;
             this.haMappedProfileName = haUser?.mappedProfileName ?? null;
             this.haLinked = !!haUser?.linkedToCurrentProfile;
@@ -2092,6 +2098,7 @@ export class ViewSettings extends LitElement {
             accounts: { title: i18n.t('accounts.title'), body: this.renderAccountsSection() },
             bankSync: { title: i18n.t('bank_sync.title'), body: this.renderBankSyncSection() },
             homeAssistant: { title: i18n.t('settings.home_assistant.title'), body: this.renderHomeAssistantSection() },
+            phoneAccess: { title: i18n.t('phone_access.title'), body: html`<phone-access></phone-access>` },
             costObjects: { title: i18n.t('cost_objects.title'), body: this.renderCostObjectsSection() },
             backup: { title: i18n.t('settings.backup_restore'), body: this.renderBackupSection() },
             danger: { title: i18n.t('mobile.danger_zone'), body: this.renderDangerSection() },
@@ -2168,6 +2175,12 @@ export class ViewSettings extends LitElement {
                         value: this.apiTokens.length || undefined,
                         onSelect: () => { this.mobileSection = 'homeAssistant'; },
                     })}
+                    ${this.phoneAccess?.available ? this.settingsRow({
+                        glyph: 'smartphone',
+                        label: i18n.t('phone_access.title'),
+                        value: this.phoneAccess.phones.length || undefined,
+                        onSelect: () => { this.mobileSection = 'phoneAccess'; },
+                    }) : nothing}
                     ${this.settingsRow({
                         glyph: 'work',
                         label: i18n.t('cost_objects.title'),
@@ -3542,6 +3555,9 @@ export class ViewSettings extends LitElement {
             { id: 'accounts', title: i18n.t('accounts.title'), blurb: i18n.t('desktop.blurb_accounts') },
             { id: 'bankSync', title: i18n.t('desktop.bank_sync'), blurb: i18n.t('desktop.blurb_bank_sync') },
             { id: 'homeAssistant', title: i18n.t('settings.home_assistant.title'), blurb: i18n.t('desktop.blurb_home_assistant') },
+            ...(this.phoneAccess?.available
+                ? [{ id: 'phoneAccess' as const, title: i18n.t('phone_access.title'), blurb: i18n.t('phone_access.blurb') }]
+                : []),
             { id: 'costObjects', title: i18n.t('desktop.cost_objects'), blurb: i18n.t('desktop.blurb_cost_objects') },
             { id: 'backup', title: i18n.t('settings.backup_restore'), blurb: i18n.t('desktop.blurb_backup') },
             { id: 'profile', title: i18n.t('desktop.profile'), blurb: i18n.t('desktop.blurb_profile') },
@@ -3669,6 +3685,12 @@ export class ViewSettings extends LitElement {
                         caption: this.haLinked ? i18n.t('settings.home_assistant.linked_caption') : undefined,
                         value: this.apiTokens.length || undefined,
                     })}
+                    ${this.phoneAccess?.available ? this.indexRow({
+                        id: 'phoneAccess',
+                        glyph: 'smartphone',
+                        label: i18n.t('phone_access.title'),
+                        value: this.phoneAccess.phones.length || undefined,
+                    }) : nothing}
                     ${this.indexRow({
                         id: 'costObjects',
                         glyph: 'work',
@@ -3730,7 +3752,7 @@ export class ViewSettings extends LitElement {
         `;
     }
 
-    /** The seven sections as a scrolling chip row, when the index is dropped. */
+    /** The sections as a scrolling chip row, when the index is dropped. */
     private renderSectionChips() {
         return html`
             <div class="ds-chip-row">
@@ -3809,6 +3831,7 @@ export class ViewSettings extends LitElement {
             case 'accounts': return this.renderDesktopAccounts();
             case 'bankSync': return this.renderDesktopBankSync();
             case 'homeAssistant': return this.renderHomeAssistantSection();
+            case 'phoneAccess': return html`<phone-access></phone-access>`;
             case 'costObjects': return this.renderDesktopCostObjects();
             case 'backup': return this.renderDesktopBackup();
             case 'profile': return this.renderDesktopProfile();

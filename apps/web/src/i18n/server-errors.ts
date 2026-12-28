@@ -49,6 +49,13 @@ const SPANISH: Record<string, string> = {
   'PIN cannot contain sequential digits': 'El PIN no puede ser una secuencia de dígitos',
   'PIN is too common, please choose a different one': 'Ese PIN es demasiado común, elige otro',
 
+  // Phones
+  'This phone is not connected to PriPerFin': 'Este móvil no está conectado a PriPerFin',
+  'You cannot do this from a connected phone. Open PriPerFin on your computer instead.': 'Esto no se puede hacer desde un móvil conectado. Abre PriPerFin en el ordenador.',
+  'Phone access is not available in this installation': 'Esta instalación no permite usar PriPerFin en el móvil',
+  'Phones cannot connect yet': 'Todavía no se puede conectar ningún móvil',
+  'Phone not found': 'No se encontró el móvil',
+
   // Backups
   'Invalid backup encryption key length.': 'La clave de cifrado de las copias no tiene una longitud válida.',
   'Failed to initialize backup directory.': 'No se pudo preparar la carpeta de las copias de seguridad.',

@@ -73,6 +73,8 @@ export class PhoneAccessService
       available: this.isAvailable(),
       fromPhone: false,
       ...this.status,
+      /** The screen showing a code learns from this that a phone used it. */
+      codeWaiting: this.pairing.isWaiting(profileId),
       phones: await this.devices.list(profileId),
     };
   }

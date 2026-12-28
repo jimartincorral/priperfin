@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { api, authApi, bankSyncApi, haApi, store } = vi.hoisted(() => {
+const { api, authApi, bankSyncApi, haApi, phoneAccessApi, store } = vi.hoisted(() => {
   const store = { accounts: [] as any[], costObjects: [] as any[] };
   return {
     store,
@@ -26,6 +26,7 @@ const { api, authApi, bankSyncApi, haApi, store } = vi.hoisted(() => {
       getConnections: vi.fn(async () => []),
     },
     haApi: { getInfo: vi.fn(async () => null) },
+    phoneAccessApi: { get: vi.fn(async (): Promise<any> => ({ available: false, fromPhone: true })) },
   };
 });
 vi.mock('../api/client', () => ({
@@ -33,6 +34,7 @@ vi.mock('../api/client', () => ({
   authApi,
   bankSyncApi,
   haApi,
+  phoneAccessApi,
   getApiBaseUrl: () => 'http://localhost:3000',
 }));
 vi.mock('emoji-picker-element', () => ({}));
@@ -165,5 +167,27 @@ describe('view-settings desktop cost objects', () => {
 
     await click(el, $(el, '.ds-cost-object-form .d-btn'));
     expect(api.patch).toHaveBeenCalledWith('/cost-objects/c1', { name: 'Work', icon: '💼', color: '#ff0000' });
+  });
+});
+
+describe('view-settings "Use on your phone"', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is offered where it can be, and nowhere on a phone', async () => {
+    const onPhone = await mount();
+    expect(onPhone.renderRoot.textContent).not.toContain('Use on your phone');
+    onPhone.remove();
+
+    phoneAccessApi.get.mockResolvedValue({ available: true, fromPhone: false, state: 'off', codeWaiting: false, phones: [] });
+    const el = await mount();
+    expect(el.renderRoot.textContent).toContain('Use on your phone');
+    await openSection(el, 'phoneAccess');
+    expect($(el, 'phone-access')).not.toBeNull();
+    el.isMobile = true;
+    el.mobileSection = 'phoneAccess';
+    await el.updateComplete;
+    expect($(el, 'phone-access')).not.toBeNull();
   });
 });
