@@ -546,9 +546,11 @@ export class BackupService {
     this.logger.log('Profile data import completed.');
   }
 
+  /** One made by itself is named `auto_`, so only those are ever cleaned up. */
   async createBackup(
     profileId: string,
     userEncryptionKey?: string,
+    kind: 'backup' | 'auto' = 'backup',
   ): Promise<{ filename: string; filePath: string }> {
     this.logger.log(`Initiating backup process for profile ${profileId}...`);
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -560,7 +562,7 @@ export class BackupService {
       this.backupDir,
       `export_${profileId}_${timestamp}.json`,
     );
-    const archiveFileName = `backup_${timestamp}_${profileId}.tar`;
+    const archiveFileName = `${kind}_${timestamp}_${profileId}.tar`;
     const archiveFilePath = path.join(this.backupDir, archiveFileName);
     const encryptedArchiveFileName = `${archiveFileName}.enc`;
     const encryptedArchiveFilePath = path.join(
@@ -618,6 +620,9 @@ export class BackupService {
       }
     } catch (error) {
       this.logger.error(`Backup failed: ${error.message}`, error.stack);
+      // Half a backup looks like a whole one in the list
+      await fs.unlink(archiveFilePath).catch(() => null);
+      await fs.unlink(encryptedArchiveFilePath).catch(() => null);
       throw error;
     } finally {
       await fs.unlink(exportFilePath).catch(() => null);
@@ -728,7 +733,7 @@ export class BackupService {
    */
   private isOwnBackup(filename: string, profileId: string): boolean {
     return (
-      filename.startsWith('backup_') &&
+      /^(backup|auto)_/.test(filename) &&
       (filename.endsWith(`_${profileId}.tar`) ||
         filename.endsWith(`_${profileId}.tar.enc`))
     );
@@ -756,10 +761,15 @@ export class BackupService {
     return [fileStream, 'application/octet-stream'];
   }
 
+  /** The newest first, whoever made them. */
   async listBackups(profileId: string): Promise<string[]> {
+    const madeAt = (f: string) => f.slice(f.indexOf('_') + 1);
     return (await fs.readdir(this.backupDir))
       .filter((f) => this.isOwnBackup(f, profileId))
-      .sort()
-      .reverse();
+      .sort((a, b) => madeAt(b).localeCompare(madeAt(a)));
+  }
+
+  pathOf(filename: string): string {
+    return path.join(this.backupDir, filename);
   }
 }

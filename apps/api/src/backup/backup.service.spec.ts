@@ -169,6 +169,23 @@ describe('BackupService', () => {
       expect(await service.listBackups(PROFILE)).toEqual([]);
     });
 
+    it('puts them in order by day, whoever made them', async () => {
+      (fs.readdir as jest.Mock).mockResolvedValue([
+        `auto_2026-12-27T06-00-00-000Z_${PROFILE}.tar`,
+        `backup_2026-12-26T06-00-00-000Z_${PROFILE}.tar`,
+        `auto_2026-12-28T06-00-00-000Z_${PROFILE}.tar.enc`,
+        `auto_2026-12-28T06-00-00-000Z_${OTHER}.tar`,
+        `other_2026-12-28T06-00-00-000Z_${PROFILE}.tar`,
+      ]);
+      expect(
+        (await service.listBackups(PROFILE)).map((f) => f.slice(0, 17)),
+      ).toEqual([
+        'auto_2026-12-28T0',
+        'auto_2026-12-27T0',
+        'backup_2026-12-26',
+      ]);
+    });
+
     it('should return empty array when no backups exist', async () => {
       (fs.readdir as jest.Mock).mockResolvedValue([]);
 
