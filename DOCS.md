@@ -69,6 +69,10 @@ Once the add-on is running, click the "Open Web UI" button in the Home Assistant
 4. Optionally set a start date
 5. Track progress as you save
 
+To keep your savings total up to date by itself, choose "Follow my savings
+accounts" and tick the accounts you save in. When new money arrives, PriPerFin
+suggests how to divide it between your goals; nothing changes until you accept.
+
 ## Viewing Reports
 
 The "Reports" tab provides:
