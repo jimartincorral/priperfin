@@ -163,7 +163,12 @@ describe('compare', () => {
     const books = [...daily, cash];
     expect(check(figures(5, 13), books).state).toBe('MATCH');
     const later = check(figures(5, 18), books);
-    expect(later).toMatchObject({ state: 'OFF', difference: 33.33 });
+    expect(later).toMatchObject({
+      state: 'OFF',
+      difference: 33.33,
+      lastMatch: '2026-12-09',
+      since: '2026-12-10',
+    });
     expect(later.causes).toEqual([{ kind: 'by_hand', transactions: [cash] }]);
   });
 

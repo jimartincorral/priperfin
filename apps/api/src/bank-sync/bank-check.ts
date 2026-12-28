@@ -104,6 +104,8 @@ export interface Comparison {
   /** The bank's figure in money (what is owed on a card is negative). */
   bank: number | null;
   asOf: Day | null;
+  /** False when the bank only says what can be spent, overdraft and all. */
+  booked: boolean;
   /** The last day the two agreed, if they ever did. */
   lastMatch: Day | null;
   /** The first day with this difference. */
@@ -113,10 +115,16 @@ export interface Comparison {
 }
 
 /**
- * What a figure differs by from the balance on each day around it, with and
- * without what was typed in lately and the bank may not know about yet.
+ * What a figure differs by from the balance on each day around it. With
+ * `waiting`, also when leaving out what was typed in just before it, which the
+ * bank may not have known about yet.
  */
-function differences(figure: BankFigure, sign: 1 | -1, books: Books): number[] {
+function differences(
+  figure: BankFigure,
+  sign: 1 | -1,
+  books: Books,
+  waiting = true,
+): number[] {
   const bank = sign * toCents(figure.amount);
   const settled = books.byHand.at(addDays(figure.asOf, -WAIT_DAYS));
   const found = new Set<number>();
@@ -128,7 +136,7 @@ function differences(figure: BankFigure, sign: 1 | -1, books: Books): number[] {
       const day = addDays(figure.asOf, n);
       const difference = bank - ledger.at(day, figure.booked);
       found.add(difference);
-      found.add(difference + books.byHand.at(day) - settled);
+      if (waiting) found.add(difference + books.byHand.at(day) - settled);
     }
   }
   return [...found];
@@ -165,6 +173,7 @@ export function compare(
     difference: 0,
     bank: null,
     asOf: null,
+    booked: true,
     lastMatch: null,
     since: null,
     always: false,
@@ -175,15 +184,24 @@ export function compare(
 
   const sign = account.type === 'CREDIT' ? cardSign(figures, books) : 1;
   if (sign === null) {
-    return { ...none, bank: last.amount, asOf: last.asOf };
+    const { amount, asOf, booked } = last;
+    return { ...none, bank: amount, asOf, booked };
   }
 
   const sets = figures.map((f) => differences(f, sign, books));
   const matched = sets.map((s) => s.includes(0)).lastIndexOf(true);
+  // To the user they agreed only while nothing was left out.
+  const strict = figures.map((f) => differences(f, sign, books, false));
+  const agreed = strict
+    .slice(0, matched + 1)
+    .map((s) => s.includes(0))
+    .lastIndexOf(true);
+  const lastMatch = agreed >= 0 ? agreed : matched;
   const seen = {
     bank: fromCents(sign * toCents(last.amount)),
     asOf: last.asOf,
-    lastMatch: matched >= 0 ? figures[matched].asOf : null,
+    booked: last.booked,
+    lastMatch: lastMatch >= 0 ? figures[lastMatch].asOf : null,
   };
   if (matched === figures.length - 1) {
     return { ...none, ...seen, state: 'MATCH' };
@@ -204,13 +222,14 @@ export function compare(
   // and there is nothing to wait for.
   const neverStarted =
     matched < 0 && account.type !== 'CREDIT' && !account.hasStart;
-  const first = off.findIndex((s) => s.includes(found));
+  let first = strict.findIndex((s, i) => i > lastMatch && s.includes(found));
+  if (first < 0) first = matched + 1 + off.findIndex((s) => s.includes(found));
   const difference = fromCents(found);
   const sure = times(found) >= 2 || neverStarted;
   return {
     ...seen,
     difference,
-    since: figures[matched + 1 + first].asOf,
+    since: figures[first].asOf,
     always: matched < 0 && first === 0,
     state: !sure
       ? 'CHECKING'
