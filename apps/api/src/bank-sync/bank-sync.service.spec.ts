@@ -25,10 +25,14 @@ describe('BankSyncService', () => {
       },
       account: {
         findFirst: jest.fn(),
-        findMany: jest.fn(),
-        update: jest.fn(),
+        findMany: jest.fn().mockResolvedValue([]),
+        update: jest.fn().mockResolvedValue({}),
         updateMany: jest.fn(),
         create: jest.fn(),
+      },
+      bankBalance: {
+        upsert: jest.fn().mockResolvedValue({}),
+        deleteMany: jest.fn().mockResolvedValue({}),
       },
       transaction: {
         findFirst: jest.fn(),
@@ -505,6 +509,20 @@ describe('BankSyncService', () => {
       expect(mockPrismaService.bankConnection.delete).toHaveBeenCalled();
     });
 
+    it("forgets the bank's figures for the accounts it unlinks", async () => {
+      credentials();
+      mockPrismaService.bankConnection.findFirst.mockResolvedValue({
+        id: 'conn-1',
+        sessionId: 'session-1',
+      });
+      mockPrismaService.account.findMany.mockResolvedValue([{ id: 'acc-1' }]);
+
+      await service.deleteConnection('conn-1', 'profile-1');
+      expect(mockPrismaService.bankBalance.deleteMany).toHaveBeenCalledWith({
+        where: { accountId: { in: ['acc-1'] } },
+      });
+    });
+
     it('still removes the connection when revoking fails', async () => {
       credentials();
       mockPrismaService.bankConnection.findFirst.mockResolvedValue({
@@ -730,6 +748,80 @@ describe('BankSyncService', () => {
       );
     });
 
+    it("keeps the bank's figure for the day, dated as the bank says", async () => {
+      const day = (back: number) =>
+        new Date(Date.now() - back * 24 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 10);
+      mockEnableBankingService.getAccountTransactions.mockResolvedValue({
+        transactions: [],
+      });
+      const syncWith = async (reference_date?: string) => {
+        mockPrismaService.account.findMany.mockResolvedValue([linkedAccount()]);
+        mockEnableBankingService.getAccountBalances.mockResolvedValue({
+          balances: [
+            {
+              balance_type: 'CLBD',
+              balance_amount: { amount: '1000.00' },
+              reference_date,
+            },
+          ],
+        });
+        await service.syncTransactions(undefined, 'profile-1');
+        return mockPrismaService.bankBalance.upsert.mock.lastCall[0];
+      };
+
+      const stored = await syncWith(day(3));
+      expect(stored.where.accountId_day).toEqual({
+        accountId: 'acc-1',
+        day: day(0),
+      });
+      expect(stored.create).toMatchObject({
+        asOf: day(3),
+        amount: 1000,
+        booked: true,
+      });
+      // No date, one that is months old or one still to come: today's.
+      for (const odd of [undefined, day(60), day(-2)]) {
+        expect((await syncWith(odd)).update.asOf).toBe(day(0));
+      }
+    });
+
+    it('keeps the day the bank booked it, filling it in on older rows', async () => {
+      mockPrismaService.account.findMany.mockResolvedValue([linkedAccount()]);
+      mockPrismaService.transaction.findMany.mockResolvedValue([
+        row({ id: 'old', externalId: 'b-1', pending: false }),
+      ]);
+      const from = (entry_reference: string, over: any = {}) => ({
+        entry_reference,
+        value_date: '2026-11-20',
+        booking_date: '2026-11-23',
+        transaction_amount: { amount: '30.00', currency: 'EUR' },
+        credit_debit_indicator: 'DBIT',
+        ...over,
+      });
+      mockEnableBankingService.getAccountTransactions.mockResolvedValue({
+        transactions: [
+          from('b-1'),
+          from('b-2'),
+          from('p-1', { status: 'PDNG' }),
+        ],
+      });
+
+      await service.syncTransactions(undefined, 'profile-1');
+
+      expect(mockPrismaService.transaction.update).toHaveBeenCalledWith({
+        where: { id: 'old' },
+        data: { bankBookedOn: '2026-11-23' },
+      });
+      expect(mockTransactionsService.createMany.mock.calls[0][0]).toMatchObject(
+        [
+          { externalId: 'b-2', bankBookedOn: '2026-11-23' },
+          { externalId: 'p-1', bankBookedOn: null },
+        ],
+      );
+    });
+
     it('stores the IBAN and links confirmed transfers, carrying on past a failure', async () => {
       mockPrismaService.account.findMany.mockResolvedValue([linkedAccount()]);
       mockEnableBankingService.getAccountTransactions.mockResolvedValue({
@@ -820,6 +912,10 @@ describe('BankSyncService', () => {
         where: { id: 'conn-1' },
         data: { validUntil: expect.any(Date) },
       });
+      expect(mockPrismaService.account.update).toHaveBeenCalledWith({
+        where: { id: 'acc-1' },
+        data: expect.objectContaining({ syncProblem: 'REVOKED' }),
+      });
     });
 
     it('leaves an authorized connection alone on an ordinary error', async () => {
@@ -838,6 +934,45 @@ describe('BankSyncService', () => {
         message: 'Bank timeout',
       });
       expect(mockPrismaService.bankConnection.update).not.toHaveBeenCalled();
+      expect(mockPrismaService.account.update).toHaveBeenCalledWith({
+        where: { id: 'acc-1' },
+        data: {
+          syncProblem: 'ERROR',
+          syncProblemAt: expect.any(Date),
+          syncProblemText: 'Bank timeout',
+        },
+      });
+    });
+
+    it('notes an expired consent once, and forgets problems when a sync works', async () => {
+      const expired = {
+        id: 'conn-1',
+        sessionId: 'session-1',
+        validUntil: new Date(Date.now() - 1000),
+      };
+      for (const syncProblem of ['EXPIRED', 'REVOKED']) {
+        mockPrismaService.account.findMany.mockResolvedValue([
+          linkedAccount({ bankConnection: expired, syncProblem }),
+        ]);
+        await service.syncTransactions(undefined, 'profile-1');
+      }
+      expect(mockPrismaService.account.update).not.toHaveBeenCalled();
+
+      mockPrismaService.account.findMany.mockResolvedValue([
+        linkedAccount({ syncProblem: 'ERROR' }),
+      ]);
+      mockEnableBankingService.getAccountTransactions.mockResolvedValue({
+        transactions: [],
+      });
+      await service.syncTransactions(undefined, 'profile-1');
+      expect(mockPrismaService.account.update).toHaveBeenCalledWith({
+        where: { id: 'acc-1' },
+        data: expect.objectContaining({
+          syncProblem: null,
+          syncProblemAt: null,
+          syncProblemText: null,
+        }),
+      });
     });
   });
 });

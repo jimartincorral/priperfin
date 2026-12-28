@@ -78,6 +78,8 @@ export interface BankAccountDetails {
       currency: string;
     };
     balance_type: string;
+    /** The day the balance is for, when the bank says. */
+    reference_date?: string | null;
     last_change_date_time?: string;
   }>;
 }

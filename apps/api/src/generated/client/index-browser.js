@@ -151,6 +151,10 @@ exports.Prisma.AccountScalarFieldEnum = {
   bankAccountUid: 'bankAccountUid',
   lastSyncedAt: 'lastSyncedAt',
   bankPendingFrom: 'bankPendingFrom',
+  syncProblem: 'syncProblem',
+  syncProblemAt: 'syncProblemAt',
+  syncProblemText: 'syncProblemText',
+  ignoredBankDifference: 'ignoredBankDifference',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -183,6 +187,7 @@ exports.Prisma.TransactionScalarFieldEnum = {
   transferAccountId: 'transferAccountId',
   externalId: 'externalId',
   pending: 'pending',
+  bankBookedOn: 'bankBookedOn',
   counterpartyIban: 'counterpartyIban',
   merchantCategoryCode: 'merchantCategoryCode',
   createdAt: 'createdAt',
@@ -331,6 +336,17 @@ exports.Prisma.SessionScalarFieldEnum = {
   lastUsedAt: 'lastUsedAt'
 };
 
+exports.Prisma.BankBalanceScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  day: 'day',
+  asOf: 'asOf',
+  amount: 'amount',
+  booked: 'booked',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.MonthlyBalanceScalarFieldEnum = {
   id: 'id',
   month: 'month',
@@ -420,6 +436,7 @@ exports.Prisma.ModelName = {
   RecurringPayment: 'RecurringPayment',
   BankConnection: 'BankConnection',
   Session: 'Session',
+  BankBalance: 'BankBalance',
   MonthlyBalance: 'MonthlyBalance',
   AccountBalance: 'AccountBalance'
 };

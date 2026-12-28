@@ -24,6 +24,7 @@ import {
   bankTransactionState,
   mapBankTransaction,
   pickBankBalance,
+  PickedBalance,
   BankDto,
 } from './bank-transaction-mapper';
 import {
@@ -63,6 +64,7 @@ interface ExistingRow {
   transferId: string | null;
   counterpartyIban: string | null;
   merchantCategoryCode: string | null;
+  bankBookedOn: string | null;
 }
 
 /** Why a bank connection stopped working. */
@@ -641,6 +643,10 @@ export class BankSyncService {
     await this.revokeSession(connection.sessionId);
 
     // Unlink associated accounts
+    const linked = await this.prisma.account.findMany({
+      where: { bankConnectionId: connectionId, profileId },
+      select: { id: true },
+    });
     await this.prisma.account.updateMany({
       where: { bankConnectionId: connectionId, profileId },
       data: {
@@ -648,6 +654,7 @@ export class BankSyncService {
         bankAccountUid: null,
       },
     });
+    await this.forgetBank(linked.map((a) => a.id));
 
     await this.prisma.bankConnection.delete({
       where: { id: connectionId },
@@ -763,6 +770,9 @@ export class BankSyncService {
       },
     });
 
+    // Another bank account may be linked to it next.
+    await this.forgetBank([accountId]);
+
     return updated;
   }
 
@@ -826,6 +836,9 @@ export class BankSyncService {
         this.logger.warn(
           `Skipping sync for account ${account.name}: bank connection has expired.`,
         );
+        if (!account.syncProblem || account.syncProblem === 'ERROR') {
+          await this.recordProblem(account.id, 'EXPIRED');
+        }
         accountResults.push({
           accountId: account.id,
           accountName: account.name,
@@ -959,8 +972,9 @@ export class BankSyncService {
           if (state === 'void') continue;
           const dto = mapBankTransaction(tx, account.id);
           if (!dto) continue;
-          if (state === 'pending') pendingIn.push({ ...dto, pending: true });
-          else bookedIn.push(dto);
+          if (state === 'pending') {
+            pendingIn.push({ ...dto, pending: true, bankBookedOn: null });
+          } else bookedIn.push(dto);
         }
         const fetchComplete = !continuationKey;
 
@@ -981,6 +995,7 @@ export class BankSyncService {
           transferId: true,
           counterpartyIban: true,
           merchantCategoryCode: true,
+          bankBookedOn: true,
         } as const;
         const pool: ExistingRow[] = await this.prisma.transaction.findMany({
           where: {
@@ -1020,6 +1035,13 @@ export class BankSyncService {
           if (direct) {
             matched.add(direct.id);
             accountDuplicatesCount++;
+            // Imported before booking days were kept.
+            if (dto.bankBookedOn && !direct.bankBookedOn) {
+              await this.prisma.transaction.update({
+                where: { id: direct.id },
+                data: { bankBookedOn: dto.bankBookedOn },
+              });
+            }
             continue;
           }
 
@@ -1044,6 +1066,9 @@ export class BankSyncService {
             }
             if (dto.merchantCategoryCode && !recorded.merchantCategoryCode) {
               attach.merchantCategoryCode = dto.merchantCategoryCode;
+            }
+            if (dto.bankBookedOn && !recorded.bankBookedOn) {
+              attach.bankBookedOn = dto.bankBookedOn;
             }
             if (Object.keys(attach).length > 0) {
               await this.prisma.transaction.update({
@@ -1153,6 +1178,7 @@ export class BankSyncService {
           );
           const picked = pickBankBalance(balances?.balances);
           if (picked) {
+            await this.keepBankBalance(account.id, picked);
             // The ledger counts pending transactions, a booked balance does
             // not: add them so the two compare like for like. Debit accounts
             // only, until the sign a bank uses for card balances is known.
@@ -1182,6 +1208,9 @@ export class BankSyncService {
           data: {
             lastSyncedAt: new Date(),
             bankPendingFrom: pendingAfter._min?.date ?? null,
+            syncProblem: null,
+            syncProblemAt: null,
+            syncProblemText: null,
           },
         });
 
@@ -1222,6 +1251,7 @@ export class BankSyncService {
         }
 
         const errMsg = syncErr?.message || syncErr?.response?.message || '';
+        await this.recordProblem(account.id, problem ?? 'ERROR', errMsg);
         accountResults.push({
           accountId: account.id,
           accountName: account.name,
@@ -1282,6 +1312,63 @@ export class BankSyncService {
       transfersLinked,
       accountsSynced: accountResults,
     };
+  }
+
+  /**
+   * Keeps the day's figure, for BankCheckService to compare with. The date a
+   * bank gives with it is only believed when it is a recent one: some send the
+   * day of the last movement, however long ago.
+   */
+  private async keepBankBalance(accountId: string, picked: PickedBalance) {
+    const now = Date.now();
+    const day = new Date(now).toISOString().slice(0, 10);
+    const oldest = new Date(now - 10 * DAY_MS).toISOString().slice(0, 10);
+    const asOf =
+      picked.asOf && picked.asOf <= day && picked.asOf >= oldest
+        ? picked.asOf
+        : day;
+    const figure = { asOf, amount: picked.amount, booked: picked.booked };
+    await this.prisma.bankBalance.upsert({
+      where: { accountId_day: { accountId, day } },
+      update: figure,
+      create: { accountId, day, ...figure },
+    });
+  }
+
+  /** What was known about an account's bank, once it is no longer linked. */
+  private async forgetBank(accountIds: string[]) {
+    await this.prisma.bankBalance.deleteMany({
+      where: { accountId: { in: accountIds } },
+    });
+    await this.prisma.account.updateMany({
+      where: { id: { in: accountIds } },
+      data: {
+        syncProblem: null,
+        syncProblemAt: null,
+        syncProblemText: null,
+        ignoredBankDifference: null,
+      },
+    });
+  }
+
+  /** Remembers why a sync brought nothing, until one works again. */
+  private async recordProblem(
+    accountId: string,
+    problem: ConnectionProblem | 'ERROR',
+    text = '',
+  ) {
+    await this.prisma.account
+      .update({
+        where: { id: accountId },
+        data: {
+          syncProblem: problem,
+          syncProblemAt: new Date(),
+          syncProblemText: text.slice(0, 500) || null,
+        },
+      })
+      .catch((err) =>
+        this.logger.warn(`Could not record the sync problem: ${err}`),
+      );
   }
 
   /**
@@ -1385,7 +1472,9 @@ export class BankSyncService {
       row.description !== dto.description ||
       (row.notes ?? null) !== (dto.notes ?? null) ||
       (row.counterpartyIban ?? null) !== (dto.counterpartyIban ?? null) ||
-      (row.merchantCategoryCode ?? null) !== (dto.merchantCategoryCode ?? null);
+      (row.merchantCategoryCode ?? null) !==
+        (dto.merchantCategoryCode ?? null) ||
+      (row.bankBookedOn ?? null) !== (dto.bankBookedOn ?? null);
     if (!changed) return;
     await this.prisma.transaction.update({
       where: { id: row.id },
@@ -1398,6 +1487,7 @@ export class BankSyncService {
         pending: stillPending,
         counterpartyIban: dto.counterpartyIban ?? null,
         merchantCategoryCode: dto.merchantCategoryCode ?? null,
+        bankBookedOn: dto.bankBookedOn ?? null,
       },
     });
   }

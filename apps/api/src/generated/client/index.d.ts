@@ -108,6 +108,12 @@ export type BankConnection = $Result.DefaultSelection<Prisma.$BankConnectionPayl
  */
 export type Session = $Result.DefaultSelection<Prisma.$SessionPayload>
 /**
+ * Model BankBalance
+ * What the bank said an account held, one a day (the last sync's). Compared
+ * with the transactions to tell since when an account has been off.
+ */
+export type BankBalance = $Result.DefaultSelection<Prisma.$BankBalancePayload>
+/**
  * Model MonthlyBalance
  * 
  */
@@ -501,6 +507,16 @@ export class PrismaClient<
     * ```
     */
   get session(): Prisma.SessionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.bankBalance`: Exposes CRUD operations for the **BankBalance** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BankBalances
+    * const bankBalances = await prisma.bankBalance.findMany()
+    * ```
+    */
+  get bankBalance(): Prisma.BankBalanceDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.monthlyBalance`: Exposes CRUD operations for the **MonthlyBalance** model.
@@ -972,6 +988,7 @@ export namespace Prisma {
     RecurringPayment: 'RecurringPayment',
     BankConnection: 'BankConnection',
     Session: 'Session',
+    BankBalance: 'BankBalance',
     MonthlyBalance: 'MonthlyBalance',
     AccountBalance: 'AccountBalance'
   };
@@ -989,7 +1006,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "monthlyBalance" | "accountBalance"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2251,6 +2268,80 @@ export namespace Prisma {
           }
         }
       }
+      BankBalance: {
+        payload: Prisma.$BankBalancePayload<ExtArgs>
+        fields: Prisma.BankBalanceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BankBalanceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BankBalanceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>
+          }
+          findFirst: {
+            args: Prisma.BankBalanceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BankBalanceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>
+          }
+          findMany: {
+            args: Prisma.BankBalanceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>[]
+          }
+          create: {
+            args: Prisma.BankBalanceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>
+          }
+          createMany: {
+            args: Prisma.BankBalanceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.BankBalanceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>[]
+          }
+          delete: {
+            args: Prisma.BankBalanceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>
+          }
+          update: {
+            args: Prisma.BankBalanceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>
+          }
+          deleteMany: {
+            args: Prisma.BankBalanceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BankBalanceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.BankBalanceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>[]
+          }
+          upsert: {
+            args: Prisma.BankBalanceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BankBalancePayload>
+          }
+          aggregate: {
+            args: Prisma.BankBalanceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBankBalance>
+          }
+          groupBy: {
+            args: Prisma.BankBalanceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BankBalanceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BankBalanceCountArgs<ExtArgs>
+            result: $Utils.Optional<BankBalanceCountAggregateOutputType> | number
+          }
+        }
+      }
       MonthlyBalance: {
         payload: Prisma.$MonthlyBalancePayload<ExtArgs>
         fields: Prisma.MonthlyBalanceFieldRefs
@@ -2524,6 +2615,7 @@ export namespace Prisma {
     recurringPayment?: RecurringPaymentOmit
     bankConnection?: BankConnectionOmit
     session?: SessionOmit
+    bankBalance?: BankBalanceOmit
     monthlyBalance?: MonthlyBalanceOmit
     accountBalance?: AccountBalanceOmit
   }
@@ -2691,6 +2783,7 @@ export namespace Prisma {
    */
 
   export type AccountCountOutputType = {
+    bankBalances: number
     transactions: number
     transferTransactions: number
     monthlyBalances: number
@@ -2698,6 +2791,7 @@ export namespace Prisma {
   }
 
   export type AccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bankBalances?: boolean | AccountCountOutputTypeCountBankBalancesArgs
     transactions?: boolean | AccountCountOutputTypeCountTransactionsArgs
     transferTransactions?: boolean | AccountCountOutputTypeCountTransferTransactionsArgs
     monthlyBalances?: boolean | AccountCountOutputTypeCountMonthlyBalancesArgs
@@ -2713,6 +2807,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the AccountCountOutputType
      */
     select?: AccountCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountBankBalancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BankBalanceWhereInput
   }
 
   /**
@@ -5543,10 +5644,12 @@ export namespace Prisma {
 
   export type AccountAvgAggregateOutputType = {
     initialBalance: Decimal | null
+    ignoredBankDifference: Decimal | null
   }
 
   export type AccountSumAggregateOutputType = {
     initialBalance: Decimal | null
+    ignoredBankDifference: Decimal | null
   }
 
   export type AccountMinAggregateOutputType = {
@@ -5559,6 +5662,10 @@ export namespace Prisma {
     bankAccountUid: string | null
     lastSyncedAt: Date | null
     bankPendingFrom: Date | null
+    syncProblem: string | null
+    syncProblemAt: Date | null
+    syncProblemText: string | null
+    ignoredBankDifference: Decimal | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5573,6 +5680,10 @@ export namespace Prisma {
     bankAccountUid: string | null
     lastSyncedAt: Date | null
     bankPendingFrom: Date | null
+    syncProblem: string | null
+    syncProblemAt: Date | null
+    syncProblemText: string | null
+    ignoredBankDifference: Decimal | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5587,6 +5698,10 @@ export namespace Prisma {
     bankAccountUid: number
     lastSyncedAt: number
     bankPendingFrom: number
+    syncProblem: number
+    syncProblemAt: number
+    syncProblemText: number
+    ignoredBankDifference: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -5595,10 +5710,12 @@ export namespace Prisma {
 
   export type AccountAvgAggregateInputType = {
     initialBalance?: true
+    ignoredBankDifference?: true
   }
 
   export type AccountSumAggregateInputType = {
     initialBalance?: true
+    ignoredBankDifference?: true
   }
 
   export type AccountMinAggregateInputType = {
@@ -5611,6 +5728,10 @@ export namespace Prisma {
     bankAccountUid?: true
     lastSyncedAt?: true
     bankPendingFrom?: true
+    syncProblem?: true
+    syncProblemAt?: true
+    syncProblemText?: true
+    ignoredBankDifference?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5625,6 +5746,10 @@ export namespace Prisma {
     bankAccountUid?: true
     lastSyncedAt?: true
     bankPendingFrom?: true
+    syncProblem?: true
+    syncProblemAt?: true
+    syncProblemText?: true
+    ignoredBankDifference?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5639,6 +5764,10 @@ export namespace Prisma {
     bankAccountUid?: true
     lastSyncedAt?: true
     bankPendingFrom?: true
+    syncProblem?: true
+    syncProblemAt?: true
+    syncProblemText?: true
+    ignoredBankDifference?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -5740,6 +5869,10 @@ export namespace Prisma {
     bankAccountUid: string | null
     lastSyncedAt: Date | null
     bankPendingFrom: Date | null
+    syncProblem: string | null
+    syncProblemAt: Date | null
+    syncProblemText: string | null
+    ignoredBankDifference: Decimal | null
     createdAt: Date
     updatedAt: Date
     _count: AccountCountAggregateOutputType | null
@@ -5773,10 +5906,15 @@ export namespace Prisma {
     bankAccountUid?: boolean
     lastSyncedAt?: boolean
     bankPendingFrom?: boolean
+    syncProblem?: boolean
+    syncProblemAt?: boolean
+    syncProblemText?: boolean
+    ignoredBankDifference?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
+    bankBalances?: boolean | Account$bankBalancesArgs<ExtArgs>
     transactions?: boolean | Account$transactionsArgs<ExtArgs>
     transferTransactions?: boolean | Account$transferTransactionsArgs<ExtArgs>
     monthlyBalances?: boolean | Account$monthlyBalancesArgs<ExtArgs>
@@ -5794,6 +5932,10 @@ export namespace Prisma {
     bankAccountUid?: boolean
     lastSyncedAt?: boolean
     bankPendingFrom?: boolean
+    syncProblem?: boolean
+    syncProblemAt?: boolean
+    syncProblemText?: boolean
+    ignoredBankDifference?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -5810,6 +5952,10 @@ export namespace Prisma {
     bankAccountUid?: boolean
     lastSyncedAt?: boolean
     bankPendingFrom?: boolean
+    syncProblem?: boolean
+    syncProblemAt?: boolean
+    syncProblemText?: boolean
+    ignoredBankDifference?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -5826,14 +5972,19 @@ export namespace Prisma {
     bankAccountUid?: boolean
     lastSyncedAt?: boolean
     bankPendingFrom?: boolean
+    syncProblem?: boolean
+    syncProblemAt?: boolean
+    syncProblemText?: boolean
+    ignoredBankDifference?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "initialBalance" | "type" | "profileId" | "bankConnectionId" | "bankAccountUid" | "lastSyncedAt" | "bankPendingFrom" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
+  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "initialBalance" | "type" | "profileId" | "bankConnectionId" | "bankAccountUid" | "lastSyncedAt" | "bankPendingFrom" | "syncProblem" | "syncProblemAt" | "syncProblemText" | "ignoredBankDifference" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
   export type AccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
+    bankBalances?: boolean | Account$bankBalancesArgs<ExtArgs>
     transactions?: boolean | Account$transactionsArgs<ExtArgs>
     transferTransactions?: boolean | Account$transferTransactionsArgs<ExtArgs>
     monthlyBalances?: boolean | Account$monthlyBalancesArgs<ExtArgs>
@@ -5854,6 +6005,7 @@ export namespace Prisma {
     objects: {
       profile: Prisma.$ProfilePayload<ExtArgs>
       bankConnection: Prisma.$BankConnectionPayload<ExtArgs> | null
+      bankBalances: Prisma.$BankBalancePayload<ExtArgs>[]
       transactions: Prisma.$TransactionPayload<ExtArgs>[]
       transferTransactions: Prisma.$TransactionPayload<ExtArgs>[]
       monthlyBalances: Prisma.$MonthlyBalancePayload<ExtArgs>[]
@@ -5873,6 +6025,21 @@ export namespace Prisma {
        * sync; the next sync reaches back to it to see it booked or dropped.
        */
       bankPendingFrom: Date | null
+      /**
+       * Why the last sync brought nothing: ERROR, EXPIRED or REVOKED. Null once
+       * one works.
+       */
+      syncProblem: string | null
+      syncProblemAt: Date | null
+      /**
+       * What the bank answered when it was an ERROR.
+       */
+      syncProblemText: string | null
+      /**
+       * A difference with the bank's balance the user chose to live with; a
+       * different one is reported again.
+       */
+      ignoredBankDifference: Prisma.Decimal | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["account"]>
@@ -6271,6 +6438,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     bankConnection<T extends Account$bankConnectionArgs<ExtArgs> = {}>(args?: Subset<T, Account$bankConnectionArgs<ExtArgs>>): Prisma__BankConnectionClient<$Result.GetResult<Prisma.$BankConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    bankBalances<T extends Account$bankBalancesArgs<ExtArgs> = {}>(args?: Subset<T, Account$bankBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transactions<T extends Account$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, Account$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transferTransactions<T extends Account$transferTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, Account$transferTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     monthlyBalances<T extends Account$monthlyBalancesArgs<ExtArgs> = {}>(args?: Subset<T, Account$monthlyBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MonthlyBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6313,6 +6481,10 @@ export namespace Prisma {
     readonly bankAccountUid: FieldRef<"Account", 'String'>
     readonly lastSyncedAt: FieldRef<"Account", 'DateTime'>
     readonly bankPendingFrom: FieldRef<"Account", 'DateTime'>
+    readonly syncProblem: FieldRef<"Account", 'String'>
+    readonly syncProblemAt: FieldRef<"Account", 'DateTime'>
+    readonly syncProblemText: FieldRef<"Account", 'String'>
+    readonly ignoredBankDifference: FieldRef<"Account", 'Decimal'>
     readonly createdAt: FieldRef<"Account", 'DateTime'>
     readonly updatedAt: FieldRef<"Account", 'DateTime'>
   }
@@ -6725,6 +6897,30 @@ export namespace Prisma {
      */
     include?: BankConnectionInclude<ExtArgs> | null
     where?: BankConnectionWhereInput
+  }
+
+  /**
+   * Account.bankBalances
+   */
+  export type Account$bankBalancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    where?: BankBalanceWhereInput
+    orderBy?: BankBalanceOrderByWithRelationInput | BankBalanceOrderByWithRelationInput[]
+    cursor?: BankBalanceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BankBalanceScalarFieldEnum | BankBalanceScalarFieldEnum[]
   }
 
   /**
@@ -8020,6 +8216,7 @@ export namespace Prisma {
     transferAccountId: string | null
     externalId: string | null
     pending: boolean | null
+    bankBookedOn: string | null
     counterpartyIban: string | null
     merchantCategoryCode: string | null
     createdAt: Date | null
@@ -8044,6 +8241,7 @@ export namespace Prisma {
     transferAccountId: string | null
     externalId: string | null
     pending: boolean | null
+    bankBookedOn: string | null
     counterpartyIban: string | null
     merchantCategoryCode: string | null
     createdAt: Date | null
@@ -8068,6 +8266,7 @@ export namespace Prisma {
     transferAccountId: number
     externalId: number
     pending: number
+    bankBookedOn: number
     counterpartyIban: number
     merchantCategoryCode: number
     createdAt: number
@@ -8102,6 +8301,7 @@ export namespace Prisma {
     transferAccountId?: true
     externalId?: true
     pending?: true
+    bankBookedOn?: true
     counterpartyIban?: true
     merchantCategoryCode?: true
     createdAt?: true
@@ -8126,6 +8326,7 @@ export namespace Prisma {
     transferAccountId?: true
     externalId?: true
     pending?: true
+    bankBookedOn?: true
     counterpartyIban?: true
     merchantCategoryCode?: true
     createdAt?: true
@@ -8150,6 +8351,7 @@ export namespace Prisma {
     transferAccountId?: true
     externalId?: true
     pending?: true
+    bankBookedOn?: true
     counterpartyIban?: true
     merchantCategoryCode?: true
     createdAt?: true
@@ -8261,6 +8463,7 @@ export namespace Prisma {
     transferAccountId: string | null
     externalId: string | null
     pending: boolean
+    bankBookedOn: string | null
     counterpartyIban: string | null
     merchantCategoryCode: string | null
     createdAt: Date
@@ -8304,6 +8507,7 @@ export namespace Prisma {
     transferAccountId?: boolean
     externalId?: boolean
     pending?: boolean
+    bankBookedOn?: boolean
     counterpartyIban?: boolean
     merchantCategoryCode?: boolean
     createdAt?: boolean
@@ -8336,6 +8540,7 @@ export namespace Prisma {
     transferAccountId?: boolean
     externalId?: boolean
     pending?: boolean
+    bankBookedOn?: boolean
     counterpartyIban?: boolean
     merchantCategoryCode?: boolean
     createdAt?: boolean
@@ -8366,6 +8571,7 @@ export namespace Prisma {
     transferAccountId?: boolean
     externalId?: boolean
     pending?: boolean
+    bankBookedOn?: boolean
     counterpartyIban?: boolean
     merchantCategoryCode?: boolean
     createdAt?: boolean
@@ -8396,13 +8602,14 @@ export namespace Prisma {
     transferAccountId?: boolean
     externalId?: boolean
     pending?: boolean
+    bankBookedOn?: boolean
     counterpartyIban?: boolean
     merchantCategoryCode?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "externalId" | "pending" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
   export type TransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
     account?: boolean | Transaction$accountArgs<ExtArgs>
@@ -8463,6 +8670,11 @@ export namespace Prisma {
        * change. Updated in place once booked; deleted if the bank drops it.
        */
       pending: boolean
+      /**
+       * Bank sync: the day the bank booked it, YYYY-MM-DD. `date` is the day it
+       * counts from, often the day a card was used.
+       */
+      bankBookedOn: string | null
       /**
        * Bank sync: the other party's IBAN (who was paid, or who paid). When it is
        * the IBAN of another of the profile's linked accounts, the transaction is
@@ -8923,6 +9135,7 @@ export namespace Prisma {
     readonly transferAccountId: FieldRef<"Transaction", 'String'>
     readonly externalId: FieldRef<"Transaction", 'String'>
     readonly pending: FieldRef<"Transaction", 'Boolean'>
+    readonly bankBookedOn: FieldRef<"Transaction", 'String'>
     readonly counterpartyIban: FieldRef<"Transaction", 'String'>
     readonly merchantCategoryCode: FieldRef<"Transaction", 'String'>
     readonly createdAt: FieldRef<"Transaction", 'DateTime'>
@@ -23421,6 +23634,1147 @@ export namespace Prisma {
 
 
   /**
+   * Model BankBalance
+   */
+
+  export type AggregateBankBalance = {
+    _count: BankBalanceCountAggregateOutputType | null
+    _avg: BankBalanceAvgAggregateOutputType | null
+    _sum: BankBalanceSumAggregateOutputType | null
+    _min: BankBalanceMinAggregateOutputType | null
+    _max: BankBalanceMaxAggregateOutputType | null
+  }
+
+  export type BankBalanceAvgAggregateOutputType = {
+    amount: Decimal | null
+  }
+
+  export type BankBalanceSumAggregateOutputType = {
+    amount: Decimal | null
+  }
+
+  export type BankBalanceMinAggregateOutputType = {
+    id: string | null
+    accountId: string | null
+    day: string | null
+    asOf: string | null
+    amount: Decimal | null
+    booked: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BankBalanceMaxAggregateOutputType = {
+    id: string | null
+    accountId: string | null
+    day: string | null
+    asOf: string | null
+    amount: Decimal | null
+    booked: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BankBalanceCountAggregateOutputType = {
+    id: number
+    accountId: number
+    day: number
+    asOf: number
+    amount: number
+    booked: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type BankBalanceAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type BankBalanceSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type BankBalanceMinAggregateInputType = {
+    id?: true
+    accountId?: true
+    day?: true
+    asOf?: true
+    amount?: true
+    booked?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BankBalanceMaxAggregateInputType = {
+    id?: true
+    accountId?: true
+    day?: true
+    asOf?: true
+    amount?: true
+    booked?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BankBalanceCountAggregateInputType = {
+    id?: true
+    accountId?: true
+    day?: true
+    asOf?: true
+    amount?: true
+    booked?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type BankBalanceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BankBalance to aggregate.
+     */
+    where?: BankBalanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BankBalances to fetch.
+     */
+    orderBy?: BankBalanceOrderByWithRelationInput | BankBalanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BankBalanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BankBalances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BankBalances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BankBalances
+    **/
+    _count?: true | BankBalanceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BankBalanceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BankBalanceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BankBalanceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BankBalanceMaxAggregateInputType
+  }
+
+  export type GetBankBalanceAggregateType<T extends BankBalanceAggregateArgs> = {
+        [P in keyof T & keyof AggregateBankBalance]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBankBalance[P]>
+      : GetScalarType<T[P], AggregateBankBalance[P]>
+  }
+
+
+
+
+  export type BankBalanceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BankBalanceWhereInput
+    orderBy?: BankBalanceOrderByWithAggregationInput | BankBalanceOrderByWithAggregationInput[]
+    by: BankBalanceScalarFieldEnum[] | BankBalanceScalarFieldEnum
+    having?: BankBalanceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BankBalanceCountAggregateInputType | true
+    _avg?: BankBalanceAvgAggregateInputType
+    _sum?: BankBalanceSumAggregateInputType
+    _min?: BankBalanceMinAggregateInputType
+    _max?: BankBalanceMaxAggregateInputType
+  }
+
+  export type BankBalanceGroupByOutputType = {
+    id: string
+    accountId: string
+    day: string
+    asOf: string
+    amount: Decimal
+    booked: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: BankBalanceCountAggregateOutputType | null
+    _avg: BankBalanceAvgAggregateOutputType | null
+    _sum: BankBalanceSumAggregateOutputType | null
+    _min: BankBalanceMinAggregateOutputType | null
+    _max: BankBalanceMaxAggregateOutputType | null
+  }
+
+  type GetBankBalanceGroupByPayload<T extends BankBalanceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BankBalanceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BankBalanceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BankBalanceGroupByOutputType[P]>
+            : GetScalarType<T[P], BankBalanceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BankBalanceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    day?: boolean
+    asOf?: boolean
+    amount?: boolean
+    booked?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["bankBalance"]>
+
+  export type BankBalanceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    day?: boolean
+    asOf?: boolean
+    amount?: boolean
+    booked?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["bankBalance"]>
+
+  export type BankBalanceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    day?: boolean
+    asOf?: boolean
+    amount?: boolean
+    booked?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["bankBalance"]>
+
+  export type BankBalanceSelectScalar = {
+    id?: boolean
+    accountId?: boolean
+    day?: boolean
+    asOf?: boolean
+    amount?: boolean
+    booked?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type BankBalanceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "accountId" | "day" | "asOf" | "amount" | "booked" | "createdAt" | "updatedAt", ExtArgs["result"]["bankBalance"]>
+  export type BankBalanceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+  export type BankBalanceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+  export type BankBalanceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+
+  export type $BankBalancePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BankBalance"
+    objects: {
+      account: Prisma.$AccountPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      accountId: string
+      /**
+       * The day the bank was asked, YYYY-MM-DD.
+       */
+      day: string
+      /**
+       * The day the figure is for: a closing balance is often yesterday's.
+       */
+      asOf: string
+      /**
+       * As the bank sent it. Banks disagree on the sign of a credit card's.
+       */
+      amount: Prisma.Decimal
+      /**
+       * A booked balance leaves out transactions that are still pending.
+       */
+      booked: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["bankBalance"]>
+    composites: {}
+  }
+
+  type BankBalanceGetPayload<S extends boolean | null | undefined | BankBalanceDefaultArgs> = $Result.GetResult<Prisma.$BankBalancePayload, S>
+
+  type BankBalanceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BankBalanceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BankBalanceCountAggregateInputType | true
+    }
+
+  export interface BankBalanceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BankBalance'], meta: { name: 'BankBalance' } }
+    /**
+     * Find zero or one BankBalance that matches the filter.
+     * @param {BankBalanceFindUniqueArgs} args - Arguments to find a BankBalance
+     * @example
+     * // Get one BankBalance
+     * const bankBalance = await prisma.bankBalance.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BankBalanceFindUniqueArgs>(args: SelectSubset<T, BankBalanceFindUniqueArgs<ExtArgs>>): Prisma__BankBalanceClient<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one BankBalance that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {BankBalanceFindUniqueOrThrowArgs} args - Arguments to find a BankBalance
+     * @example
+     * // Get one BankBalance
+     * const bankBalance = await prisma.bankBalance.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BankBalanceFindUniqueOrThrowArgs>(args: SelectSubset<T, BankBalanceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BankBalanceClient<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BankBalance that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BankBalanceFindFirstArgs} args - Arguments to find a BankBalance
+     * @example
+     * // Get one BankBalance
+     * const bankBalance = await prisma.bankBalance.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BankBalanceFindFirstArgs>(args?: SelectSubset<T, BankBalanceFindFirstArgs<ExtArgs>>): Prisma__BankBalanceClient<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BankBalance that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BankBalanceFindFirstOrThrowArgs} args - Arguments to find a BankBalance
+     * @example
+     * // Get one BankBalance
+     * const bankBalance = await prisma.bankBalance.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BankBalanceFindFirstOrThrowArgs>(args?: SelectSubset<T, BankBalanceFindFirstOrThrowArgs<ExtArgs>>): Prisma__BankBalanceClient<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more BankBalances that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BankBalanceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BankBalances
+     * const bankBalances = await prisma.bankBalance.findMany()
+     * 
+     * // Get first 10 BankBalances
+     * const bankBalances = await prisma.bankBalance.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const bankBalanceWithIdOnly = await prisma.bankBalance.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BankBalanceFindManyArgs>(args?: SelectSubset<T, BankBalanceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a BankBalance.
+     * @param {BankBalanceCreateArgs} args - Arguments to create a BankBalance.
+     * @example
+     * // Create one BankBalance
+     * const BankBalance = await prisma.bankBalance.create({
+     *   data: {
+     *     // ... data to create a BankBalance
+     *   }
+     * })
+     * 
+     */
+    create<T extends BankBalanceCreateArgs>(args: SelectSubset<T, BankBalanceCreateArgs<ExtArgs>>): Prisma__BankBalanceClient<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many BankBalances.
+     * @param {BankBalanceCreateManyArgs} args - Arguments to create many BankBalances.
+     * @example
+     * // Create many BankBalances
+     * const bankBalance = await prisma.bankBalance.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BankBalanceCreateManyArgs>(args?: SelectSubset<T, BankBalanceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many BankBalances and returns the data saved in the database.
+     * @param {BankBalanceCreateManyAndReturnArgs} args - Arguments to create many BankBalances.
+     * @example
+     * // Create many BankBalances
+     * const bankBalance = await prisma.bankBalance.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many BankBalances and only return the `id`
+     * const bankBalanceWithIdOnly = await prisma.bankBalance.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends BankBalanceCreateManyAndReturnArgs>(args?: SelectSubset<T, BankBalanceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a BankBalance.
+     * @param {BankBalanceDeleteArgs} args - Arguments to delete one BankBalance.
+     * @example
+     * // Delete one BankBalance
+     * const BankBalance = await prisma.bankBalance.delete({
+     *   where: {
+     *     // ... filter to delete one BankBalance
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BankBalanceDeleteArgs>(args: SelectSubset<T, BankBalanceDeleteArgs<ExtArgs>>): Prisma__BankBalanceClient<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one BankBalance.
+     * @param {BankBalanceUpdateArgs} args - Arguments to update one BankBalance.
+     * @example
+     * // Update one BankBalance
+     * const bankBalance = await prisma.bankBalance.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BankBalanceUpdateArgs>(args: SelectSubset<T, BankBalanceUpdateArgs<ExtArgs>>): Prisma__BankBalanceClient<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more BankBalances.
+     * @param {BankBalanceDeleteManyArgs} args - Arguments to filter BankBalances to delete.
+     * @example
+     * // Delete a few BankBalances
+     * const { count } = await prisma.bankBalance.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BankBalanceDeleteManyArgs>(args?: SelectSubset<T, BankBalanceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BankBalances.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BankBalanceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BankBalances
+     * const bankBalance = await prisma.bankBalance.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BankBalanceUpdateManyArgs>(args: SelectSubset<T, BankBalanceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BankBalances and returns the data updated in the database.
+     * @param {BankBalanceUpdateManyAndReturnArgs} args - Arguments to update many BankBalances.
+     * @example
+     * // Update many BankBalances
+     * const bankBalance = await prisma.bankBalance.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more BankBalances and only return the `id`
+     * const bankBalanceWithIdOnly = await prisma.bankBalance.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends BankBalanceUpdateManyAndReturnArgs>(args: SelectSubset<T, BankBalanceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one BankBalance.
+     * @param {BankBalanceUpsertArgs} args - Arguments to update or create a BankBalance.
+     * @example
+     * // Update or create a BankBalance
+     * const bankBalance = await prisma.bankBalance.upsert({
+     *   create: {
+     *     // ... data to create a BankBalance
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BankBalance we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BankBalanceUpsertArgs>(args: SelectSubset<T, BankBalanceUpsertArgs<ExtArgs>>): Prisma__BankBalanceClient<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of BankBalances.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BankBalanceCountArgs} args - Arguments to filter BankBalances to count.
+     * @example
+     * // Count the number of BankBalances
+     * const count = await prisma.bankBalance.count({
+     *   where: {
+     *     // ... the filter for the BankBalances we want to count
+     *   }
+     * })
+    **/
+    count<T extends BankBalanceCountArgs>(
+      args?: Subset<T, BankBalanceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BankBalanceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BankBalance.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BankBalanceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BankBalanceAggregateArgs>(args: Subset<T, BankBalanceAggregateArgs>): Prisma.PrismaPromise<GetBankBalanceAggregateType<T>>
+
+    /**
+     * Group by BankBalance.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BankBalanceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BankBalanceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BankBalanceGroupByArgs['orderBy'] }
+        : { orderBy?: BankBalanceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BankBalanceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBankBalanceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BankBalance model
+   */
+  readonly fields: BankBalanceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BankBalance.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BankBalanceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    account<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BankBalance model
+   */
+  interface BankBalanceFieldRefs {
+    readonly id: FieldRef<"BankBalance", 'String'>
+    readonly accountId: FieldRef<"BankBalance", 'String'>
+    readonly day: FieldRef<"BankBalance", 'String'>
+    readonly asOf: FieldRef<"BankBalance", 'String'>
+    readonly amount: FieldRef<"BankBalance", 'Decimal'>
+    readonly booked: FieldRef<"BankBalance", 'Boolean'>
+    readonly createdAt: FieldRef<"BankBalance", 'DateTime'>
+    readonly updatedAt: FieldRef<"BankBalance", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BankBalance findUnique
+   */
+  export type BankBalanceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * Filter, which BankBalance to fetch.
+     */
+    where: BankBalanceWhereUniqueInput
+  }
+
+  /**
+   * BankBalance findUniqueOrThrow
+   */
+  export type BankBalanceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * Filter, which BankBalance to fetch.
+     */
+    where: BankBalanceWhereUniqueInput
+  }
+
+  /**
+   * BankBalance findFirst
+   */
+  export type BankBalanceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * Filter, which BankBalance to fetch.
+     */
+    where?: BankBalanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BankBalances to fetch.
+     */
+    orderBy?: BankBalanceOrderByWithRelationInput | BankBalanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BankBalances.
+     */
+    cursor?: BankBalanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BankBalances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BankBalances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BankBalances.
+     */
+    distinct?: BankBalanceScalarFieldEnum | BankBalanceScalarFieldEnum[]
+  }
+
+  /**
+   * BankBalance findFirstOrThrow
+   */
+  export type BankBalanceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * Filter, which BankBalance to fetch.
+     */
+    where?: BankBalanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BankBalances to fetch.
+     */
+    orderBy?: BankBalanceOrderByWithRelationInput | BankBalanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BankBalances.
+     */
+    cursor?: BankBalanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BankBalances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BankBalances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BankBalances.
+     */
+    distinct?: BankBalanceScalarFieldEnum | BankBalanceScalarFieldEnum[]
+  }
+
+  /**
+   * BankBalance findMany
+   */
+  export type BankBalanceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * Filter, which BankBalances to fetch.
+     */
+    where?: BankBalanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BankBalances to fetch.
+     */
+    orderBy?: BankBalanceOrderByWithRelationInput | BankBalanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BankBalances.
+     */
+    cursor?: BankBalanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BankBalances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BankBalances.
+     */
+    skip?: number
+    distinct?: BankBalanceScalarFieldEnum | BankBalanceScalarFieldEnum[]
+  }
+
+  /**
+   * BankBalance create
+   */
+  export type BankBalanceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BankBalance.
+     */
+    data: XOR<BankBalanceCreateInput, BankBalanceUncheckedCreateInput>
+  }
+
+  /**
+   * BankBalance createMany
+   */
+  export type BankBalanceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BankBalances.
+     */
+    data: BankBalanceCreateManyInput | BankBalanceCreateManyInput[]
+  }
+
+  /**
+   * BankBalance createManyAndReturn
+   */
+  export type BankBalanceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * The data used to create many BankBalances.
+     */
+    data: BankBalanceCreateManyInput | BankBalanceCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BankBalance update
+   */
+  export type BankBalanceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BankBalance.
+     */
+    data: XOR<BankBalanceUpdateInput, BankBalanceUncheckedUpdateInput>
+    /**
+     * Choose, which BankBalance to update.
+     */
+    where: BankBalanceWhereUniqueInput
+  }
+
+  /**
+   * BankBalance updateMany
+   */
+  export type BankBalanceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BankBalances.
+     */
+    data: XOR<BankBalanceUpdateManyMutationInput, BankBalanceUncheckedUpdateManyInput>
+    /**
+     * Filter which BankBalances to update
+     */
+    where?: BankBalanceWhereInput
+    /**
+     * Limit how many BankBalances to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BankBalance updateManyAndReturn
+   */
+  export type BankBalanceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * The data used to update BankBalances.
+     */
+    data: XOR<BankBalanceUpdateManyMutationInput, BankBalanceUncheckedUpdateManyInput>
+    /**
+     * Filter which BankBalances to update
+     */
+    where?: BankBalanceWhereInput
+    /**
+     * Limit how many BankBalances to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BankBalance upsert
+   */
+  export type BankBalanceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BankBalance to update in case it exists.
+     */
+    where: BankBalanceWhereUniqueInput
+    /**
+     * In case the BankBalance found by the `where` argument doesn't exist, create a new BankBalance with this data.
+     */
+    create: XOR<BankBalanceCreateInput, BankBalanceUncheckedCreateInput>
+    /**
+     * In case the BankBalance was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BankBalanceUpdateInput, BankBalanceUncheckedUpdateInput>
+  }
+
+  /**
+   * BankBalance delete
+   */
+  export type BankBalanceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+    /**
+     * Filter which BankBalance to delete.
+     */
+    where: BankBalanceWhereUniqueInput
+  }
+
+  /**
+   * BankBalance deleteMany
+   */
+  export type BankBalanceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BankBalances to delete
+     */
+    where?: BankBalanceWhereInput
+    /**
+     * Limit how many BankBalances to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * BankBalance without action
+   */
+  export type BankBalanceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankBalance
+     */
+    select?: BankBalanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankBalance
+     */
+    omit?: BankBalanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankBalanceInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model MonthlyBalance
    */
 
@@ -25728,6 +27082,10 @@ export namespace Prisma {
     bankAccountUid: 'bankAccountUid',
     lastSyncedAt: 'lastSyncedAt',
     bankPendingFrom: 'bankPendingFrom',
+    syncProblem: 'syncProblem',
+    syncProblemAt: 'syncProblemAt',
+    syncProblemText: 'syncProblemText',
+    ignoredBankDifference: 'ignoredBankDifference',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -25766,6 +27124,7 @@ export namespace Prisma {
     transferAccountId: 'transferAccountId',
     externalId: 'externalId',
     pending: 'pending',
+    bankBookedOn: 'bankBookedOn',
     counterpartyIban: 'counterpartyIban',
     merchantCategoryCode: 'merchantCategoryCode',
     createdAt: 'createdAt',
@@ -25951,6 +27310,20 @@ export namespace Prisma {
   };
 
   export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
+  export const BankBalanceScalarFieldEnum: {
+    id: 'id',
+    accountId: 'accountId',
+    day: 'day',
+    asOf: 'asOf',
+    amount: 'amount',
+    booked: 'booked',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type BankBalanceScalarFieldEnum = (typeof BankBalanceScalarFieldEnum)[keyof typeof BankBalanceScalarFieldEnum]
 
 
   export const MonthlyBalanceScalarFieldEnum: {
@@ -26285,10 +27658,15 @@ export namespace Prisma {
     bankAccountUid?: StringNullableFilter<"Account"> | string | null
     lastSyncedAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     bankPendingFrom?: DateTimeNullableFilter<"Account"> | Date | string | null
+    syncProblem?: StringNullableFilter<"Account"> | string | null
+    syncProblemAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    syncProblemText?: StringNullableFilter<"Account"> | string | null
+    ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     bankConnection?: XOR<BankConnectionNullableScalarRelationFilter, BankConnectionWhereInput> | null
+    bankBalances?: BankBalanceListRelationFilter
     transactions?: TransactionListRelationFilter
     transferTransactions?: TransactionListRelationFilter
     monthlyBalances?: MonthlyBalanceListRelationFilter
@@ -26305,10 +27683,15 @@ export namespace Prisma {
     bankAccountUid?: SortOrderInput | SortOrder
     lastSyncedAt?: SortOrderInput | SortOrder
     bankPendingFrom?: SortOrderInput | SortOrder
+    syncProblem?: SortOrderInput | SortOrder
+    syncProblemAt?: SortOrderInput | SortOrder
+    syncProblemText?: SortOrderInput | SortOrder
+    ignoredBankDifference?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     profile?: ProfileOrderByWithRelationInput
     bankConnection?: BankConnectionOrderByWithRelationInput
+    bankBalances?: BankBalanceOrderByRelationAggregateInput
     transactions?: TransactionOrderByRelationAggregateInput
     transferTransactions?: TransactionOrderByRelationAggregateInput
     monthlyBalances?: MonthlyBalanceOrderByRelationAggregateInput
@@ -26328,10 +27711,15 @@ export namespace Prisma {
     bankAccountUid?: StringNullableFilter<"Account"> | string | null
     lastSyncedAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     bankPendingFrom?: DateTimeNullableFilter<"Account"> | Date | string | null
+    syncProblem?: StringNullableFilter<"Account"> | string | null
+    syncProblemAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    syncProblemText?: StringNullableFilter<"Account"> | string | null
+    ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     bankConnection?: XOR<BankConnectionNullableScalarRelationFilter, BankConnectionWhereInput> | null
+    bankBalances?: BankBalanceListRelationFilter
     transactions?: TransactionListRelationFilter
     transferTransactions?: TransactionListRelationFilter
     monthlyBalances?: MonthlyBalanceListRelationFilter
@@ -26348,6 +27736,10 @@ export namespace Prisma {
     bankAccountUid?: SortOrderInput | SortOrder
     lastSyncedAt?: SortOrderInput | SortOrder
     bankPendingFrom?: SortOrderInput | SortOrder
+    syncProblem?: SortOrderInput | SortOrder
+    syncProblemAt?: SortOrderInput | SortOrder
+    syncProblemText?: SortOrderInput | SortOrder
+    ignoredBankDifference?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: AccountCountOrderByAggregateInput
@@ -26370,6 +27762,10 @@ export namespace Prisma {
     bankAccountUid?: StringNullableWithAggregatesFilter<"Account"> | string | null
     lastSyncedAt?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
     bankPendingFrom?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
+    syncProblem?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    syncProblemAt?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
+    syncProblemText?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    ignoredBankDifference?: DecimalNullableWithAggregatesFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Account"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Account"> | Date | string
   }
@@ -26466,6 +27862,7 @@ export namespace Prisma {
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
+    bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
     counterpartyIban?: StringNullableFilter<"Transaction"> | string | null
     merchantCategoryCode?: StringNullableFilter<"Transaction"> | string | null
     createdAt?: DateTimeFilter<"Transaction"> | Date | string
@@ -26497,6 +27894,7 @@ export namespace Prisma {
     transferAccountId?: SortOrderInput | SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
+    bankBookedOn?: SortOrderInput | SortOrder
     counterpartyIban?: SortOrderInput | SortOrder
     merchantCategoryCode?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -26532,6 +27930,7 @@ export namespace Prisma {
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
+    bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
     counterpartyIban?: StringNullableFilter<"Transaction"> | string | null
     merchantCategoryCode?: StringNullableFilter<"Transaction"> | string | null
     createdAt?: DateTimeFilter<"Transaction"> | Date | string
@@ -26563,6 +27962,7 @@ export namespace Prisma {
     transferAccountId?: SortOrderInput | SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
+    bankBookedOn?: SortOrderInput | SortOrder
     counterpartyIban?: SortOrderInput | SortOrder
     merchantCategoryCode?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -26595,6 +27995,7 @@ export namespace Prisma {
     transferAccountId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     externalId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     pending?: BoolWithAggregatesFilter<"Transaction"> | boolean
+    bankBookedOn?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     counterpartyIban?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     merchantCategoryCode?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Transaction"> | Date | string
@@ -27556,6 +28957,79 @@ export namespace Prisma {
     lastUsedAt?: DateTimeWithAggregatesFilter<"Session"> | Date | string
   }
 
+  export type BankBalanceWhereInput = {
+    AND?: BankBalanceWhereInput | BankBalanceWhereInput[]
+    OR?: BankBalanceWhereInput[]
+    NOT?: BankBalanceWhereInput | BankBalanceWhereInput[]
+    id?: StringFilter<"BankBalance"> | string
+    accountId?: StringFilter<"BankBalance"> | string
+    day?: StringFilter<"BankBalance"> | string
+    asOf?: StringFilter<"BankBalance"> | string
+    amount?: DecimalFilter<"BankBalance"> | Decimal | DecimalJsLike | number | string
+    booked?: BoolFilter<"BankBalance"> | boolean
+    createdAt?: DateTimeFilter<"BankBalance"> | Date | string
+    updatedAt?: DateTimeFilter<"BankBalance"> | Date | string
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+  }
+
+  export type BankBalanceOrderByWithRelationInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    asOf?: SortOrder
+    amount?: SortOrder
+    booked?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    account?: AccountOrderByWithRelationInput
+  }
+
+  export type BankBalanceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    accountId_day?: BankBalanceAccountIdDayCompoundUniqueInput
+    AND?: BankBalanceWhereInput | BankBalanceWhereInput[]
+    OR?: BankBalanceWhereInput[]
+    NOT?: BankBalanceWhereInput | BankBalanceWhereInput[]
+    accountId?: StringFilter<"BankBalance"> | string
+    day?: StringFilter<"BankBalance"> | string
+    asOf?: StringFilter<"BankBalance"> | string
+    amount?: DecimalFilter<"BankBalance"> | Decimal | DecimalJsLike | number | string
+    booked?: BoolFilter<"BankBalance"> | boolean
+    createdAt?: DateTimeFilter<"BankBalance"> | Date | string
+    updatedAt?: DateTimeFilter<"BankBalance"> | Date | string
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+  }, "id" | "accountId_day">
+
+  export type BankBalanceOrderByWithAggregationInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    asOf?: SortOrder
+    amount?: SortOrder
+    booked?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: BankBalanceCountOrderByAggregateInput
+    _avg?: BankBalanceAvgOrderByAggregateInput
+    _max?: BankBalanceMaxOrderByAggregateInput
+    _min?: BankBalanceMinOrderByAggregateInput
+    _sum?: BankBalanceSumOrderByAggregateInput
+  }
+
+  export type BankBalanceScalarWhereWithAggregatesInput = {
+    AND?: BankBalanceScalarWhereWithAggregatesInput | BankBalanceScalarWhereWithAggregatesInput[]
+    OR?: BankBalanceScalarWhereWithAggregatesInput[]
+    NOT?: BankBalanceScalarWhereWithAggregatesInput | BankBalanceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BankBalance"> | string
+    accountId?: StringWithAggregatesFilter<"BankBalance"> | string
+    day?: StringWithAggregatesFilter<"BankBalance"> | string
+    asOf?: StringWithAggregatesFilter<"BankBalance"> | string
+    amount?: DecimalWithAggregatesFilter<"BankBalance"> | Decimal | DecimalJsLike | number | string
+    booked?: BoolWithAggregatesFilter<"BankBalance"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"BankBalance"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"BankBalance"> | Date | string
+  }
+
   export type MonthlyBalanceWhereInput = {
     AND?: MonthlyBalanceWhereInput | MonthlyBalanceWhereInput[]
     OR?: MonthlyBalanceWhereInput[]
@@ -27888,10 +29362,15 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
@@ -27908,8 +29387,13 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -27924,10 +29408,15 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
@@ -27944,8 +29433,13 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -27962,6 +29456,10 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -27974,6 +29472,10 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -27988,6 +29490,10 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -28081,6 +29587,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -28112,6 +29619,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -28131,6 +29639,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28162,6 +29671,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28187,6 +29697,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -28205,6 +29716,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28229,6 +29741,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29274,6 +30787,82 @@ export namespace Prisma {
     lastUsedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BankBalanceCreateInput = {
+    id?: string
+    day: string
+    asOf: string
+    amount: Decimal | DecimalJsLike | number | string
+    booked: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    account: AccountCreateNestedOneWithoutBankBalancesInput
+  }
+
+  export type BankBalanceUncheckedCreateInput = {
+    id?: string
+    accountId: string
+    day: string
+    asOf: string
+    amount: Decimal | DecimalJsLike | number | string
+    booked: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BankBalanceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    asOf?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    booked?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    account?: AccountUpdateOneRequiredWithoutBankBalancesNestedInput
+  }
+
+  export type BankBalanceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    asOf?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    booked?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BankBalanceCreateManyInput = {
+    id?: string
+    accountId: string
+    day: string
+    asOf: string
+    amount: Decimal | DecimalJsLike | number | string
+    booked: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BankBalanceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    asOf?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    booked?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BankBalanceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    asOf?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    booked?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type MonthlyBalanceCreateInput = {
     id?: string
     month: string
@@ -29770,6 +31359,12 @@ export namespace Prisma {
     isNot?: BankConnectionWhereInput | null
   }
 
+  export type BankBalanceListRelationFilter = {
+    every?: BankBalanceWhereInput
+    some?: BankBalanceWhereInput
+    none?: BankBalanceWhereInput
+  }
+
   export type MonthlyBalanceListRelationFilter = {
     every?: MonthlyBalanceWhereInput
     some?: MonthlyBalanceWhereInput
@@ -29780,6 +31375,10 @@ export namespace Prisma {
     every?: AccountBalanceWhereInput
     some?: AccountBalanceWhereInput
     none?: AccountBalanceWhereInput
+  }
+
+  export type BankBalanceOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type MonthlyBalanceOrderByRelationAggregateInput = {
@@ -29800,12 +31399,17 @@ export namespace Prisma {
     bankAccountUid?: SortOrder
     lastSyncedAt?: SortOrder
     bankPendingFrom?: SortOrder
+    syncProblem?: SortOrder
+    syncProblemAt?: SortOrder
+    syncProblemText?: SortOrder
+    ignoredBankDifference?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type AccountAvgOrderByAggregateInput = {
     initialBalance?: SortOrder
+    ignoredBankDifference?: SortOrder
   }
 
   export type AccountMaxOrderByAggregateInput = {
@@ -29818,6 +31422,10 @@ export namespace Prisma {
     bankAccountUid?: SortOrder
     lastSyncedAt?: SortOrder
     bankPendingFrom?: SortOrder
+    syncProblem?: SortOrder
+    syncProblemAt?: SortOrder
+    syncProblemText?: SortOrder
+    ignoredBankDifference?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -29832,12 +31440,17 @@ export namespace Prisma {
     bankAccountUid?: SortOrder
     lastSyncedAt?: SortOrder
     bankPendingFrom?: SortOrder
+    syncProblem?: SortOrder
+    syncProblemAt?: SortOrder
+    syncProblemText?: SortOrder
+    ignoredBankDifference?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type AccountSumOrderByAggregateInput = {
     initialBalance?: SortOrder
+    ignoredBankDifference?: SortOrder
   }
 
   export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
@@ -29953,6 +31566,7 @@ export namespace Prisma {
     transferAccountId?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
+    bankBookedOn?: SortOrder
     counterpartyIban?: SortOrder
     merchantCategoryCode?: SortOrder
     createdAt?: SortOrder
@@ -29981,6 +31595,7 @@ export namespace Prisma {
     transferAccountId?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
+    bankBookedOn?: SortOrder
     counterpartyIban?: SortOrder
     merchantCategoryCode?: SortOrder
     createdAt?: SortOrder
@@ -30005,6 +31620,7 @@ export namespace Prisma {
     transferAccountId?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
+    bankBookedOn?: SortOrder
     counterpartyIban?: SortOrder
     merchantCategoryCode?: SortOrder
     createdAt?: SortOrder
@@ -30709,6 +32325,57 @@ export namespace Prisma {
     lastUsedAt?: SortOrder
   }
 
+  export type AccountScalarRelationFilter = {
+    is?: AccountWhereInput
+    isNot?: AccountWhereInput
+  }
+
+  export type BankBalanceAccountIdDayCompoundUniqueInput = {
+    accountId: string
+    day: string
+  }
+
+  export type BankBalanceCountOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    asOf?: SortOrder
+    amount?: SortOrder
+    booked?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BankBalanceAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type BankBalanceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    asOf?: SortOrder
+    amount?: SortOrder
+    booked?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BankBalanceMinOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    asOf?: SortOrder
+    amount?: SortOrder
+    booked?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BankBalanceSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
   export type MonthlyBalanceMonthAccountIdCompoundUniqueInput = {
     month: string
     accountId: string
@@ -31170,6 +32837,13 @@ export namespace Prisma {
     connect?: BankConnectionWhereUniqueInput
   }
 
+  export type BankBalanceCreateNestedManyWithoutAccountInput = {
+    create?: XOR<BankBalanceCreateWithoutAccountInput, BankBalanceUncheckedCreateWithoutAccountInput> | BankBalanceCreateWithoutAccountInput[] | BankBalanceUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: BankBalanceCreateOrConnectWithoutAccountInput | BankBalanceCreateOrConnectWithoutAccountInput[]
+    createMany?: BankBalanceCreateManyAccountInputEnvelope
+    connect?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+  }
+
   export type TransactionCreateNestedManyWithoutAccountInput = {
     create?: XOR<TransactionCreateWithoutAccountInput, TransactionUncheckedCreateWithoutAccountInput> | TransactionCreateWithoutAccountInput[] | TransactionUncheckedCreateWithoutAccountInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutAccountInput | TransactionCreateOrConnectWithoutAccountInput[]
@@ -31196,6 +32870,13 @@ export namespace Prisma {
     connectOrCreate?: AccountBalanceCreateOrConnectWithoutAccountInput | AccountBalanceCreateOrConnectWithoutAccountInput[]
     createMany?: AccountBalanceCreateManyAccountInputEnvelope
     connect?: AccountBalanceWhereUniqueInput | AccountBalanceWhereUniqueInput[]
+  }
+
+  export type BankBalanceUncheckedCreateNestedManyWithoutAccountInput = {
+    create?: XOR<BankBalanceCreateWithoutAccountInput, BankBalanceUncheckedCreateWithoutAccountInput> | BankBalanceCreateWithoutAccountInput[] | BankBalanceUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: BankBalanceCreateOrConnectWithoutAccountInput | BankBalanceCreateOrConnectWithoutAccountInput[]
+    createMany?: BankBalanceCreateManyAccountInputEnvelope
+    connect?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
   }
 
   export type TransactionUncheckedCreateNestedManyWithoutAccountInput = {
@@ -31260,6 +32941,20 @@ export namespace Prisma {
     update?: XOR<XOR<BankConnectionUpdateToOneWithWhereWithoutAccountsInput, BankConnectionUpdateWithoutAccountsInput>, BankConnectionUncheckedUpdateWithoutAccountsInput>
   }
 
+  export type BankBalanceUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<BankBalanceCreateWithoutAccountInput, BankBalanceUncheckedCreateWithoutAccountInput> | BankBalanceCreateWithoutAccountInput[] | BankBalanceUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: BankBalanceCreateOrConnectWithoutAccountInput | BankBalanceCreateOrConnectWithoutAccountInput[]
+    upsert?: BankBalanceUpsertWithWhereUniqueWithoutAccountInput | BankBalanceUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: BankBalanceCreateManyAccountInputEnvelope
+    set?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+    disconnect?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+    delete?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+    connect?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+    update?: BankBalanceUpdateWithWhereUniqueWithoutAccountInput | BankBalanceUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: BankBalanceUpdateManyWithWhereWithoutAccountInput | BankBalanceUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: BankBalanceScalarWhereInput | BankBalanceScalarWhereInput[]
+  }
+
   export type TransactionUpdateManyWithoutAccountNestedInput = {
     create?: XOR<TransactionCreateWithoutAccountInput, TransactionUncheckedCreateWithoutAccountInput> | TransactionCreateWithoutAccountInput[] | TransactionUncheckedCreateWithoutAccountInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutAccountInput | TransactionCreateOrConnectWithoutAccountInput[]
@@ -31314,6 +33009,20 @@ export namespace Prisma {
     update?: AccountBalanceUpdateWithWhereUniqueWithoutAccountInput | AccountBalanceUpdateWithWhereUniqueWithoutAccountInput[]
     updateMany?: AccountBalanceUpdateManyWithWhereWithoutAccountInput | AccountBalanceUpdateManyWithWhereWithoutAccountInput[]
     deleteMany?: AccountBalanceScalarWhereInput | AccountBalanceScalarWhereInput[]
+  }
+
+  export type BankBalanceUncheckedUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<BankBalanceCreateWithoutAccountInput, BankBalanceUncheckedCreateWithoutAccountInput> | BankBalanceCreateWithoutAccountInput[] | BankBalanceUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: BankBalanceCreateOrConnectWithoutAccountInput | BankBalanceCreateOrConnectWithoutAccountInput[]
+    upsert?: BankBalanceUpsertWithWhereUniqueWithoutAccountInput | BankBalanceUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: BankBalanceCreateManyAccountInputEnvelope
+    set?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+    disconnect?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+    delete?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+    connect?: BankBalanceWhereUniqueInput | BankBalanceWhereUniqueInput[]
+    update?: BankBalanceUpdateWithWhereUniqueWithoutAccountInput | BankBalanceUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: BankBalanceUpdateManyWithWhereWithoutAccountInput | BankBalanceUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: BankBalanceScalarWhereInput | BankBalanceScalarWhereInput[]
   }
 
   export type TransactionUncheckedUpdateManyWithoutAccountNestedInput = {
@@ -32492,6 +34201,20 @@ export namespace Prisma {
     update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutSessionsInput, ProfileUpdateWithoutSessionsInput>, ProfileUncheckedUpdateWithoutSessionsInput>
   }
 
+  export type AccountCreateNestedOneWithoutBankBalancesInput = {
+    create?: XOR<AccountCreateWithoutBankBalancesInput, AccountUncheckedCreateWithoutBankBalancesInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutBankBalancesInput
+    connect?: AccountWhereUniqueInput
+  }
+
+  export type AccountUpdateOneRequiredWithoutBankBalancesNestedInput = {
+    create?: XOR<AccountCreateWithoutBankBalancesInput, AccountUncheckedCreateWithoutBankBalancesInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutBankBalancesInput
+    upsert?: AccountUpsertWithoutBankBalancesInput
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutBankBalancesInput, AccountUpdateWithoutBankBalancesInput>, AccountUncheckedUpdateWithoutBankBalancesInput>
+  }
+
   export type AccountCreateNestedOneWithoutMonthlyBalancesInput = {
     create?: XOR<AccountCreateWithoutMonthlyBalancesInput, AccountUncheckedCreateWithoutMonthlyBalancesInput>
     connectOrCreate?: AccountCreateOrConnectWithoutMonthlyBalancesInput
@@ -33078,6 +34801,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -33107,6 +34831,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -33474,6 +35199,7 @@ export namespace Prisma {
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
+    bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
     counterpartyIban?: StringNullableFilter<"Transaction"> | string | null
     merchantCategoryCode?: StringNullableFilter<"Transaction"> | string | null
     createdAt?: DateTimeFilter<"Transaction"> | Date | string
@@ -33793,6 +35519,35 @@ export namespace Prisma {
     create: XOR<BankConnectionCreateWithoutAccountsInput, BankConnectionUncheckedCreateWithoutAccountsInput>
   }
 
+  export type BankBalanceCreateWithoutAccountInput = {
+    id?: string
+    day: string
+    asOf: string
+    amount: Decimal | DecimalJsLike | number | string
+    booked: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BankBalanceUncheckedCreateWithoutAccountInput = {
+    id?: string
+    day: string
+    asOf: string
+    amount: Decimal | DecimalJsLike | number | string
+    booked: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BankBalanceCreateOrConnectWithoutAccountInput = {
+    where: BankBalanceWhereUniqueInput
+    create: XOR<BankBalanceCreateWithoutAccountInput, BankBalanceUncheckedCreateWithoutAccountInput>
+  }
+
+  export type BankBalanceCreateManyAccountInputEnvelope = {
+    data: BankBalanceCreateManyAccountInput | BankBalanceCreateManyAccountInput[]
+  }
+
   export type TransactionCreateWithoutAccountInput = {
     id?: string
     date: Date | string
@@ -33805,6 +35560,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -33834,6 +35590,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -33862,6 +35619,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -33891,6 +35649,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -34049,6 +35808,36 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BankBalanceUpsertWithWhereUniqueWithoutAccountInput = {
+    where: BankBalanceWhereUniqueInput
+    update: XOR<BankBalanceUpdateWithoutAccountInput, BankBalanceUncheckedUpdateWithoutAccountInput>
+    create: XOR<BankBalanceCreateWithoutAccountInput, BankBalanceUncheckedCreateWithoutAccountInput>
+  }
+
+  export type BankBalanceUpdateWithWhereUniqueWithoutAccountInput = {
+    where: BankBalanceWhereUniqueInput
+    data: XOR<BankBalanceUpdateWithoutAccountInput, BankBalanceUncheckedUpdateWithoutAccountInput>
+  }
+
+  export type BankBalanceUpdateManyWithWhereWithoutAccountInput = {
+    where: BankBalanceScalarWhereInput
+    data: XOR<BankBalanceUpdateManyMutationInput, BankBalanceUncheckedUpdateManyWithoutAccountInput>
+  }
+
+  export type BankBalanceScalarWhereInput = {
+    AND?: BankBalanceScalarWhereInput | BankBalanceScalarWhereInput[]
+    OR?: BankBalanceScalarWhereInput[]
+    NOT?: BankBalanceScalarWhereInput | BankBalanceScalarWhereInput[]
+    id?: StringFilter<"BankBalance"> | string
+    accountId?: StringFilter<"BankBalance"> | string
+    day?: StringFilter<"BankBalance"> | string
+    asOf?: StringFilter<"BankBalance"> | string
+    amount?: DecimalFilter<"BankBalance"> | Decimal | DecimalJsLike | number | string
+    booked?: BoolFilter<"BankBalance"> | boolean
+    createdAt?: DateTimeFilter<"BankBalance"> | Date | string
+    updatedAt?: DateTimeFilter<"BankBalance"> | Date | string
+  }
+
   export type TransactionUpsertWithWhereUniqueWithoutAccountInput = {
     where: TransactionWhereUniqueInput
     update: XOR<TransactionUpdateWithoutAccountInput, TransactionUncheckedUpdateWithoutAccountInput>
@@ -34195,6 +35984,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -34224,6 +36014,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -34407,10 +36198,15 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
     accountBalances?: AccountBalanceCreateNestedManyWithoutAccountInput
@@ -34426,8 +36222,13 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
     accountBalances?: AccountBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -34557,10 +36358,15 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
     accountBalances?: AccountBalanceCreateNestedManyWithoutAccountInput
@@ -34576,8 +36382,13 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
     accountBalances?: AccountBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -34689,10 +36500,15 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
     accountBalances?: AccountBalanceUpdateManyWithoutAccountNestedInput
@@ -34708,8 +36524,13 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
     accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -34863,10 +36684,15 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
     accountBalances?: AccountBalanceUpdateManyWithoutAccountNestedInput
@@ -34882,8 +36708,13 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
     accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -35009,6 +36840,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -35038,6 +36870,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -35478,6 +37311,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -35508,6 +37342,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -35616,6 +37451,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35646,6 +37482,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -36022,9 +37859,14 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
@@ -36040,8 +37882,13 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -36100,6 +37947,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -36129,6 +37977,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -36494,6 +38343,10 @@ export namespace Prisma {
     bankAccountUid?: StringNullableFilter<"Account"> | string | null
     lastSyncedAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     bankPendingFrom?: DateTimeNullableFilter<"Account"> | Date | string | null
+    syncProblem?: StringNullableFilter<"Account"> | string | null
+    syncProblemAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    syncProblemText?: StringNullableFilter<"Account"> | string | null
+    ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
   }
@@ -37086,9 +38939,14 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
@@ -37104,8 +38962,13 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -37284,6 +39147,110 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
   }
 
+  export type AccountCreateWithoutBankBalancesInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAccountsInput
+    bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    transactions?: TransactionCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountUncheckedCreateWithoutBankBalancesInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    profileId: string
+    bankConnectionId?: string | null
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceUncheckedCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountCreateOrConnectWithoutBankBalancesInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutBankBalancesInput, AccountUncheckedCreateWithoutBankBalancesInput>
+  }
+
+  export type AccountUpsertWithoutBankBalancesInput = {
+    update: XOR<AccountUpdateWithoutBankBalancesInput, AccountUncheckedUpdateWithoutBankBalancesInput>
+    create: XOR<AccountCreateWithoutBankBalancesInput, AccountUncheckedCreateWithoutBankBalancesInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutBankBalancesInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutBankBalancesInput, AccountUncheckedUpdateWithoutBankBalancesInput>
+  }
+
+  export type AccountUpdateWithoutBankBalancesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
+    bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    transactions?: TransactionUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUpdateManyWithoutAccountNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutBankBalancesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    profileId?: StringFieldUpdateOperationsInput | string
+    bankConnectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
+  }
+
   export type AccountCreateWithoutMonthlyBalancesInput = {
     id?: string
     name: string
@@ -37292,10 +39259,15 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
     accountBalances?: AccountBalanceCreateNestedManyWithoutAccountInput
@@ -37311,8 +39283,13 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
     accountBalances?: AccountBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -37342,10 +39319,15 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
     accountBalances?: AccountBalanceUpdateManyWithoutAccountNestedInput
@@ -37361,8 +39343,13 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
     accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -37376,10 +39363,15 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
@@ -37395,8 +39387,13 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -37426,10 +39423,15 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
@@ -37445,8 +39447,13 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -37491,6 +39498,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -37644,6 +39652,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37673,6 +39682,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37697,6 +39707,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37870,6 +39881,16 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BankBalanceCreateManyAccountInput = {
+    id?: string
+    day: string
+    asOf: string
+    amount: Decimal | DecimalJsLike | number | string
+    booked: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type TransactionCreateManyAccountInput = {
     id?: string
     date: Date | string
@@ -37887,6 +39908,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -37910,6 +39932,7 @@ export namespace Prisma {
     transferId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -37933,6 +39956,36 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type BankBalanceUpdateWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    asOf?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    booked?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BankBalanceUncheckedUpdateWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    asOf?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    booked?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BankBalanceUncheckedUpdateManyWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    asOf?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    booked?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type TransactionUpdateWithoutAccountInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37945,6 +39998,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37974,6 +40028,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37998,6 +40053,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38016,6 +40072,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38045,6 +40102,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38069,6 +40127,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38143,6 +40202,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -38171,6 +40231,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38200,6 +40261,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38224,6 +40286,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38317,6 +40380,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -38335,6 +40399,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38364,6 +40429,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38388,6 +40454,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38427,6 +40494,10 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -38457,6 +40528,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     externalId?: string | null
     pending?: boolean
+    bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
     createdAt?: Date | string
@@ -38656,9 +40728,14 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
@@ -38674,8 +40751,13 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -38691,6 +40773,10 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -38738,6 +40824,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38767,6 +40854,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38791,6 +40879,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39107,6 +41196,10 @@ export namespace Prisma {
     bankAccountUid?: string | null
     lastSyncedAt?: Date | string | null
     bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -39119,9 +41212,14 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
@@ -39137,8 +41235,13 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -39154,6 +41257,10 @@ export namespace Prisma {
     bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
     lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
