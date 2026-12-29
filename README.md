@@ -16,6 +16,7 @@ A comprehensive personal finance management system for Home Assistant.
 - **Loans and property**: What you owe on a mortgage or another loan, what your home or car is worth, and what repaying early would save, see [Loans, home and valuables](#loans-home-and-valuables)
 - **What your home and car cost**: Everything you spend on each, with the interest of its loan and the value it loses, per month, per year and per kilometre, see [What it costs you](#what-it-costs-you)
 - **Keep or replace the car**: What keeping your car would cost next to up to three others, now or in a later month, see [Keep or replace the car](#keep-or-replace-the-car)
+- **Where cash goes**: A wallet per person that fills with what is taken out of the bank, and shows what it went on and what nobody explained, see [Cash](#cash)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Search**: Looks in all your years at once and adds up what each one came to, see [Search](#search)
@@ -461,6 +462,39 @@ It needs to know [what your car costs you](#what-it-costs-you) and how much you
 drive a year, from the odometer or typed in. Mark the category of your fuel as fuel,
 so that it is not counted for the other car as well.
 
+## Cash
+
+What you take out of a cash machine goes into a wallet, where you can say what it
+went on. The first time, press **Where does your cash go?** below your accounts in
+**Settings**, or accept the suggestion. From then on, a line on **Expenses** opens
+it.
+
+- **Set up a wallet.** One per person works best: choose the accounts and cards
+  whose withdrawals go into it, and since when. PriPerFin recognises them by the
+  code that banks give to cash machines. If yours does not send it, find one
+  withdrawal under **Is one missing?** and add it. Once most of a payee's
+  payments are in, new ones follow by themselves.
+- **No total changes by itself.** Until you say what a withdrawal went on, it counts
+  as spending in the month you took it out, in the category it had. On **Expenses**
+  it is called **Cash not explained yet**.
+- **Paid in cash** is for when you pay: an amount and a category are enough. It is
+  taken from the newest withdrawal that is not explained yet, so what you enter
+  today does not change an old month.
+- **Say where it went** divides a whole withdrawal over one or more categories. What
+  you leave over stays not explained.
+- **Count it** when you like. What is still in the wallet is not spent, so it stops
+  counting as spending. What should be there and is not shows as **Missing when you
+  counted**, and you can say what that went on too.
+- **If you pay more than you took out**, for example with cash you were given,
+  PriPerFin adds the difference to the wallet. It does not count as income.
+- **Cash you pay into the bank** can go out of the wallet in the same way: look for it
+  under **Is one missing?**.
+- **Remove the wallet** and its withdrawals count as they did before you had it. What
+  you said they went on is deleted.
+
+What is in a wallet counts in your net worth and in the balance of all accounts. A
+wallet has no bank check and no starting balance: only what you count.
+
 ## Search
 
 Finds any transaction, in all your years at once, and adds up what you paid each
@@ -511,6 +545,7 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
 - **Loans.** Payments that look like those of a
   [loan](#loans-home-and-valuables) you added, and what an early repayment
   changed.
+- **Cash.** A [wallet](#cash), when you take out cash regularly and have none.
 - **Home and valuables.** The categories and bills that probably belong to your
   home or car, to see [what it costs you](#what-it-costs-you).
 - **Savings goals.** How to divide new savings, when your total

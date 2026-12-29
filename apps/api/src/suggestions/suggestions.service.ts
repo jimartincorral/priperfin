@@ -277,7 +277,9 @@ export class SuggestionsService {
         this.prisma.category.findMany({
           where: { profileId },
           include: {
-            _count: { select: { children: true, savingsGoals: true } },
+            _count: {
+              select: { children: true, savingsGoals: true, cashWallets: true },
+            },
           },
         }),
         this.prisma.dismissedSuggestion.findMany({
@@ -403,7 +405,10 @@ export class SuggestionsService {
       parentId: c.parentId,
       ...(uses.get(c.id) ?? { uses: 0, usesLastYear: 0, firstUse: null }),
       settled:
-        c.budget !== null || c._count.children > 0 || c._count.savingsGoals > 0,
+        c.budget !== null ||
+        c._count.children > 0 ||
+        c._count.savingsGoals > 0 ||
+        c._count.cashWallets > 0,
     }));
     const categorySuggestions = suggestCategories(
       entries.filter((e) => e.date >= yearAgo),

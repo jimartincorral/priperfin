@@ -13,7 +13,8 @@ export interface CategoryFacts {
   uses: number;
   usesLastYear: number;
   firstUse: Date | null;
-  /** Has a budget, a savings goal or subcategories, so it is there on purpose. */
+  /** Has a budget, a savings goal, a wallet or subcategories: it is there on
+   * purpose. */
   settled: boolean;
 }
 

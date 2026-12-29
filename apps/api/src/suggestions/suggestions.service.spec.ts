@@ -662,6 +662,38 @@ describe('SuggestionsService', () => {
     ).rejects.toThrow(NotFoundException);
   });
 
+  it('leaves alone a category that a wallet uses, however rarely', async () => {
+    const category = (id: string, count = {}) => ({
+      id,
+      name: id,
+      type: 'EXPENSE',
+      parentId: 'out',
+      budget: null,
+      _count: { children: 0, savingsGoals: 0, cashWallets: 0, ...count },
+    });
+    prisma.category.findMany.mockResolvedValue([
+      { ...category('out', { children: 2 }), parentId: null },
+      category('zoo'),
+      category('cash', { cashWallets: 1 }),
+    ]);
+    // Once each, long ago
+    prisma.transaction.groupBy.mockImplementation(({ _min }) =>
+      Promise.resolve(
+        _min
+          ? ['zoo', 'cash'].map((categoryId) => ({
+              categoryId,
+              _count: { _all: 1 },
+              _min: { date: new Date('2025-01-10') },
+            }))
+          : [],
+      ),
+    );
+    const { categories } = await service.getAll('p1', now);
+    expect(categories).toMatchObject([
+      { kind: 'category-merge', fromId: 'zoo', intoId: 'out' },
+    ]);
+  });
+
   it('turns budgets down for half a year, everything else for good', async () => {
     await service.dismiss('budget-raise|food', 'p1');
     await service.dismiss('categorise|netflix|fun', 'p1');
