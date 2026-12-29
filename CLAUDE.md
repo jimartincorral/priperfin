@@ -151,9 +151,10 @@ end users need no Node.js, pnpm or terminal.
   `mac-installer.yml`, which `release.yml` starts and does not wait for. GitHub often
   has no free Mac and gives a job up after 15 minutes, so it also looks every three
   hours whether the newest release lacks one. Until it is there, the release has a note
-  between `<!-- mac-installer -->` marks (`.github/scripts/mac-installer.sh`). A run is
-  red only when it had a Mac and the build failed; after three of those the schedule
-  leaves that release alone until someone starts it by hand
+  between `<!-- mac-installer -->` marks (`.github/scripts/mac-installer.sh`). Without a
+  Mac a run cancels itself after 13 minutes, before GitHub would fail it; it is red only
+  when it had a Mac and the build failed. After three of those the schedule leaves that
+  release alone until someone starts it by hand
 
 **How it runs**: the Electron main process runs `prisma db push` (the bundled
 CLI, same as `run.sh` does in the container but without `--accept-data-loss`),

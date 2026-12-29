@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # The macOS installer is built apart from the release, because GitHub often has
-# no free Mac: a job that gets none is given up after 15 minutes. Until it is
-# there, the release says so. Used by release.yml and mac-installer.yml.
+# no free Mac: a job that gets none fails after 15 minutes. Until it is there,
+# the release says so. Used by release.yml and mac-installer.yml.
 #
 #   find            which release to build for, and whether its installer is missing
 #   note <tag>      say on the release that the installer follows, if it is missing
 #   clear <tag>     take that away again
 #   failed <tag> <url>  say that the build itself went wrong, and where
-#   had-a-mac <job> whether that job of this run ever got a machine
+#   give-up <job>   cancel this run if that job gets no machine in time
+#   outcome <job>   what became of it: no-mac, stopped or failed
 #
 # Needs GH_TOKEN and GH_REPO.
 set -euo pipefail
@@ -16,6 +17,10 @@ START='<!-- mac-installer -->'
 END='<!-- /mac-installer -->'
 # How often a build may go wrong before the schedule leaves that release alone.
 MAX_FAILURES=3
+# How long to wait for a Mac. Less than the 15 minutes after which GitHub fails
+# the job, and with it the run: continue-on-error does not prevent that.
+PATIENCE="${PATIENCE:-780}"
+PAUSE="${PAUSE:-30}"
 
 release() { gh api "repos/${GH_REPO}/releases/tags/$1"; }
 
@@ -23,6 +28,11 @@ asset() { echo "PriPerFin-${1#v}-arm64.dmg"; }
 
 attached() { # <release as JSON> <file name>
   jq -e --arg name "$2" 'any(.assets[]; .name == $name and .state == "uploaded")' <<<"$1" >/dev/null
+}
+
+job() { # <name>
+  gh api "repos/${GH_REPO}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs?per_page=100" \
+    | jq -c --arg name "$1" '[.jobs[] | select(.name == $name)][0] // {}'
 }
 
 failures() { # <release as JSON>
@@ -88,14 +98,38 @@ case "${1:-}" in
     set_note "$(release "$2")" ""
     ;;
 
-  had-a-mac)
-    runner="$(gh api "repos/${GH_REPO}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs?per_page=100" \
-      | jq -r --arg name "$2" '[.jobs[] | select(.name == $name)][0].runner_id // 0')"
-    [ "${runner}" != 0 ]
+  give-up)
+    while :; do
+      # A failed look is no reason to stop: there is a next one.
+      found="$(job "$2")" || found='{}'
+      state="$(jq -r '.status // "unknown"' <<<"${found}")"
+      case "${state}" in
+        in_progress | completed)
+          echo "The Mac job is ${state}. Nothing to give up."
+          exit 0
+          ;;
+      esac
+      since="$(jq -r '.created_at // empty' <<<"${found}")"
+      if [ -n "${since}" ] && [ $(($(date +%s) - $(date -d "${since}" +%s))) -ge "${PATIENCE}" ]; then
+        break
+      fi
+      sleep "${PAUSE}"
+    done
+    echo "::notice::GitHub had no free Mac. This run cancels itself, and it is tried again within three hours."
+    gh api -X POST "repos/${GH_REPO}/actions/runs/${GITHUB_RUN_ID}/cancel" --silent
+    # Until the cancelling arrives here, so that this does not count as done.
+    sleep "${PATIENCE}"
+    ;;
+
+  outcome)
+    job "$2" | jq -r '
+      if (.runner_id // 0) == 0 then "no-mac"
+      elif .conclusion == "cancelled" then "stopped"
+      else "failed" end'
     ;;
 
   *)
-    echo "Usage: $0 find | note <tag> | clear <tag> | had-a-mac <job>" >&2
+    echo "Usage: $0 find | note <tag> | clear <tag> | failed <tag> <url> | give-up <job> | outcome <job>" >&2
     exit 2
     ;;
 esac
