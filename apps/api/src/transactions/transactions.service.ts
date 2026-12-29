@@ -15,6 +15,7 @@ import {
   utcMonthRange,
   utcYearRange,
 } from './date-ranges';
+import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
 import { RulesService } from '../rules/rules.service';
 import { ownIbanMap } from '../bank-sync/iban';
@@ -26,6 +27,10 @@ import { Prisma } from '../generated/client';
 const PART_OF_A_LOAN =
   'This payment belongs to a loan. Take it out of the loan first.';
 
+/** It follows from the withdrawal and what was said about it. */
+const NOT_EXPLAINED =
+  'This is cash you have not explained yet. Say what it went on under Cash.';
+
 @Injectable()
 export class TransactionsService {
   private logger = new Logger(TransactionsService.name);
@@ -34,6 +39,7 @@ export class TransactionsService {
     private prisma: PrismaService,
     private rulesService: RulesService,
     private loans: LoansService,
+    private cash: CashService,
   ) {}
 
   async create(dto: CreateTransactionDto, profileId: string) {
@@ -46,6 +52,9 @@ export class TransactionsService {
       earlyRepayment: _earlyRepayment,
       assetId: _assetId,
       assetLeftOut: _assetLeftOut,
+      cashKey: _cashKey,
+      cashLot: _cashLot,
+      cashLeftOut: _cashLeftOut,
       ...safeDto
     } = dto as CreateTransactionDto & {
       investmentId?: unknown;
@@ -54,6 +63,9 @@ export class TransactionsService {
       earlyRepayment?: unknown;
       assetId?: unknown;
       assetLeftOut?: unknown;
+      cashKey?: unknown;
+      cashLot?: unknown;
+      cashLeftOut?: unknown;
     };
     const transaction = await this.prisma.transaction.create({
       data: {
@@ -62,6 +74,7 @@ export class TransactionsService {
         merchant: null, // Deprecated
       },
     });
+    await this.cash.settle(profileId);
 
     if (dto.isTransfer) {
       return transaction;
@@ -235,11 +248,20 @@ export class TransactionsService {
       if (!transaction) {
         throw new NotFoundException('Transaction not found or access denied');
       }
+      if (
+        transaction.cashKey &&
+        ['date', 'amount', 'description', 'accountId', 'isTransfer'].some(
+          (field) => (dto as Record<string, unknown>)[field] !== undefined,
+        )
+      ) {
+        throw new BadRequestException(NOT_EXPLAINED);
+      }
 
       // Never let a client move a transaction to another profile or rewrite
       // its primary key through the update body. Payments are booked into an
-      // investment by InvestmentsService only, into a loan by LoansService,
-      // and AssetCostsService says which home or car one is a cost of.
+      // investment by InvestmentsService only, into a loan by LoansService and
+      // into a wallet by CashService, and AssetCostsService says which home or
+      // car one is a cost of.
       const {
         profileId: _ignoredProfileId,
         id: _ignoredId,
@@ -249,6 +271,9 @@ export class TransactionsService {
         earlyRepayment: _ignoredEarlyRepayment,
         assetId: _ignoredAssetId,
         assetLeftOut: _ignoredAssetLeftOut,
+        cashKey: _ignoredCashKey,
+        cashLot: _ignoredCashLot,
+        cashLeftOut: _ignoredCashLeftOut,
         ...safeDto
       } = dto as Prisma.TransactionUpdateInput & {
         profileId?: unknown;
@@ -259,6 +284,9 @@ export class TransactionsService {
         earlyRepayment?: unknown;
         assetId?: unknown;
         assetLeftOut?: unknown;
+        cashKey?: unknown;
+        cashLot?: unknown;
+        cashLeftOut?: unknown;
       };
       // No longer a transfer, so no longer money put into an investment.
       if (transaction.investmentId && safeDto.isTransfer === false) {
@@ -315,7 +343,10 @@ export class TransactionsService {
       // Another amount or day changes how much of it was interest.
       if (transaction.loanId) {
         await this.loans.settle(transaction.loanId);
-        if (!leavesLoan) return this.findOne(id, profileId);
+        if (!leavesLoan) {
+          await this.cash.settle(profileId);
+          return this.findOne(id, profileId);
+        }
       }
 
       // If it's a transfer, synchronize the paired leg: same date, mirrored
@@ -346,6 +377,7 @@ export class TransactionsService {
           });
         }
       }
+      await this.cash.settle(profileId);
 
       return updated;
     } catch (e) {
@@ -374,9 +406,11 @@ export class TransactionsService {
         where: {
           id: { in: transactionIds },
           profileId,
+          cashKey: null,
         },
         data: { accountId },
       });
+      await this.cash.settle(profileId);
 
       this.logger.log(
         `[Bulk Account Assignment] Updated ${result.count} transactions to account ${accountId || 'unassigned'}`,
@@ -767,7 +801,7 @@ export class TransactionsService {
     });
     if (result.count > 0) {
       await this.recordImportMarker(profileId, transactionsToImport);
-      await this.loans.followPayments(profileId);
+      await this.followPayments(profileId);
     }
 
     const response = {
@@ -827,9 +861,13 @@ export class TransactionsService {
     }
   }
 
-  /** For the bank sync: payments it has booked since it first listed them. */
-  followLoans(profileId: string) {
-    return this.loans.followPayments(profileId);
+  /**
+   * New payments go into the loans and wallets the user asked it for. Also for
+   * the bank sync: those it has booked since it first listed them.
+   */
+  async followPayments(profileId: string) {
+    await this.loans.followPayments(profileId);
+    await this.cash.follow(profileId);
   }
 
   generateHash(dto: CreateTransactionDto): string {
@@ -845,11 +883,13 @@ export class TransactionsService {
     if (!tx) {
       throw new NotFoundException('Transaction not found or access denied');
     }
+    if (tx.cashKey) throw new BadRequestException(NOT_EXPLAINED);
 
     if (tx.isTransfer && tx.transferId) {
       await this.prisma.transaction.deleteMany({
         where: { transferId: tx.transferId, profileId },
       });
+      await this.cash.settle(profileId);
       return { success: true, deletedTransfers: true };
     }
 
@@ -857,6 +897,7 @@ export class TransactionsService {
       where: { id },
     });
     if (tx.loanId) await this.loans.settle(tx.loanId);
+    await this.cash.settle(profileId);
 
     return { success: true };
   }
@@ -956,6 +997,8 @@ export class TransactionsService {
       }),
     ]);
 
+    await this.cash.settle(profileId);
+
     return { fromTransaction, toTransaction };
   }
 
@@ -1031,6 +1074,8 @@ export class TransactionsService {
       }),
     ]);
 
+    await this.cash.settle(profileId);
+
     return { success: true, transferId, transactions: [updatedA, updatedB] };
   }
 
@@ -1040,6 +1085,23 @@ export class TransactionsService {
     });
     if (!tx || !tx.transferId) {
       throw new NotFoundException('Transfer transaction not found');
+    }
+
+    // The side in a wallet is not a transaction of its own: PriPerFin made it.
+    const legs = await this.prisma.transaction.findMany({
+      where: { transferId: tx.transferId, profileId },
+      select: { id: true, account: { select: { isWallet: true } } },
+    });
+    const outside = legs.filter((leg) => !leg.account?.isWallet);
+    if (outside.length < legs.length) {
+      if (outside.length) {
+        return this.cash.takeOut(
+          outside.map((leg) => leg.id),
+          profileId,
+        );
+      }
+      // Cash that went from one wallet to another
+      return this.remove(id, profileId);
     }
 
     await this.prisma.transaction.updateMany({
@@ -1073,6 +1135,7 @@ export class TransactionsService {
           // A pending amount can still change; pair it once the bank books it.
           pending: false,
           loanId: null,
+          cashKey: null,
           accountId: { not: null },
         },
         orderBy: { date: 'desc' },
@@ -1189,6 +1252,7 @@ export class TransactionsService {
       );
     }
     if (transaction.loanId) throw new BadRequestException(PART_OF_A_LOAN);
+    if (transaction.cashKey) throw new BadRequestException(NOT_EXPLAINED);
 
     const totalSplitAmount = dto.splits.reduce(
       (sum, split) => sum + split.amount,
@@ -1442,6 +1506,9 @@ export class TransactionsService {
         profileId,
         externalId: null,
         date: { gte: minDate, lte: maxDate },
+        // What is in a wallet came from no bank, and belongs to a withdrawal
+        // that did.
+        OR: [{ accountId: null }, { account: { isWallet: false } }],
       },
       select: {
         id: true,

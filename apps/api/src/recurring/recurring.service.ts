@@ -91,6 +91,7 @@ export class RecurringService {
           profileId,
           // A loan's repayment charged on its own is flagged as a transfer
           OR: [{ isTransfer: false }, { loanId: { not: null } }],
+          cashKey: null,
           amount: { lt: 0 },
           date: { gte: addMonths(today, -months) },
         },

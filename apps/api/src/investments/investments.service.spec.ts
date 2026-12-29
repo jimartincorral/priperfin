@@ -89,6 +89,7 @@ describe('InvestmentsService', () => {
       investmentId: null,
       loanId: null,
       transferId: null,
+      cashKey: null,
       pending: false,
       splits: { none: {} },
     });

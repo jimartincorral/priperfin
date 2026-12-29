@@ -12,6 +12,7 @@ import {
 } from '../generated/client';
 import { AssetCostsService } from '../assets/asset-costs.service';
 import type { AssetCostsDto } from '../assets/asset-costs.dto';
+import { CashService } from '../cash/cash.service';
 import {
   dismissedPaymentKey,
   InvestmentsService,
@@ -141,6 +142,15 @@ export interface AssetCostsSuggestion {
   costs: AssetCostsDto;
 }
 
+/** Cash is taken out, and nobody says what it goes on. It is answered under
+ * Cash: whose it is, only the user knows. */
+export interface CashSuggestion {
+  kind: 'cash-wallet';
+  withdrawals: number;
+  amount: number;
+  since: string;
+}
+
 /** What a goal was saving for looks paid. */
 export interface GoalPaidSuggestion {
   kind: 'goal-paid';
@@ -165,6 +175,7 @@ export interface Suggestions {
   investments: Keyed<InvestmentSuggestion>[];
   loans: Keyed<LoanSuggestion | RepaymentSuggestion>[];
   assets: Keyed<AssetCostsSuggestion>[];
+  cash: Keyed<CashSuggestion>[];
   /** Suggestions, not transactions: one payee is one decision. */
   total: number;
 }
@@ -201,6 +212,7 @@ const categoryKey = (s: CategorySuggestion) =>
   [s.kind, s.fromId ?? '', s.basis?.kind ?? '', s.basis?.text ?? ''].join('|');
 
 const ASSET_COSTS_KEY = 'asset-costs|';
+const CASH_KEY = 'cash-wallet';
 /** Then the loan's id, and the payment's or the change's. */
 const REPAYMENT_KEY = 'loan-repayment|';
 
@@ -221,6 +233,7 @@ export class SuggestionsService {
     private savingsPot: SavingsPotService,
     private goalPayments: GoalPaymentsService,
     private assetCosts: AssetCostsService,
+    private cash: CashService,
   ) {}
 
   private matches = (conditionsJson: string, entry: Entry) =>
@@ -243,6 +256,8 @@ export class SuggestionsService {
               { date: { gte: monthsBefore(now, HISTORY_MONTHS) } },
               { categoryId: null },
             ],
+            // Cash nobody explained asks for that, not for a category.
+            NOT: { cashKey: { not: null }, categoryId: null },
           },
           select: {
             id: true,
@@ -305,6 +320,7 @@ export class SuggestionsService {
       division,
       goals,
       allAssets,
+      cashTaken,
     ] = await Promise.all([
       this.load(profileId, now),
       this.investmentPayments(profileId, now),
@@ -312,6 +328,7 @@ export class SuggestionsService {
       this.newSavings(profileId, now),
       this.goals(profileId, now),
       this.costsOfAssets(profileId, now),
+      this.cash.noWallet(profileId, now),
     ]);
     // What was paid first: it decides what there is to divide
     const savings = [
@@ -321,6 +338,10 @@ export class SuggestionsService {
     ];
     const loans = allLoans.filter((s) => !no.has(s.key));
     const assets = allAssets.filter((s) => !no.has(s.key));
+    const cash: Suggestions['cash'] =
+      cashTaken && !no.has(CASH_KEY)
+        ? [{ ...cashTaken, kind: 'cash-wallet', key: CASH_KEY }]
+        : [];
     // Not something to file under a category as well
     const invested = new Set(investments.map((s) => s.transaction.id));
     const facts: RuleFacts[] = rules;
@@ -406,6 +427,7 @@ export class SuggestionsService {
       investments,
       loans,
       assets,
+      cash,
       total:
         savings.length +
         groups.length +
@@ -414,7 +436,8 @@ export class SuggestionsService {
         categorySuggestions.length +
         investments.length +
         loans.length +
-        assets.length,
+        assets.length +
+        cash.length,
     };
   }
 
@@ -729,6 +752,7 @@ export class SuggestionsService {
         profileId,
         categoryId: null,
         isTransfer: false,
+        cashKey: null,
         splits: { none: {} },
         amount: out ? { lt: 0 } : { gte: 0 },
       },

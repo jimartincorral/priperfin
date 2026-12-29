@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionsService } from './transactions.service';
 import { DateFilterMode } from './get-transactions.dto';
+import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
 import { RulesService } from '../rules/rules.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -20,6 +21,7 @@ describe('TransactionsService', () => {
   let prismaMock: PrismaMock;
   let rulesServiceMock: { evaluateTransaction: jest.Mock };
   let loansMock: { settle: jest.Mock; followPayments: jest.Mock };
+  let cashMock: { settle: jest.Mock; follow: jest.Mock; takeOut: jest.Mock };
 
   beforeEach(async () => {
     prismaMock = createPrismaMock();
@@ -27,6 +29,7 @@ describe('TransactionsService', () => {
       evaluateTransaction: jest.fn(),
     };
     loansMock = { settle: jest.fn(), followPayments: jest.fn() };
+    cashMock = { settle: jest.fn(), follow: jest.fn(), takeOut: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -34,6 +37,7 @@ describe('TransactionsService', () => {
         { provide: PrismaService, useValue: prismaMock },
         { provide: RulesService, useValue: rulesServiceMock },
         { provide: LoansService, useValue: loansMock },
+        { provide: CashService, useValue: cashMock },
       ],
     }).compile();
 

@@ -679,6 +679,11 @@ export class BankSyncService {
     if (!account) {
       throw new NotFoundException('PriPerFin account not found');
     }
+    if (account.isWallet) {
+      throw new BadRequestException(
+        'This account is a wallet: no bank keeps what is in it.',
+      );
+    }
     if (!connection) {
       throw new NotFoundException('Bank connection not found');
     }
@@ -1151,9 +1156,10 @@ export class BankSyncService {
           accountDuplicatesCount += result.duplicateCount;
         }
 
-        // What was pending did not arrive as new, and can be a loan payment.
+        // What was pending did not arrive as new, and can be a loan payment
+        // or cash taken out.
         if (bookedCount > 0) {
-          await this.transactionsService.followLoans(profileId);
+          await this.transactionsService.followPayments(profileId);
         }
 
         const pendingAfter = await this.prisma.transaction.aggregate({

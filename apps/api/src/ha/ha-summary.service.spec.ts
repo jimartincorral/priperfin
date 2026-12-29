@@ -86,7 +86,12 @@ describe('HaSummaryService', () => {
       lt: new Date('2026-11-01T00:00:00.000Z'),
     });
     expect(prisma.transaction.count).toHaveBeenCalledWith({
-      where: { profileId: 'profile-1', categoryId: null, isTransfer: false },
+      where: {
+        profileId: 'profile-1',
+        categoryId: null,
+        isTransfer: false,
+        cashKey: null,
+      },
     });
     expect(summary.bank).toEqual({
       connectionCount: 0,

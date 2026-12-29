@@ -117,6 +117,19 @@ describe('MonthlyBalancesService', () => {
       });
     });
 
+    it('refuses a wallet, which is counted under Cash', async () => {
+      prismaMock.account.findFirst.mockResolvedValue({
+        id: 'acc-1',
+        profileId,
+        isWallet: true,
+      });
+
+      await expect(
+        service.upsert('2025-02', 3000, profileId, 'acc-1'),
+      ).rejects.toThrow('Say how much is in it under Cash.');
+      expect(prismaMock.monthlyBalance.create).not.toHaveBeenCalled();
+    });
+
     it('should update existing balance', async () => {
       const existingBalance = {
         id: 'balance-1',

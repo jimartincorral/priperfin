@@ -159,6 +159,10 @@ exports.Prisma.AccountScalarFieldEnum = {
   syncProblemText: 'syncProblemText',
   ignoredBankDifference: 'ignoredBankDifference',
   isSavings: 'isSavings',
+  isWallet: 'isWallet',
+  walletFrom: 'walletFrom',
+  cashCategoryId: 'cashCategoryId',
+  walletId: 'walletId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -195,6 +199,9 @@ exports.Prisma.TransactionScalarFieldEnum = {
   earlyRepayment: 'earlyRepayment',
   assetId: 'assetId',
   assetLeftOut: 'assetLeftOut',
+  cashKey: 'cashKey',
+  cashLot: 'cashLot',
+  cashLeftOut: 'cashLeftOut',
   externalId: 'externalId',
   pending: 'pending',
   bankBookedOn: 'bankBookedOn',
@@ -414,6 +421,14 @@ exports.Prisma.AssetValueScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.CashCountScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  day: 'day',
+  amount: 'amount',
+  countedAt: 'countedAt'
+};
+
 exports.Prisma.CarComparisonScalarFieldEnum = {
   id: 'id',
   assetId: 'assetId',
@@ -564,6 +579,7 @@ exports.Prisma.ModelName = {
   Investment: 'Investment',
   Asset: 'Asset',
   AssetValue: 'AssetValue',
+  CashCount: 'CashCount',
   CarComparison: 'CarComparison',
   OdometerReading: 'OdometerReading',
   Loan: 'Loan',
