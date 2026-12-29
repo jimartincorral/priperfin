@@ -9,11 +9,13 @@ import {
   Put,
   Query,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { PartialType } from '@nestjs/mapped-types';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
+import { PayeeTitlesInterceptor } from '../payees/payee-titles.interceptor';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
 import { InvestmentsService } from './investments.service';
@@ -30,6 +32,7 @@ class UpdateInvestmentDto extends PartialType(InvestmentDto) {}
 /** Funds and the like, whose worth the user types in. */
 @Controller('investments')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(PayeeTitlesInterceptor)
 @UsePipes(
   new ValidationPipe({
     transform: true,

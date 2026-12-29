@@ -485,6 +485,17 @@ exports.Prisma.InvestmentValueScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.PayeeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  words: 'words',
+  ibans: 'ibans',
+  categoryId: 'categoryId',
+  profileId: 'profileId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -584,7 +595,8 @@ exports.Prisma.ModelName = {
   OdometerReading: 'OdometerReading',
   Loan: 'Loan',
   LoanChange: 'LoanChange',
-  InvestmentValue: 'InvestmentValue'
+  InvestmentValue: 'InvestmentValue',
+  Payee: 'Payee'
 };
 
 /**

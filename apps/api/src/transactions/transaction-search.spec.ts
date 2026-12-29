@@ -1,4 +1,5 @@
 import { Prisma } from '../generated/client';
+import { payeesMock } from '../test/payees-mock';
 import { PrismaService } from '../prisma/prisma.service';
 import { search, type SearchRow } from './transaction-search';
 import { TransactionSearchService } from './transaction-search.service';
@@ -10,6 +11,7 @@ const row = (over: Partial<SearchRow> = {}): SearchRow => ({
   day: '2025-03-10',
   amount: -50,
   description: 'CARD GARAGE LÓPEZ',
+  title: 'CARD GARAGE LÓPEZ',
   notes: null,
   merchant: null,
   iban: null,
@@ -39,6 +41,8 @@ describe('what a search finds', () => {
   it('looks in the notes, the payee and the category with its group', () => {
     expect(finds({ notes: 'New tyres' }, 'tyres')).toBe(true);
     expect(finds({ merchant: 'Lopez Motor' }, 'motor')).toBe(true);
+    // The name it is shown by, and still the bank's text
+    expect(finds({ title: 'My garage' }, 'my lopez')).toBe(true);
     expect(finds({ category: car }, 'transport car')).toBe(true);
     // One word from each
     expect(finds({ category: car, notes: 'tyres' }, 'car tyres')).toBe(true);
@@ -227,6 +231,7 @@ describe('TransactionSearchService', () => {
   };
   const service = new TransactionSearchService(
     prisma as unknown as PrismaService,
+    payeesMock(),
   );
 
   beforeEach(() => {
@@ -307,6 +312,7 @@ describe('TransactionSearchService', () => {
       amount: -60,
       matched: -60,
       description: 'Garage',
+      title: 'Garage',
       notes: null,
       category: { name: 'Car', icon: '🚗', parentName: 'Transport' },
       accountName: 'Main',

@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { dayOf } from '../investments/payments';
+import { SOURCE_SELECT, sourceOf } from '../payees/payee-names';
+import { PayeesService } from '../payees/payees.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SearchTransactionsDto } from './search-transactions.dto';
 import {
@@ -16,24 +18,27 @@ const LISTED = 50;
  */
 @Injectable()
 export class TransactionSearchService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private payees: PayeesService,
+  ) {}
 
   async find(
     { q, year, limit = LISTED }: SearchTransactionsDto,
     profileId: string,
   ): Promise<SearchResult> {
     if (!q.trim()) return search([], q, { limit });
-    const [rows, parts, categories, accounts] = await Promise.all([
+    const [book, rows, parts, categories, accounts] = await Promise.all([
+      this.payees.book(profileId),
       this.prisma.transaction.findMany({
         where: { profileId },
         select: {
+          ...SOURCE_SELECT,
           id: true,
           date: true,
           amount: true,
-          description: true,
           notes: true,
           merchant: true,
-          counterpartyIban: true,
           categoryId: true,
           accountId: true,
           pending: true,
@@ -89,6 +94,7 @@ export class TransactionSearchService {
         day: dayOf(t.date),
         amount: t.amount.toNumber(),
         description: t.description,
+        title: book.shown(sourceOf(t)).name,
         notes: t.notes,
         merchant: t.merchant,
         iban: t.counterpartyIban,

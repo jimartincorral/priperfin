@@ -17,6 +17,8 @@ import {
 } from './date-ranges';
 import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
+import { calledIn, sourceOf } from '../payees/payee-names';
+import { PayeesService } from '../payees/payees.service';
 import { RulesService } from '../rules/rules.service';
 import { ownIbanMap } from '../bank-sync/iban';
 import { RuleMode, type Transaction } from '../generated/client';
@@ -40,6 +42,7 @@ export class TransactionsService {
     private rulesService: RulesService,
     private loans: LoansService,
     private cash: CashService,
+    private payees: PayeesService,
   ) {}
 
   async create(dto: CreateTransactionDto, profileId: string) {
@@ -114,6 +117,18 @@ export class TransactionsService {
       return this.prisma.transaction.update({
         where: { id: transaction.id },
         data: updateData,
+      });
+    }
+
+    // What the user said about this place, where no rule says anything
+    const names = await this.payees.names(profileId);
+    const categoryId =
+      transaction.categoryId === null &&
+      names.categoryFor(sourceOf(transaction), transaction.amount.toNumber());
+    if (categoryId) {
+      return this.prisma.transaction.update({
+        where: { id: transaction.id },
+        data: { categoryId },
       });
     }
 
@@ -218,7 +233,8 @@ export class TransactionsService {
       where.amount = { gt: 0 };
     }
 
-    return this.prisma.transaction.findMany({
+    const book = this.payees.book(profileId);
+    const transactions = await this.prisma.transaction.findMany({
       where,
       orderBy: { date: 'desc' },
       include: {
@@ -237,6 +253,8 @@ export class TransactionsService {
         },
       },
     });
+    const names = await book;
+    return transactions.map((t) => calledIn(names, t));
   }
 
   async update(
@@ -573,6 +591,7 @@ export class TransactionsService {
       ).map((account) => [account.id, account]),
     );
 
+    const names = await this.payees.names(profileId);
     let enhancedDtos = await Promise.all(
       dtos.map(async (dto) => {
         let categoryId = dto.categoryId;
@@ -612,6 +631,18 @@ export class TransactionsService {
           } else {
             suggestedByRuleId = match.rule.id;
           }
+        } else if (!categoryId) {
+          categoryId =
+            names.categoryFor(
+              {
+                description: dto.description,
+                // Bank sync sends more than what can be typed in
+                iban: (dto as { counterpartyIban?: string | null })
+                  .counterpartyIban,
+                own: !!dto.isTransfer,
+              },
+              Number(dto.amount),
+            ) ?? undefined;
         }
 
         return {
@@ -931,7 +962,7 @@ export class TransactionsService {
       throw new NotFoundException(`Transaction with ID ${id} not found`);
     }
 
-    return transaction;
+    return calledIn(await this.payees.book(profileId), transaction);
   }
 
   async createTransfer(dto: CreateTransferDto, profileId: string) {

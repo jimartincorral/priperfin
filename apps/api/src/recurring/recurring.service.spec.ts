@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { payeesMock } from '../test/payees-mock';
 import { Prisma } from '../generated/client';
 
 jest.mock('../prisma/prisma.service', () => ({
@@ -94,7 +95,7 @@ function setup(
       ],
     },
   };
-  return { service: new RecurringService(prisma), table, rows };
+  return { service: new RecurringService(prisma, payeesMock()), table, rows };
 }
 
 const netflix = (dates: string[], amount = -12.99) =>

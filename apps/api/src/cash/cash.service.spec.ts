@@ -1,46 +1,22 @@
-import { execFileSync } from 'child_process';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
 import type { LoansService } from '../loans/loans.service';
+import { payeesMock } from '../test/payees-mock';
+import { testDatabase } from '../test/test-database';
 import { PrismaService } from '../prisma/prisma.service';
 import type { RulesService } from '../rules/rules.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { CashService } from './cash.service';
 
-/**
- * Against a real database: what matters here is which rows are in it after
- * something happened, and a mock would only repeat the code.
- */
 const now = new Date('2026-12-28T10:00:00Z');
 const P = 'profile';
 
 describe('CashService', () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'priperfin-cash-'));
-  const url = `file:${path.join(folder, 'test.db')}`;
-  const before = process.env.DATABASE_URL;
   let prisma: PrismaService;
+  let close: () => Promise<void>;
   let cash: CashService;
   let transactions: TransactionsService;
 
   beforeAll(async () => {
-    process.env.DATABASE_URL = url;
-    execFileSync(
-      process.execPath,
-      [
-        require.resolve('prisma/build/index.js'),
-        'db',
-        'push',
-        '--schema=prisma/schema.prisma',
-      ],
-      {
-        cwd: path.join(__dirname, '../..'),
-        env: { ...process.env, DATABASE_URL: url },
-        stdio: 'pipe',
-      },
-    );
-    prisma = new PrismaService();
-    await prisma.$executeRawUnsafe('PRAGMA foreign_keys = ON;');
+    ({ prisma, close } = await testDatabase('cash'));
     cash = new CashService(prisma);
     transactions = new TransactionsService(
       prisma,
@@ -50,15 +26,11 @@ describe('CashService', () => {
         followPayments: jest.fn(),
       } as unknown as LoansService,
       cash,
+      payeesMock(),
     );
   }, 60_000);
 
-  afterAll(async () => {
-    await prisma?.$disconnect();
-    if (before === undefined) delete process.env.DATABASE_URL;
-    else process.env.DATABASE_URL = before;
-    fs.rmSync(folder, { recursive: true, force: true });
-  });
+  afterAll(() => close?.());
 
   const on = (day: string) => new Date(`${day}T00:00:00.000Z`);
   const take = (
