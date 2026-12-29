@@ -49,6 +49,8 @@ export interface Cushion {
   categories: CushionCategory[];
   /** What the loans cost per month: always essential. */
   loans: number;
+  /** Spent in the months from `from` to `to`, and left out as exceptional. */
+  exceptional: number;
   goal: { id: string; months: number; essential: boolean } | null;
 }
 
@@ -108,6 +110,13 @@ export class CushionService {
         };
       }),
       loans: average(costs.loans),
+      exceptional: known
+        ? fromCents(
+            costs.exceptional
+              .slice(-COST_MONTHS)
+              .reduce((sum, cents) => sum + cents, 0),
+          )
+        : 0,
       goal: goal && {
         id: goal.id,
         months: goal.cushionMonths!,

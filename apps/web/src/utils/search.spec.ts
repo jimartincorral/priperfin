@@ -10,7 +10,7 @@ const found = (over: Partial<SearchResult> = {}): SearchResult => ({
 });
 const tx = (over: Partial<FoundTransaction> = {}): FoundTransaction => ({
   id: 't1', day: '2026-03-05', amount: -45.9, matched: -45.9, description: 'Garage', notes: null,
-  category: { name: 'Repairs', icon: '🔧', parentName: 'Car' }, accountName: 'Current', split: false, pending: false, kind: null, ...over,
+  category: { name: 'Repairs', icon: '🔧', parentName: 'Car' }, accountName: 'Current', split: false, pending: false, exceptional: false, kind: null, ...over,
 });
 
 describe('what a search comes to', () => {
@@ -33,6 +33,12 @@ describe('what a search comes to', () => {
   it('says what was received when that is most of it', () => {
     expect(headline(found({ received: 2000 }))).toEqual({ amount: '€2,000.00', label: 'received' });
     expect(headline(found({ received: 2000, paid: 50 }))).toEqual({ amount: '€1,950.00', label: 'received, less €50.00 paid' });
+  });
+
+  it('does not take one from the other when no words were asked for', () => {
+    const mixed = found({ paid: 900, received: 5000 });
+    expect(headline(mixed, false)).toEqual({ amount: '€900.00', label: 'paid, and €5,000.00 received' });
+    expect(headline(found({ paid: 900 }), false)).toEqual({ amount: '€900.00', label: 'paid' });
   });
 
   it('has no figure for transfers alone', () => {
@@ -66,6 +72,7 @@ describe('what a search comes to', () => {
     expect(detailText(tx({ category: null, accountName: null }), today)).toMatch(/ · Uncategorized$/i);
     expect(detailText(tx({ category: null, kind: 'transfer' }), today)).toMatch(/ · Transfer · Current$/);
     expect(detailText(tx({ category: null, split: true, pending: true }), today)).toMatch(/ · Pending · Split into several categories · Current$/);
+    expect(detailText(tx({ exceptional: true }), today)).toMatch(/5.* · Exceptional · .*Repairs/);
     expect(amountText(-45.9)).toBe('−€45.90');
     expect(amountText(12)).toBe('+€12.00');
   });

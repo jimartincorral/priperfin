@@ -5,6 +5,7 @@
  * What a month costs is what really leaves the accounts, so unlike in the
  * reports a loan payment counts whole: the bank asks for all of it. What could
  * be stopped at once does not count: early repayments, savings, investments.
+ * Nor does what the user marked as exceptional.
  */
 import { addMonths, type Month } from '../budgets/budget-engine';
 import { toCents } from '../monthly-balances/ledger';

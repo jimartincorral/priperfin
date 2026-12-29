@@ -147,6 +147,14 @@ fixed amount, a percentage or what is left. An unusual amount is never divided
 without asking you; it waits under **Suggestions**. Full guide in the
 [README](https://github.com/jimartincorral/priperfin#splitting-payments).
 
+## Exceptional payments
+
+Tick **Exceptional** on a payment such as a new sofa or a big repair. It still counts
+in its month and its budget, but your averages, suggested budgets, safety cushion,
+savings per month and the Simulator leave it out, and say how much that is. The likely
+ones are suggested. Full guide in the
+[README](https://github.com/jimartincorral/priperfin#exceptional-payments).
+
 ## Home Assistant entities (optional)
 
 A companion integration, installed through HACS, turns each PriPerFin profile

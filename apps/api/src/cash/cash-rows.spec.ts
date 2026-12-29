@@ -7,6 +7,7 @@ const source = (over: Partial<Source> = {}): Source => ({
   costObjectId: null,
   assetId: null,
   assetLeftOut: false,
+  exceptional: false,
   ...over,
 });
 const cameIn = (from: Source | undefined = source()) =>
@@ -38,7 +39,11 @@ const row = (over: Partial<KeptRow> = {}): KeptRow => ({
 
 describe('keepRows', () => {
   it('books what is not explained as the withdrawal was', () => {
-    const from = source({ costObjectId: 'trip', assetId: 'car' });
+    const from = source({
+      costObjectId: 'trip',
+      assetId: 'car',
+      exceptional: true,
+    });
     expect(keepRows(wallet(3000), [], cameIn(from), null).add).toEqual([
       {
         cashKey: 'left:a',
@@ -49,6 +54,7 @@ describe('keepRows', () => {
         costObjectId: 'trip',
         assetId: 'car',
         assetLeftOut: false,
+        exceptional: true,
         isTransfer: false,
       },
     ]);

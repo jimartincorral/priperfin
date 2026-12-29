@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.52.0 - 2026-12-29
+
+A new sofa no longer looks like something you buy every year. Mark a payment as **exceptional** and it still counts in its month, but not in your averages.
+
+- **Tick Exceptional** on a payment under **Expenses**, or when you add one. It works for money coming in too, such as an inheritance. In a split payment you mark only the part it is about.
+- **Left out of what is usual:** the averages under **Reports → Over time**, suggested budgets, the safety cushion, what you save per month on **Goals**, and the forecast of the **Simulator**. Each of them says how much it left out and shows you which payments those are.
+- **Still in what really happened:** the month itself, your budgets and what your home and car cost. A budget says how much of the spending was exceptional.
+- **In the chart of your spending**, the exceptional part of a month is an outline on top of the rest.
+- **PriPerFin suggests the likely ones:** payments far larger than usual, to someone you hardly ever pay, that don't come back every year. Nothing is marked until you accept.
+- **Under Search**, **Only exceptional** lists them all, with what they came to.
+- **Mac installer:** it is now built separately and added to the release by itself, because GitHub often has no Mac free. The release says so until it is there.
+
 ## v1.51.0 - 2026-12-29
 
 Payments that divide themselves. A bill that is part mobile and part internet no longer has to be split by hand each month.

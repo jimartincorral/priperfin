@@ -55,6 +55,87 @@ describe('paceOf', () => {
     expect(paceOf(moves, [], today).monthly).toBe(100);
   });
 
+  describe('what was exceptional', () => {
+    const saved = monthly(1, 200, 200, 200, 200, 200, 200);
+
+    it('is left out whole when it was paid from the savings', () => {
+      const pace = paceOf(
+        [...saved, { day: '2026-09-20', amount: -900 }],
+        [],
+        today,
+        [{ day: '2026-09-20', amount: -900, direct: true }],
+      );
+      expect(pace).toMatchObject({
+        monthly: 200,
+        exceptional: { out: 900, in: 0 },
+      });
+    });
+
+    it('may have left the savings before it was paid from elsewhere', () => {
+      const pace = paceOf(
+        [...saved, { day: '2026-08-30', amount: -700 }],
+        [],
+        today,
+        [{ day: '2026-09-02', amount: -900, direct: false }],
+      );
+      expect(pace).toMatchObject({
+        monthly: 200,
+        exceptional: { out: 700, in: 0 },
+      });
+    });
+
+    it('takes nothing off when no more than usual moved', () => {
+      const usual = [
+        ...saved,
+        ...monthly(-50, -50, -50, -50, -50, -50).map((m) => ({
+          ...m,
+          day: m.day.replace('-05', '-25'),
+        })),
+      ];
+      const pace = paceOf(usual, [], today, [
+        { day: '2026-09-02', amount: -900, direct: false },
+        // Received, and never put in the savings
+        { day: '2026-10-02', amount: 5000, direct: false },
+      ]);
+      expect(pace).toMatchObject({
+        monthly: 150,
+        exceptional: { out: 0, in: 0 },
+      });
+    });
+
+    it('is no saving either when it came in', () => {
+      const pace = paceOf(
+        [...saved, { day: '2026-10-03', amount: 5000 }],
+        [],
+        today,
+        [{ day: '2026-09-28', amount: 5000, direct: false }],
+      );
+      expect(pace).toMatchObject({
+        monthly: 200,
+        exceptional: { out: 0, in: 5000 },
+      });
+      // And says nothing about the day money usually arrives
+      expect(pace.arrivedBy(4)).toBe(0);
+      expect(pace.arrivedBy(5)).toBe(1);
+    });
+
+    it('is left out of this month too', () => {
+      const pace = paceOf(
+        [
+          ...saved,
+          { day: '2026-12-02', amount: 200 },
+          { day: '2026-12-10', amount: -900 },
+        ],
+        [],
+        today,
+        [{ day: '2026-12-10', amount: -900, direct: true }],
+      );
+      expect(pace.soFar).toBe(200);
+      // Which is not one of the months it is the average of
+      expect(pace.exceptional.out).toBe(0);
+    });
+  });
+
   it('takes off what was taken out', () => {
     const pace = paceOf(monthly(1, 300, -600, 300), [], today);
     expect(pace.monthly).toBe(0);

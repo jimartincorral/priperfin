@@ -17,7 +17,7 @@ const part = (kind: RulePartKind, value: number | null, categoryId: string): Rul
 const row = (amount: string, categoryId = '', over: Partial<Row> = {}): Row =>
   ({ ...emptyRow(), amount, typed: true, categoryId, ...over });
 const split = (amount: number | string, categoryId: string | null) =>
-  ({ amount: amount as number, categoryId, costObjectId: null, description: null });
+  ({ amount: amount as number, categoryId, costObjectId: null, description: null, exceptional: false });
 const amounts = (rows: Row[]) => rows.map((r) => r.amount);
 
 describe('dividing a payment', () => {
@@ -60,6 +60,17 @@ describe('dividing a payment', () => {
     expect(amounts(rows)).toEqual(['30', '35']);
     expect(openRow(rows)).toBe(1);
     expect(splitsOf(rows, -65)).toEqual([split(-30, 'mobile'), split(-35, 'internet')]);
+  });
+
+  it('gives the mark of the whole payment to each part, and keeps that of a part', () => {
+    const marks = (rows: Row[]) => rows.map((r) => r.exceptional);
+    expect(marks(startRows({ amount: -65, exceptional: true }, null))).toEqual([true, true]);
+    const parts = [part('AMOUNT', 30, 'mobile'), part('REST', null, 'internet')];
+    expect(marks(startRows({ amount: -20, exceptional: true }, { parts, splits: null }))).toEqual([true, true]);
+    expect(marks(startRows({ amount: -65, exceptional: true }, { parts, splits: [split(-30, 'mobile'), split(-35, 'internet')] }))).toEqual([true, true]);
+    const rows = startRows({ amount: -65, splits: [split(-30, 'mobile'), { ...split(-35, 'internet'), exceptional: true }] }, null);
+    expect(marks(rows)).toEqual([false, true]);
+    expect(splitsOf(rows, -65).map((s) => s.exceptional)).toEqual([false, true]);
   });
 
   it('keeps a discount as the part that goes the other way', () => {

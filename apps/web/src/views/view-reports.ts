@@ -37,6 +37,7 @@ import { currencySymbol, getStoredCurrency } from '../utils/currency';
 import { countText, payeeLink } from '../utils/payees';
 import { TREND_RANGES, type TrendRange } from '../utils/trends';
 import { budgetBarPercent, budgetHint, budgetNote, usedPercent } from '../utils/budgets';
+import { spentNote } from '../utils/exceptional';
 import { titleOf } from '../utils/titles';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
@@ -1836,6 +1837,7 @@ export class ViewReports extends LitElement {
                     amount: this.money(item.remaining, 0),
                   }),
                   budgetNote(item, this.budgetReport!, value => this.money(value, 0)),
+                  spentNote(item, value => this.money(value, 0)),
                 ].filter(Boolean).join(' · ')}
               </div>
             </div>

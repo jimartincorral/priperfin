@@ -1,5 +1,6 @@
 import type { BudgetItem, BudgetPeriod, BudgetReport } from '../api/client';
 import { i18n } from '../i18n/i18n';
+import { spentNote } from './exceptional';
 
 /** How budgets read, shared by Expenses, Reports and Categories. */
 
@@ -83,7 +84,10 @@ export function budgetNote(
   return null;
 }
 
-/** "of €80.00 + €150.00 carried over": the sum behind what there is to spend. */
+/**
+ * "of €80.00 + €150.00 carried over": the sum behind what there is to spend,
+ * and what of the spending was exceptional.
+ */
 export function budgetHint(
   item: BudgetItem,
   report: Pick<BudgetReport, 'kind' | 'months'>,
@@ -91,8 +95,8 @@ export function budgetHint(
 ): string {
   const of = t('of_amount', { amount: money(item.budget) });
   const note = budgetNote(item, report, money);
-  if (!note) return of;
-  return `${of} ${item.carry > 0 ? '+' : item.carry < 0 ? '−' : '·'} ${note}`;
+  const sign = item.carry > 0 ? '+' : item.carry < 0 ? '−' : '·';
+  return [note ? `${of} ${sign} ${note}` : of, spentNote(item, money)].filter(Boolean).join(' · ');
 }
 
 /** Share of the budget that is used, or null when there was nothing to use. */

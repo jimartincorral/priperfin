@@ -13,7 +13,7 @@ import { i18n } from '../i18n/i18n';
 import { budgetLabel } from './budgets';
 import { countText as divided, partsText, ruleName, splitsText } from './divisions';
 import { askText, type PaidQuestion } from './goal-payments';
-import { monthName } from './savings-pace';
+import { monthName, whole } from './savings-pace';
 import { effectText, questionText } from './loans';
 import { namesText } from './ownership';
 import { writtenText } from './payees';
@@ -171,6 +171,20 @@ export function describe(
       detail: t('asset_costs_detail', { asset }),
     };
   }
+  if (s.kind === 'exceptional') {
+    const { amount, date } = s.transaction;
+    const params = {
+      text: titleOf(s.transaction),
+      date: formatDay(date, todayHere()),
+      usual: whole(Math.round(s.usual)),
+      monthly: whole(Math.round(s.monthly)),
+    };
+    return {
+      icon: '✨',
+      title: t('exceptional_title', { amount: money(amount) }),
+      detail: [t(amount < 0 ? 'exceptional_out' : 'exceptional_in', params), s.unsure && t('exceptional_unsure')].filter(Boolean).join(' '),
+    };
+  }
   if (s.kind === 'cash-wallet') {
     return {
       icon: '👛',
@@ -291,6 +305,7 @@ export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind === 'loan-repayment') return t('done_repayment');
   if (s.kind === 'asset-costs') return t('done_asset_costs');
   if (s.kind === 'payee-new') return t('done_names');
+  if (s.kind === 'exceptional') return i18n.t('exceptional.saved');
   return t(s.kind === 'category-merge' ? 'done_merge' : 'done_category');
 }
 

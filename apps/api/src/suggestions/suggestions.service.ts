@@ -75,11 +75,16 @@ import {
 } from './rule-suggestions';
 import { BudgetSuggestion, suggestBudgets } from './budget-suggestions';
 import {
+  ExceptionalSuggestion,
+  suggestExceptional,
+} from './exceptional-suggestions';
+import {
   CategoryFacts,
   CategorySuggestion,
   suggestCategories,
 } from './category-suggestions';
 import { payeeName } from '../recurring/recurring-engine';
+import { RecurringService } from '../recurring/recurring.service';
 import { AcceptItemDto, CategorisedDto } from './suggestions.dto';
 
 /** How far back choices are looked at. */
@@ -197,6 +202,11 @@ export interface GoalPaidSuggestion {
   payment: Payment;
 }
 
+/** One that says nothing about a usual month, to be left out of averages. */
+export type ExceptionalPayment = Omit<ExceptionalSuggestion, 'transaction'> & {
+  transaction: ExceptionalSuggestion['transaction'] & { description: string };
+};
+
 export interface Suggestions {
   savings: Keyed<SavingsSuggestion | GoalSuggestion | GoalPaidSuggestion>[];
   categorise: CategoriseSuggestion[];
@@ -208,6 +218,7 @@ export interface Suggestions {
     }
   >[];
   budgets: Keyed<BudgetSuggestion>[];
+  exceptional: Keyed<ExceptionalPayment>[];
   categories: Keyed<CategorySuggestion>[];
   names: Keyed<NameSuggestion>[];
   investments: Keyed<InvestmentSuggestion>[];
@@ -219,7 +230,13 @@ export interface Suggestions {
 }
 
 /** What is known of a transaction, and what says who it was with. */
-type Loaded = DividedEntry & SourceRow;
+type Loaded = DividedEntry &
+  SourceRow & {
+    /** All of it, or a part. */
+    exceptional: boolean;
+    /** Belongs to a loan or is kept in a wallet. */
+    booked: boolean;
+  };
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -260,6 +277,7 @@ const budgetKey = (s: BudgetSuggestion) => `${s.kind}|${s.categoryId}`;
 const categoryKey = (s: CategorySuggestion) =>
   [s.kind, s.fromId ?? '', s.basis?.kind ?? '', s.basis?.text ?? ''].join('|');
 
+const EXCEPTIONAL_KEY = 'exceptional|';
 const ASSET_COSTS_KEY = 'asset-costs|';
 const CASH_KEY = 'cash-wallet';
 /** Then the loan's id, and the payment's or the change's. */
@@ -285,6 +303,7 @@ export class SuggestionsService {
     private cash: CashService,
     private payees: PayeesService,
     private divisions: DivisionsService,
+    private recurring: RecurringService,
   ) {}
 
   private matches = (conditionsJson: string, entry: Entry) =>
@@ -322,9 +341,13 @@ export class SuggestionsService {
             suggestedByRuleId: true,
             dividedByRuleId: true,
             createdAt: true,
+            exceptional: true,
+            loanId: true,
+            cashKey: true,
             splits: {
               select: {
                 amount: true,
+                exceptional: true,
                 categoryId: true,
                 costObjectId: true,
                 description: true,
@@ -360,14 +383,27 @@ export class SuggestionsService {
       ]);
 
     const entries = transactions.map(
-      ({ splits, suggestedByRuleId, dividedByRuleId, ...t }) => ({
+      ({
+        splits,
+        suggestedByRuleId,
+        dividedByRuleId,
+        exceptional,
+        loanId,
+        cashKey,
+        ...t
+      }) => ({
         ...t,
+        exceptional: exceptional || splits.some((s) => s.exceptional),
+        booked: !!(loanId || cashKey),
         amount: t.amount.toNumber(),
         iban: t.counterpartyIban,
         mcc: t.merchantCategoryCode,
         ruleId: suggestedByRuleId,
         split: splits.length > 0,
-        parts: splits.map((s) => ({ ...s, amount: s.amount.toNumber() })),
+        parts: splits.map(({ exceptional: _exceptional, ...s }) => ({
+          ...s,
+          amount: s.amount.toNumber(),
+        })),
         dividedBy: dividedByRuleId,
       }),
     );
@@ -387,6 +423,7 @@ export class SuggestionsService {
       goals,
       allAssets,
       cashTaken,
+      bills,
     ] = await Promise.all([
       this.load(profileId, now),
       this.investmentPayments(profileId, now),
@@ -395,6 +432,7 @@ export class SuggestionsService {
       this.goals(profileId, now),
       this.costsOfAssets(profileId, now),
       this.cash.noWallet(profileId, now),
+      this.recurring.paymentsOf(profileId, HISTORY_MONTHS + 1, now),
     ]);
     const divide = await this.toDivide(profileId);
     // What was paid first: it decides what there is to divide
@@ -409,6 +447,15 @@ export class SuggestionsService {
       cashTaken && !no.has(CASH_KEY)
         ? [{ ...cashTaken, kind: 'cash-wallet', key: CASH_KEY }]
         : [];
+    // Probably a loan's or an investment's, so not something exceptional
+    const asPayment = new Set([
+      ...investments.map((s) => s.transaction.id),
+      ...allLoans.flatMap((s) =>
+        s.kind === 'loan-payments'
+          ? s.transactions.map((t) => t.id)
+          : [s.repayment.id],
+      ),
+    ]);
     // Not something to file under a category as well
     const elsewhere = new Set([
       ...investments.map((s) => s.transaction.id),
@@ -486,6 +533,35 @@ export class SuggestionsService {
       }))
       .filter((s) => !no.has(s.key));
 
+    const typeOf = new Map(categories.map((c) => [c.id, c.type]));
+    const descriptions = new Map(entries.map((e) => [e.id, e.description]));
+    const exceptional = suggestExceptional(
+      entries.map((e) => {
+        const { id, key } = book.shown(sourceOf(e));
+        return {
+          id: e.id,
+          date: e.date,
+          amount: e.amount,
+          payee: id ?? (key || payeeOf(e.description)),
+          categoryId: e.categoryId,
+          type: (e.categoryId && typeOf.get(e.categoryId)) || null,
+          exceptional: e.exceptional,
+          settled:
+            e.booked || e.split || bills.has(e.id) || asPayment.has(e.id),
+        };
+      }),
+      current,
+      this.firstCompleteMonth(entries),
+      (id) => no.has(EXCEPTIONAL_KEY + id),
+    ).map(({ transaction, ...s }) => ({
+      ...s,
+      key: EXCEPTIONAL_KEY + transaction.id,
+      transaction: {
+        ...transaction,
+        description: descriptions.get(transaction.id)!,
+      },
+    }));
+
     const yearAgo = monthsBefore(now, 12);
     const uses = await this.countUses(profileId, yearAgo);
     const categoryFacts: CategoryFacts[] = categories.map((c) => ({
@@ -519,6 +595,7 @@ export class SuggestionsService {
       divide,
       rules: ruleSuggestions,
       budgets,
+      exceptional,
       categories: categorySuggestions,
       names,
       investments,
@@ -531,6 +608,7 @@ export class SuggestionsService {
         divide.length +
         ruleSuggestions.length +
         budgets.length +
+        exceptional.length +
         categorySuggestions.length +
         names.length +
         investments.length +
@@ -868,6 +946,8 @@ export class SuggestionsService {
       parts: [],
       dividedBy: null,
       createdAt: now,
+      exceptional: false,
+      booked: false,
     };
     const rule = rules
       .filter((r) => r.enabled && !r.parts.length)
@@ -999,6 +1079,7 @@ export class SuggestionsService {
         ...all.divide,
         ...all.rules,
         ...all.budgets,
+        ...all.exceptional,
         ...all.categories,
         ...all.names,
         ...all.investments,
@@ -1021,6 +1102,7 @@ export class SuggestionsService {
     const categorised: CategorisedDto[] = [];
     const divided: string[] = [];
     const newRules: string[] = [];
+    const exceptional: string[] = [];
     for (const { item, s } of chosen) {
       switch (s!.kind) {
         case 'categorise':
@@ -1054,6 +1136,16 @@ export class SuggestionsService {
         case 'budget-yearly':
           await this.acceptBudget(s!, item, profileId);
           break;
+        case 'exceptional': {
+          // Whole ones only: divided since, it is no longer suggested
+          const { id } = s!.transaction;
+          await this.prisma.transaction.updateMany({
+            where: { id, profileId },
+            data: { exceptional: true },
+          });
+          exceptional.push(id);
+          break;
+        }
         case 'category-merge':
           await this.merge(s!, profileId);
           break;
@@ -1120,7 +1212,13 @@ export class SuggestionsService {
           break;
       }
     }
-    return { accepted: items.length, categorised, divided, rules: newRules };
+    return {
+      accepted: items.length,
+      categorised,
+      divided,
+      rules: newRules,
+      exceptional,
+    };
   }
 
   private async acceptCategory(

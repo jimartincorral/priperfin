@@ -32,9 +32,17 @@ export interface GoalSpent {
   amount: number;
 }
 
+/** Paid (below zero) or received, and marked as exceptional by the user. */
+export interface ExceptionalMove {
+  day: Day;
+  amount: number;
+  /** In an account that is saved in, so it is one of the moves. */
+  direct: boolean;
+}
+
 export interface PaceMonth {
   month: Month;
-  /** Put in less taken out; without what paid for a goal. */
+  /** Put in less taken out; without what paid for a goal or was exceptional. */
   amount: number;
 }
 
@@ -47,6 +55,8 @@ export interface Pace {
   knownFrom: Month | null;
   /** Taken out for goals that were paid, which `months` leave out. */
   forGoals: number;
+  /** Exceptional money that left and that arrived, left out as well. */
+  exceptional: { out: number; in: number };
   /** The same for this month until today. */
   soFar: number;
   /** What part of a month's money has arrived by the end of each day. */
@@ -58,23 +68,24 @@ const dayNumber = (day: Day) => Number(day.slice(8));
 const sum = (values: Iterable<number>) =>
   [...values].reduce((total, value) => total + value, 0);
 
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  if (!sorted.length) return 0;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
 export function paceOf(
   moves: SavingsMove[],
   spent: GoalSpent[],
   today: Day,
+  exceptional: ExceptionalMove[] = [],
 ): Pace {
   // By day, so that money moved from one savings account to another is nothing
   const perDay = new Map<Day, number>();
   for (const { day, amount } of moves) {
     if (day > today) continue;
     perDay.set(day, (perDay.get(day) ?? 0) + toCents(amount));
-  }
-  const net = new Map<Month, number>();
-  const out = new Map<Month, number>();
-  for (const [day, cents] of perDay) {
-    const month = monthOf(day);
-    net.set(month, (net.get(month) ?? 0) + cents);
-    if (cents < 0) out.set(month, (out.get(month) ?? 0) - cents);
   }
 
   const thisMonth = monthOf(today);
@@ -83,6 +94,31 @@ export function paceOf(
   const first = start ? addMonths(monthOf(start), 1) : thisMonth;
   const oldest = addMonths(thisMonth, -PACE_MONTHS);
   const from = first > oldest ? first : oldest;
+  const complete: Month[] = [];
+  for (let month = from; month < thisMonth; month = addMonths(month, 1)) {
+    complete.push(month);
+  }
+
+  /** What left (-1) or arrived (1) in a month. */
+  const moved = (month: Month, way: 1 | -1) =>
+    sum(
+      [...perDay].flatMap(([day, cents]) =>
+        monthOf(day) === month && cents * way > 0 ? [cents * way] : [],
+      ),
+    );
+  /** Takes it off what moved in that month, the largest first. */
+  const takeOff = (month: Month, way: 1 | -1, cents: number) => {
+    let left = cents;
+    const days = [...perDay]
+      .filter(([day, c]) => monthOf(day) === month && c * way > 0)
+      .sort(([, a], [, b]) => (b - a) * way);
+    for (const [day, c] of days) {
+      const part = Math.min(left, c * way);
+      perDay.set(day, c - part * way);
+      left -= part;
+    }
+  };
+  const counts = (month: Month) => month >= from && month < thisMonth;
 
   // What a goal was for is not saving less. It may have left the savings a
   // month before it was paid, and never more than did leave.
@@ -90,19 +126,52 @@ export function paceOf(
   for (const { day, amount } of spent) {
     let left = toCents(amount);
     for (const month of [monthOf(day), addMonths(monthOf(day), -1)]) {
-      const taken = Math.min(left, out.get(month) ?? 0);
+      const taken = Math.min(left, moved(month, -1));
       if (taken <= 0) continue;
       left -= taken;
-      out.set(month, out.get(month)! - taken);
-      net.set(month, (net.get(month) ?? 0) + taken);
-      if (month >= from && month < thisMonth) forGoals += taken;
+      takeOff(month, -1, taken);
+      if (counts(month)) forGoals += taken;
     }
   }
 
-  const months: PaceMonth[] = [];
-  for (let month = from; month < thisMonth; month = addMonths(month, 1)) {
-    months.push({ month, amount: fromCents(net.get(month) ?? 0) });
+  // Nor is what was exceptional. Paid from an account that is saved in, all of
+  // it left there; otherwise only what moved beyond a usual month can be it.
+  const apart = { out: 0, in: 0 };
+  const setApart = (month: Month, way: 1 | -1, cents: number) => {
+    if (counts(month)) apart[way < 0 ? 'out' : 'in'] += cents;
+  };
+  for (const { day, amount, direct } of exceptional) {
+    if (!direct || !perDay.has(day)) continue;
+    const cents = toCents(amount);
+    perDay.set(day, perDay.get(day)! - cents);
+    setApart(monthOf(day), cents < 0 ? -1 : 1, Math.abs(cents));
   }
+  const usually = {
+    out: median(complete.map((month) => moved(month, -1))),
+    in: median(complete.map((month) => moved(month, 1))),
+  };
+  for (const { day, amount, direct } of exceptional) {
+    if (direct) continue;
+    const way = amount < 0 ? -1 : 1;
+    const usual = way < 0 ? usually.out : usually.in;
+    let left = Math.abs(toCents(amount));
+    // Taken out before it was paid, or put in after it was received
+    for (const month of [monthOf(day), addMonths(monthOf(day), way)]) {
+      const taken = Math.min(left, Math.round(moved(month, way) - usual));
+      if (taken <= 0) continue;
+      left -= taken;
+      takeOff(month, way, taken);
+      setApart(month, way, taken);
+    }
+  }
+
+  const net = new Map<Month, number>();
+  for (const [day, cents] of perDay) {
+    net.set(monthOf(day), (net.get(monthOf(day)) ?? 0) + cents);
+  }
+  const months = complete.map(
+    (month): PaceMonth => ({ month, amount: fromCents(net.get(month) ?? 0) }),
+  );
   const known = months.length >= PACE_LEAST;
 
   const arrivals = [...perDay].filter(
@@ -118,6 +187,7 @@ export function paceOf(
     months,
     knownFrom: start ? addMonths(first, PACE_LEAST) : null,
     forGoals: fromCents(forGoals),
+    exceptional: { out: fromCents(apart.out), in: fromCents(apart.in) },
     soFar: fromCents(net.get(thisMonth) ?? 0),
     arrivedBy: (dayOfMonth) =>
       arrived

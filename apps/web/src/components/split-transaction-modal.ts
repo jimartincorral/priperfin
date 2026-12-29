@@ -23,6 +23,7 @@ export interface PaymentToDivide {
   title?: string | null;
   categoryId?: string | null;
   costObjectId?: string | null;
+  exceptional?: boolean;
   splits?: (Omit<SplitPart, 'amount'> & { amount: number | string })[] | null;
   dividedByRuleId?: string | null;
 }
@@ -43,7 +44,7 @@ export class SplitTransactionModal extends LitElement {
 
   @state() private rows: Row[] | null = null;
   @state() private said: PaymentDivision | null = null;
-  /** Notes and cost objects are shown. */
+  /** Notes, cost objects and the mark for exceptional parts are shown. */
   @state() private more = false;
   @state() private always = false;
   @state() private words = '';
@@ -93,7 +94,7 @@ export class SplitTransactionModal extends LitElement {
     this.words = said?.words ?? '';
     const rows = startRows(payment, said?.rule ? { parts: said.rule.parts, splits: said.splits } : null);
     this.rows = rows;
-    this.more = rows.some((r) => r.description || r.costObjectId);
+    this.more = rows.some((r) => r.description || r.costObjectId || r.exceptional);
     await this.updateComplete;
     const inputs = [...this.renderRoot.querySelectorAll<HTMLInputElement>('input[name="amount"]')];
     (inputs.find((x) => !x.value) ?? inputs[0])?.focus();
@@ -210,8 +211,8 @@ export class SplitTransactionModal extends LitElement {
   private async putBack({ id, splits }: PaymentToDivide) {
     try {
       await api.post(`/transactions/${id}/splits`, {
-        splits: splits!.map(({ amount, categoryId, costObjectId, description }) => ({
-          amount: Number(amount), categoryId, costObjectId, description,
+        splits: splits!.map(({ amount, categoryId, costObjectId, description, exceptional }) => ({
+          amount: Number(amount), categoryId, costObjectId, description, exceptional: !!exceptional,
         })),
       });
       this.dispatchEvent(new CustomEvent('changed'));
@@ -269,6 +270,11 @@ export class SplitTransactionModal extends LitElement {
               </label>
             ` : nothing}
           </div>
+          <label class="check">
+            <input type="checkbox" name="exceptional" .checked="${row.exceptional}"
+              @change="${(e: Event) => this.patch(at, { exceptional: (e.target as HTMLInputElement).checked })}" />
+            <span>${i18n.t('exceptional.mark')}</span>
+          </label>
         ` : nothing}
         ${kinds ? html`
           <label class="share">

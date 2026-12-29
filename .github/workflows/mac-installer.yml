@@ -1,0 +1,202 @@
+name: macOS Installer
+
+# Builds the macOS installer of the newest release and adds it there. Apart from
+# release.yml, because GitHub often has no free Mac and gives a job up after 15
+# minutes: that is no reason for a release to fail, and trying again later is all
+# it takes. Runs that find nothing to do take a few seconds.
+on:
+  schedule:
+    # Not on the hour, when GitHub starts most schedules. GitHub switches
+    # schedules off after 60 days without activity in the repository.
+    - cron: '23 */3 * * *'
+  # release.yml starts it for the release it made.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release to build for, such as v1.52.0 (defaults to the newest)'
+        required: false
+        type: string
+
+# One at a time. Never cancel: the one that is running may have found a Mac.
+concurrency:
+  group: mac-installer
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    name: Look for a Missing Installer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.find.outputs.tag }}
+      version: ${{ steps.find.outputs.version }}
+      asset: ${{ steps.find.outputs.asset }}
+      missing: ${{ steps.find.outputs.missing }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Look at the release
+        id: find
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: .github/scripts/mac-installer.sh find
+
+  build:
+    name: Build on a Mac
+    needs: find
+    if: needs.find.outputs.missing == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    # Whether this was an error or only a missing machine is for `attach` to say.
+    continue-on-error: true
+    outputs:
+      built: ${{ steps.keep.outcome }}
+    steps:
+      - name: Checkout Release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.find.outputs.tag }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Cache Electron downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: electron-macos-arm64-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            electron-macos-arm64-
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      # config.yaml is the only source of truth for the version; see release.yml.
+      - name: Check the version
+        env:
+          VERSION: ${{ needs.find.outputs.version }}
+        run: |
+          set -euo pipefail
+          resolved="$(node apps/desktop/scripts/version.mjs)"
+          echo "config.yaml version: ${resolved}"
+          if [ "${resolved}" != "${VERSION}" ]; then
+            echo "::error::config.yaml reports ${resolved} but the release is ${VERSION}."
+            exit 1
+          fi
+
+      - name: Build API and Web
+        run: |
+          pnpm -F api build
+          pnpm -F web build
+
+      # pack.mjs runs electron-builder with --publish never. That flag is load
+      # bearing: electron-builder's own GitHub publisher creates a DRAFT release,
+      # which Home Assistant cannot see.
+      - name: Build Installer
+        env:
+          # Apple Developer ID and notarization. Unset today, so no-ops; see
+          # release.yml for what each one does.
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' && 'true' || 'false' }}
+        run: node apps/desktop/scripts/pack.mjs --mac --arm64
+
+      # electron-builder skips macOS signing (no Developer ID), so
+      # scripts/adhoc-sign.cjs seals the bundle with an ad-hoc signature in
+      # afterPack. Prove it: a broken or missing seal makes macOS report the
+      # app as "damaged", with no "Open Anyway" button. Not spctl -- that checks
+      # for a Developer ID and always rejects an ad-hoc app.
+      - name: Verify macOS ad-hoc signature
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apps=(apps/desktop/release/mac*/*.app)
+          if [ ${#apps[@]} -eq 0 ]; then
+            echo "::error::No .app bundle found under apps/desktop/release/mac*/"
+            ls -la apps/desktop/release || true
+            exit 1
+          fi
+          for app in "${apps[@]}"; do
+            echo "Verifying ${app}"
+            codesign --verify --deep --strict --verbose=2 "${app}"
+            codesign --display --verbose=2 "${app}" 2>&1 | grep -E '^(Identifier|Format|Signature|TeamIdentifier)=' || true
+          done
+
+      # The pull request may have found no Mac either, so this can be the first
+      # time that this version starts on one.
+      - name: Start the App
+        timeout-minutes: 5
+        run: node apps/desktop/scripts/smoke.mjs
+
+      - name: Keep the Installer
+        id: keep
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-installer
+          path: apps/desktop/release/${{ needs.find.outputs.asset }}
+          if-no-files-found: error
+          retention-days: 3
+
+  attach:
+    name: Add It to the Release
+    needs: [find, build]
+    if: always() && needs.find.outputs.missing == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.find.outputs.tag }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Fetch the Installer
+        if: needs.build.outputs.built == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: mac-installer
+          path: installer
+
+      - name: Attach Installer to Release
+        if: needs.build.outputs.built == 'success'
+        env:
+          ASSET: ${{ needs.find.outputs.asset }}
+        run: |
+          gh release upload "${TAG}" "installer/${ASSET}" --clobber
+          .github/scripts/mac-installer.sh clear "${TAG}"
+
+      # Red only when a Mac was there and the build still did not work.
+      - name: Say Why There Is None
+        if: needs.build.outputs.built != 'success'
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if .github/scripts/mac-installer.sh had-a-mac "Build on a Mac"; then
+            .github/scripts/mac-installer.sh failed "${TAG}" "${RUN_URL}"
+            echo "::error::The macOS installer of ${TAG} could not be built. See the job \"Build on a Mac\"."
+            exit 1
+          fi
+          echo "::notice::GitHub had no free Mac. ${TAG} keeps its note, and this is tried again within three hours."

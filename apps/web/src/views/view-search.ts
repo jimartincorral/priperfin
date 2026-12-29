@@ -23,6 +23,8 @@ export class ViewSearch extends LitElement {
   @state() private query = '';
   /** Lists only this year; null for all. */
   @state() private year: number | null = null;
+  /** Only what the user marked as exceptional; then the words can be left out. */
+  @state() private exceptional = false;
   @state() private result: SearchResult | null = null;
   @state() private error = '';
   private limit = STEP;
@@ -39,6 +41,7 @@ export class ViewSearch extends LitElement {
     const params = new URLSearchParams(window.location.search);
     this.query = params.get('q') ?? '';
     this.year = Number(params.get('in')) || null;
+    this.exceptional = params.has('exceptional');
     void this.load();
   }
 
@@ -51,7 +54,7 @@ export class ViewSearch extends LitElement {
   }
 
   firstUpdated() {
-    if (!this.query) this.input?.focus();
+    if (!this.query && !this.exceptional) this.input?.focus();
   }
 
   private get input() {
@@ -65,13 +68,15 @@ export class ViewSearch extends LitElement {
   private async load() {
     const asked = ++this.asked;
     const q = this.query.trim();
-    if (!q) {
+    if (!q && !this.exceptional) {
       this.result = null;
       this.error = '';
       return;
     }
     try {
-      const result = await searchApi.find(q, { year: this.year, limit: this.limit });
+      const result = await searchApi.find(q, {
+        year: this.year, limit: this.limit, ...(this.exceptional && { exceptional: true }),
+      });
       if (asked !== this.asked) return;
       this.result = result;
       this.error = '';
@@ -90,6 +95,7 @@ export class ViewSearch extends LitElement {
     if (query.trim()) params.set('q', query.trim());
     // Not "year": the menu would take that along to the other screens
     if (year) params.set('in', `${year}`);
+    if (this.exceptional) params.set('exceptional', '1');
     const search = params.toString();
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${search ? `?${search}` : ''}`);
   }
@@ -107,6 +113,12 @@ export class ViewSearch extends LitElement {
 
   private pick(year: number | null) {
     this.change(this.query, year);
+    void this.load();
+  }
+
+  private toggleExceptional() {
+    this.exceptional = !this.exceptional;
+    this.change(this.query);
     void this.load();
   }
 
@@ -139,6 +151,16 @@ export class ViewSearch extends LitElement {
           </button>
         ` : nothing}
       </label>
+    `;
+  }
+
+  private renderFilter() {
+    return html`
+      <div class="filters">
+        <button class="m-filter-chip ${this.exceptional ? 'selected' : ''}" aria-pressed="${this.exceptional}" @click="${this.toggleExceptional}">
+          ${this.exceptional ? icon('check', 18) : nothing}${this.t('only_exceptional')}
+        </button>
+      </div>
     `;
   }
 
@@ -193,16 +215,19 @@ export class ViewSearch extends LitElement {
 
   private renderResult() {
     if (this.error) return html`<p class="error" role="alert">${this.error}</p>`;
-    if (!this.query.trim()) {
+    if (!this.query.trim() && !this.exceptional) {
       return html`<div class="empty">${icon('manage_search', 40)}<strong>${this.t('intro')}</strong><span>${this.t('examples')}</span></div>`;
     }
     const r = this.result;
     if (!r) return nothing;
+    if (!r.count && !this.query.trim()) {
+      return html`<div class="empty" role="status">${icon('search_off', 40)}<strong>${this.t('none_exceptional')}</strong><span>${this.t('none_exceptional_hint')}</span></div>`;
+    }
     if (!r.count) {
       return html`<div class="empty" role="status">${icon('search_off', 40)}<strong>${this.t('none', { q: this.query.trim() })}</strong><span>${this.t('none_hint')}</span></div>`;
     }
     const today = todayHere();
-    const total = headline(r);
+    const total = headline(r, !!this.query.trim());
     const shown = r.transactions.length;
     return html`
       <section class="card">
@@ -239,13 +264,14 @@ export class ViewSearch extends LitElement {
             <button class="m-icon-btn" aria-label="${i18n.t('common.back')}" @click="${this.goToExpenses}">${icon('arrow_back', 24)}</button>
             ${this.renderInput()}
           </div>
+          ${this.renderFilter()}
           ${this.renderResult()}
         </div>
       `
       : html`
         <div class="d-screen">
           <div class="d-header"><h1>${this.t('title')}</h1>${this.renderInput()}</div>
-          <div class="scroll">${this.renderResult()}</div>
+          <div class="scroll">${this.renderFilter()}${this.renderResult()}</div>
         </div>
       `;
   }
@@ -300,6 +326,7 @@ export class ViewSearch extends LitElement {
       cursor: pointer;
     }
 
+    .filters { display: flex; }
     .card {
       display: flex;
       flex-direction: column;

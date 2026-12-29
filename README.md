@@ -21,6 +21,7 @@ A comprehensive personal finance management system for Home Assistant.
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Names you can read**: Shows shops, companies and people by name instead of the bank's text, and what each of them came to, see [Shops and people](#shops-and-people)
 - **Split payments**: Divides a payment over several categories, by itself each time if you like, see [Splitting payments](#splitting-payments)
+- **Exceptional payments**: Keeps a new sofa or a big repair out of your averages and forecasts, see [Exceptional payments](#exceptional-payments)
 - **Search**: Looks in all your years at once and adds up what each one came to, see [Search](#search)
 - **Suggestions**: Proposes categories, rules and budgets from what you did before, on your own installation; nothing changes until you accept it, see [Suggestions](#suggestions)
 - **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, a cancelled subscription, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
@@ -93,6 +94,10 @@ Node.js, no pnpm, no terminal.
 | --- | --- |
 | Windows 10/11 (64-bit) | `PriPerFin-Setup-<version>.exe` |
 | macOS 11+ on Apple silicon (M1 and later) | `PriPerFin-<version>-arm64.dmg` |
+
+The macOS installer is built separately and can arrive hours after a release, or
+later when GitHub has no Mac free. The release says so until it is there; use the one
+of an [earlier version](https://github.com/jimartincorral/priperfin/releases) until then.
 
 Intel Macs are not currently covered. The Home Assistant add-on still works on
 any machine that can reach your Home Assistant instance.
@@ -294,6 +299,8 @@ The switch at the top of **Reports** goes from **This period** to **Over time**.
 - **Spending per month**, for everything or for the category you choose, with
   its average and, if it has a monthly budget, that budget as it was in each
   month. The current month is lighter and does not count in the average.
+  [Exceptional payments](#exceptional-payments) are an outline on top of the rest of
+  their month, and do not count in it either.
 - **Net worth**: all accounts and investments, your
   [home and valuables](#loans-home-and-valuables), minus what is owed on credit
   cards and loans, at the end of each month and today. **Money only** leaves out
@@ -331,7 +338,8 @@ more money came in.
   cushion changed. It uses the essentials you have ticked now for past months too.
 - **Loan payments** count whole, not only their interest, and are always
   essential. Early repayments, the larger last payment of a loan, and money you
-  save or invest do not count: they are not what a normal month costs.
+  save or invest do not count: they are not what a normal month costs. Neither do
+  [exceptional payments](#exceptional-payments).
 
 **Make it a goal** adds it to Goals. Choose the months to cover, and whether of
 everything you spend or of the essentials. The amount follows your spending from
@@ -556,6 +564,34 @@ supermarket where you also buy cleaning products. Open it on **Expenses** and pr
   past months, not their totals. What you divided by hand is never touched. Later you
   find them with **Apply Rule** under **Rules**.
 
+## Exceptional payments
+
+A new sofa or a big repair is not something you pay every year, but an average treats it
+as if you did. Open the payment on **Expenses** and tick **Exceptional**. You can also
+do it when you add a payment by hand.
+
+- **It still counts where it happened:** in its month, in your budgets and in
+  [what your home or car costs](#what-it-costs-you). A budget says how much of the
+  spending was exceptional.
+- **It is left out of what is usual:** the averages in
+  [Reports over time](#reports-over-time), suggested budgets, the
+  [safety cushion](#safety-cushion), what you save per month on
+  [Goals](#whether-your-goals-will-be-ready-in-time) and the forecast of the Simulator.
+  Each of these says how much it left out, and **Show them** lists the payments. The
+  monthly average of **This period** in Reports still divides everything by the months.
+- **Money coming in** can be exceptional too, such as an inheritance or something you
+  sold.
+- **Only a part of it?** [Split](#splitting-payments) the payment and tick the part,
+  under **Notes and exceptional parts**.
+- **Loan payments, transfers** and what the app keeps in a [wallet](#cash) by itself
+  cannot be marked. Early repayments of a loan are not in the averages anyway.
+- **For Goals**, a payment from one of your savings accounts is left out whole. If you paid
+  it from another account, what you took out of your savings that month or the month
+  before counts as meant for it, as far as it is more than you usually take out.
+
+[Suggestions](#suggestions) offers the likely ones, and **Only exceptional** under
+[Search](#search) lists all you marked.
+
 ## Search
 
 Finds any transaction, in all your years at once, and adds up what you paid each
@@ -575,6 +611,8 @@ year: everything you ever paid to one garage, for example.
   investment.
 - **A split transaction** counts only with the parts that match, unless you search
   for the transaction itself.
+- **Only exceptional** lists the payments you marked as
+  [exceptional](#exceptional-payments), with or without something to search for.
 - **Open a result** to see or change it on **Expenses**, in its own month.
 
 ## Suggestions
@@ -597,6 +635,9 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
   times, a rule that does it for you; when you keep correcting one, its new parts.
 - **Payments to divide.** What one of your rules would divide but asks you about
   first, because the amount is unusual or the rule only suggests.
+- **Exceptional payments.** Those that look like [an exception](#exceptional-payments):
+  far larger than usual, to someone you hardly ever pay, and not at the same time a
+  year before. It needs six complete months.
 - **Budgets.** One where you spend regularly without a budget, a higher or lower
   amount when yours has not matched your spending for months, and a yearly budget
   for something you pay a few times a year. You choose whether it applies from

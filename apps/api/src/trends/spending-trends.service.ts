@@ -22,6 +22,8 @@ export interface CategoryTrend {
   parentId: string | null;
   /** Per month; a group's includes its subcategories. */
   spent: number[];
+  /** What of it was exceptional, so that an average can leave it out. */
+  exceptional: number[];
   /** The budget in each month, or null; missing with an account filter. */
   budgets: Array<{ amount: number; period: BudgetState['period'] } | null>;
 }
@@ -47,12 +49,13 @@ export class SpendingTrendsService {
   ) {
     const thisMonth = monthOf(now);
     const asked = addMonths(thisMonth, 1 - months);
-    const { spent, firstRecorded } = await this.reports.getMonthlySpending(
-      profileId,
-      new Date(`${asked}-01T00:00:00.000Z`),
-      months,
-      accountId,
-    );
+    const { spent, exceptional, firstRecorded } =
+      await this.reports.getMonthlySpending(
+        profileId,
+        new Date(`${asked}-01T00:00:00.000Z`),
+        months,
+        accountId,
+      );
     const recorded: Month = firstRecorded ? monthOf(firstRecorded) : thisMonth;
     const first =
       recorded > thisMonth ? thisMonth : recorded > asked ? recorded : asked;
@@ -79,27 +82,36 @@ export class SpendingTrendsService {
     ]);
 
     const none = new Array<number>(span.length).fill(0);
-    const own = (id: string) => spent.get(id)?.slice(skipped) ?? none;
+    const own = (id: string, from = spent) =>
+      from.get(id)?.slice(skipped) ?? none;
     const add = (lists: number[][]) =>
       lists.reduce((sum, list) => sum.map((n, i) => round2(n + list[i])), none);
 
-    const trends: CategoryTrend[] = categories.map((category) => ({
-      ...category,
-      spent: add([
-        own(category.id),
+    const trends: CategoryTrend[] = categories.map((category) => {
+      const family = [
+        category.id,
         ...categories
           .filter((c) => c.parentId === category.id)
-          .map((c) => own(c.id)),
-      ]),
-      budgets: (history.get(category.id) ?? []).map(({ amount, period }) =>
-        amount === null ? null : { amount, period },
-      ),
-    }));
+          .map((c) => c.id),
+      ];
+      return {
+        ...category,
+        spent: add(family.map((id) => own(id))),
+        exceptional: add(family.map((id) => own(id, exceptional))),
+        budgets: (history.get(category.id) ?? []).map(({ amount, period }) =>
+          amount === null ? null : { amount, period },
+        ),
+      };
+    });
+    const everything = (from: Map<string, number[]>) =>
+      add([...from.values()].map((list) => list.slice(skipped)));
 
     return {
       months: span,
-      total: add([...spent.values()].map((list) => list.slice(skipped))),
+      total: everything(spent),
+      totalExceptional: everything(exceptional),
       uncategorized: own(UNCATEGORIZED),
+      uncategorizedExceptional: own(UNCATEGORIZED, exceptional),
       categories: trends.filter(
         (t) => t.spent.some((n) => n > 0) || t.budgets.some(Boolean),
       ),

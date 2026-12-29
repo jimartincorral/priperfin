@@ -220,6 +220,11 @@ model Transaction {
   /// Looks like a withdrawal, but the user said it goes in no wallet.
   cashLeftOut  Boolean            @default(false)
 
+  /// The user said it says nothing about a usual month: averages, suggested
+  /// budgets, the safety cushion, the savings pace and the Simulator leave it
+  /// out. False when it is split: then its parts say it.
+  exceptional  Boolean            @default(false)
+
   externalId   String?            // Import dedup key, unique within a profile
   /// Bank sync: the bank has not booked this yet, so amount and date may still
   /// change. Updated in place once booked; deleted if the bank drops it.
@@ -384,6 +389,8 @@ model TransactionSplit {
   costObjectId String?
   costObject   CostObject?  @relation(fields: [costObjectId], references: [id], onDelete: SetNull)
   description  String?
+  /// See Transaction.exceptional
+  exceptional  Boolean      @default(false)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 }

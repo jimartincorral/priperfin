@@ -18,9 +18,14 @@ export const netOf = (y: Pick<YearFound, 'paid' | 'received'>, income: boolean) 
 /** With a minus only when there is one. */
 export const net = (value: number) => `${value < 0 ? '−' : ''}${money(value)}`;
 
-/** The main figure and what it is. Null when only transfers were found. */
-export function headline(r: SearchResult): { amount: string; label: string } | null {
+/**
+ * The main figure and what it is. Null when only transfers were found. What
+ * came in is less spent for one shop; without words, the two have nothing to
+ * do with each other.
+ */
+export function headline(r: SearchResult, words = true): { amount: string; label: string } | null {
   if (!r.paid && !r.received) return null;
+  if (!words && r.paid && r.received) return { amount: money(r.paid), label: t('paid_and', { received: money(r.received) }) };
   const income = isIncome(r);
   const back = income ? r.paid : r.received;
   return {
@@ -57,6 +62,7 @@ export function detailText(f: FoundTransaction, today: string): string {
   return [
     formatDay(f.day, today),
     f.pending ? i18n.t('bank_sync.pending') : null,
+    f.exceptional ? i18n.t('exceptional.mark') : null,
     f.kind ? t(`kind_${f.kind}`) : null,
     category,
     f.accountName,

@@ -594,6 +594,8 @@ export interface BudgetItem {
     spent: number;
     remaining: number;
     over: boolean;
+    /** What of `spent` was exceptional. It counts all the same. */
+    exceptional: number;
     /** How many of the period's months had a budget; only those count. */
     budgetedMonths: number;
 }
@@ -667,6 +669,8 @@ export interface SplitPart {
     categoryId: string | null;
     costObjectId: string | null;
     description: string | null;
+    /** Marked by the user; a rule leaves it out. */
+    exceptional?: boolean;
 }
 
 /** A payment, with what a rule would make of it. */
@@ -890,6 +894,8 @@ export interface SavingsPace {
     knownFrom: string | null;
     /** Taken out for goals that were paid, which the months leave out. */
     forGoals: number;
+    /** Exceptional payments, which they leave out as well. */
+    exceptional: { out: number; in: number };
     /** Per month, for every goal to be in time; null: no need, or no help. */
     enough: number | null;
     /** Only the goals that are not full yet. */
@@ -970,6 +976,8 @@ export interface Cushion {
     /** The complete months that comes from. */
     from: string | null;
     to: string | null;
+    /** Spent in those months, and left out as exceptional. */
+    exceptional: number;
     /** The first month in which it is known; null: nothing is recorded. */
     knownFrom: string | null;
     /** Oldest first, today last. Only today for savings that are typed in. */
@@ -1059,7 +1067,21 @@ export interface GoalPaidSuggestion {
     payment: { id: string; day: string; amount: number; description: string; title?: string };
 }
 
+/** A payment so unlike the others that it says nothing about a usual month. */
+export interface ExceptionalSuggestion {
+    key: string;
+    kind: 'exceptional';
+    transaction: { id: string; date: string; amount: number; description: string; title?: string };
+    /** What it adds to the average month of a year. */
+    monthly: number;
+    /** What usually is spent, or comes in, in a month. */
+    usual: number;
+    /** Too little is recorded to know whether it comes back every year. */
+    unsure: boolean;
+}
+
 export type Suggestion =
+    | ExceptionalSuggestion
     | SavingsSuggestion
     | GoalSuggestion
     | GoalPaidSuggestion
@@ -1088,6 +1110,7 @@ export interface Suggestions {
     assets: AssetCostsSuggestion[];
     cash: CashSuggestion[];
     names: NameSuggestion[];
+    exceptional: ExceptionalSuggestion[];
     total: number;
 }
 
@@ -1184,6 +1207,8 @@ export interface FoundTransaction {
     split: boolean;
     accountName: string | null;
     pending: boolean;
+    /** What was found of it, or a part of that, is marked as exceptional. */
+    exceptional: boolean;
     kind: 'transfer' | 'investment' | 'loan' | null;
 }
 
@@ -1210,11 +1235,20 @@ export interface SearchResult {
     transactions: FoundTransaction[];
 }
 
+/** Marks a payment, with every part of it, as one that says nothing about a usual month. */
+export const exceptionalApi = {
+    async set(id: string, exceptional: boolean) {
+        return api.patch(`/transactions/${id}`, { exceptional });
+    },
+};
+
 /** Transactions of all years at once, and what they come to. */
 export const searchApi = {
-    async find(q: string, opts: { year?: number | null; limit?: number } = {}): Promise<SearchResult> {
+    /** `exceptional`: only those the user marked; then `q` can be empty. */
+    async find(q: string, opts: { year?: number | null; limit?: number; exceptional?: boolean } = {}): Promise<SearchResult> {
         return api.get('/transactions/search', {
             q,
+            ...(opts.exceptional && { exceptional: true }),
             ...(opts.year && { year: opts.year }),
             ...(opts.limit && { limit: opts.limit }),
         });
@@ -1230,8 +1264,17 @@ export const suggestionsApi = {
     async forDescription(description: string, amount?: number): Promise<{ categoryId: string | null; because: SuggestionReason | null }> {
         return api.get('/suggestions/category', { description, ...(amount ? { amount } : {}) });
     },
-    /** `divided`: the payments that now are; `rules`: the new rules that divide. */
-    async accept(items: AcceptSuggestion[]): Promise<{ accepted: number; categorised: Categorised; divided?: string[]; rules?: string[] }> {
+    /**
+     * `divided`: the payments that now are; `rules`: the new rules that divide;
+     * `exceptional`: the payments now marked as such.
+     */
+    async accept(items: AcceptSuggestion[]): Promise<{
+        accepted: number;
+        categorised: Categorised;
+        divided?: string[];
+        rules?: string[];
+        exceptional?: string[];
+    }> {
         return api.post('/suggestions/accept', { items });
     },
     async dismiss(key: string, undo = false) {
@@ -1275,6 +1318,8 @@ export interface CategoryTrend {
     parentId: string | null;
     /** Per month; a group's includes its subcategories. */
     spent: number[];
+    /** What of it was exceptional; below zero for a refund. */
+    exceptional: number[];
     /** The budget in each month; empty when only one account is looked at. */
     budgets: ({ amount: number; period: BudgetPeriod } | null)[];
 }
@@ -1283,7 +1328,9 @@ export interface SpendingTrends {
     /** YYYY-MM. The last one is the current month, still running. */
     months: string[];
     total: number[];
+    totalExceptional: number[];
     uncategorized: number[];
+    uncategorizedExceptional: number[];
     categories: CategoryTrend[];
 }
 

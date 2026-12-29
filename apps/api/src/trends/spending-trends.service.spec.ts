@@ -11,6 +11,7 @@ const category = (id: string, parentId: string | null = null) => ({
 
 function setUp(over: {
   spent?: Record<string, number[]>;
+  exceptional?: Record<string, number[]>;
   firstRecorded?: string | null;
   budgets?: Record<string, object[]>;
 }) {
@@ -28,6 +29,7 @@ function setUp(over: {
   const reports = {
     getMonthlySpending: jest.fn().mockResolvedValue({
       spent: new Map(Object.entries(over.spent ?? {})),
+      exceptional: new Map(Object.entries(over.exceptional ?? {})),
       firstRecorded: over.firstRecorded ? new Date(over.firstRecorded) : null,
     }),
   };
@@ -70,6 +72,21 @@ describe('spending over time', () => {
     expect(result.total).toEqual([11, 27, 33.3]);
   });
 
+  it('says what of it was exceptional, for the group too', async () => {
+    const { service } = setUp({
+      spent,
+      exceptional: { dining: [0, 0, 3], uncategorized: [0, 5, 0] },
+      firstRecorded: '2025-01-01',
+    });
+    const result = await service.spending('p', 3, undefined, now);
+    const of = (id: string) =>
+      result.categories.find((c) => c.id === id)!.exceptional;
+    expect(of('dining')).toEqual([0, 0, 3]);
+    expect(of('food')).toEqual([0, 0, 3]);
+    expect(result.uncategorizedExceptional).toEqual([0, 5, 0]);
+    expect(result.totalExceptional).toEqual([0, 5, 3]);
+  });
+
   it('leaves out the months before anything was recorded', async () => {
     const { service } = setUp({ spent, firstRecorded: '2026-11-20' });
     const result = await service.spending('p', 3, undefined, now);
@@ -84,7 +101,9 @@ describe('spending over time', () => {
       expect(result).toEqual({
         months: ['2026-12'],
         total: [0],
+        totalExceptional: [0],
         uncategorized: [0],
+        uncategorizedExceptional: [0],
         categories: [],
       });
     }

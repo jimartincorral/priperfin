@@ -10,6 +10,7 @@ const pace = (over: object = {}) => ({
   months: [{ month: '2026-09', amount: 300 }, { month: '2026-10', amount: -100 }, { month: '2026-11', amount: 400 }],
   knownFrom: '2026-12',
   forGoals: 0,
+  exceptional: { out: 0, in: 0 },
   enough: 250,
   goals: [{ goalId: 'Trip', ready: false, full: '2027-06', late: 2, short: 0, missed: true }],
   ...over,
@@ -38,6 +39,13 @@ describe('savings-pace', () => {
     expect(text(el)).toContain('1 goal is not ready in time. Filling the nearest date first, €250 a month would be enough for all.');
     expect(text(el)).toContain('what really reached Savings from September to November 2026');
     expect(el.renderRoot.querySelector('.verdict.missed')).not.toBeNull();
+    expect(text(el)).not.toContain('exceptional');
+  });
+
+  it('says what was exceptional and is not in it', async () => {
+    const el = await mount({ pot: pot(), pace: pace({ exceptional: { out: 900.4, in: 5000 } }) });
+    expect(text(el)).toContain('Without €900 of exceptional payments and €5,000 of exceptional income. Show them');
+    expect(el.renderRoot.querySelector('a').getAttribute('href')).toBe('search?exceptional=1');
   });
 
   it('shows the months when asked, with money that went out as such', async () => {

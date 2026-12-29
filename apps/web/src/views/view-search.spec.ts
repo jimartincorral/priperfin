@@ -6,7 +6,7 @@ vi.mock('../api/client', () => ({ searchApi }));
 
 const tx = (id: string, over: object = {}) => ({
   id, day: '2025-05-06', amount: -100, matched: -100, description: `Garage ${id}`, notes: null,
-  category: { name: 'Car', icon: '🚗', parentName: null }, accountName: 'Current', pending: false, kind: null, ...over,
+  category: { name: 'Car', icon: '🚗', parentName: null }, accountName: 'Current', pending: false, exceptional: false, kind: null, ...over,
 });
 const result = (over: object = {}) => ({
   count: 3, transfers: 0, paid: 300, received: 0, notSpending: 0, first: '2024-02-01', last: '2026-05-06',
@@ -141,6 +141,29 @@ describe('view-search', () => {
     type(el, 'yyy');
     await settle(el, 300);
     expect(all(el, '[role=alert]')[0].textContent).toBe('Could not search: No connection');
+  });
+
+  it('lists what is exceptional, with words or without', async () => {
+    const el = await mount('?exceptional=1');
+    expect(searchApi.find).toHaveBeenCalledWith('', { year: null, limit: 50, exceptional: true });
+    expect(text(el)).toContain('€300.00 paid');
+    const [chip] = all(el, '.filters button');
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+    type(el, 'garage');
+    await settle(el, 300);
+    expect(searchApi.find).toHaveBeenLastCalledWith('garage', { year: null, limit: 50, exceptional: true });
+    expect(address()).toBe('/search?q=garage&exceptional=1');
+    chip.click();
+    await settle(el);
+    expect(searchApi.find).toHaveBeenLastCalledWith('garage', { year: null, limit: 50 });
+    expect(address()).toBe('/search?q=garage');
+  });
+
+  it('says how to mark one when none is', async () => {
+    searchApi.find.mockResolvedValue(none);
+    const el = await mount('?exceptional=1');
+    expect(text(el)).toContain('No exceptional payments');
+    expect(text(el)).toContain('tick Exceptional');
   });
 
   it('has a way back on the phone, and clears', async () => {

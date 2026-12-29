@@ -20,6 +20,7 @@ const row = (over: Partial<SearchRow> = {}): SearchRow => ({
   pending: false,
   kind: null,
   debtPart: null,
+  exceptional: false,
   parts: [],
   ...over,
 });
@@ -172,11 +173,13 @@ describe('what it comes to', () => {
         {
           amount: -80,
           description: null,
+          exceptional: false,
           category: { name: 'Food', icon: '', parentName: null },
         },
         {
           amount: -20,
           description: 'Birthday',
+          exceptional: true,
           category: { name: 'Gifts', icon: '', parentName: null },
         },
       ],
@@ -318,6 +321,7 @@ describe('TransactionSearchService', () => {
       accountName: 'Main',
       split: false,
       pending: false,
+      exceptional: false,
       kind: null,
     });
   });

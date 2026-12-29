@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { round2 } from '../budgets/budget-engine';
 import { dayOf } from '../investments/payments';
 import { PrismaService } from '../prisma/prisma.service';
 import { GoalPaymentsService } from './goal-payments.service';
 import { dueDay } from './savings-division';
 import {
   enough,
+  type ExceptionalMove,
   forecast,
   type GoalForecast,
   missed,
@@ -24,6 +26,8 @@ export interface SavingsPace {
   knownFrom: string | null;
   /** Taken out for goals that were paid, which the months leave out. */
   forGoals: number;
+  /** Exceptional money that left and that arrived, left out as well. */
+  exceptional: { out: number; in: number };
   /** Per month, for every goal to be full in time; null when all will be. */
   enough: number | null;
   /** Only the goals that are not full yet. */
@@ -48,18 +52,17 @@ export class SavingsPaceService {
     if (pot.source === 'typed') return null;
 
     const today = dayOf(now);
-    const [moves, paid, active] = await Promise.all([
-      this.moves(
-        profileId,
-        pot.options.filter((o) => o.counted),
-      ),
+    const counted = pot.options.filter((o) => o.counted);
+    const [moves, exceptional, paid, active] = await Promise.all([
+      this.moves(profileId, counted),
+      this.exceptional(profileId, counted),
       this.prisma.savingsGoal.findMany({
         where: {
           profileId,
           paidOn: { not: null },
           paidFromSavings: { gt: 0 },
         },
-        select: { paidOn: true, paidFromSavings: true },
+        select: { paidOn: true, paidAmount: true, paidFromSavings: true },
       }),
       this.payments.active(profileId, now),
     ]);
@@ -67,12 +70,19 @@ export class SavingsPaceService {
       day: goal.paidOn!,
       amount: goal.paidFromSavings!.toNumber(),
     }));
-    const { monthly, months, knownFrom, forGoals, soFar, arrivedBy } = paceOf(
+    // One a goal paid for is left out as that
+    const own = (e: ExceptionalMove) =>
+      !paid.some(
+        (goal) =>
+          goal.paidOn === e.day && goal.paidAmount?.toNumber() === -e.amount,
+      );
+    const { soFar, arrivedBy, ...known } = paceOf(
       moves,
       spent,
       today,
+      exceptional.filter(own),
     );
-    const known = { monthly, months, knownFrom, forGoals };
+    const { monthly } = known;
     if (monthly === null) return { ...known, enough: null, goals: [] };
 
     const goals = active.map(
@@ -95,6 +105,40 @@ export class SavingsPaceService {
         missed: missed(f, dated.has(f.goalId)),
       })),
     };
+  }
+
+  /** What the user marked as such, or the parts of it. */
+  private async exceptional(
+    profileId: string,
+    sources: Array<{ kind: 'account' | 'investment'; id: string }>,
+  ): Promise<ExceptionalMove[]> {
+    const accounts = new Set(
+      sources.filter((s) => s.kind === 'account').map((s) => s.id),
+    );
+    const rows = await this.prisma.transaction.findMany({
+      where: {
+        profileId,
+        isTransfer: false,
+        OR: [
+          { exceptional: true },
+          { splits: { some: { exceptional: true } } },
+        ],
+      },
+      select: {
+        date: true,
+        amount: true,
+        accountId: true,
+        splits: { where: { exceptional: true }, select: { amount: true } },
+      },
+    });
+    return rows.map((t) => ({
+      day: dayOf(t.date),
+      amount: (t.splits.length ? t.splits : [t]).reduce(
+        (total, line) => round2(total + line.amount.toNumber()),
+        0,
+      ),
+      direct: !!t.accountId && accounts.has(t.accountId),
+    }));
   }
 
   /** A payment into an investment that is saved in counts there as put in. */

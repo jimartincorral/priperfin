@@ -50,6 +50,7 @@ NestJS modular architecture with these domain modules:
 - **CashModule**: Wallets, `GET /api/cash` and below. A wallet is an account with `isWallet`, one per person; a withdrawal is a transfer into it, and what nobody explained of it is kept there as an ordinary expense of the same day and category, so no total changes by setting one up and no report needs to know about wallets. `cash-engine.ts` (pure, whole cents) says what of each withdrawal is not explained: a payment uses the money last counted, then the newest withdrawal before it; a count (`CashCount`) says what is still there, and what it misses becomes a lot of its own. `cash-rows.ts` (pure) turns that into the rows kept (`cashKey`: `left:<id>` and `extra:<id>`, which nobody else may change or delete), `withdrawals.ts` (pure) says which payments are withdrawals, by the card network's code or because the payee's are in already, without word lists; `cash-habits.ts` what is usually paid. Only `CashService` writes `isWallet`, `walletFrom`, `cashCategoryId`, `walletId`, `cashKey`, `cashLot` and `cashLeftOut`. Call its `settle` after anything that can touch what is in a wallet, and `follow` after transactions arrive (it settles too); balances, starting balances, bank links and bank checks refuse wallets. On the web: `view-cash` with `cash-entry`, `wallet-editor`, `cash-lots` and `cash-count`, and `cash-teaser` on Expenses; wording in `utils/cash.ts`, whose `withoutWalletSide` leaves out the wallet's side of a withdrawal where both would show
 - **PayeesModule** (global): Names for shops, companies and people (`Payee`). **The bank's text (`description`) is never changed**: a name is worked out on every read and sent next to it as `title`, with `payeeId` or, without a name, `payeeKey` (the same for all payments shown the same; empty for own transfers and rows kept in a wallet). `payee-names.ts` (pure) does it: a name the user gave comes first, by the other party's account and then by the longest of its words (`words`, phrases as `plainText` leaves them, and `ibans`, both JSON); without one, `tidyName` takes off codes and the bank's wording (`bankWording`), which it learns from the payments themselves. **No word lists**; keep it that way. `payee-suggestions.ts` (pure) says what is probably one shop written in several ways, `payee-figures.ts` what one came to and where was paid most, whose total equals that of the category report. `PayeesService.book` gives one profile's names to whoever needs them; routes whose services know nothing of names use `PayeeTitlesInterceptor`. `Payee.categoryId` is given to new payments after the user's rules and before suggestions. Setting `tidy_names` (`off`) shows the bank's text where there is no name. Bank check, CSV import and the rule editor show the bank's text on purpose. `GET /api/payees`, `/spending` (report period parameters), `/details?id=|key=`, `/proposal?transactionId=`, `POST /preview`, `POST|PUT|DELETE`; `POST` with a name that is there adds to it. On the web: `titleOf` in `utils/titles.ts` wherever a payment is shown (never `description` alone), `view-payees`, `view-payee`, `components/payee-editor`, the switch in the breakdown of Reports (`?by=payee`), wording in `utils/payees.ts`
 - **RulesModule**: Rules for new payments (`CategorizationRule`, conditions as JSON, checked by `RuleEvaluatorService`). A rule gives a category, or it has `parts` (`RulePart`: AMOUNT, PERCENT or exactly one REST) and divides the payment over several; both kinds can apply to the same payment, a dividing one never sets `Transaction.categoryId`. `division.ts` (pure, whole cents) divides, and says what is a usual size for a rule. Only `DivisionsService` writes `dividedByRuleId` (which rule divided it; null when by hand). Call its `follow` after transactions arrived, once loans, investments and wallets took theirs, and `amountChanged` after an amount did. It never divides what was there before the rule, what is of an unusual size, or what was divided by hand: those are `waiting` and go through Suggestions, or through the user's pick in `GET /api/rules/:id/payments` and `POST …/:id/divide`. `GET /api/rules/division?transactionId=` says what a rule makes of one payment, `POST /api/rules/undivide` makes those a rule divided whole again. A divided payment counts by its parts everywhere: what asks for a category is `WITHOUT_CATEGORY` (`transactions/without-category.ts`), on the web `inCategory` and `lacksCategory` in `expense-utils.ts`. On the web: `split-transaction-modal`, `divide-earlier`, `rule-parts` in `rule-editor`; calculations and wording in `utils/divisions.ts`
+- **Exceptional payments** (no module of their own): `Transaction.exceptional`, or `TransactionSplit.exceptional` for a part; a divided payment never carries the mark itself, its parts do. The user sets it (`PATCH /api/transactions/:id`, all parts at once, or per part when splitting) or accepts it as a suggestion; nothing sets it by itself. **It counts in what happened and not in what is usual**: totals of a period, budgets, balances and what a home or car costs include it (`BudgetsService` says how much, as `exceptional`), while everything that averages or predicts leaves it out and says what it left out: `ReportsService.getMonthlySpending` and `getMonthlyCashFlow` give it apart, and Over time, budget suggestions, `CushionCostsService`, `SavingsPaceService` and the Simulator use the rest. A new average must do the same; the exception is the **Monthly average** switch of Reports, by the user's choice. Not for transfers, loan payments (`oneOffPayments` covers early repayments) or rows kept in a wallet. `suggestions/exceptional-suggestions.ts` (pure, no word lists) finds the likely ones. `GET /api/transactions/search?exceptional=true` lists them. On the web: `utils/exceptional.ts` (`leftOutNote` says what was left out, with a link to those payments), `ChartPoint.apart` in `time-chart`
 - **CategoriesModule**: Hierarchical categories (income/expense/goal types). `GET /api/categories[?month=YYYY-MM]` gives each budget as it stands in that month
 - **BudgetsModule**: The one place budgets are measured against spending, for Expenses, Reports, Categories and Home Assistant. `budget-engine.ts` (pure functions) treats a budget as a timeline of states: `Category.budget`/`budgetPeriod`/`budgetRolloverFrom` hold the latest one, `CategoryBudgetHistory` what applied up to and including `untilMonth`. Only `BudgetsService` may write them. `GET /api/budgets` takes the report period parameters and returns budget, carry, available and spent per category; `PUT /api/budgets/:categoryId` changes a budget from a month on (or for all months) and `POST …/restart` restarts its running balance. Never read `Category.budget` directly: for a past month it is the wrong figure
 - **AccountsModule**: Bank accounts with debit/credit types
@@ -86,7 +87,7 @@ Lit web components with Material Design 3 theming:
 
 ### Key Data Models
 
-- **Transaction**: date, amount, description, category, account, notes, externalId (for dedup), bankBookedOn (the day the bank counted it, synced rows only), assetId or assetLeftOut (what the user said about this one alone: a cost of that home or car, or of none), cashKey (kept in a wallet by the app itself), cashLot (what it explains) and cashLeftOut (no withdrawal, the user said), dividedByRuleId (the rule that divided it into its splits)
+- **Transaction**: date, amount, description, category, account, notes, externalId (for dedup), bankBookedOn (the day the bank counted it, synced rows only), assetId or assetLeftOut (what the user said about this one alone: a cost of that home or car, or of none), cashKey (kept in a wallet by the app itself), cashLot (what it explains) and cashLeftOut (no withdrawal, the user said), dividedByRuleId (the rule that divided it into its splits), exceptional (kept out of averages; on the parts of a divided one)
 - **CategorizationRule** / **RulePart**: name, conditions, mode (AUTO_APPLY or SUGGEST), and a category or the parts it divides into
 - **Payee**: name, words in the bank's text and bank accounts it goes by, category for new payments
 - **Category**: name, icon, color, type (INCOME/EXPENSE/GOAL), parent/children hierarchy, latest budget (monthly or yearly, optional rollover), isEssential (counts in the essentials of the safety cushion), assetId (what is booked in it is a cost of that home or car), isFuel
@@ -143,10 +144,16 @@ PriPerFin also ships as a standalone Electron app, built from `apps/desktop`.
 It bundles the NestJS API, the built frontend and a private SQLite database, so
 end users need no Node.js, pnpm or terminal.
 
-**Artifacts** (attached to every GitHub Release by the `desktop` job in
-`release.yml`):
-- `PriPerFin-Setup-X.Y.Z.exe` — Windows x64, NSIS, per-user install
-- `PriPerFin-X.Y.Z-arm64.dmg` — macOS Apple silicon
+**Artifacts** of every GitHub Release:
+- `PriPerFin-Setup-X.Y.Z.exe` — Windows x64, NSIS, per-user install; attached by the
+  `desktop` job in `release.yml`
+- `PriPerFin-X.Y.Z-arm64.dmg` — macOS Apple silicon; built and attached by
+  `mac-installer.yml`, which `release.yml` starts and does not wait for. GitHub often
+  has no free Mac and gives a job up after 15 minutes, so it also looks every three
+  hours whether the newest release lacks one. Until it is there, the release has a note
+  between `<!-- mac-installer -->` marks (`.github/scripts/mac-installer.sh`). A run is
+  red only when it had a Mac and the build failed; after three of those the schedule
+  leaves that release alone until someone starts it by hand
 
 **How it runs**: the Electron main process runs `prisma db push` (the bundled
 CLI, same as `run.sh` does in the container but without `--accept-data-loss`),
@@ -195,11 +202,12 @@ fix in docs or release notes.
    - **Tag**: `vX.Y.Z` (must match `config.yaml` version)
    - **Title**: `vX.Y.Z`
    - **Description**: Detailed summary of changes.
-5. **Verify installers**: the same workflow run builds the Windows and macOS
-   installers and attaches them to the release. If the `Verify Release Assets`
-   job is red, re-run the failed `Desktop Installer` jobs from the Actions tab.
-   Do **not** delete and re-cut the tag — the Home Assistant image is already
-   published against it.
+5. **Verify installers**: the same workflow run builds the Windows installer and
+   attaches it to the release. If the `Verify Release Assets` job is red, re-run the
+   failed `Desktop Installer` job from the Actions tab. Do **not** delete and re-cut
+   the tag — the Home Assistant image is already published against it. The macOS
+   installer follows by itself (`macOS Installer` workflow, minutes to days later);
+   a release without it is not a failed one.
 
    Before tagging, work through `apps/desktop/TESTING.md` against the
    installers built by the PR's `Installer (…)` jobs. Every PR produces

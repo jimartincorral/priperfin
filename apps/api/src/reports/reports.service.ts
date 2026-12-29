@@ -445,6 +445,9 @@ export class ReportsService {
    *
    * A loan payment counts whole, unlike in the reports: what paid off the debt
    * left the account all the same.
+   *
+   * What the user marked as exceptional is left out, because it says nothing
+   * about the months to come; `exceptional` is what that was.
    */
   async getMonthlyCashFlow(
     profileId: string,
@@ -460,6 +463,7 @@ export class ReportsService {
       categories: Record<string, number>;
       /** Parent category → subcategory → spend, for parents with subcategories. */
       subcategories: Record<string, Record<string, number>>;
+      exceptional: { income: number; expenses: number };
     }>
   > {
     const keyOf = (d: Date) =>
@@ -482,17 +486,32 @@ export class ReportsService {
       select: {
         date: true,
         amount: true,
+        exceptional: true,
         category: { select: REPORT_CATEGORY_SELECT },
         splits: {
           select: {
             amount: true,
+            exceptional: true,
             category: { select: REPORT_CATEGORY_SELECT },
           },
         },
       },
     });
+    const leftOut = new Map<string, { income: number; expenses: number }>();
+    const usual = transactions.flatMap(({ splits, ...t }) =>
+      (splits.length ? splits : [t]).flatMap((line) => {
+        if (!line.exceptional) return [{ ...line, date: t.date, splits: [] }];
+        const key = keyOf(t.date);
+        const sums = leftOut.get(key) ?? { income: 0, expenses: 0 };
+        leftOut.set(key, sums);
+        const amount = line.amount.toNumber();
+        if (amount > 0) sums.income += amount;
+        else sums.expenses -= amount;
+        return [];
+      }),
+    );
 
-    const buckets = new Map<string, typeof transactions>();
+    const buckets = new Map<string, typeof usual>();
     for (let i = 0; i < months; i++) {
       buckets.set(
         keyOf(
@@ -501,7 +520,7 @@ export class ReportsService {
         [],
       );
     }
-    for (const t of transactions) buckets.get(keyOf(t.date))?.push(t);
+    for (const t of usual) buckets.get(keyOf(t.date))?.push(t);
 
     // Transfers that cross the edge of what is counted are real money in or
     // out: with an account filter, those to or from an account outside it;
@@ -583,6 +602,10 @@ export class ReportsService {
         expenses: round(expenses),
         categories,
         subcategories,
+        exceptional: {
+          income: round(leftOut.get(month)?.income ?? 0),
+          expenses: round(leftOut.get(month)?.expenses ?? 0),
+        },
       };
     });
   }
@@ -591,15 +614,20 @@ export class ReportsService {
    * What each expense category took in each calendar month (UTC), by the rules
    * of getCategoryBreakdown, so a month here is the same figure as in the
    * report of that month: refunds are taken off, never below zero, and money
-   * out without a category is under UNCATEGORIZED. Also the first month there
-   * is anything recorded at all.
+   * out without a category is under UNCATEGORIZED. `exceptional` is what of
+   * that the user marked as such (below zero for a refund), which says nothing
+   * about a usual month. Also the first month there is anything recorded.
    */
   async getMonthlySpending(
     profileId: string,
     from: Date,
     months: number,
     accountId?: string,
-  ): Promise<{ spent: Map<string, number[]>; firstRecorded: Date | null }> {
+  ): Promise<{
+    spent: Map<string, number[]>;
+    exceptional: Map<string, number[]>;
+    firstRecorded: Date | null;
+  }> {
     const start = from.getUTCFullYear() * 12 + from.getUTCMonth();
     const lt = new Date(
       Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + months, 1),
@@ -612,10 +640,12 @@ export class ReportsService {
           date: true,
           amount: true,
           debtPart: true,
+          exceptional: true,
           category: { select: { id: true, type: true } },
           splits: {
             select: {
               amount: true,
+              exceptional: true,
               category: { select: { id: true, type: true } },
             },
           },
@@ -628,7 +658,21 @@ export class ReportsService {
       }),
     ]);
 
-    const spent = new Map<string, number[]>();
+    const all = new Map<string, number[]>();
+    const usual = new Map<string, number[]>();
+    const take = (
+      from: Map<string, number[]>,
+      id: string,
+      month: number,
+      amount: number,
+    ) => {
+      let figures = from.get(id);
+      if (!figures) {
+        figures = new Array<number>(months).fill(0);
+        from.set(id, figures);
+      }
+      figures[month] -= amount;
+    };
     for (const row of rows) {
       const month =
         row.date.getUTCFullYear() * 12 + row.date.getUTCMonth() - start;
@@ -639,21 +683,23 @@ export class ReportsService {
         // Money in without a category is income waiting for one.
         if (!category && amount > 0) continue;
         const id = category?.id ?? UNCATEGORIZED;
-        let figures = spent.get(id);
-        if (!figures) {
-          figures = new Array<number>(months).fill(0);
-          spent.set(id, figures);
-        }
-        figures[month] -= amount;
+        take(all, id, month, amount);
+        if (!line.exceptional) take(usual, id, month, amount);
       }
     }
-    for (const [id, figures] of spent) {
-      spent.set(
-        id,
-        figures.map((n) => Math.max(0, Math.round(n * 100) / 100)),
+    const round = (n: number) => Math.round(n * 100) / 100;
+    const spent = new Map<string, number[]>();
+    const exceptional = new Map<string, number[]>();
+    for (const [id, figures] of all) {
+      const shown = figures.map((n) => Math.max(0, round(n)));
+      const without = usual.get(id);
+      const rest = shown.map((n, i) =>
+        round(n - Math.max(0, round(without?.[i] ?? 0))),
       );
+      spent.set(id, shown);
+      if (rest.some(Boolean)) exceptional.set(id, rest);
     }
-    return { spent, firstRecorded: first?.date ?? null };
+    return { spent, exceptional, firstRecorded: first?.date ?? null };
   }
 
   /**

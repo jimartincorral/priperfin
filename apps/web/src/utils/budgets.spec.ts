@@ -28,6 +28,7 @@ const item = (overrides: Partial<BudgetItem> = {}): BudgetItem => ({
   spent: 40,
   remaining: 60,
   over: false,
+  exceptional: 0,
   budgetedMonths: 1,
   ...overrides,
 });
@@ -72,6 +73,8 @@ describe('budgets', () => {
     expect(budgetHint(item(), month, money)).toBe('of €100');
     expect(budgetHint(item({ carry: 20 }), month, money)).toBe('of €100 + €20 carried over');
     expect(budgetHint(item({ carry: -30 }), month, money)).toBe('of €100 − €30 overspent before');
+    expect(budgetHint(item({ exceptional: 900 }), month, money)).toBe('of €100 · €900 of it exceptional');
+    expect(budgetHint(item({ carry: 20, exceptional: 900 }), month, money)).toBe('of €100 + €20 carried over · €900 of it exceptional');
     expect(budgetHint(item({ period: 'YEARLY' }), month, money)).toBe('of €100 · this year');
   });
 

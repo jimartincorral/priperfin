@@ -9973,6 +9973,7 @@ export namespace Prisma {
     cashKey: string | null
     cashLot: string | null
     cashLeftOut: boolean | null
+    exceptional: boolean | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -10008,6 +10009,7 @@ export namespace Prisma {
     cashKey: string | null
     cashLot: string | null
     cashLeftOut: boolean | null
+    exceptional: boolean | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -10043,6 +10045,7 @@ export namespace Prisma {
     cashKey: number
     cashLot: number
     cashLeftOut: number
+    exceptional: number
     externalId: number
     pending: number
     bankBookedOn: number
@@ -10090,6 +10093,7 @@ export namespace Prisma {
     cashKey?: true
     cashLot?: true
     cashLeftOut?: true
+    exceptional?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -10125,6 +10129,7 @@ export namespace Prisma {
     cashKey?: true
     cashLot?: true
     cashLeftOut?: true
+    exceptional?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -10160,6 +10165,7 @@ export namespace Prisma {
     cashKey?: true
     cashLot?: true
     cashLeftOut?: true
+    exceptional?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -10282,6 +10288,7 @@ export namespace Prisma {
     cashKey: string | null
     cashLot: string | null
     cashLeftOut: boolean
+    exceptional: boolean
     externalId: string | null
     pending: boolean
     bankBookedOn: string | null
@@ -10336,6 +10343,7 @@ export namespace Prisma {
     cashKey?: boolean
     cashLot?: boolean
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -10383,6 +10391,7 @@ export namespace Prisma {
     cashKey?: boolean
     cashLot?: boolean
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -10428,6 +10437,7 @@ export namespace Prisma {
     cashKey?: boolean
     cashLot?: boolean
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -10473,6 +10483,7 @@ export namespace Prisma {
     cashKey?: boolean
     cashLot?: boolean
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -10482,7 +10493,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "dividedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "assetId" | "assetLeftOut" | "cashKey" | "cashLot" | "cashLeftOut" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "dividedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "assetId" | "assetLeftOut" | "cashKey" | "cashLot" | "cashLeftOut" | "exceptional" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
   export type TransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
     account?: boolean | Transaction$accountArgs<ExtArgs>
@@ -10600,6 +10611,12 @@ export namespace Prisma {
        * Looks like a withdrawal, but the user said it goes in no wallet.
        */
       cashLeftOut: boolean
+      /**
+       * The user said it says nothing about a usual month: averages, suggested
+       * budgets, the safety cushion, the savings pace and the Simulator leave it
+       * out. False when it is split: then its parts say it.
+       */
+      exceptional: boolean
       externalId: string | null
       /**
        * Bank sync: the bank has not booked this yet, so amount and date may still
@@ -11083,6 +11100,7 @@ export namespace Prisma {
     readonly cashKey: FieldRef<"Transaction", 'String'>
     readonly cashLot: FieldRef<"Transaction", 'String'>
     readonly cashLeftOut: FieldRef<"Transaction", 'Boolean'>
+    readonly exceptional: FieldRef<"Transaction", 'Boolean'>
     readonly externalId: FieldRef<"Transaction", 'String'>
     readonly pending: FieldRef<"Transaction", 'Boolean'>
     readonly bankBookedOn: FieldRef<"Transaction", 'String'>
@@ -16544,6 +16562,7 @@ export namespace Prisma {
     categoryId: string | null
     costObjectId: string | null
     description: string | null
+    exceptional: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -16555,6 +16574,7 @@ export namespace Prisma {
     categoryId: string | null
     costObjectId: string | null
     description: string | null
+    exceptional: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -16566,6 +16586,7 @@ export namespace Prisma {
     categoryId: number
     costObjectId: number
     description: number
+    exceptional: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -16587,6 +16608,7 @@ export namespace Prisma {
     categoryId?: true
     costObjectId?: true
     description?: true
+    exceptional?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -16598,6 +16620,7 @@ export namespace Prisma {
     categoryId?: true
     costObjectId?: true
     description?: true
+    exceptional?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -16609,6 +16632,7 @@ export namespace Prisma {
     categoryId?: true
     costObjectId?: true
     description?: true
+    exceptional?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -16707,6 +16731,7 @@ export namespace Prisma {
     categoryId: string | null
     costObjectId: string | null
     description: string | null
+    exceptional: boolean
     createdAt: Date
     updatedAt: Date
     _count: TransactionSplitCountAggregateOutputType | null
@@ -16737,6 +16762,7 @@ export namespace Prisma {
     categoryId?: boolean
     costObjectId?: boolean
     description?: boolean
+    exceptional?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     parent?: boolean | TransactionDefaultArgs<ExtArgs>
@@ -16751,6 +16777,7 @@ export namespace Prisma {
     categoryId?: boolean
     costObjectId?: boolean
     description?: boolean
+    exceptional?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     parent?: boolean | TransactionDefaultArgs<ExtArgs>
@@ -16765,6 +16792,7 @@ export namespace Prisma {
     categoryId?: boolean
     costObjectId?: boolean
     description?: boolean
+    exceptional?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     parent?: boolean | TransactionDefaultArgs<ExtArgs>
@@ -16779,11 +16807,12 @@ export namespace Prisma {
     categoryId?: boolean
     costObjectId?: boolean
     description?: boolean
+    exceptional?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TransactionSplitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "parentId" | "amount" | "categoryId" | "costObjectId" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["transactionSplit"]>
+  export type TransactionSplitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "parentId" | "amount" | "categoryId" | "costObjectId" | "description" | "exceptional" | "createdAt" | "updatedAt", ExtArgs["result"]["transactionSplit"]>
   export type TransactionSplitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     parent?: boolean | TransactionDefaultArgs<ExtArgs>
     category?: boolean | TransactionSplit$categoryArgs<ExtArgs>
@@ -16814,6 +16843,10 @@ export namespace Prisma {
       categoryId: string | null
       costObjectId: string | null
       description: string | null
+      /**
+       * See Transaction.exceptional
+       */
+      exceptional: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["transactionSplit"]>
@@ -17248,6 +17281,7 @@ export namespace Prisma {
     readonly categoryId: FieldRef<"TransactionSplit", 'String'>
     readonly costObjectId: FieldRef<"TransactionSplit", 'String'>
     readonly description: FieldRef<"TransactionSplit", 'String'>
+    readonly exceptional: FieldRef<"TransactionSplit", 'Boolean'>
     readonly createdAt: FieldRef<"TransactionSplit", 'DateTime'>
     readonly updatedAt: FieldRef<"TransactionSplit", 'DateTime'>
   }
@@ -42478,6 +42512,7 @@ export namespace Prisma {
     cashKey: 'cashKey',
     cashLot: 'cashLot',
     cashLeftOut: 'cashLeftOut',
+    exceptional: 'exceptional',
     externalId: 'externalId',
     pending: 'pending',
     bankBookedOn: 'bankBookedOn',
@@ -42562,6 +42597,7 @@ export namespace Prisma {
     categoryId: 'categoryId',
     costObjectId: 'costObjectId',
     description: 'description',
+    exceptional: 'exceptional',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -43480,6 +43516,7 @@ export namespace Prisma {
     cashKey?: StringNullableFilter<"Transaction"> | string | null
     cashLot?: StringNullableFilter<"Transaction"> | string | null
     cashLeftOut?: BoolFilter<"Transaction"> | boolean
+    exceptional?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -43526,6 +43563,7 @@ export namespace Prisma {
     cashKey?: SortOrderInput | SortOrder
     cashLot?: SortOrderInput | SortOrder
     cashLeftOut?: SortOrder
+    exceptional?: SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -43576,6 +43614,7 @@ export namespace Prisma {
     cashKey?: StringNullableFilter<"Transaction"> | string | null
     cashLot?: StringNullableFilter<"Transaction"> | string | null
     cashLeftOut?: BoolFilter<"Transaction"> | boolean
+    exceptional?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -43622,6 +43661,7 @@ export namespace Prisma {
     cashKey?: SortOrderInput | SortOrder
     cashLot?: SortOrderInput | SortOrder
     cashLeftOut?: SortOrder
+    exceptional?: SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -43665,6 +43705,7 @@ export namespace Prisma {
     cashKey?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     cashLot?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     cashLeftOut?: BoolWithAggregatesFilter<"Transaction"> | boolean
+    exceptional?: BoolWithAggregatesFilter<"Transaction"> | boolean
     externalId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     pending?: BoolWithAggregatesFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
@@ -44037,6 +44078,7 @@ export namespace Prisma {
     categoryId?: StringNullableFilter<"TransactionSplit"> | string | null
     costObjectId?: StringNullableFilter<"TransactionSplit"> | string | null
     description?: StringNullableFilter<"TransactionSplit"> | string | null
+    exceptional?: BoolFilter<"TransactionSplit"> | boolean
     createdAt?: DateTimeFilter<"TransactionSplit"> | Date | string
     updatedAt?: DateTimeFilter<"TransactionSplit"> | Date | string
     parent?: XOR<TransactionScalarRelationFilter, TransactionWhereInput>
@@ -44051,6 +44093,7 @@ export namespace Prisma {
     categoryId?: SortOrderInput | SortOrder
     costObjectId?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
+    exceptional?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     parent?: TransactionOrderByWithRelationInput
@@ -44068,6 +44111,7 @@ export namespace Prisma {
     categoryId?: StringNullableFilter<"TransactionSplit"> | string | null
     costObjectId?: StringNullableFilter<"TransactionSplit"> | string | null
     description?: StringNullableFilter<"TransactionSplit"> | string | null
+    exceptional?: BoolFilter<"TransactionSplit"> | boolean
     createdAt?: DateTimeFilter<"TransactionSplit"> | Date | string
     updatedAt?: DateTimeFilter<"TransactionSplit"> | Date | string
     parent?: XOR<TransactionScalarRelationFilter, TransactionWhereInput>
@@ -44082,6 +44126,7 @@ export namespace Prisma {
     categoryId?: SortOrderInput | SortOrder
     costObjectId?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
+    exceptional?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: TransactionSplitCountOrderByAggregateInput
@@ -44101,6 +44146,7 @@ export namespace Prisma {
     categoryId?: StringNullableWithAggregatesFilter<"TransactionSplit"> | string | null
     costObjectId?: StringNullableWithAggregatesFilter<"TransactionSplit"> | string | null
     description?: StringNullableWithAggregatesFilter<"TransactionSplit"> | string | null
+    exceptional?: BoolWithAggregatesFilter<"TransactionSplit"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"TransactionSplit"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"TransactionSplit"> | Date | string
   }
@@ -46236,6 +46282,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46282,6 +46329,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46308,6 +46356,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46354,6 +46403,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46390,6 +46440,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46415,6 +46466,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46450,6 +46502,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46838,6 +46891,7 @@ export namespace Prisma {
     id?: string
     amount: Decimal | DecimalJsLike | number | string
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     parent: TransactionCreateNestedOneWithoutSplitsInput
@@ -46852,6 +46906,7 @@ export namespace Prisma {
     categoryId?: string | null
     costObjectId?: string | null
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -46860,6 +46915,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     parent?: TransactionUpdateOneRequiredWithoutSplitsNestedInput
@@ -46874,6 +46930,7 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -46885,6 +46942,7 @@ export namespace Prisma {
     categoryId?: string | null
     costObjectId?: string | null
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -46893,6 +46951,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -46904,6 +46963,7 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -49319,6 +49379,7 @@ export namespace Prisma {
     cashKey?: SortOrder
     cashLot?: SortOrder
     cashLeftOut?: SortOrder
+    exceptional?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -49359,6 +49420,7 @@ export namespace Prisma {
     cashKey?: SortOrder
     cashLot?: SortOrder
     cashLeftOut?: SortOrder
+    exceptional?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -49394,6 +49456,7 @@ export namespace Prisma {
     cashKey?: SortOrder
     cashLot?: SortOrder
     cashLeftOut?: SortOrder
+    exceptional?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -49707,6 +49770,7 @@ export namespace Prisma {
     categoryId?: SortOrder
     costObjectId?: SortOrder
     description?: SortOrder
+    exceptional?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -49722,6 +49786,7 @@ export namespace Prisma {
     categoryId?: SortOrder
     costObjectId?: SortOrder
     description?: SortOrder
+    exceptional?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -49733,6 +49798,7 @@ export namespace Prisma {
     categoryId?: SortOrder
     costObjectId?: SortOrder
     description?: SortOrder
+    exceptional?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -54792,6 +54858,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -54836,6 +54903,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -54926,6 +54994,7 @@ export namespace Prisma {
     id?: string
     amount: Decimal | DecimalJsLike | number | string
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     parent: TransactionCreateNestedOneWithoutSplitsInput
@@ -54938,6 +55007,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     costObjectId?: string | null
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -55425,6 +55495,7 @@ export namespace Prisma {
     cashKey?: StringNullableFilter<"Transaction"> | string | null
     cashLot?: StringNullableFilter<"Transaction"> | string | null
     cashLeftOut?: BoolFilter<"Transaction"> | boolean
+    exceptional?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -55502,6 +55573,7 @@ export namespace Prisma {
     categoryId?: StringNullableFilter<"TransactionSplit"> | string | null
     costObjectId?: StringNullableFilter<"TransactionSplit"> | string | null
     description?: StringNullableFilter<"TransactionSplit"> | string | null
+    exceptional?: BoolFilter<"TransactionSplit"> | boolean
     createdAt?: DateTimeFilter<"TransactionSplit"> | Date | string
     updatedAt?: DateTimeFilter<"TransactionSplit"> | Date | string
   }
@@ -56148,6 +56220,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -56192,6 +56265,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -56227,6 +56301,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -56271,6 +56346,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -56807,6 +56883,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -56851,6 +56928,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -56874,6 +56952,7 @@ export namespace Prisma {
     id?: string
     amount: Decimal | DecimalJsLike | number | string
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     parent: TransactionCreateNestedOneWithoutSplitsInput
@@ -56886,6 +56965,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     categoryId?: string | null
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -57505,6 +57585,7 @@ export namespace Prisma {
     id?: string
     amount: Decimal | DecimalJsLike | number | string
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutTransactionSplitsInput
@@ -57517,6 +57598,7 @@ export namespace Prisma {
     categoryId?: string | null
     costObjectId?: string | null
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -58229,6 +58311,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -58273,6 +58356,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -58308,6 +58392,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -58352,6 +58437,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -59191,6 +59277,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -59236,6 +59323,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -59365,6 +59453,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59410,6 +59499,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60147,6 +60237,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -60191,6 +60282,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -62362,6 +62454,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -62406,6 +62499,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -62823,6 +62917,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -62867,6 +62962,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -63601,6 +63697,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -63645,6 +63742,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -64323,6 +64421,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -64360,6 +64459,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     costObjectId?: string | null
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -64548,6 +64648,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64592,6 +64693,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64627,6 +64729,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64720,6 +64823,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     parent?: TransactionUpdateOneRequiredWithoutSplitsNestedInput
@@ -64732,6 +64836,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -64742,6 +64847,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -65035,6 +65141,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -65069,6 +65176,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -65242,6 +65350,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65286,6 +65395,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65321,6 +65431,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65346,6 +65457,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65390,6 +65502,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65425,6 +65538,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65510,6 +65624,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -65525,6 +65640,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     categoryId?: string | null
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -65555,6 +65671,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65599,6 +65716,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65634,6 +65752,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65647,6 +65766,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     parent?: TransactionUpdateOneRequiredWithoutSplitsNestedInput
@@ -65659,6 +65779,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -65669,6 +65790,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -65709,6 +65831,7 @@ export namespace Prisma {
     categoryId?: string | null
     costObjectId?: string | null
     description?: string | null
+    exceptional?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -65717,6 +65840,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutTransactionSplitsNestedInput
@@ -65729,6 +65853,7 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -65739,6 +65864,7 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -65778,6 +65904,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -65812,6 +65939,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -65867,6 +65995,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65911,6 +66040,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65946,6 +66076,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65971,6 +66102,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -66015,6 +66147,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -66050,6 +66183,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -66142,6 +66276,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -66535,6 +66670,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -66579,6 +66715,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -66614,6 +66751,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67338,6 +67476,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -67387,6 +67526,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67431,6 +67571,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67466,6 +67607,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67567,6 +67709,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -67821,6 +67964,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67865,6 +68009,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67900,6 +68045,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67946,6 +68092,7 @@ export namespace Prisma {
     cashKey?: string | null
     cashLot?: string | null
     cashLeftOut?: boolean
+    exceptional?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -68028,6 +68175,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -68072,6 +68220,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -68107,6 +68256,7 @@ export namespace Prisma {
     cashKey?: NullableStringFieldUpdateOperationsInput | string | null
     cashLot?: NullableStringFieldUpdateOperationsInput | string | null
     cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    exceptional?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null

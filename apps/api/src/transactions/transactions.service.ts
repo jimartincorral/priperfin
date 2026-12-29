@@ -305,8 +305,10 @@ export class TransactionsService {
         cashLot: _ignoredCashLot,
         cashLeftOut: _ignoredCashLeftOut,
         dividedByRuleId: _ignoredDividedByRuleId,
+        exceptional,
         ...safeDto
-      } = dto as Prisma.TransactionUpdateInput & {
+      } = dto as Omit<Prisma.TransactionUpdateInput, 'exceptional'> & {
+        exceptional?: boolean;
         profileId?: unknown;
         id?: unknown;
         investmentId?: unknown;
@@ -360,6 +362,9 @@ export class TransactionsService {
         }
       }
 
+      if (exceptional !== undefined) {
+        await this.markExceptional(id, exceptional);
+      }
       const updated = await this.prisma.transaction.update({
         where: { id },
         data: leavesLoan
@@ -1292,6 +1297,20 @@ export class TransactionsService {
     return matches;
   }
 
+  /** A payment that is split says it with its parts, never itself. */
+  private async markExceptional(id: string, exceptional: boolean) {
+    await this.prisma.$transaction([
+      this.prisma.transactionSplit.updateMany({
+        where: { parentId: id },
+        data: { exceptional },
+      }),
+      this.prisma.transaction.updateMany({
+        where: { id, splits: { none: {} } },
+        data: { exceptional },
+      }),
+    ]);
+  }
+
   async createSplits(
     transactionId: string,
     dto: CreateSplitsDto,
@@ -1337,8 +1356,15 @@ export class TransactionsService {
           categoryId: split.categoryId,
           costObjectId: split.costObjectId,
           description: split.description,
+          exceptional: split.exceptional ?? transaction.exceptional,
         })),
       });
+      if (transaction.exceptional) {
+        await tx.transaction.updateMany({
+          where: { id: transactionId },
+          data: { exceptional: false },
+        });
+      }
 
       return tx.transaction.findUnique({
         where: { id: transactionId },
@@ -1388,8 +1414,8 @@ export class TransactionsService {
       });
       // It is the user's own division now
       await tx.transaction.updateMany({
-        where: { id: transactionId, dividedByRuleId: { not: null } },
-        data: { dividedByRuleId: null },
+        where: { id: transactionId },
+        data: { dividedByRuleId: null, exceptional: false },
       });
 
       await tx.transactionSplit.createMany({
@@ -1399,6 +1425,7 @@ export class TransactionsService {
           categoryId: split.categoryId,
           costObjectId: split.costObjectId,
           description: split.description,
+          exceptional: split.exceptional ?? transaction.exceptional,
         })),
       });
 
@@ -1428,15 +1455,21 @@ export class TransactionsService {
       );
     }
 
-    await this.prisma.transactionSplit.deleteMany({
-      where: { parentId: transactionId },
-    });
-    if (transaction.dividedByRuleId) {
-      await this.prisma.transaction.updateMany({
+    await this.prisma.$transaction([
+      this.prisma.transactionSplit.deleteMany({
+        where: { parentId: transactionId },
+      }),
+      this.prisma.transaction.updateMany({
         where: { id: transactionId },
-        data: { dividedByRuleId: null },
-      });
-    }
+        data: {
+          dividedByRuleId: null,
+          // Whole again, and exceptional only when all of it was
+          ...(transaction.splits.length
+            ? { exceptional: transaction.splits.every((s) => s.exceptional) }
+            : {}),
+        },
+      }),
+    ]);
     await this.divisions.leaveWhole(transactionId, profileId);
 
     return { message: 'Splits deleted successfully' };
@@ -1716,6 +1749,7 @@ export class TransactionsService {
         costObjectId: manual.costObjectId || importedDto.costObjectId || null,
         assetId: manual.assetId,
         assetLeftOut: manual.assetLeftOut,
+        exceptional: manual.exceptional,
         dividedByRuleId: manual.dividedByRuleId,
         notes: this.mergeNotes(manual.notes, importedDto.notes || null),
       };

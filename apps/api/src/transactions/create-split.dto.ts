@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsString,
   IsNumber,
   IsOptional,
@@ -26,6 +27,11 @@ export class CreateTransactionSplitDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  /** Left out: as the payment was, when it is split for the first time. */
+  @IsOptional()
+  @IsBoolean()
+  exceptional?: boolean;
 }
 
 export class CreateSplitsDto {

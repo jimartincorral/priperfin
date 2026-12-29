@@ -22,7 +22,7 @@ const cushion = (over: object = {}) => ({
     category('Power', 100, { parentId: 'Home', isEssential: true }),
     category('Fun', 400),
   ],
-  loans: 300, goal: null, ...over,
+  loans: 300, exceptional: 0, goal: null, ...over,
 });
 
 const text = (el: Element | ShadowRoot | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
@@ -215,6 +215,12 @@ describe('cushion-goal', () => {
     expect((d.querySelector('button[type=submit]') as HTMLButtonElement).disabled).toBe(true);
     await submit(d);
     expect(cushionApi.setGoal).not.toHaveBeenCalled();
+  });
+
+  it('says what was exceptional and is not in the cost', async () => {
+    expect(text(await mount(cushion()))).not.toContain('exceptional');
+    el.remove();
+    expect(text(await mount(cushion({ exceptional: 900 })))).toContain('Without €900 of exceptional payments. Show them');
   });
 
   it('offers the essentials only once they are chosen', async () => {

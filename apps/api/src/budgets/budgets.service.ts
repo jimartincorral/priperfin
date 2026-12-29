@@ -41,6 +41,8 @@ export interface BudgetItem extends BudgetFigures {
   icon: string;
   color: string | null;
   parentId: string | null;
+  /** What of `spent` was exceptional. It counts all the same. */
+  exceptional: number;
 }
 
 export interface BudgetReport {
@@ -71,6 +73,7 @@ export interface BudgetFacts {
   categoryId: string;
   parentId: string | null;
   timeline: TimelineEntry[];
+  /** Without what was exceptional, which says nothing about a usual month. */
   spentIn: SpentIn;
 }
 
@@ -160,10 +163,11 @@ export class BudgetsService {
         kind === 'average' ? first : spendNeededFrom(timeline, first);
       return from < earliest ? from : earliest;
     }, first);
-    const { spent, carried } =
+    const none: SpendMap = new Map();
+    const { spent, carried, exceptional } =
       budgeted.length > 0
         ? await this.loadSpend(profileId, neededFrom, last, accountId)
-        : { spent: new Map() as SpendMap, carried: new Map() as SpendMap };
+        : { spent: none, carried: none, exceptional: none };
 
     const items: BudgetItem[] = [];
     for (const { category, timeline } of budgeted) {
@@ -177,8 +181,26 @@ export class BudgetsService {
         sumOver(carried, family),
       );
       if (!figures) continue;
+      // Over the same months as what was spent
+      const apart = exceptional.size
+        ? this.measure(
+            kind,
+            timeline,
+            span,
+            sumOver(exceptional, family),
+            () => 0,
+          )!.spent
+        : 0;
       const { id, name, icon, color, parentId } = category;
-      items.push({ id, name, icon, color, parentId, ...figures });
+      items.push({
+        id,
+        name,
+        icon,
+        color,
+        parentId,
+        ...figures,
+        exceptional: Math.min(apart, figures.spent),
+      });
     }
 
     return {
@@ -212,14 +234,15 @@ export class BudgetsService {
    * money that comes back into an expense category offsets what was spent.
    *
    * `spent` follows the account filter. `carried` never does, because a budget
-   * covers every account and so does what is left of it.
+   * covers every account and so does what is left of it. `exceptional` is what
+   * of `spent` the user marked as such.
    */
   private async loadSpend(
     profileId: string,
     from: Month,
     to: Month,
     accountId?: string,
-  ): Promise<{ spent: SpendMap; carried: SpendMap }> {
+  ): Promise<{ spent: SpendMap; carried: SpendMap; exceptional: SpendMap }> {
     const range = (month: Month) => {
       const [year, m] = month.split('-').map(Number);
       return utcMonthRange(year, m);
@@ -237,12 +260,16 @@ export class BudgetsService {
         debtPart: true,
         accountId: true,
         categoryId: true,
-        splits: { select: { amount: true, categoryId: true } },
+        exceptional: true,
+        splits: {
+          select: { amount: true, categoryId: true, exceptional: true },
+        },
       },
     });
 
     const carried: SpendMap = new Map();
     const spent: SpendMap = accountId ? new Map() : carried;
+    const exceptional: SpendMap = new Map();
     const add = (
       map: SpendMap,
       month: Month,
@@ -257,36 +284,43 @@ export class BudgetsService {
       const month = monthOf(t.date);
       for (const line of t.splits.length > 0 ? t.splits : [t]) {
         add(carried, month, line);
-        if (accountId && t.accountId === accountId) add(spent, month, line);
+        const counted = !accountId || t.accountId === accountId;
+        if (accountId && counted) add(spent, month, line);
+        if (counted && line.exceptional) add(exceptional, month, line);
       }
     }
-    return { spent, carried };
+    return { spent, carried, exceptional };
   }
 
-  /** Every expense category's budgets and spending over time. */
+  /** Every expense category's budgets and usual spending over time. */
   async getFacts(
     profileId: string,
     from: Month,
     to: Month,
   ): Promise<BudgetFacts[]> {
-    const [categories, { spent }] = await Promise.all([
+    const [categories, { spent, exceptional }] = await Promise.all([
       this.prisma.category.findMany({
         where: { profileId, type: 'EXPENSE' },
         select: { id: true, parentId: true, ...BUDGET_SELECT },
       }),
       this.loadSpend(profileId, from, to),
     ]);
-    return categories.map((category) => ({
-      categoryId: category.id,
-      parentId: category.parentId,
-      timeline: toTimeline(category),
-      spentIn: sumOver(spent, [
+    return categories.map((category) => {
+      const family = [
         category.id,
         ...categories
           .filter((c) => c.parentId === category.id)
           .map((c) => c.id),
-      ]),
-    }));
+      ];
+      const all = sumOver(spent, family);
+      const apart = sumOver(exceptional, family);
+      return {
+        categoryId: category.id,
+        parentId: category.parentId,
+        timeline: toTimeline(category),
+        spentIn: (month) => round2(all(month) - apart(month)),
+      };
+    });
   }
 
   /** What each expense category was allowed in each of these months. */
