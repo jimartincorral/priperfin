@@ -238,6 +238,29 @@ money arrives, or for 30 days. Less than 1 in your currency is not suggested.
 **When you take money out**, your goals may hold more than you have saved. Goals
 then says by how much. It never lowers a goal by itself.
 
+### Whether your goals will be ready in time
+
+When the pot follows your accounts, Goals also says how much really stays in
+them, and what that means for each goal.
+
+- **You save about … a month** is the average of the last six complete months:
+  what you put in, less what you took out. **Month by month** shows each one.
+  It needs three complete months, and leaves out the first one PriPerFin knows,
+  which is seldom whole.
+- **It is not lower because you paid for a goal.** What
+  [these savings paid](#saving-for-a-payment-you-know-is-coming) is left out.
+  Money moved from one of these accounts to another does not count either, and
+  neither does an investment going up or down.
+- **Each goal says when it will be full** if you go on like that, and how many
+  months late that is. For the last payment of a loan or a bill, it says how
+  much will be missing on that day.
+- **When a goal will not be ready in time**, the card says how much a month
+  would be enough for all of them.
+
+It fills the goal with the nearest date first, as the suggestions do. So a goal
+can be **On track** today and still not be ready, when earlier ones take the
+money first. This only informs: it changes nothing.
+
 ### Saving for a payment you know is coming
 
 A goal can follow the [larger last payment of a loan](#loans) or a yearly or

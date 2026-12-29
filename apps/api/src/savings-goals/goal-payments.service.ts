@@ -27,7 +27,7 @@ type GoalRow = Prisma.SavingsGoalGetPayload<{ include: { category: true } }>;
 /** A goal with what it needs now, also when it follows a payment. */
 export type ActiveGoal = GoalRow & {
   /** What it saves for, when that sets its amount and day. */
-  follows: Pick<Payable, 'kind' | 'id' | 'name' | 'over'> | null;
+  follows: Pick<Payable, 'kind' | 'id' | 'name' | 'over' | 'every'> | null;
   /** It looks paid: the user has to say whether these savings paid it. */
   payment: (Payment & { key: string }) | null;
   /** It was paid or has nothing left to pay: no more has to be saved for it. */
@@ -124,14 +124,14 @@ export class GoalPaymentsService {
           (id) => no.has(paidKey(row.id, id)),
         );
         const target = targetFor(payable, payment);
-        const { kind, id, name, over } = payable;
+        const { kind, id, name, over, every } = payable;
         const goal = {
           ...row,
           ...(target && {
             targetAmount: new Prisma.Decimal(target.amount),
             targetDate: dateOf(target.due),
           }),
-          follows: { kind, id, name, over },
+          follows: { kind, id, name, over, every: over ? null : every },
           payment: payment && { ...payment, key: paidKey(row.id, payment.id) },
           settled: !!payment || (kind === 'loan' && over),
         };
@@ -387,6 +387,7 @@ export class GoalPaymentsService {
         worthSaving: true,
         payments: loan.paidBy ? [loan.paidBy] : [],
         early: null,
+        every: null,
       })),
       ...bills.map(({ seldom, large, ...bill }) => ({
         ...bill,

@@ -4,7 +4,7 @@ import { i18n } from '../i18n/i18n';
 const { api, goalsApi, savingsApi, suggestionsApi } = vi.hoisted(() => ({
   api: { get: vi.fn(), patch: vi.fn(), post: vi.fn(), delete: vi.fn() },
   goalsApi: { list: vi.fn(), paid: vi.fn(), unfollow: vi.fn(), markPaid: vi.fn(), markUnpaid: vi.fn() },
-  savingsApi: { get: vi.fn(), assign: vi.fn(), setSources: vi.fn() },
+  savingsApi: { get: vi.fn(), pace: vi.fn(), assign: vi.fn(), setSources: vi.fn() },
   suggestionsApi: { dismiss: vi.fn() },
 }));
 vi.mock('../api/client', () => ({ api, goalsApi, savingsApi, suggestionsApi }));
@@ -113,6 +113,47 @@ describe('a goal that was paid', () => {
     // 2,000 in all, of which 900 is what the paid one is asked about
     expect(sent).toEqual([['/savings-goals/Trip', 0], ['/savings-goals/Trip', 1400]]);
     expect(root).toBeTruthy();
+  });
+});
+
+describe('at the pace money really arrives', () => {
+  const followed = { source: 'followed', total: 2000, assigned: 0, unassigned: 2000, division: null,
+    options: [{ kind: 'account', id: 's', name: 'Savings', amount: 2000, counted: true }] };
+  const pace = {
+    monthly: 100, months: [{ month: `${year - 1}-10`, amount: 100 }], knownFrom: `${year}-01`, forGoals: 0, enough: 180,
+    goals: [{ goalId: 'Trip', ready: false, full: `${year + 2}-03`, late: 3, short: 0, missed: true }],
+  };
+  const row = (root: ShadowRoot, name: string) => [...root.querySelectorAll('.dg-row')].find((r) => text(r).includes(name));
+
+  it('says under each goal when it is full, and once for all of them', async () => {
+    savingsApi.get.mockResolvedValue(followed);
+    savingsApi.pace.mockResolvedValue(pace);
+    const root = await mount([goal('Trip'), goal('Bike', { savedAmount: '1000' })]);
+    expect(text(row(root, 'Trip'))).toContain(`At your pace: full in March ${year + 2}, 3 months late`);
+    expect(row(root, 'Trip')!.querySelector('.g-forecast.missed')).not.toBeNull();
+    expect(row(root, 'Bike')!.querySelector('.g-forecast')).toBeNull(); // Full already
+    expect(text(root.querySelector('savings-pace')!.shadowRoot)).toContain('You save about €100 a month');
+
+    el.isMobile = true;
+    await settle();
+    expect(text([...root.querySelectorAll('.g-card')].find((c) => text(c).includes('Trip')))).toContain('3 months late');
+    expect(text(root.querySelector('savings-pace')!.shadowRoot)).toContain('You save about €100 a month');
+  });
+
+  it('does not ask for a total that is typed in', async () => {
+    const root = await mount([goal('Trip')]);
+    expect(savingsApi.pace).not.toHaveBeenCalled();
+    expect(root.querySelector('.g-forecast')).toBeNull();
+  });
+
+  it('shows the goals all the same when it cannot be told', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    savingsApi.get.mockResolvedValue(followed);
+    savingsApi.pace.mockRejectedValue(new Error('no'));
+    const root = await mount([goal('Trip')]);
+    expect(row(root, 'Trip')).toBeTruthy();
+    expect(root.querySelector('.g-forecast')).toBeNull();
+    log.mockRestore();
   });
 });
 

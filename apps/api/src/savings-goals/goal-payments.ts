@@ -28,6 +28,8 @@ export interface Payable {
   payments: Payment[];
   /** How many days before it is due a payment is already the one; null: any. */
   early: number | null;
+  /** After how many months the next one is due; null: it is the last. */
+  every: number | null;
 }
 
 /**

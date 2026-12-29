@@ -12,6 +12,7 @@ import {
   addMonths,
   Cadence,
   earlyDays,
+  everyMonths,
   HISTORY_MONTHS,
   LedgerRow,
   median,
@@ -358,6 +359,7 @@ export class RecurringService {
           seldom: SELDOM.includes(row.cadence),
           large: s.expected >= usual * LARGE,
           early: earlyDays(row.cadence),
+          every: everyMonths(row.cadence),
           // Newest first; what a pending one comes to can still change
           payments: s.payments
             .filter((p) => !p.pending)

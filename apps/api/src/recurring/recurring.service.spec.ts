@@ -331,6 +331,7 @@ describe('RecurringService', () => {
           amount: 600,
           due: '2027-03-09',
           over: false,
+          every: 12,
           seldom: true,
           large: true,
           early: 146,

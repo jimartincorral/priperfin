@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.44.0 - 2026-12-29
+
+Goals now says whether you will be ready in time, from what you really save.
+
+- **How much you really save.** When your savings total follows your accounts, **Goals** shows the average of what stayed in them over the last six complete months. Press **Month by month** to see each one. It needs three complete months.
+- **When each goal will be full** at that pace, and how many months late. For the last payment of a loan or a bill, it says how much will be missing on the day.
+- **How much would be enough.** When a goal will not be ready in time, PriPerFin says how much a month would be enough for all of them, filling the nearest date first.
+- **Paying for a goal does not count as saving less**, and neither does moving money between your savings accounts.
+- **Already covered?** A goal that your undivided savings can fill says so.
+- This only informs. If you type your savings total in yourself, nothing changes: choose **Follow my savings accounts** on **Goals** to use it.
+
 ## v1.43.0 - 2026-12-29
 
 Search all your years at once, and see what each one came to.
