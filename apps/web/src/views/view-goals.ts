@@ -1,7 +1,9 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api, savingsApi, type SavingsPot } from '../api/client';
+import { api, goalsApi, savingsApi, type PaidGoal, type SavingsPot } from '../api/client';
 import '../components/filterable-select';
+import '../components/goal-questions';
+import '../components/paid-goals';
 import '../components/savings-division';
 import '../components/savings-sources';
 import type { SelectOption } from '../components/filterable-select';
@@ -29,6 +31,7 @@ import {
 import { i18n } from '../i18n/i18n';
 import { currencySymbol } from '../utils/currency';
 import { sourcesText } from '../utils/savings';
+import { followsLink, followsText, tagText } from '../utils/goal-payments';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 interface Filter {
@@ -43,6 +46,7 @@ export class ViewGoals extends LitElement {
   private readonly totalSavingsSettingKey = 'goals_total_savings';
 
   @state() goals: any[] = [];
+  @state() private paid: PaidGoal[] = [];
   @state() categories: any[] = [];
   @state() loading = false;
   @state() currency = 'USD';
@@ -682,6 +686,23 @@ export class ViewGoals extends LitElement {
     }
     .g-hint .m-icon { color: var(--md-sys-color-primary); }
 
+    .g-follows {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      margin-top: 14px;
+      font: 400 13px/18px 'Roboto', sans-serif;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .g-follows > span:nth-child(2) { flex: 1 1 240px; min-width: 0; text-wrap: pretty; }
+    .g-follows-acts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+    .g-follows a { text-decoration: none; }
+    .g-form .g-follows { margin-top: 0; flex-wrap: nowrap; }
+    .g-form .g-follows > span:nth-child(2) { flex: 1; }
+    input:disabled { opacity: 0.6; cursor: not-allowed; }
+    [hidden] { display: none !important; }
+
     .g-form { display: flex; flex-direction: column; gap: 16px; padding: 8px 0 0; }
     .g-form-row { display: flex; gap: 12px; }
     .g-form-row > * { flex: 1; min-width: 0; }
@@ -904,6 +925,25 @@ export class ViewGoals extends LitElement {
   `, mobileUI, desktopUI];
 
 
+  private get onList() { return !this.detailGoalId && !this.showGoalForm; }
+
+  /** Where the list was scrolled to, while a goal or the form covers it. */
+  private listScroll = 0;
+  private wasOnList = true;
+
+  protected willUpdate() {
+    if (this.isMobile && this.wasOnList && !this.onList) this.listScroll = this.parentElement?.scrollTop ?? 0;
+  }
+
+  /** On the phone a goal and the form are screens of their own: they open at the top. */
+  protected updated(changed: Map<PropertyKey, unknown>) {
+    const pane = this.parentElement;
+    if (this.isMobile && pane && (changed.has('detailGoalId') || changed.has('showGoalForm'))) {
+      pane.scrollTop = this.onList ? this.listScroll : 0;
+    }
+    this.wasOnList = this.onList;
+  }
+
   async firstUpdated() {
     // Older versions also kept the pot in the browser, where every profile
     // using it would pick it up.
@@ -964,11 +1004,13 @@ export class ViewGoals extends LitElement {
   async loadData() {
     this.loading = true;
     try {
-      const [goals, allCats, pot] = await Promise.all([
-        api.get('/savings-goals'),
+      const [goals, paid, allCats, pot] = await Promise.all([
+        goalsApi.list(),
+        goalsApi.paid(),
         api.get('/categories'),
         savingsApi.get(),
       ]);
+      this.paid = paid;
       this.pot = pot;
       this.totalSavings = pot.total;
       this.goals = (Array.isArray(goals) ? goals : []) as any[];
@@ -982,6 +1024,7 @@ export class ViewGoals extends LitElement {
   }
 
   getMonthlySaving(g: any) {
+    if (g.settled) return 0;
     const targetAmount = Number(g.targetAmount || 0);
     const savedAmount = Number(g.savedAmount || 0);
     if (targetAmount <= savedAmount) return 0;
@@ -1206,6 +1249,7 @@ export class ViewGoals extends LitElement {
   }
 
   getEffectiveShouldHaveSaved(goal: any): number {
+    if (goal.settled) return 0;
     const targetAmount = Number(goal.targetAmount || 0);
     if (targetAmount <= 0) return 0;
 
@@ -1262,7 +1306,7 @@ export class ViewGoals extends LitElement {
     return this.goals.filter(g => {
       const target = Number(g.targetAmount || 0);
       const saved = Number(g.savedAmount || 0);
-      return target > saved; // Not completed
+      return target > saved && !g.settled; // Not completed
     });
   }
 
@@ -1273,8 +1317,8 @@ export class ViewGoals extends LitElement {
     let updates: { id: string; savedAmount: number }[] = [];
     
     if (resetFirst) {
-      // Reset all goals to 0
-      updates = this.goals.map(g => ({ id: g.id, savedAmount: 0 }));
+      // Reset all goals to 0, but not what a paid one is still asked about
+      updates = this.goals.filter(g => !g.settled).map(g => ({ id: g.id, savedAmount: 0 }));
       // Apply resets first
       for (const { id, savedAmount } of updates) {
         await api.patch(`/savings-goals/${id}`, { savedAmount });
@@ -1328,8 +1372,8 @@ export class ViewGoals extends LitElement {
     let updates: { id: string; savedAmount: number }[] = [];
     
     if (resetFirst) {
-      // Reset all goals to 0
-      updates = this.goals.map(g => ({ id: g.id, savedAmount: 0 }));
+      // Reset all goals to 0, but not what a paid one is still asked about
+      updates = this.goals.filter(g => !g.settled).map(g => ({ id: g.id, savedAmount: 0 }));
       // Apply resets first
       for (const { id, savedAmount } of updates) {
         await api.patch(`/savings-goals/${id}`, { savedAmount });
@@ -1383,8 +1427,8 @@ export class ViewGoals extends LitElement {
     let updates: { id: string; savedAmount: number }[] = [];
     
     if (resetFirst) {
-      // Reset all goals to 0
-      updates = this.goals.map(g => ({ id: g.id, savedAmount: 0 }));
+      // Reset all goals to 0, but not what a paid one is still asked about
+      updates = this.goals.filter(g => !g.settled).map(g => ({ id: g.id, savedAmount: 0 }));
       // Apply resets first
       for (const { id, savedAmount } of updates) {
         await api.patch(`/savings-goals/${id}`, { savedAmount });
@@ -1468,7 +1512,8 @@ export class ViewGoals extends LitElement {
       }
     }
     
-    const availableFunds = isRedistributeAll ? this.totalSavings : this.unassigned;
+    const kept = this.goals.reduce((sum, g) => sum + (g.settled ? Number(g.savedAmount || 0) : 0), 0);
+    const availableFunds = isRedistributeAll ? this.totalSavings - kept : this.unassigned;
     
     if (availableFunds <= 0 && !isRedistributeAll) {
       this.notify(i18n.t('goals.distribute.no_unassigned'));
@@ -1528,10 +1573,10 @@ export class ViewGoals extends LitElement {
     const shouldHavePercent = target > 0 ? Math.min(100, (shouldHave / target) * 100) : 0;
     const diff = saved - shouldHave;
 
-    if (percent >= 100) {
+    if (percent >= 100 || goal.settled) {
       return {
         kind: 'completed',
-        label: i18n.t('mobile.completed'),
+        label: i18n.t(goal.settled ? 'goal_payments.settled' : 'mobile.completed'),
         fill: 'var(--md-sys-color-primary)',
         percent,
         shouldHavePercent,
@@ -1636,6 +1681,7 @@ export class ViewGoals extends LitElement {
           </div>
         </div>
 
+        <goal-questions .goals="${this.goals}" @changed="${() => this.loadData()}"></goal-questions>
         <savings-division .pot="${this.pot}" @changed="${() => this.loadData()}"></savings-division>
 
         ${this.loading ? html`
@@ -1690,8 +1736,8 @@ export class ViewGoals extends LitElement {
 
                   <div class="g-card-meta">
                     <span>
-                      ${status.kind === 'completed'
-                        ? i18n.t('mobile.completed')
+                      ${goal.follows ? html`${tagText(goal.follows)} · ` : nothing}${status.kind === 'completed'
+                        ? status.label
                         : `${this.timeLeftLabel(goal)} · ${i18n.t('mobile.per_month_needed', {
                             amount: this.money(monthly, 2),
                           })}`}
@@ -1703,6 +1749,8 @@ export class ViewGoals extends LitElement {
             })}
           </div>
         `}
+
+        <paid-goals .paid="${this.paid}" @changed="${() => this.loadData()}"></paid-goals>
 
         <!-- Pinned rather than floating so it never covers the last card -->
         <div class="m-pinned">
@@ -1768,6 +1816,7 @@ export class ViewGoals extends LitElement {
         <div class="g-hero">
           <div class="g-hero-badges">
             <span class="m-pill ${status.kind === 'completed' ? 'ok' : status.kind}">${status.label}</span>
+            ${goal.follows ? html`<span class="m-tag">${tagText(goal.follows)}</span>` : nothing}
             ${category ? html`<span class="m-tag">${category.icon ?? ''} ${category.name}</span>` : nothing}
           </div>
 
@@ -1824,6 +1873,8 @@ export class ViewGoals extends LitElement {
           </div>
         </div>
 
+        ${this.renderFollows(goal)}
+
         ${helpAvailable > 0 ? html`
           <div class="g-hint">
             ${icon('lightbulb', 20)}
@@ -1837,12 +1888,14 @@ export class ViewGoals extends LitElement {
         ` : nothing}
 
         <div class="m-pinned" style="margin-top: auto">
-          <button
-            class="m-btn form"
-            style="flex: 1"
-            @click="${() => { this.contributeAmount = ''; this.showContributeSheet = true; }}">
-            ${icon('savings', 22)} ${i18n.t('mobile.add_to_goal')}
-          </button>
+          ${goal.settled ? html`<div style="flex: 1"></div>` : html`
+            <button
+              class="m-btn form"
+              style="flex: 1"
+              @click="${() => { this.contributeAmount = ''; this.showContributeSheet = true; }}">
+              ${icon('savings', 22)} ${i18n.t('mobile.add_to_goal')}
+            </button>
+          `}
           <button
             class="m-btn form outlined"
             style="width: 56px; padding: 0"
@@ -1859,7 +1912,38 @@ export class ViewGoals extends LitElement {
     `;
   }
 
-  /** Loads an existing goal into the mobile form so it can be edited in place. */
+  /** On a goal that follows a payment: what sets its amount and date. */
+  private renderFollows(goal: any) {
+    if (!goal.follows) return nothing;
+    return html`
+      <div class="g-follows">
+        ${icon('link', 20)}
+        <span>${followsText(goal.follows)}</span>
+        <span class="g-follows-acts">
+          <a class="${this.isMobile ? 'm-link' : 'd-btn-text'}" href="${followsLink(goal.follows)}">
+            ${i18n.t(`goal_payments.open_${goal.follows.kind}`)}
+          </a>
+          <button class="${this.isMobile ? 'm-link' : 'd-btn-text'}" @click="${() => this.unfollow(goal.id)}">
+            ${i18n.t('goal_payments.unfollow')}
+          </button>
+        </span>
+      </div>
+    `;
+  }
+
+  private async unfollow(id: string) {
+    try {
+      await goalsApi.unfollow(id);
+      this.notify(i18n.t('goal_payments.unfollowed'));
+    } catch (e: any) {
+      this.notify(i18n.t('goals.errors.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
+    }
+    await this.loadData();
+    // The open card edits a draft that still has them locked
+    const goal = this.goals.find(g => g.id === id);
+    if (goal && this.openGoalId === id) this.startGoalEdit(goal);
+  }
+
   /** Seeds the edit draft from a goal; shared by both layouts. */
   private startGoalEdit(goal: any) {
     this.newGoal = {
@@ -1872,6 +1956,7 @@ export class ViewGoals extends LitElement {
       targetDate: goal.targetDate ? this.formatDateForInput(goal.targetDate) : '',
       isEvergreen: !!goal.isEvergreen,
       targetMonths: goal.targetMonths ?? 12,
+      follows: goal.follows,
     };
     this.formErrors = {};
   }
@@ -1883,7 +1968,7 @@ export class ViewGoals extends LitElement {
    */
   private startGoalDuplicate(goal: any) {
     this.startGoalEdit(goal);
-    const { id: _id, ...draft } = this.newGoal;
+    const { id: _id, follows: _follows, ...draft } = this.newGoal;
     this.newGoal = {
       ...draft,
       name: i18n.t('goals.copy_name', { name: goal.name || '' }),
@@ -1976,6 +2061,7 @@ export class ViewGoals extends LitElement {
                 type="number"
                 inputmode="decimal"
                 placeholder="0"
+                ?disabled="${!!this.newGoal.follows}"
                 .value="${this.newGoal.targetAmount || ''}"
                 @input="${(e: any) => {
                   this.newGoal = { ...this.newGoal, targetAmount: parseFloat(e.target.value) };
@@ -1998,7 +2084,7 @@ export class ViewGoals extends LitElement {
             </filterable-select>
           </div>
 
-          <div class="g-toggle-row">
+          <div class="g-toggle-row" ?hidden="${!!this.newGoal.follows}">
             <div>
               <div class="g-toggle-label">${i18n.t('goals.evergreen_goal')}</div>
               <div class="g-toggle-caption">${i18n.t('mobile.evergreen_repeats')}</div>
@@ -2050,6 +2136,7 @@ export class ViewGoals extends LitElement {
                     type="text"
                     inputmode="numeric"
                     placeholder="${i18n.t('common.date_format')}"
+                    ?disabled="${!!this.newGoal.follows}"
                     .value="${this.newGoal.targetDate || ''}"
                     @input="${(e: any) => {
                       this.newGoal = { ...this.newGoal, targetDate: e.target.value };
@@ -2081,7 +2168,11 @@ export class ViewGoals extends LitElement {
             </div>
           </div>
 
-          <div class="g-hint" style="margin-top: 0">
+          ${this.newGoal.follows ? html`
+            <div class="g-follows">${icon('link', 20)}<span>${followsText(this.newGoal.follows)}</span></div>
+          ` : nothing}
+
+          <div class="g-hint" style="margin-top: 0" ?hidden="${this.goals.some((g) => g.id === this.newGoal.id && g.settled)}">
             ${icon('calculate', 20)}
             <span>
               ${monthly > 0
@@ -2337,6 +2428,10 @@ export class ViewGoals extends LitElement {
           class="d-content scroll top"
           style="grid-template-columns: ${showSide ? 'minmax(0, 1fr) 360px' : 'minmax(0, 1fr)'}">
           <div style="min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <goal-questions
+              style="margin-bottom: 6px"
+              .goals="${this.goals}"
+              @changed="${() => this.loadData()}"></goal-questions>
             <savings-division
               style="margin-bottom: 6px"
               .pot="${this.pot}"
@@ -2364,6 +2459,7 @@ export class ViewGoals extends LitElement {
               ${icon('add', 20)}
               <span>${i18n.t('mobile.new_goal')}</span>
             </button>
+            <paid-goals .paid="${this.paid}" @changed="${() => this.loadData()}"></paid-goals>
           </div>
 
           ${showSide ? this.renderDesktopSide() : nothing}
@@ -2547,7 +2643,7 @@ export class ViewGoals extends LitElement {
       so a surplus on one never hides a gap on another. */
   private get remainingToGoals(): number {
     return (Array.isArray(this.goals) ? this.goals : []).reduce(
-      (sum, goal) => sum + Math.max(0, Number(goal.targetAmount || 0) - Number(goal.savedAmount || 0)),
+      (sum, goal) => sum + (goal.settled ? 0 : Math.max(0, Number(goal.targetAmount || 0) - Number(goal.savedAmount || 0))),
       0,
     );
   }
@@ -2558,7 +2654,7 @@ export class ViewGoals extends LitElement {
     const monthlyTotal = (Array.isArray(this.goals) ? this.goals : [])
       .reduce((sum, goal) => sum + this.getMonthlySaving(goal), 0);
     const behind = this.behindGoals.length;
-    const onTrack = (Array.isArray(this.goals) ? this.goals : []).length - behind;
+    const onTrack = (Array.isArray(this.goals) ? this.goals : []).filter(g => !g.settled).length - behind;
 
     return html`
       <div class="d-strip">
@@ -2703,6 +2799,9 @@ export class ViewGoals extends LitElement {
                 : status.kind === 'evergreen' ? 'tertiary' : 'positive'}">
                 ${status.label}
               </span>
+              ${goal.follows ? html`
+                <span class="d-tag square">${icon('link', 14)}${tagText(goal.follows)}</span>
+              ` : nothing}
               ${goal.categoryId ? html`
                 <span class="d-tag square">${this.getCategoryName(goal.categoryId)}</span>
               ` : nothing}
@@ -2752,7 +2851,7 @@ export class ViewGoals extends LitElement {
                 : this.formatDateForInput(goal.targetDate) || '—'}
             </div>
             <div class="d-panel-caption">
-              ${status.kind === 'completed' ? i18n.t('desktop.reached') : this.timeLeftLabel(goal)}
+              ${goal.settled ? nothing : status.kind === 'completed' ? i18n.t('desktop.reached') : this.timeLeftLabel(goal)}
             </div>
           </div>
 
@@ -2857,6 +2956,7 @@ export class ViewGoals extends LitElement {
                 type="text"
                 inputmode="numeric"
                 placeholder="${i18n.t('common.date_format')}"
+                ?disabled="${!!draft.follows}"
                 .value="${draft.targetDate}"
                 @input="${(e: any) => { this.newGoal = { ...draft, targetDate: e.target.value }; }}" />
             `)}
@@ -2866,6 +2966,7 @@ export class ViewGoals extends LitElement {
               class="d-input amount"
               type="number"
               step="0.01"
+              ?disabled="${!!draft.follows}"
               .value="${draft.targetAmount}"
               @input="${(e: any) => {
                 this.newGoal = { ...draft, targetAmount: parseFloat(e.target.value) };
@@ -2883,6 +2984,8 @@ export class ViewGoals extends LitElement {
               }}" />
           `)}
         </div>
+
+        ${this.renderFollows(goal)}
 
         ${Object.keys(this.formErrors).length > 0 ? html`
           <div class="dg-errors">${Object.values(this.formErrors)[0]}</div>
@@ -2920,7 +3023,7 @@ export class ViewGoals extends LitElement {
                 </button>
               </div>
             `
-            : html`
+            : goal.settled ? nothing : html`
               <button
                 class="d-btn-tonal"
                 @click="${() => { this.contributeFor = goal.id; this.contributeAmount = ''; }}">
@@ -2942,7 +3045,7 @@ export class ViewGoals extends LitElement {
           </button>
         </div>
 
-        ${footnote('insights', paceNote)}
+        ${goal.settled ? nothing : footnote('insights', paceNote)}
       </div>
     `;
   }

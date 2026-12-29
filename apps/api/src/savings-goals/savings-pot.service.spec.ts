@@ -12,13 +12,18 @@ describe('SavingsPotService', () => {
       count: jest.fn(),
       updateMany: jest.fn(),
     },
-    savingsGoal: { findMany: jest.fn(), update: jest.fn() },
+    savingsGoal: { update: jest.fn() },
     setting: { findUnique: jest.fn() },
     dismissedSuggestion: { findMany: jest.fn() },
     $transaction: jest.fn(),
   };
   const netWorth = { today: jest.fn() };
-  const service = new SavingsPotService(prisma as never, netWorth as never);
+  const payments = { active: jest.fn() };
+  const service = new SavingsPotService(
+    prisma as never,
+    netWorth as never,
+    payments as never,
+  );
 
   const goal = (id: string, saved: number, target = 1000) => ({
     id,
@@ -29,6 +34,7 @@ describe('SavingsPotService', () => {
     targetDate: new Date('2027-06-01'),
     isEvergreen: false,
     targetMonths: null,
+    settled: false,
   });
   const follow = (accounts: string[], investments: string[] = []) => {
     prisma.account.findMany.mockResolvedValue(accounts.map((id) => ({ id })));
@@ -48,7 +54,7 @@ describe('SavingsPotService', () => {
         { kind: 'investment', id: 'fund', name: 'Fund', values: [2000] },
       ],
     });
-    prisma.savingsGoal.findMany.mockResolvedValue([goal('trip', 400)]);
+    payments.active.mockResolvedValue([goal('trip', 400)]);
     prisma.setting.findUnique.mockResolvedValue({ value: '5000' });
     prisma.dismissedSuggestion.findMany.mockResolvedValue([]);
     follow([]);
@@ -94,7 +100,7 @@ describe('SavingsPotService', () => {
 
   it('says how much is missing when the goals hold more than there is', async () => {
     follow(['savings']);
-    prisma.savingsGoal.findMany.mockResolvedValue([goal('trip', 1800, 3000)]);
+    payments.active.mockResolvedValue([goal('trip', 1800, 3000)]);
     expect(await service.get('p1', now)).toMatchObject({
       unassigned: -299.75,
       division: null,

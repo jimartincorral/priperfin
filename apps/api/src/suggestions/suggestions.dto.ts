@@ -46,6 +46,11 @@ export class AcceptItemDto {
   @IsOptional()
   @IsIn(['SOONER', 'LOWER'])
   repayment?: 'SOONER' | 'LOWER';
+
+  /** Goals whose payment was made: false when other money paid it. */
+  @IsOptional()
+  @IsBoolean()
+  fromSavings?: boolean;
 }
 
 export class AcceptSuggestionsDto {

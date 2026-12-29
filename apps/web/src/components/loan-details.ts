@@ -13,6 +13,7 @@ import { formatDay, money, todayHere } from '../utils/recurring';
 import { signedMoney } from '../utils/trends';
 import { likelyRows, paymentRows, paymentRowStyles, PaymentSearch } from './payment-rows';
 import './early-repayment';
+import './payment-goal';
 import './time-chart';
 
 type ChangeKind = 'RATE' | 'EXTRA' | 'BALANCE';
@@ -239,6 +240,8 @@ export class LoanDetails extends LitElement {
             html`${rateText(l.rate)}${l.nextReview ? html`<span class="muted after">${this.t('review_on', { date: formatDay(l.nextReview, today) })}</span>` : nothing}`,
           ) : nothing}
         </dl>
+
+        ${l.finalPayment && l.next ? html`<payment-goal kind="loan" .for="${l.id}"></payment-goal>` : nothing}
 
         ${l.years.length > 1 ? html`
           <time-chart

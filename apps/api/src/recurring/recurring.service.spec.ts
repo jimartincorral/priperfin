@@ -303,4 +303,86 @@ describe('RecurringService', () => {
       service.create({ ...base, name: '***' }, 'p1', now),
     ).rejects.toThrow(BadRequestException);
   });
+
+  describe('bills a goal can save for', () => {
+    const bills: Array<[string, number, string]> = [
+      ['2025-03-10', -580, 'ASEGURADORA'],
+      ['2026-03-09', -600, 'ASEGURADORA'],
+      ...AUTUMN.map((d): [string, number, string] => [d, -1000, 'LANDLORD']),
+      // Money coming in and this month say nothing about a usual month
+      ['2026-11-28', 3000, 'SALARY'],
+    ];
+    const yearly = {
+      ...base,
+      name: 'Insurance',
+      cadence: 'YEARLY' as const,
+      amount: 600,
+      anchorDate: '2026-03-09',
+      matchText: 'aseguradora',
+    };
+
+    it('say what is due and what was paid, the newest first', async () => {
+      const { service, rows } = setup(bills, synced);
+      await service.create(yearly, 'p1', now);
+      expect(await service.getBills('p1', now)).toEqual([
+        {
+          id: 'r1',
+          name: 'Insurance',
+          amount: 600,
+          due: '2027-03-09',
+          over: false,
+          seldom: true,
+          large: true,
+          early: 146,
+          payments: [
+            {
+              id: 't1',
+              day: '2026-03-09',
+              amount: 600,
+              description: 'ASEGURADORA',
+            },
+            {
+              id: 't0',
+              day: '2025-03-10',
+              amount: 580,
+              description: 'ASEGURADORA',
+            },
+          ],
+        },
+      ]);
+      // It can still change or go away
+      rows[1].pending = true;
+      const [bill] = await service.getBills('p1', now);
+      expect(bill.payments.map((p) => p.id)).toEqual(['t0']);
+    });
+
+    it('tell a large one from a small one, and a seldom one from a monthly one', async () => {
+      const { service } = setup(bills, synced);
+      const add = (name: string, over: object) =>
+        service.create(
+          { ...yearly, name, matchText: name.toLowerCase(), ...over },
+          'p1',
+          now,
+        );
+      await add('Domain', { amount: 12 });
+      await add('Tax', { amount: 300, cadence: 'SEMIANNUAL' });
+      await add('Rent', { amount: 1000, cadence: 'MONTHLY' });
+      const all = await service.getBills('p1', now);
+      expect(all.map((b) => [b.name, b.seldom, b.large])).toEqual([
+        ['Domain', true, false],
+        ['Tax', true, true],
+        ['Rent', false, true],
+      ]);
+    });
+
+    it('are over once they ended, and not there when turned down', async () => {
+      const { service, table } = setup(bills, synced);
+      await service.create(yearly, 'p1', now);
+      table[0].status = 'ENDED';
+      table[0].endedAt = day('2026-06-01');
+      expect(await service.getBills('p1', now)).toMatchObject([{ over: true }]);
+      table[0].status = 'DISMISSED';
+      expect(await service.getBills('p1', now)).toEqual([]);
+    });
+  });
 });

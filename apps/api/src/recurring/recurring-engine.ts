@@ -200,6 +200,10 @@ function nearestPeriod(anchor: Date, cadence: Cadence, date: Date): number {
   return best;
 }
 
+/** How long before its due date a payment already counts as that one's. */
+export const earlyDays = (cadence: Cadence) =>
+  Math.round(periodDays(cadence) * 0.4);
+
 export const monthlyCost = (amount: number, cadence: Cadence) =>
   (amount * SPECS[cadence].perYear) / 12;
 
@@ -260,7 +264,7 @@ const sameAmount = (a: number, b: number) =>
   Math.abs(a - b) < 0.011 || relDiff(a, b) <= 0.005;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-function median(values: number[]): number {
+export function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
   return sorted.length % 2
@@ -350,7 +354,7 @@ function follow(
   const spec = SPECS[t.cadence];
   // A due date owns the days from a bit before it to a bit before the next
   // one, so every payment falls under exactly one.
-  const early = Math.round(periodDays(t.cadence) * 0.4);
+  const early = earlyDays(t.cadence);
   const payments: Prepared[] = [];
   let lastAmount = t.amount;
 

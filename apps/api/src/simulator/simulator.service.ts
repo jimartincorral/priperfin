@@ -139,14 +139,16 @@ export class SimulatorService {
         income: toDate?.income ?? 0,
         expenses: toDate?.expenses ?? 0,
       },
-      goals: goals.map((g) => ({
-        id: g.id,
-        name: g.name,
-        targetAmount: g.targetAmount.toNumber(),
-        savedAmount: g.savedAmount.toNumber(),
-        targetDate: g.targetDate ? g.targetDate.toISOString() : null,
-        isEvergreen: g.isEvergreen,
-      })),
+      goals: goals
+        .filter((g) => !g.settled)
+        .map((g) => ({
+          id: g.id,
+          name: g.name,
+          targetAmount: g.targetAmount.toNumber(),
+          savedAmount: g.savedAmount.toNumber(),
+          targetDate: g.targetDate ? g.targetDate.toISOString() : null,
+          isEvergreen: g.isEvergreen,
+        })),
     };
   }
 

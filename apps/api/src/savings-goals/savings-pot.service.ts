@@ -13,6 +13,7 @@ import {
   GoalFacts,
   WORTH_DIVIDING,
 } from './savings-division';
+import { ActiveGoal, GoalPaymentsService } from './goal-payments.service';
 import { GoalAmountDto, SavingsSourcesDto } from './savings-pot.dto';
 
 /** What turned-down divisions are remembered by: the savings total then. */
@@ -49,6 +50,7 @@ export class SavingsPotService {
   constructor(
     private prisma: PrismaService,
     private netWorth: NetWorthService,
+    private payments: GoalPaymentsService,
   ) {}
 
   async get(profileId: string, now = new Date()): Promise<SavingsPot> {
@@ -58,7 +60,7 @@ export class SavingsPotService {
         this.netWorth.today(profileId, now),
         this.prisma.account.findMany({ ...savings, select: { id: true } }),
         this.prisma.investment.findMany({ ...savings, select: { id: true } }),
-        this.goals(profileId),
+        this.goals(profileId, now),
         this.prisma.setting.findUnique({
           where: { key: profileSettingKey(profileId, 'goals_total_savings') },
         }),
@@ -100,7 +102,12 @@ export class SavingsPotService {
         toCents(WORTH_DIVIDING),
     );
     const division =
-      followed.length && arrived ? divide(goals, unassigned) : null;
+      followed.length && arrived
+        ? divide(
+            goals.filter((g) => !g.settled),
+            unassigned,
+          )
+        : null;
     return {
       source: followed.length ? 'followed' : 'typed',
       total: fromCents(cents),
@@ -183,10 +190,11 @@ export class SavingsPotService {
     return this.get(profileId);
   }
 
-  private async goals(profileId: string): Promise<GoalFacts[]> {
-    const goals = await this.prisma.savingsGoal.findMany({
-      where: { profileId },
-    });
+  private async goals(
+    profileId: string,
+    now = new Date(),
+  ): Promise<(GoalFacts & Pick<ActiveGoal, 'settled'>)[]> {
+    const goals = await this.payments.active(profileId, now);
     return goals.map((goal) => ({
       ...goal,
       targetAmount: goal.targetAmount.toNumber(),

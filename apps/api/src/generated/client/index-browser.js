@@ -262,6 +262,11 @@ exports.Prisma.SavingsGoalScalarFieldEnum = {
   targetMonths: 'targetMonths',
   categoryId: 'categoryId',
   profileId: 'profileId',
+  loanId: 'loanId',
+  recurringId: 'recurringId',
+  paidOn: 'paidOn',
+  paidAmount: 'paidAmount',
+  paidFromSavings: 'paidFromSavings',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

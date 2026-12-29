@@ -3702,6 +3702,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type RecurringPaymentCountOutputType
+   */
+
+  export type RecurringPaymentCountOutputType = {
+    savingsGoals: number
+  }
+
+  export type RecurringPaymentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    savingsGoals?: boolean | RecurringPaymentCountOutputTypeCountSavingsGoalsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * RecurringPaymentCountOutputType without action
+   */
+  export type RecurringPaymentCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPaymentCountOutputType
+     */
+    select?: RecurringPaymentCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * RecurringPaymentCountOutputType without action
+   */
+  export type RecurringPaymentCountOutputTypeCountSavingsGoalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SavingsGoalWhereInput
+  }
+
+
+  /**
    * Count Type BankConnectionCountOutputType
    */
 
@@ -3819,11 +3850,13 @@ export namespace Prisma {
   export type LoanCountOutputType = {
     changes: number
     transactions: number
+    savingsGoals: number
   }
 
   export type LoanCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     changes?: boolean | LoanCountOutputTypeCountChangesArgs
     transactions?: boolean | LoanCountOutputTypeCountTransactionsArgs
+    savingsGoals?: boolean | LoanCountOutputTypeCountSavingsGoalsArgs
   }
 
   // Custom InputTypes
@@ -3849,6 +3882,13 @@ export namespace Prisma {
    */
   export type LoanCountOutputTypeCountTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TransactionWhereInput
+  }
+
+  /**
+   * LoanCountOutputType without action
+   */
+  export type LoanCountOutputTypeCountSavingsGoalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SavingsGoalWhereInput
   }
 
 
@@ -15301,12 +15341,16 @@ export namespace Prisma {
     targetAmount: Decimal | null
     savedAmount: Decimal | null
     targetMonths: number | null
+    paidAmount: Decimal | null
+    paidFromSavings: Decimal | null
   }
 
   export type SavingsGoalSumAggregateOutputType = {
     targetAmount: Decimal | null
     savedAmount: Decimal | null
     targetMonths: number | null
+    paidAmount: Decimal | null
+    paidFromSavings: Decimal | null
   }
 
   export type SavingsGoalMinAggregateOutputType = {
@@ -15320,6 +15364,11 @@ export namespace Prisma {
     targetMonths: number | null
     categoryId: string | null
     profileId: string | null
+    loanId: string | null
+    recurringId: string | null
+    paidOn: string | null
+    paidAmount: Decimal | null
+    paidFromSavings: Decimal | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -15335,6 +15384,11 @@ export namespace Prisma {
     targetMonths: number | null
     categoryId: string | null
     profileId: string | null
+    loanId: string | null
+    recurringId: string | null
+    paidOn: string | null
+    paidAmount: Decimal | null
+    paidFromSavings: Decimal | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -15350,6 +15404,11 @@ export namespace Prisma {
     targetMonths: number
     categoryId: number
     profileId: number
+    loanId: number
+    recurringId: number
+    paidOn: number
+    paidAmount: number
+    paidFromSavings: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -15360,12 +15419,16 @@ export namespace Prisma {
     targetAmount?: true
     savedAmount?: true
     targetMonths?: true
+    paidAmount?: true
+    paidFromSavings?: true
   }
 
   export type SavingsGoalSumAggregateInputType = {
     targetAmount?: true
     savedAmount?: true
     targetMonths?: true
+    paidAmount?: true
+    paidFromSavings?: true
   }
 
   export type SavingsGoalMinAggregateInputType = {
@@ -15379,6 +15442,11 @@ export namespace Prisma {
     targetMonths?: true
     categoryId?: true
     profileId?: true
+    loanId?: true
+    recurringId?: true
+    paidOn?: true
+    paidAmount?: true
+    paidFromSavings?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -15394,6 +15462,11 @@ export namespace Prisma {
     targetMonths?: true
     categoryId?: true
     profileId?: true
+    loanId?: true
+    recurringId?: true
+    paidOn?: true
+    paidAmount?: true
+    paidFromSavings?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -15409,6 +15482,11 @@ export namespace Prisma {
     targetMonths?: true
     categoryId?: true
     profileId?: true
+    loanId?: true
+    recurringId?: true
+    paidOn?: true
+    paidAmount?: true
+    paidFromSavings?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -15511,6 +15589,11 @@ export namespace Prisma {
     targetMonths: number | null
     categoryId: string | null
     profileId: string
+    loanId: string | null
+    recurringId: string | null
+    paidOn: string | null
+    paidAmount: Decimal | null
+    paidFromSavings: Decimal | null
     createdAt: Date
     updatedAt: Date
     _count: SavingsGoalCountAggregateOutputType | null
@@ -15545,10 +15628,17 @@ export namespace Prisma {
     targetMonths?: boolean
     categoryId?: boolean
     profileId?: boolean
+    loanId?: boolean
+    recurringId?: boolean
+    paidOn?: boolean
+    paidAmount?: boolean
+    paidFromSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     category?: boolean | SavingsGoal$categoryArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    loan?: boolean | SavingsGoal$loanArgs<ExtArgs>
+    recurring?: boolean | SavingsGoal$recurringArgs<ExtArgs>
   }, ExtArgs["result"]["savingsGoal"]>
 
   export type SavingsGoalSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -15562,10 +15652,17 @@ export namespace Prisma {
     targetMonths?: boolean
     categoryId?: boolean
     profileId?: boolean
+    loanId?: boolean
+    recurringId?: boolean
+    paidOn?: boolean
+    paidAmount?: boolean
+    paidFromSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     category?: boolean | SavingsGoal$categoryArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    loan?: boolean | SavingsGoal$loanArgs<ExtArgs>
+    recurring?: boolean | SavingsGoal$recurringArgs<ExtArgs>
   }, ExtArgs["result"]["savingsGoal"]>
 
   export type SavingsGoalSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -15579,10 +15676,17 @@ export namespace Prisma {
     targetMonths?: boolean
     categoryId?: boolean
     profileId?: boolean
+    loanId?: boolean
+    recurringId?: boolean
+    paidOn?: boolean
+    paidAmount?: boolean
+    paidFromSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     category?: boolean | SavingsGoal$categoryArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    loan?: boolean | SavingsGoal$loanArgs<ExtArgs>
+    recurring?: boolean | SavingsGoal$recurringArgs<ExtArgs>
   }, ExtArgs["result"]["savingsGoal"]>
 
   export type SavingsGoalSelectScalar = {
@@ -15596,22 +15700,33 @@ export namespace Prisma {
     targetMonths?: boolean
     categoryId?: boolean
     profileId?: boolean
+    loanId?: boolean
+    recurringId?: boolean
+    paidOn?: boolean
+    paidAmount?: boolean
+    paidFromSavings?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type SavingsGoalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "targetAmount" | "startDate" | "targetDate" | "savedAmount" | "isEvergreen" | "targetMonths" | "categoryId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["savingsGoal"]>
+  export type SavingsGoalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "targetAmount" | "startDate" | "targetDate" | "savedAmount" | "isEvergreen" | "targetMonths" | "categoryId" | "profileId" | "loanId" | "recurringId" | "paidOn" | "paidAmount" | "paidFromSavings" | "createdAt" | "updatedAt", ExtArgs["result"]["savingsGoal"]>
   export type SavingsGoalInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | SavingsGoal$categoryArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    loan?: boolean | SavingsGoal$loanArgs<ExtArgs>
+    recurring?: boolean | SavingsGoal$recurringArgs<ExtArgs>
   }
   export type SavingsGoalIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | SavingsGoal$categoryArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    loan?: boolean | SavingsGoal$loanArgs<ExtArgs>
+    recurring?: boolean | SavingsGoal$recurringArgs<ExtArgs>
   }
   export type SavingsGoalIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | SavingsGoal$categoryArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    loan?: boolean | SavingsGoal$loanArgs<ExtArgs>
+    recurring?: boolean | SavingsGoal$recurringArgs<ExtArgs>
   }
 
   export type $SavingsGoalPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15619,6 +15734,8 @@ export namespace Prisma {
     objects: {
       category: Prisma.$CategoryPayload<ExtArgs> | null
       profile: Prisma.$ProfilePayload<ExtArgs>
+      loan: Prisma.$LoanPayload<ExtArgs> | null
+      recurring: Prisma.$RecurringPaymentPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -15631,6 +15748,25 @@ export namespace Prisma {
       targetMonths: number | null
       categoryId: string | null
       profileId: string
+      /**
+       * What it saves for, when that is the larger last payment of a loan or a
+       * bill. Amount and day are then that payment's, worked out on every read;
+       * `targetAmount` and `targetDate` are what they were when it was last set.
+       * Only GoalPaymentsService may write these and the ones below.
+       */
+      loanId: string | null
+      recurringId: string | null
+      /**
+       * YYYY-MM-DD. Set: the payment was made. Such a goal is only a record and is
+       * left out everywhere but in the list of paid ones; `savedAmount` is then
+       * what it had, and counts nowhere.
+       */
+      paidOn: string | null
+      paidAmount: Prisma.Decimal | null
+      /**
+       * What of it came out of the goal; the rest was other money.
+       */
+      paidFromSavings: Prisma.Decimal | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["savingsGoal"]>
@@ -16029,6 +16165,8 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     category<T extends SavingsGoal$categoryArgs<ExtArgs> = {}>(args?: Subset<T, SavingsGoal$categoryArgs<ExtArgs>>): Prisma__CategoryClient<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    loan<T extends SavingsGoal$loanArgs<ExtArgs> = {}>(args?: Subset<T, SavingsGoal$loanArgs<ExtArgs>>): Prisma__LoanClient<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    recurring<T extends SavingsGoal$recurringArgs<ExtArgs> = {}>(args?: Subset<T, SavingsGoal$recurringArgs<ExtArgs>>): Prisma__RecurringPaymentClient<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -16068,6 +16206,11 @@ export namespace Prisma {
     readonly targetMonths: FieldRef<"SavingsGoal", 'Int'>
     readonly categoryId: FieldRef<"SavingsGoal", 'String'>
     readonly profileId: FieldRef<"SavingsGoal", 'String'>
+    readonly loanId: FieldRef<"SavingsGoal", 'String'>
+    readonly recurringId: FieldRef<"SavingsGoal", 'String'>
+    readonly paidOn: FieldRef<"SavingsGoal", 'String'>
+    readonly paidAmount: FieldRef<"SavingsGoal", 'Decimal'>
+    readonly paidFromSavings: FieldRef<"SavingsGoal", 'Decimal'>
     readonly createdAt: FieldRef<"SavingsGoal", 'DateTime'>
     readonly updatedAt: FieldRef<"SavingsGoal", 'DateTime'>
   }
@@ -16480,6 +16623,44 @@ export namespace Prisma {
      */
     include?: CategoryInclude<ExtArgs> | null
     where?: CategoryWhereInput
+  }
+
+  /**
+   * SavingsGoal.loan
+   */
+  export type SavingsGoal$loanArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Loan
+     */
+    select?: LoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Loan
+     */
+    omit?: LoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LoanInclude<ExtArgs> | null
+    where?: LoanWhereInput
+  }
+
+  /**
+   * SavingsGoal.recurring
+   */
+  export type SavingsGoal$recurringArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    where?: RecurringPaymentWhereInput
   }
 
   /**
@@ -21372,7 +21553,9 @@ export namespace Prisma {
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    savingsGoals?: boolean | RecurringPayment$savingsGoalsArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    _count?: boolean | RecurringPaymentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["recurringPayment"]>
 
   export type RecurringPaymentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -21433,7 +21616,9 @@ export namespace Prisma {
 
   export type RecurringPaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "status" | "cadence" | "amount" | "amountKnownOn" | "amountVaries" | "anchorDate" | "matchText" | "matchIban" | "skippedUntil" | "endedAt" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["recurringPayment"]>
   export type RecurringPaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    savingsGoals?: boolean | RecurringPayment$savingsGoalsArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
+    _count?: boolean | RecurringPaymentCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type RecurringPaymentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -21445,6 +21630,7 @@ export namespace Prisma {
   export type $RecurringPaymentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "RecurringPayment"
     objects: {
+      savingsGoals: Prisma.$SavingsGoalPayload<ExtArgs>[]
       profile: Prisma.$ProfilePayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -21879,6 +22065,7 @@ export namespace Prisma {
    */
   export interface Prisma__RecurringPaymentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    savingsGoals<T extends RecurringPayment$savingsGoalsArgs<ExtArgs> = {}>(args?: Subset<T, RecurringPayment$savingsGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -22315,6 +22502,30 @@ export namespace Prisma {
      * Limit how many RecurringPayments to delete.
      */
     limit?: number
+  }
+
+  /**
+   * RecurringPayment.savingsGoals
+   */
+  export type RecurringPayment$savingsGoalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavingsGoal
+     */
+    select?: SavingsGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavingsGoal
+     */
+    omit?: SavingsGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavingsGoalInclude<ExtArgs> | null
+    where?: SavingsGoalWhereInput
+    orderBy?: SavingsGoalOrderByWithRelationInput | SavingsGoalOrderByWithRelationInput[]
+    cursor?: SavingsGoalWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SavingsGoalScalarFieldEnum | SavingsGoalScalarFieldEnum[]
   }
 
   /**
@@ -31767,6 +31978,7 @@ export namespace Prisma {
     asset?: boolean | Loan$assetArgs<ExtArgs>
     changes?: boolean | Loan$changesArgs<ExtArgs>
     transactions?: boolean | Loan$transactionsArgs<ExtArgs>
+    savingsGoals?: boolean | Loan$savingsGoalsArgs<ExtArgs>
     _count?: boolean | LoanCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["loan"]>
 
@@ -31831,6 +32043,7 @@ export namespace Prisma {
     asset?: boolean | Loan$assetArgs<ExtArgs>
     changes?: boolean | Loan$changesArgs<ExtArgs>
     transactions?: boolean | Loan$transactionsArgs<ExtArgs>
+    savingsGoals?: boolean | Loan$savingsGoalsArgs<ExtArgs>
     _count?: boolean | LoanCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type LoanIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -31849,6 +32062,7 @@ export namespace Prisma {
       asset: Prisma.$AssetPayload<ExtArgs> | null
       changes: Prisma.$LoanChangePayload<ExtArgs>[]
       transactions: Prisma.$TransactionPayload<ExtArgs>[]
+      savingsGoals: Prisma.$SavingsGoalPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -32293,6 +32507,7 @@ export namespace Prisma {
     asset<T extends Loan$assetArgs<ExtArgs> = {}>(args?: Subset<T, Loan$assetArgs<ExtArgs>>): Prisma__AssetClient<$Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     changes<T extends Loan$changesArgs<ExtArgs> = {}>(args?: Subset<T, Loan$changesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LoanChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transactions<T extends Loan$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, Loan$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    savingsGoals<T extends Loan$savingsGoalsArgs<ExtArgs> = {}>(args?: Subset<T, Loan$savingsGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -32794,6 +33009,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: TransactionScalarFieldEnum | TransactionScalarFieldEnum[]
+  }
+
+  /**
+   * Loan.savingsGoals
+   */
+  export type Loan$savingsGoalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavingsGoal
+     */
+    select?: SavingsGoalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavingsGoal
+     */
+    omit?: SavingsGoalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavingsGoalInclude<ExtArgs> | null
+    where?: SavingsGoalWhereInput
+    orderBy?: SavingsGoalOrderByWithRelationInput | SavingsGoalOrderByWithRelationInput[]
+    cursor?: SavingsGoalWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SavingsGoalScalarFieldEnum | SavingsGoalScalarFieldEnum[]
   }
 
   /**
@@ -35283,6 +35522,11 @@ export namespace Prisma {
     targetMonths: 'targetMonths',
     categoryId: 'categoryId',
     profileId: 'profileId',
+    loanId: 'loanId',
+    recurringId: 'recurringId',
+    paidOn: 'paidOn',
+    paidAmount: 'paidAmount',
+    paidFromSavings: 'paidFromSavings',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -36571,10 +36815,17 @@ export namespace Prisma {
     targetMonths?: IntNullableFilter<"SavingsGoal"> | number | null
     categoryId?: StringNullableFilter<"SavingsGoal"> | string | null
     profileId?: StringFilter<"SavingsGoal"> | string
+    loanId?: StringNullableFilter<"SavingsGoal"> | string | null
+    recurringId?: StringNullableFilter<"SavingsGoal"> | string | null
+    paidOn?: StringNullableFilter<"SavingsGoal"> | string | null
+    paidAmount?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"SavingsGoal"> | Date | string
     updatedAt?: DateTimeFilter<"SavingsGoal"> | Date | string
     category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+    loan?: XOR<LoanNullableScalarRelationFilter, LoanWhereInput> | null
+    recurring?: XOR<RecurringPaymentNullableScalarRelationFilter, RecurringPaymentWhereInput> | null
   }
 
   export type SavingsGoalOrderByWithRelationInput = {
@@ -36588,10 +36839,17 @@ export namespace Prisma {
     targetMonths?: SortOrderInput | SortOrder
     categoryId?: SortOrderInput | SortOrder
     profileId?: SortOrder
+    loanId?: SortOrderInput | SortOrder
+    recurringId?: SortOrderInput | SortOrder
+    paidOn?: SortOrderInput | SortOrder
+    paidAmount?: SortOrderInput | SortOrder
+    paidFromSavings?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     category?: CategoryOrderByWithRelationInput
     profile?: ProfileOrderByWithRelationInput
+    loan?: LoanOrderByWithRelationInput
+    recurring?: RecurringPaymentOrderByWithRelationInput
   }
 
   export type SavingsGoalWhereUniqueInput = Prisma.AtLeast<{
@@ -36608,10 +36866,17 @@ export namespace Prisma {
     targetMonths?: IntNullableFilter<"SavingsGoal"> | number | null
     categoryId?: StringNullableFilter<"SavingsGoal"> | string | null
     profileId?: StringFilter<"SavingsGoal"> | string
+    loanId?: StringNullableFilter<"SavingsGoal"> | string | null
+    recurringId?: StringNullableFilter<"SavingsGoal"> | string | null
+    paidOn?: StringNullableFilter<"SavingsGoal"> | string | null
+    paidAmount?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"SavingsGoal"> | Date | string
     updatedAt?: DateTimeFilter<"SavingsGoal"> | Date | string
     category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+    loan?: XOR<LoanNullableScalarRelationFilter, LoanWhereInput> | null
+    recurring?: XOR<RecurringPaymentNullableScalarRelationFilter, RecurringPaymentWhereInput> | null
   }, "id">
 
   export type SavingsGoalOrderByWithAggregationInput = {
@@ -36625,6 +36890,11 @@ export namespace Prisma {
     targetMonths?: SortOrderInput | SortOrder
     categoryId?: SortOrderInput | SortOrder
     profileId?: SortOrder
+    loanId?: SortOrderInput | SortOrder
+    recurringId?: SortOrderInput | SortOrder
+    paidOn?: SortOrderInput | SortOrder
+    paidAmount?: SortOrderInput | SortOrder
+    paidFromSavings?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: SavingsGoalCountOrderByAggregateInput
@@ -36648,6 +36918,11 @@ export namespace Prisma {
     targetMonths?: IntNullableWithAggregatesFilter<"SavingsGoal"> | number | null
     categoryId?: StringNullableWithAggregatesFilter<"SavingsGoal"> | string | null
     profileId?: StringWithAggregatesFilter<"SavingsGoal"> | string
+    loanId?: StringNullableWithAggregatesFilter<"SavingsGoal"> | string | null
+    recurringId?: StringNullableWithAggregatesFilter<"SavingsGoal"> | string | null
+    paidOn?: StringNullableWithAggregatesFilter<"SavingsGoal"> | string | null
+    paidAmount?: DecimalNullableWithAggregatesFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: DecimalNullableWithAggregatesFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeWithAggregatesFilter<"SavingsGoal"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SavingsGoal"> | Date | string
   }
@@ -36933,6 +37208,7 @@ export namespace Prisma {
     profileId?: StringFilter<"RecurringPayment"> | string
     createdAt?: DateTimeFilter<"RecurringPayment"> | Date | string
     updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
+    savingsGoals?: SavingsGoalListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
   }
 
@@ -36952,6 +37228,7 @@ export namespace Prisma {
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    savingsGoals?: SavingsGoalOrderByRelationAggregateInput
     profile?: ProfileOrderByWithRelationInput
   }
 
@@ -36974,6 +37251,7 @@ export namespace Prisma {
     profileId?: StringFilter<"RecurringPayment"> | string
     createdAt?: DateTimeFilter<"RecurringPayment"> | Date | string
     updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
+    savingsGoals?: SavingsGoalListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
   }, "id">
 
@@ -37619,6 +37897,7 @@ export namespace Prisma {
     asset?: XOR<AssetNullableScalarRelationFilter, AssetWhereInput> | null
     changes?: LoanChangeListRelationFilter
     transactions?: TransactionListRelationFilter
+    savingsGoals?: SavingsGoalListRelationFilter
   }
 
   export type LoanOrderByWithRelationInput = {
@@ -37640,6 +37919,7 @@ export namespace Prisma {
     asset?: AssetOrderByWithRelationInput
     changes?: LoanChangeOrderByRelationAggregateInput
     transactions?: TransactionOrderByRelationAggregateInput
+    savingsGoals?: SavingsGoalOrderByRelationAggregateInput
   }
 
   export type LoanWhereUniqueInput = Prisma.AtLeast<{
@@ -37664,6 +37944,7 @@ export namespace Prisma {
     asset?: XOR<AssetNullableScalarRelationFilter, AssetWhereInput> | null
     changes?: LoanChangeListRelationFilter
     transactions?: TransactionListRelationFilter
+    savingsGoals?: SavingsGoalListRelationFilter
   }, "id">
 
   export type LoanOrderByWithAggregationInput = {
@@ -38843,10 +39124,15 @@ export namespace Prisma {
     savedAmount?: Decimal | DecimalJsLike | number | string
     isEvergreen?: boolean
     targetMonths?: number | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutSavingsGoalsInput
     profile: ProfileCreateNestedOneWithoutSavingsGoalsInput
+    loan?: LoanCreateNestedOneWithoutSavingsGoalsInput
+    recurring?: RecurringPaymentCreateNestedOneWithoutSavingsGoalsInput
   }
 
   export type SavingsGoalUncheckedCreateInput = {
@@ -38860,6 +39146,11 @@ export namespace Prisma {
     targetMonths?: number | null
     categoryId?: string | null
     profileId: string
+    loanId?: string | null
+    recurringId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -38873,10 +39164,15 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutSavingsGoalsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutSavingsGoalsNestedInput
+    loan?: LoanUpdateOneWithoutSavingsGoalsNestedInput
+    recurring?: RecurringPaymentUpdateOneWithoutSavingsGoalsNestedInput
   }
 
   export type SavingsGoalUncheckedUpdateInput = {
@@ -38890,6 +39186,11 @@ export namespace Prisma {
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -38905,6 +39206,11 @@ export namespace Prisma {
     targetMonths?: number | null
     categoryId?: string | null
     profileId: string
+    loanId?: string | null
+    recurringId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -38918,6 +39224,9 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -38933,6 +39242,11 @@ export namespace Prisma {
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -39238,6 +39552,7 @@ export namespace Prisma {
     endedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutRecurringInput
     profile: ProfileCreateNestedOneWithoutRecurringPaymentsInput
   }
 
@@ -39257,6 +39572,7 @@ export namespace Prisma {
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutRecurringInput
   }
 
   export type RecurringPaymentUpdateInput = {
@@ -39274,6 +39590,7 @@ export namespace Prisma {
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsGoals?: SavingsGoalUpdateManyWithoutRecurringNestedInput
     profile?: ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput
   }
 
@@ -39293,6 +39610,7 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutRecurringNestedInput
   }
 
   export type RecurringPaymentCreateManyInput = {
@@ -39972,6 +40290,7 @@ export namespace Prisma {
     asset?: AssetCreateNestedOneWithoutLoansInput
     changes?: LoanChangeCreateNestedManyWithoutLoanInput
     transactions?: TransactionCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutLoanInput
   }
 
   export type LoanUncheckedCreateInput = {
@@ -39991,6 +40310,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     changes?: LoanChangeUncheckedCreateNestedManyWithoutLoanInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutLoanInput
   }
 
   export type LoanUpdateInput = {
@@ -40010,6 +40330,7 @@ export namespace Prisma {
     asset?: AssetUpdateOneWithoutLoansNestedInput
     changes?: LoanChangeUpdateManyWithoutLoanNestedInput
     transactions?: TransactionUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutLoanNestedInput
   }
 
   export type LoanUncheckedUpdateInput = {
@@ -40029,6 +40350,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     changes?: LoanChangeUncheckedUpdateManyWithoutLoanNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutLoanNestedInput
   }
 
   export type LoanCreateManyInput = {
@@ -41187,6 +41509,11 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type RecurringPaymentNullableScalarRelationFilter = {
+    is?: RecurringPaymentWhereInput | null
+    isNot?: RecurringPaymentWhereInput | null
+  }
+
   export type SavingsGoalCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -41198,6 +41525,11 @@ export namespace Prisma {
     targetMonths?: SortOrder
     categoryId?: SortOrder
     profileId?: SortOrder
+    loanId?: SortOrder
+    recurringId?: SortOrder
+    paidOn?: SortOrder
+    paidAmount?: SortOrder
+    paidFromSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -41206,6 +41538,8 @@ export namespace Prisma {
     targetAmount?: SortOrder
     savedAmount?: SortOrder
     targetMonths?: SortOrder
+    paidAmount?: SortOrder
+    paidFromSavings?: SortOrder
   }
 
   export type SavingsGoalMaxOrderByAggregateInput = {
@@ -41219,6 +41553,11 @@ export namespace Prisma {
     targetMonths?: SortOrder
     categoryId?: SortOrder
     profileId?: SortOrder
+    loanId?: SortOrder
+    recurringId?: SortOrder
+    paidOn?: SortOrder
+    paidAmount?: SortOrder
+    paidFromSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -41234,6 +41573,11 @@ export namespace Prisma {
     targetMonths?: SortOrder
     categoryId?: SortOrder
     profileId?: SortOrder
+    loanId?: SortOrder
+    recurringId?: SortOrder
+    paidOn?: SortOrder
+    paidAmount?: SortOrder
+    paidFromSavings?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -41242,6 +41586,8 @@ export namespace Prisma {
     targetAmount?: SortOrder
     savedAmount?: SortOrder
     targetMonths?: SortOrder
+    paidAmount?: SortOrder
+    paidFromSavings?: SortOrder
   }
 
   export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -43224,6 +43570,18 @@ export namespace Prisma {
     connect?: ProfileWhereUniqueInput
   }
 
+  export type LoanCreateNestedOneWithoutSavingsGoalsInput = {
+    create?: XOR<LoanCreateWithoutSavingsGoalsInput, LoanUncheckedCreateWithoutSavingsGoalsInput>
+    connectOrCreate?: LoanCreateOrConnectWithoutSavingsGoalsInput
+    connect?: LoanWhereUniqueInput
+  }
+
+  export type RecurringPaymentCreateNestedOneWithoutSavingsGoalsInput = {
+    create?: XOR<RecurringPaymentCreateWithoutSavingsGoalsInput, RecurringPaymentUncheckedCreateWithoutSavingsGoalsInput>
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutSavingsGoalsInput
+    connect?: RecurringPaymentWhereUniqueInput
+  }
+
   export type NullableIntFieldUpdateOperationsInput = {
     set?: number | null
     increment?: number
@@ -43248,6 +43606,26 @@ export namespace Prisma {
     upsert?: ProfileUpsertWithoutSavingsGoalsInput
     connect?: ProfileWhereUniqueInput
     update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutSavingsGoalsInput, ProfileUpdateWithoutSavingsGoalsInput>, ProfileUncheckedUpdateWithoutSavingsGoalsInput>
+  }
+
+  export type LoanUpdateOneWithoutSavingsGoalsNestedInput = {
+    create?: XOR<LoanCreateWithoutSavingsGoalsInput, LoanUncheckedCreateWithoutSavingsGoalsInput>
+    connectOrCreate?: LoanCreateOrConnectWithoutSavingsGoalsInput
+    upsert?: LoanUpsertWithoutSavingsGoalsInput
+    disconnect?: LoanWhereInput | boolean
+    delete?: LoanWhereInput | boolean
+    connect?: LoanWhereUniqueInput
+    update?: XOR<XOR<LoanUpdateToOneWithWhereWithoutSavingsGoalsInput, LoanUpdateWithoutSavingsGoalsInput>, LoanUncheckedUpdateWithoutSavingsGoalsInput>
+  }
+
+  export type RecurringPaymentUpdateOneWithoutSavingsGoalsNestedInput = {
+    create?: XOR<RecurringPaymentCreateWithoutSavingsGoalsInput, RecurringPaymentUncheckedCreateWithoutSavingsGoalsInput>
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutSavingsGoalsInput
+    upsert?: RecurringPaymentUpsertWithoutSavingsGoalsInput
+    disconnect?: RecurringPaymentWhereInput | boolean
+    delete?: RecurringPaymentWhereInput | boolean
+    connect?: RecurringPaymentWhereUniqueInput
+    update?: XOR<XOR<RecurringPaymentUpdateToOneWithWhereWithoutSavingsGoalsInput, RecurringPaymentUpdateWithoutSavingsGoalsInput>, RecurringPaymentUncheckedUpdateWithoutSavingsGoalsInput>
   }
 
   export type SessionCreateNestedManyWithoutProfileInput = {
@@ -43950,10 +44328,24 @@ export namespace Prisma {
     update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutScenariosInput, ProfileUpdateWithoutScenariosInput>, ProfileUncheckedUpdateWithoutScenariosInput>
   }
 
+  export type SavingsGoalCreateNestedManyWithoutRecurringInput = {
+    create?: XOR<SavingsGoalCreateWithoutRecurringInput, SavingsGoalUncheckedCreateWithoutRecurringInput> | SavingsGoalCreateWithoutRecurringInput[] | SavingsGoalUncheckedCreateWithoutRecurringInput[]
+    connectOrCreate?: SavingsGoalCreateOrConnectWithoutRecurringInput | SavingsGoalCreateOrConnectWithoutRecurringInput[]
+    createMany?: SavingsGoalCreateManyRecurringInputEnvelope
+    connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+  }
+
   export type ProfileCreateNestedOneWithoutRecurringPaymentsInput = {
     create?: XOR<ProfileCreateWithoutRecurringPaymentsInput, ProfileUncheckedCreateWithoutRecurringPaymentsInput>
     connectOrCreate?: ProfileCreateOrConnectWithoutRecurringPaymentsInput
     connect?: ProfileWhereUniqueInput
+  }
+
+  export type SavingsGoalUncheckedCreateNestedManyWithoutRecurringInput = {
+    create?: XOR<SavingsGoalCreateWithoutRecurringInput, SavingsGoalUncheckedCreateWithoutRecurringInput> | SavingsGoalCreateWithoutRecurringInput[] | SavingsGoalUncheckedCreateWithoutRecurringInput[]
+    connectOrCreate?: SavingsGoalCreateOrConnectWithoutRecurringInput | SavingsGoalCreateOrConnectWithoutRecurringInput[]
+    createMany?: SavingsGoalCreateManyRecurringInputEnvelope
+    connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
   }
 
   export type EnumRecurringStatusFieldUpdateOperationsInput = {
@@ -43964,12 +44356,40 @@ export namespace Prisma {
     set?: $Enums.RecurringCadence
   }
 
+  export type SavingsGoalUpdateManyWithoutRecurringNestedInput = {
+    create?: XOR<SavingsGoalCreateWithoutRecurringInput, SavingsGoalUncheckedCreateWithoutRecurringInput> | SavingsGoalCreateWithoutRecurringInput[] | SavingsGoalUncheckedCreateWithoutRecurringInput[]
+    connectOrCreate?: SavingsGoalCreateOrConnectWithoutRecurringInput | SavingsGoalCreateOrConnectWithoutRecurringInput[]
+    upsert?: SavingsGoalUpsertWithWhereUniqueWithoutRecurringInput | SavingsGoalUpsertWithWhereUniqueWithoutRecurringInput[]
+    createMany?: SavingsGoalCreateManyRecurringInputEnvelope
+    set?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    disconnect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    delete?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    update?: SavingsGoalUpdateWithWhereUniqueWithoutRecurringInput | SavingsGoalUpdateWithWhereUniqueWithoutRecurringInput[]
+    updateMany?: SavingsGoalUpdateManyWithWhereWithoutRecurringInput | SavingsGoalUpdateManyWithWhereWithoutRecurringInput[]
+    deleteMany?: SavingsGoalScalarWhereInput | SavingsGoalScalarWhereInput[]
+  }
+
   export type ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput = {
     create?: XOR<ProfileCreateWithoutRecurringPaymentsInput, ProfileUncheckedCreateWithoutRecurringPaymentsInput>
     connectOrCreate?: ProfileCreateOrConnectWithoutRecurringPaymentsInput
     upsert?: ProfileUpsertWithoutRecurringPaymentsInput
     connect?: ProfileWhereUniqueInput
     update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutRecurringPaymentsInput, ProfileUpdateWithoutRecurringPaymentsInput>, ProfileUncheckedUpdateWithoutRecurringPaymentsInput>
+  }
+
+  export type SavingsGoalUncheckedUpdateManyWithoutRecurringNestedInput = {
+    create?: XOR<SavingsGoalCreateWithoutRecurringInput, SavingsGoalUncheckedCreateWithoutRecurringInput> | SavingsGoalCreateWithoutRecurringInput[] | SavingsGoalUncheckedCreateWithoutRecurringInput[]
+    connectOrCreate?: SavingsGoalCreateOrConnectWithoutRecurringInput | SavingsGoalCreateOrConnectWithoutRecurringInput[]
+    upsert?: SavingsGoalUpsertWithWhereUniqueWithoutRecurringInput | SavingsGoalUpsertWithWhereUniqueWithoutRecurringInput[]
+    createMany?: SavingsGoalCreateManyRecurringInputEnvelope
+    set?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    disconnect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    delete?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    update?: SavingsGoalUpdateWithWhereUniqueWithoutRecurringInput | SavingsGoalUpdateWithWhereUniqueWithoutRecurringInput[]
+    updateMany?: SavingsGoalUpdateManyWithWhereWithoutRecurringInput | SavingsGoalUpdateManyWithWhereWithoutRecurringInput[]
+    deleteMany?: SavingsGoalScalarWhereInput | SavingsGoalScalarWhereInput[]
   }
 
   export type ProfileCreateNestedOneWithoutBankConnectionsInput = {
@@ -44328,6 +44748,13 @@ export namespace Prisma {
     connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
   }
 
+  export type SavingsGoalCreateNestedManyWithoutLoanInput = {
+    create?: XOR<SavingsGoalCreateWithoutLoanInput, SavingsGoalUncheckedCreateWithoutLoanInput> | SavingsGoalCreateWithoutLoanInput[] | SavingsGoalUncheckedCreateWithoutLoanInput[]
+    connectOrCreate?: SavingsGoalCreateOrConnectWithoutLoanInput | SavingsGoalCreateOrConnectWithoutLoanInput[]
+    createMany?: SavingsGoalCreateManyLoanInputEnvelope
+    connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+  }
+
   export type LoanChangeUncheckedCreateNestedManyWithoutLoanInput = {
     create?: XOR<LoanChangeCreateWithoutLoanInput, LoanChangeUncheckedCreateWithoutLoanInput> | LoanChangeCreateWithoutLoanInput[] | LoanChangeUncheckedCreateWithoutLoanInput[]
     connectOrCreate?: LoanChangeCreateOrConnectWithoutLoanInput | LoanChangeCreateOrConnectWithoutLoanInput[]
@@ -44340,6 +44767,13 @@ export namespace Prisma {
     connectOrCreate?: TransactionCreateOrConnectWithoutLoanInput | TransactionCreateOrConnectWithoutLoanInput[]
     createMany?: TransactionCreateManyLoanInputEnvelope
     connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+  }
+
+  export type SavingsGoalUncheckedCreateNestedManyWithoutLoanInput = {
+    create?: XOR<SavingsGoalCreateWithoutLoanInput, SavingsGoalUncheckedCreateWithoutLoanInput> | SavingsGoalCreateWithoutLoanInput[] | SavingsGoalUncheckedCreateWithoutLoanInput[]
+    connectOrCreate?: SavingsGoalCreateOrConnectWithoutLoanInput | SavingsGoalCreateOrConnectWithoutLoanInput[]
+    createMany?: SavingsGoalCreateManyLoanInputEnvelope
+    connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
   }
 
   export type ProfileUpdateOneRequiredWithoutLoansNestedInput = {
@@ -44388,6 +44822,20 @@ export namespace Prisma {
     deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
   }
 
+  export type SavingsGoalUpdateManyWithoutLoanNestedInput = {
+    create?: XOR<SavingsGoalCreateWithoutLoanInput, SavingsGoalUncheckedCreateWithoutLoanInput> | SavingsGoalCreateWithoutLoanInput[] | SavingsGoalUncheckedCreateWithoutLoanInput[]
+    connectOrCreate?: SavingsGoalCreateOrConnectWithoutLoanInput | SavingsGoalCreateOrConnectWithoutLoanInput[]
+    upsert?: SavingsGoalUpsertWithWhereUniqueWithoutLoanInput | SavingsGoalUpsertWithWhereUniqueWithoutLoanInput[]
+    createMany?: SavingsGoalCreateManyLoanInputEnvelope
+    set?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    disconnect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    delete?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    update?: SavingsGoalUpdateWithWhereUniqueWithoutLoanInput | SavingsGoalUpdateWithWhereUniqueWithoutLoanInput[]
+    updateMany?: SavingsGoalUpdateManyWithWhereWithoutLoanInput | SavingsGoalUpdateManyWithWhereWithoutLoanInput[]
+    deleteMany?: SavingsGoalScalarWhereInput | SavingsGoalScalarWhereInput[]
+  }
+
   export type LoanChangeUncheckedUpdateManyWithoutLoanNestedInput = {
     create?: XOR<LoanChangeCreateWithoutLoanInput, LoanChangeUncheckedCreateWithoutLoanInput> | LoanChangeCreateWithoutLoanInput[] | LoanChangeUncheckedCreateWithoutLoanInput[]
     connectOrCreate?: LoanChangeCreateOrConnectWithoutLoanInput | LoanChangeCreateOrConnectWithoutLoanInput[]
@@ -44414,6 +44862,20 @@ export namespace Prisma {
     update?: TransactionUpdateWithWhereUniqueWithoutLoanInput | TransactionUpdateWithWhereUniqueWithoutLoanInput[]
     updateMany?: TransactionUpdateManyWithWhereWithoutLoanInput | TransactionUpdateManyWithWhereWithoutLoanInput[]
     deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
+  }
+
+  export type SavingsGoalUncheckedUpdateManyWithoutLoanNestedInput = {
+    create?: XOR<SavingsGoalCreateWithoutLoanInput, SavingsGoalUncheckedCreateWithoutLoanInput> | SavingsGoalCreateWithoutLoanInput[] | SavingsGoalUncheckedCreateWithoutLoanInput[]
+    connectOrCreate?: SavingsGoalCreateOrConnectWithoutLoanInput | SavingsGoalCreateOrConnectWithoutLoanInput[]
+    upsert?: SavingsGoalUpsertWithWhereUniqueWithoutLoanInput | SavingsGoalUpsertWithWhereUniqueWithoutLoanInput[]
+    createMany?: SavingsGoalCreateManyLoanInputEnvelope
+    set?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    disconnect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    delete?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
+    update?: SavingsGoalUpdateWithWhereUniqueWithoutLoanInput | SavingsGoalUpdateWithWhereUniqueWithoutLoanInput[]
+    updateMany?: SavingsGoalUpdateManyWithWhereWithoutLoanInput | SavingsGoalUpdateManyWithWhereWithoutLoanInput[]
+    deleteMany?: SavingsGoalScalarWhereInput | SavingsGoalScalarWhereInput[]
   }
 
   export type LoanCreateNestedOneWithoutChangesInput = {
@@ -45152,9 +45614,14 @@ export namespace Prisma {
     savedAmount?: Decimal | DecimalJsLike | number | string
     isEvergreen?: boolean
     targetMonths?: number | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutSavingsGoalsInput
+    loan?: LoanCreateNestedOneWithoutSavingsGoalsInput
+    recurring?: RecurringPaymentCreateNestedOneWithoutSavingsGoalsInput
   }
 
   export type SavingsGoalUncheckedCreateWithoutCategoryInput = {
@@ -45167,6 +45634,11 @@ export namespace Prisma {
     isEvergreen?: boolean
     targetMonths?: number | null
     profileId: string
+    loanId?: string | null
+    recurringId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -45542,6 +46014,11 @@ export namespace Prisma {
     targetMonths?: IntNullableFilter<"SavingsGoal"> | number | null
     categoryId?: StringNullableFilter<"SavingsGoal"> | string | null
     profileId?: StringFilter<"SavingsGoal"> | string
+    loanId?: StringNullableFilter<"SavingsGoal"> | string | null
+    recurringId?: StringNullableFilter<"SavingsGoal"> | string | null
+    paidOn?: StringNullableFilter<"SavingsGoal"> | string | null
+    paidAmount?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"SavingsGoal"> | Date | string
     updatedAt?: DateTimeFilter<"SavingsGoal"> | Date | string
   }
@@ -46778,6 +47255,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutLoansInput
     asset?: AssetCreateNestedOneWithoutLoansInput
     changes?: LoanChangeCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutLoanInput
   }
 
   export type LoanUncheckedCreateWithoutTransactionsInput = {
@@ -46796,6 +47274,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     changes?: LoanChangeUncheckedCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutLoanInput
   }
 
   export type LoanCreateOrConnectWithoutTransactionsInput = {
@@ -47196,6 +47675,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutLoansNestedInput
     asset?: AssetUpdateOneWithoutLoansNestedInput
     changes?: LoanChangeUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutLoanNestedInput
   }
 
   export type LoanUncheckedUpdateWithoutTransactionsInput = {
@@ -47214,6 +47694,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     changes?: LoanChangeUncheckedUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutLoanNestedInput
   }
 
   export type TransactionSplitUpsertWithWhereUniqueWithoutParentInput = {
@@ -48229,6 +48710,90 @@ export namespace Prisma {
     create: XOR<ProfileCreateWithoutSavingsGoalsInput, ProfileUncheckedCreateWithoutSavingsGoalsInput>
   }
 
+  export type LoanCreateWithoutSavingsGoalsInput = {
+    id?: string
+    name: string
+    amount: Decimal | DecimalJsLike | number | string
+    firstPayment: string
+    months: number
+    rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
+    reviewMonths?: number | null
+    firstReview?: string | null
+    followPayments?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutLoansInput
+    asset?: AssetCreateNestedOneWithoutLoansInput
+    changes?: LoanChangeCreateNestedManyWithoutLoanInput
+    transactions?: TransactionCreateNestedManyWithoutLoanInput
+  }
+
+  export type LoanUncheckedCreateWithoutSavingsGoalsInput = {
+    id?: string
+    name: string
+    profileId: string
+    assetId?: string | null
+    amount: Decimal | DecimalJsLike | number | string
+    firstPayment: string
+    months: number
+    rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
+    reviewMonths?: number | null
+    firstReview?: string | null
+    followPayments?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    changes?: LoanChangeUncheckedCreateNestedManyWithoutLoanInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutLoanInput
+  }
+
+  export type LoanCreateOrConnectWithoutSavingsGoalsInput = {
+    where: LoanWhereUniqueInput
+    create: XOR<LoanCreateWithoutSavingsGoalsInput, LoanUncheckedCreateWithoutSavingsGoalsInput>
+  }
+
+  export type RecurringPaymentCreateWithoutSavingsGoalsInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutRecurringPaymentsInput
+  }
+
+  export type RecurringPaymentUncheckedCreateWithoutSavingsGoalsInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RecurringPaymentCreateOrConnectWithoutSavingsGoalsInput = {
+    where: RecurringPaymentWhereUniqueInput
+    create: XOR<RecurringPaymentCreateWithoutSavingsGoalsInput, RecurringPaymentUncheckedCreateWithoutSavingsGoalsInput>
+  }
+
   export type CategoryUpsertWithoutSavingsGoalsInput = {
     update: XOR<CategoryUpdateWithoutSavingsGoalsInput, CategoryUncheckedUpdateWithoutSavingsGoalsInput>
     create: XOR<CategoryCreateWithoutSavingsGoalsInput, CategoryUncheckedCreateWithoutSavingsGoalsInput>
@@ -48337,6 +48902,102 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type LoanUpsertWithoutSavingsGoalsInput = {
+    update: XOR<LoanUpdateWithoutSavingsGoalsInput, LoanUncheckedUpdateWithoutSavingsGoalsInput>
+    create: XOR<LoanCreateWithoutSavingsGoalsInput, LoanUncheckedCreateWithoutSavingsGoalsInput>
+    where?: LoanWhereInput
+  }
+
+  export type LoanUpdateToOneWithWhereWithoutSavingsGoalsInput = {
+    where?: LoanWhereInput
+    data: XOR<LoanUpdateWithoutSavingsGoalsInput, LoanUncheckedUpdateWithoutSavingsGoalsInput>
+  }
+
+  export type LoanUpdateWithoutSavingsGoalsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    firstPayment?: StringFieldUpdateOperationsInput | string
+    months?: IntFieldUpdateOperationsInput | number
+    rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    firstReview?: NullableStringFieldUpdateOperationsInput | string | null
+    followPayments?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutLoansNestedInput
+    asset?: AssetUpdateOneWithoutLoansNestedInput
+    changes?: LoanChangeUpdateManyWithoutLoanNestedInput
+    transactions?: TransactionUpdateManyWithoutLoanNestedInput
+  }
+
+  export type LoanUncheckedUpdateWithoutSavingsGoalsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    firstPayment?: StringFieldUpdateOperationsInput | string
+    months?: IntFieldUpdateOperationsInput | number
+    rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    firstReview?: NullableStringFieldUpdateOperationsInput | string | null
+    followPayments?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    changes?: LoanChangeUncheckedUpdateManyWithoutLoanNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutLoanNestedInput
+  }
+
+  export type RecurringPaymentUpsertWithoutSavingsGoalsInput = {
+    update: XOR<RecurringPaymentUpdateWithoutSavingsGoalsInput, RecurringPaymentUncheckedUpdateWithoutSavingsGoalsInput>
+    create: XOR<RecurringPaymentCreateWithoutSavingsGoalsInput, RecurringPaymentUncheckedCreateWithoutSavingsGoalsInput>
+    where?: RecurringPaymentWhereInput
+  }
+
+  export type RecurringPaymentUpdateToOneWithWhereWithoutSavingsGoalsInput = {
+    where?: RecurringPaymentWhereInput
+    data: XOR<RecurringPaymentUpdateWithoutSavingsGoalsInput, RecurringPaymentUncheckedUpdateWithoutSavingsGoalsInput>
+  }
+
+  export type RecurringPaymentUpdateWithoutSavingsGoalsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput
+  }
+
+  export type RecurringPaymentUncheckedUpdateWithoutSavingsGoalsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type SessionCreateWithoutProfileInput = {
@@ -48663,9 +49324,14 @@ export namespace Prisma {
     savedAmount?: Decimal | DecimalJsLike | number | string
     isEvergreen?: boolean
     targetMonths?: number | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutSavingsGoalsInput
+    loan?: LoanCreateNestedOneWithoutSavingsGoalsInput
+    recurring?: RecurringPaymentCreateNestedOneWithoutSavingsGoalsInput
   }
 
   export type SavingsGoalUncheckedCreateWithoutProfileInput = {
@@ -48678,6 +49344,11 @@ export namespace Prisma {
     isEvergreen?: boolean
     targetMonths?: number | null
     categoryId?: string | null
+    loanId?: string | null
+    recurringId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -48795,6 +49466,7 @@ export namespace Prisma {
     endedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutRecurringInput
   }
 
   export type RecurringPaymentUncheckedCreateWithoutProfileInput = {
@@ -48812,6 +49484,7 @@ export namespace Prisma {
     endedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutRecurringInput
   }
 
   export type RecurringPaymentCreateOrConnectWithoutProfileInput = {
@@ -48926,6 +49599,7 @@ export namespace Prisma {
     asset?: AssetCreateNestedOneWithoutLoansInput
     changes?: LoanChangeCreateNestedManyWithoutLoanInput
     transactions?: TransactionCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutLoanInput
   }
 
   export type LoanUncheckedCreateWithoutProfileInput = {
@@ -48944,6 +49618,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     changes?: LoanChangeUncheckedCreateNestedManyWithoutLoanInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutLoanInput
   }
 
   export type LoanCreateOrConnectWithoutProfileInput = {
@@ -49597,6 +50272,53 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
   }
 
+  export type SavingsGoalCreateWithoutRecurringInput = {
+    id?: string
+    name: string
+    targetAmount: Decimal | DecimalJsLike | number | string
+    startDate?: Date | string
+    targetDate?: Date | string | null
+    savedAmount?: Decimal | DecimalJsLike | number | string
+    isEvergreen?: boolean
+    targetMonths?: number | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutSavingsGoalsInput
+    profile: ProfileCreateNestedOneWithoutSavingsGoalsInput
+    loan?: LoanCreateNestedOneWithoutSavingsGoalsInput
+  }
+
+  export type SavingsGoalUncheckedCreateWithoutRecurringInput = {
+    id?: string
+    name: string
+    targetAmount: Decimal | DecimalJsLike | number | string
+    startDate?: Date | string
+    targetDate?: Date | string | null
+    savedAmount?: Decimal | DecimalJsLike | number | string
+    isEvergreen?: boolean
+    targetMonths?: number | null
+    categoryId?: string | null
+    profileId: string
+    loanId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SavingsGoalCreateOrConnectWithoutRecurringInput = {
+    where: SavingsGoalWhereUniqueInput
+    create: XOR<SavingsGoalCreateWithoutRecurringInput, SavingsGoalUncheckedCreateWithoutRecurringInput>
+  }
+
+  export type SavingsGoalCreateManyRecurringInputEnvelope = {
+    data: SavingsGoalCreateManyRecurringInput | SavingsGoalCreateManyRecurringInput[]
+  }
+
   export type ProfileCreateWithoutRecurringPaymentsInput = {
     id?: string
     name: string
@@ -49646,6 +50368,22 @@ export namespace Prisma {
   export type ProfileCreateOrConnectWithoutRecurringPaymentsInput = {
     where: ProfileWhereUniqueInput
     create: XOR<ProfileCreateWithoutRecurringPaymentsInput, ProfileUncheckedCreateWithoutRecurringPaymentsInput>
+  }
+
+  export type SavingsGoalUpsertWithWhereUniqueWithoutRecurringInput = {
+    where: SavingsGoalWhereUniqueInput
+    update: XOR<SavingsGoalUpdateWithoutRecurringInput, SavingsGoalUncheckedUpdateWithoutRecurringInput>
+    create: XOR<SavingsGoalCreateWithoutRecurringInput, SavingsGoalUncheckedCreateWithoutRecurringInput>
+  }
+
+  export type SavingsGoalUpdateWithWhereUniqueWithoutRecurringInput = {
+    where: SavingsGoalWhereUniqueInput
+    data: XOR<SavingsGoalUpdateWithoutRecurringInput, SavingsGoalUncheckedUpdateWithoutRecurringInput>
+  }
+
+  export type SavingsGoalUpdateManyWithWhereWithoutRecurringInput = {
+    where: SavingsGoalScalarWhereInput
+    data: XOR<SavingsGoalUpdateManyMutationInput, SavingsGoalUncheckedUpdateManyWithoutRecurringInput>
   }
 
   export type ProfileUpsertWithoutRecurringPaymentsInput = {
@@ -50652,6 +51390,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutLoansInput
     changes?: LoanChangeCreateNestedManyWithoutLoanInput
     transactions?: TransactionCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutLoanInput
   }
 
   export type LoanUncheckedCreateWithoutAssetInput = {
@@ -50670,6 +51409,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     changes?: LoanChangeUncheckedCreateNestedManyWithoutLoanInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutLoanInput
   }
 
   export type LoanCreateOrConnectWithoutAssetInput = {
@@ -51020,6 +51760,53 @@ export namespace Prisma {
     data: TransactionCreateManyLoanInput | TransactionCreateManyLoanInput[]
   }
 
+  export type SavingsGoalCreateWithoutLoanInput = {
+    id?: string
+    name: string
+    targetAmount: Decimal | DecimalJsLike | number | string
+    startDate?: Date | string
+    targetDate?: Date | string | null
+    savedAmount?: Decimal | DecimalJsLike | number | string
+    isEvergreen?: boolean
+    targetMonths?: number | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutSavingsGoalsInput
+    profile: ProfileCreateNestedOneWithoutSavingsGoalsInput
+    recurring?: RecurringPaymentCreateNestedOneWithoutSavingsGoalsInput
+  }
+
+  export type SavingsGoalUncheckedCreateWithoutLoanInput = {
+    id?: string
+    name: string
+    targetAmount: Decimal | DecimalJsLike | number | string
+    startDate?: Date | string
+    targetDate?: Date | string | null
+    savedAmount?: Decimal | DecimalJsLike | number | string
+    isEvergreen?: boolean
+    targetMonths?: number | null
+    categoryId?: string | null
+    profileId: string
+    recurringId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SavingsGoalCreateOrConnectWithoutLoanInput = {
+    where: SavingsGoalWhereUniqueInput
+    create: XOR<SavingsGoalCreateWithoutLoanInput, SavingsGoalUncheckedCreateWithoutLoanInput>
+  }
+
+  export type SavingsGoalCreateManyLoanInputEnvelope = {
+    data: SavingsGoalCreateManyLoanInput | SavingsGoalCreateManyLoanInput[]
+  }
+
   export type ProfileUpsertWithoutLoansInput = {
     update: XOR<ProfileUpdateWithoutLoansInput, ProfileUncheckedUpdateWithoutLoansInput>
     create: XOR<ProfileCreateWithoutLoansInput, ProfileUncheckedCreateWithoutLoansInput>
@@ -51158,6 +51945,22 @@ export namespace Prisma {
     data: XOR<TransactionUpdateManyMutationInput, TransactionUncheckedUpdateManyWithoutLoanInput>
   }
 
+  export type SavingsGoalUpsertWithWhereUniqueWithoutLoanInput = {
+    where: SavingsGoalWhereUniqueInput
+    update: XOR<SavingsGoalUpdateWithoutLoanInput, SavingsGoalUncheckedUpdateWithoutLoanInput>
+    create: XOR<SavingsGoalCreateWithoutLoanInput, SavingsGoalUncheckedCreateWithoutLoanInput>
+  }
+
+  export type SavingsGoalUpdateWithWhereUniqueWithoutLoanInput = {
+    where: SavingsGoalWhereUniqueInput
+    data: XOR<SavingsGoalUpdateWithoutLoanInput, SavingsGoalUncheckedUpdateWithoutLoanInput>
+  }
+
+  export type SavingsGoalUpdateManyWithWhereWithoutLoanInput = {
+    where: SavingsGoalScalarWhereInput
+    data: XOR<SavingsGoalUpdateManyMutationInput, SavingsGoalUncheckedUpdateManyWithoutLoanInput>
+  }
+
   export type LoanCreateWithoutChangesInput = {
     id?: string
     name: string
@@ -51174,6 +51977,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutLoansInput
     asset?: AssetCreateNestedOneWithoutLoansInput
     transactions?: TransactionCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutLoanInput
   }
 
   export type LoanUncheckedCreateWithoutChangesInput = {
@@ -51192,6 +51996,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     transactions?: TransactionUncheckedCreateNestedManyWithoutLoanInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutLoanInput
   }
 
   export type LoanCreateOrConnectWithoutChangesInput = {
@@ -51226,6 +52031,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutLoansNestedInput
     asset?: AssetUpdateOneWithoutLoansNestedInput
     transactions?: TransactionUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutLoanNestedInput
   }
 
   export type LoanUncheckedUpdateWithoutChangesInput = {
@@ -51244,6 +52050,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUncheckedUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutLoanNestedInput
   }
 
   export type InvestmentCreateWithoutValuesInput = {
@@ -51380,6 +52187,11 @@ export namespace Prisma {
     isEvergreen?: boolean
     targetMonths?: number | null
     profileId: string
+    loanId?: string | null
+    recurringId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -51620,9 +52432,14 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutSavingsGoalsNestedInput
+    loan?: LoanUpdateOneWithoutSavingsGoalsNestedInput
+    recurring?: RecurringPaymentUpdateOneWithoutSavingsGoalsNestedInput
   }
 
   export type SavingsGoalUncheckedUpdateWithoutCategoryInput = {
@@ -51635,6 +52452,11 @@ export namespace Prisma {
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     profileId?: StringFieldUpdateOperationsInput | string
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -51649,6 +52471,11 @@ export namespace Prisma {
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     profileId?: StringFieldUpdateOperationsInput | string
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -52512,6 +53339,11 @@ export namespace Prisma {
     isEvergreen?: boolean
     targetMonths?: number | null
     categoryId?: string | null
+    loanId?: string | null
+    recurringId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -52976,9 +53808,14 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutSavingsGoalsNestedInput
+    loan?: LoanUpdateOneWithoutSavingsGoalsNestedInput
+    recurring?: RecurringPaymentUpdateOneWithoutSavingsGoalsNestedInput
   }
 
   export type SavingsGoalUncheckedUpdateWithoutProfileInput = {
@@ -52991,6 +53828,11 @@ export namespace Prisma {
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -53005,6 +53847,11 @@ export namespace Prisma {
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -53116,6 +53963,7 @@ export namespace Prisma {
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsGoals?: SavingsGoalUpdateManyWithoutRecurringNestedInput
   }
 
   export type RecurringPaymentUncheckedUpdateWithoutProfileInput = {
@@ -53133,6 +53981,7 @@ export namespace Prisma {
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutRecurringNestedInput
   }
 
   export type RecurringPaymentUncheckedUpdateManyWithoutProfileInput = {
@@ -53254,6 +54103,7 @@ export namespace Prisma {
     asset?: AssetUpdateOneWithoutLoansNestedInput
     changes?: LoanChangeUpdateManyWithoutLoanNestedInput
     transactions?: TransactionUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutLoanNestedInput
   }
 
   export type LoanUncheckedUpdateWithoutProfileInput = {
@@ -53272,6 +54122,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     changes?: LoanChangeUncheckedUpdateManyWithoutLoanNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutLoanNestedInput
   }
 
   export type LoanUncheckedUpdateManyWithoutProfileInput = {
@@ -53286,6 +54137,82 @@ export namespace Prisma {
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavingsGoalCreateManyRecurringInput = {
+    id?: string
+    name: string
+    targetAmount: Decimal | DecimalJsLike | number | string
+    startDate?: Date | string
+    targetDate?: Date | string | null
+    savedAmount?: Decimal | DecimalJsLike | number | string
+    isEvergreen?: boolean
+    targetMonths?: number | null
+    categoryId?: string | null
+    profileId: string
+    loanId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SavingsGoalUpdateWithoutRecurringInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    targetAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    targetDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isEvergreen?: BoolFieldUpdateOperationsInput | boolean
+    targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutSavingsGoalsNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutSavingsGoalsNestedInput
+    loan?: LoanUpdateOneWithoutSavingsGoalsNestedInput
+  }
+
+  export type SavingsGoalUncheckedUpdateWithoutRecurringInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    targetAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    targetDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isEvergreen?: BoolFieldUpdateOperationsInput | boolean
+    targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavingsGoalUncheckedUpdateManyWithoutRecurringInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    targetAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    targetDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isEvergreen?: BoolFieldUpdateOperationsInput | boolean
+    targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -53582,6 +54509,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutLoansNestedInput
     changes?: LoanChangeUpdateManyWithoutLoanNestedInput
     transactions?: TransactionUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutLoanNestedInput
   }
 
   export type LoanUncheckedUpdateWithoutAssetInput = {
@@ -53600,6 +54528,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     changes?: LoanChangeUncheckedUpdateManyWithoutLoanNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutLoanNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutLoanNestedInput
   }
 
   export type LoanUncheckedUpdateManyWithoutAssetInput = {
@@ -53654,6 +54583,25 @@ export namespace Prisma {
     bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SavingsGoalCreateManyLoanInput = {
+    id?: string
+    name: string
+    targetAmount: Decimal | DecimalJsLike | number | string
+    startDate?: Date | string
+    targetDate?: Date | string | null
+    savedAmount?: Decimal | DecimalJsLike | number | string
+    isEvergreen?: boolean
+    targetMonths?: number | null
+    categoryId?: string | null
+    profileId: string
+    recurringId?: string | null
+    paidOn?: string | null
+    paidAmount?: Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -53776,6 +54724,63 @@ export namespace Prisma {
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavingsGoalUpdateWithoutLoanInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    targetAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    targetDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isEvergreen?: BoolFieldUpdateOperationsInput | boolean
+    targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutSavingsGoalsNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutSavingsGoalsNestedInput
+    recurring?: RecurringPaymentUpdateOneWithoutSavingsGoalsNestedInput
+  }
+
+  export type SavingsGoalUncheckedUpdateWithoutLoanInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    targetAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    targetDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isEvergreen?: BoolFieldUpdateOperationsInput | boolean
+    targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavingsGoalUncheckedUpdateManyWithoutLoanInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    targetAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    targetDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isEvergreen?: BoolFieldUpdateOperationsInput | boolean
+    targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

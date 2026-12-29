@@ -187,6 +187,8 @@ screen) follows bills and subscriptions:
   new one. For bills that are different every time, such as electricity, tick
   *The amount changes from one payment to the next*.
 - **Charged again.** One you marked as ended says so if it is charged later.
+- **Save for it.** Makes a [savings goal](#saving-for-a-payment-you-know-is-coming)
+  of a yearly or half-yearly one, and starts it again after each payment.
 
 Payments are recognised by the words their description has in common, or by the
 account they are paid to; **Edit** shows and changes the words. What is due next
@@ -235,6 +237,26 @@ money arrives, or for 30 days. Less than 1 in your currency is not suggested.
 **When you take money out**, your goals may hold more than you have saved. Goals
 then says by how much. It never lowers a goal by itself.
 
+### Saving for a payment you know is coming
+
+A goal can follow the [larger last payment of a loan](#loans) or a yearly or
+half-yearly [bill](#recurring-payments). It takes its amount and date from there
+and changes with it.
+
+- **Add it** with **Save for the last payment** on the loan, or with **Save for
+  it** on the bill. The last payment of a loan and the bills that are large next
+  to a normal month are also suggested.
+- **When it is paid**, PriPerFin recognises the payment and asks whether these
+  savings paid it. With **Yes, these savings** the amount leaves the goal. With
+  **No, other money** the savings are free again, or stay for the next bill.
+  Either way the goal is kept under **Paid**, at the bottom of Goals, where you
+  can also take it back. The goal of a bill starts again for the next payment.
+- **Your savings total** follows your bank. If you paid from your everyday
+  account, the money counts as free savings until you move it there. A total you
+  type in yourself goes down by the amount.
+- **Stop following** on the goal keeps the amount and the date it has, and lets
+  you change them.
+
 ## Reports over time
 
 The switch at the top of **Reports** goes from **This period** to **Over time**.
@@ -276,7 +298,8 @@ the same until something changes (the *French* system, usual in Spain).
   Use the name your bank writes in the payments.
 - **A larger last payment**, common for cars, goes in under **The last payment is
   larger**. It counts as one of the payments: 48 a month and then the large one
-  are 49.
+  are 49. **Save for the last payment** makes a
+  [savings goal](#saving-for-a-payment-you-know-is-coming) of it.
 - **Fixed, variable or mixed rate.** For the last two, say when the first review
   is and how often it is reviewed after that. PriPerFin reminds you on Expenses
   two weeks before; type in the new rate and the payment is worked out again.
@@ -350,7 +373,9 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
   [loan](#loans-home-and-valuables) you added, and what an early repayment
   changed.
 - **Savings goals.** How to divide new savings, when your total
-  [follows your accounts](#savings-goals).
+  [follows your accounts](#savings-goals); a goal for the
+  [last payment of a loan or a large bill](#saving-for-a-payment-you-know-is-coming);
+  and whether your savings paid it, once it is made.
 
 **No, thanks** turns a suggestion down for good; a budget may be suggested again
 after six months.

@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSavingsGoalDto } from './create-savings-goal.dto';
+import { GoalPaymentsService } from './goal-payments.service';
 import { UpdateSavingsGoalDto } from './update-savings-goal.dto';
 
 @Injectable()
 export class SavingsGoalsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private payments: GoalPaymentsService,
+  ) {}
 
   async create(dto: CreateSavingsGoalDto, profileId: string) {
     console.log('Creating savings goal:', dto);
@@ -31,11 +35,17 @@ export class SavingsGoalsService {
     try {
       // Verify ownership
       const goal = await this.prisma.savingsGoal.findFirst({
-        where: { id, profileId },
+        where: { id, profileId, paidOn: null },
       });
 
       if (!goal) {
         throw new NotFoundException('Savings goal not found or access denied');
+      }
+
+      // Its amount and day come from the loan or the bill
+      if (goal.loanId || goal.recurringId) {
+        const { name, savedAmount, startDate, categoryId } = dto;
+        dto = { name, savedAmount, startDate, categoryId };
       }
 
       return await this.prisma.savingsGoal.update({
@@ -53,16 +63,13 @@ export class SavingsGoalsService {
   }
 
   async findAll(profileId: string) {
-    const goals = await this.prisma.savingsGoal.findMany({
-      where: { profileId },
-      include: { category: true },
-      orderBy: { targetDate: 'asc' },
-    });
+    const goals = await this.payments.active(profileId);
 
     return goals.map((goal) => ({
       ...goal,
-      monthlySavingsNeeded:
-        goal.isEvergreen && goal.targetMonths
+      monthlySavingsNeeded: goal.settled
+        ? 0
+        : goal.isEvergreen && goal.targetMonths
           ? this.calculateMonthlySavingsEvergreen(
               goal.targetAmount.toNumber(),
               goal.savedAmount.toNumber(),
@@ -76,7 +83,7 @@ export class SavingsGoalsService {
               )
             : 0,
       shouldHaveSaved:
-        goal.isEvergreen || !goal.targetDate
+        goal.settled || goal.isEvergreen || !goal.targetDate
           ? null
           : this.calculateShouldHaveSaved(
               goal.targetAmount.toNumber(),
@@ -126,13 +133,15 @@ export class SavingsGoalsService {
     return Math.max(0, parseFloat(needed.toFixed(2)));
   }
   async remove(id: string, profileId: string) {
-    const result = await this.prisma.savingsGoal.deleteMany({
+    const goal = await this.prisma.savingsGoal.findFirst({
       where: { id, profileId },
     });
 
-    if (result.count === 0) {
+    if (!goal) {
       throw new NotFoundException('Savings goal not found or access denied');
     }
+    await this.prisma.savingsGoal.delete({ where: { id } });
+    if (!goal.paidOn) await this.payments.dropped(goal, profileId);
 
     return { success: true };
   }

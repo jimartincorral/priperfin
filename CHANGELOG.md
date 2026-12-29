@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.42.0 - 2026-12-29
+
+Savings goals for payments you know are coming: the last payment of a car, or a large yearly bill.
+
+- **Save for the larger last payment of a loan.** Press **Save for the last payment** on the loan, or accept it under **Suggestions**. The goal takes its amount and date from the loan and moves with it, for example when an early repayment makes the loan end sooner.
+- **Save for a yearly or half-yearly bill**, such as insurance or property tax. Open it under **Recurring** and press **Save for it**. The larger ones are suggested. After each payment the goal starts again for the next one.
+- **When the payment is made, PriPerFin asks** whether these savings paid it. If so, the amount leaves the goal. If not, the savings are free for other goals, or stay for the next bill. Nothing changes until you answer, and you can undo it.
+- **Paid goals stay on record.** They move to **Paid**, folded at the bottom of **Goals**, with the date and the amount.
+- They share new savings like any other goal, the nearest date first. To set the amount or the date yourself, choose **Stop following** on the goal.
+- **Corrected on phones:** a goal opened with its top out of view when you had scrolled down the list. It now opens at the top, and going back returns you to where you were.
+
 ## v1.41.0 - 2026-12-29
 
 Early repayments that PriPerFin recognises by itself, loans with a larger last payment, and a home you can correct.
