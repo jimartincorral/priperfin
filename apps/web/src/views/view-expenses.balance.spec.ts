@@ -12,7 +12,7 @@ const history = (accountId: string) => [
   { id: 't4', date: '2026-11-06T00:00:00.000Z', amount: -50, accountId },
 ];
 
-async function setUp(type: 'DEBIT' | 'CREDIT', typed: string) {
+async function setUp(type: 'DEBIT' | 'CREDIT', after: number) {
   await import('./view-expenses');
   const el = document.createElement('view-expenses') as any;
   el.accounts = [{ id: 'acc', name: 'Account', type }];
@@ -20,8 +20,7 @@ async function setUp(type: 'DEBIT' | 'CREDIT', typed: string) {
   el.loadData = vi.fn();
   el.notify = vi.fn();
   api.get.mockResolvedValue(history('acc'));
-  vi.spyOn(window, 'prompt').mockReturnValue(typed);
-  await el.setStartingBalanceFromTransaction({ id: 't1', date: '2026-10-05T00:00:00.000Z' });
+  await el.setStartingBalanceFromTransaction({ id: 't1', date: '2026-10-05T00:00:00.000Z' }, after);
   return el;
 }
 
@@ -37,7 +36,7 @@ describe('setting a balance from a movement', () => {
   it('treats a card balance as the amount owed', async () => {
     // 400 owed right after the 400 purchase: nothing was owed on Oct 1, 500 by
     // Nov 1, and 250 after November's payment and purchase.
-    const el = await setUp('CREDIT', '400');
+    const el = await setUp('CREDIT', 400);
 
     expect(posted()).toEqual([
       ['2026-10', 0],
@@ -48,7 +47,7 @@ describe('setting a balance from a movement', () => {
 
   it('keeps any other account in money', async () => {
     // 1000 in the account right after the 400 purchase.
-    const el = await setUp('DEBIT', '1000');
+    const el = await setUp('DEBIT', 1000);
 
     expect(posted()).toEqual([
       ['2026-10', 1400],

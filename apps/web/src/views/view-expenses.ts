@@ -26,6 +26,7 @@ import '../components/rule-editor';
 import '../components/filterable-select';
 import '../components/recurring-editor';
 import '../components/suggestion-teaser';
+import '../components/balance-from';
 import '../components/bank-check-teaser';
 import '../components/cash-teaser';
 import '../components/loan-teaser';
@@ -93,6 +94,8 @@ export class ViewExpenses extends LitElement {
   @state() newBalanceAmount = 0;
   @state() newBalanceNotes = '';
   @state() accountBalances: any[] = [];
+  /** The movement whose balance is being typed in. */
+  @state() private balanceFrom: any = null;
 
   @state() accounts: any[] = [];
   @state() selectedAccountId: string = ''; // Empty = All Accounts
@@ -853,21 +856,18 @@ export class ViewExpenses extends LitElement {
     return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
   }
 
-  async setStartingBalanceFromTransaction(tx: any) {
-    // A card is set by what is owed on it, which banks often report as a
-    // negative balance.
-    const promptKey = this.isCredit ? 'expenses.set_from_movement_prompt_credit' : 'expenses.set_from_movement_prompt';
-    const suggested = this.isCredit ? Math.abs(this.verifiedBalance || 0) : this.verifiedBalance || 0;
-    const currentPrompt = `${i18n.t(promptKey)} (${new Date(tx.date).toISOString().split('T')[0]})`;
-    const entered = window.prompt(currentPrompt, suggested.toFixed(2));
-    if (entered === null) return;
+  /**
+   * The balance typed in or synced last. A card is set by what is owed on it,
+   * which banks often report as a negative balance.
+   */
+  private get knownBalance(): number {
+    const balance = this.verifiedBalance || 0;
+    return this.isCredit ? Math.abs(balance) : balance;
+  }
 
-    const anchorBalanceAfter = parseFloat(entered.replace(',', '.'));
-    if (!Number.isFinite(anchorBalanceAfter)) {
-      this.notify(i18n.t('expenses.set_from_movement_invalid'));
-      return;
-    }
-
+  /** Works the starting balances out from the real one right after a movement. */
+  async setStartingBalanceFromTransaction(tx: any, anchorBalanceAfter: number) {
+    this.balanceFrom = null;
     try {
       const allTxs = await api.get('/transactions', {
         filterMode: 'all_time',
@@ -3493,6 +3493,14 @@ export class ViewExpenses extends LitElement {
         @import="${this.handleWizardImport}">
       </csv-wizard>
 
+      <balance-from
+        .movement="${this.balanceFrom}"
+        .credit="${this.isCredit}"
+        .suggested="${this.knownBalance}"
+        @close="${() => { this.balanceFrom = null; }}"
+        @balance="${(e: CustomEvent<number>) => this.setStartingBalanceFromTransaction(this.balanceFrom, e.detail)}">
+      </balance-from>
+
       <split-transaction-modal
         ?open="${this.showSplitModal}"
         .transaction="${this.splitTransaction}"
@@ -4989,7 +4997,7 @@ export class ViewExpenses extends LitElement {
           <button
             class="d-icon-btn small"
             title="${i18n.t('table.set_balance_from_here')}"
-            @click="${() => this.setStartingBalanceFromTransaction(tx)}">
+            @click="${() => { this.balanceFrom = tx; }}">
             ${icon('anchor', 18)}
           </button>
 
