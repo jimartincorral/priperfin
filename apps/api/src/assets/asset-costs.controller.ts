@@ -6,9 +6,11 @@ import {
   Param,
   Put,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
+import { PayeeTitlesInterceptor } from '../payees/payee-titles.interceptor';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { Profile } from '../generated/client';
@@ -20,6 +22,7 @@ import { CarComparisonService } from './car-comparison.service';
 /** What a home or a car costs, and what belongs to it. */
 @Controller('assets')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(PayeeTitlesInterceptor)
 @UsePipes(
   new ValidationPipe({
     transform: true,

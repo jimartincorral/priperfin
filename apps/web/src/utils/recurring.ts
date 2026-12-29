@@ -9,6 +9,7 @@ import type {
 import { i18n } from '../i18n/i18n';
 import { currencySymbol, getStoredCurrency } from './currency';
 import { GOAL_SAVINGS, UNCATEGORIZED } from './simulator-engine';
+import { bankText } from './titles';
 
 /** How recurring payments read, shared by their screen and the Expenses one. */
 
@@ -179,10 +180,11 @@ export function draftFromTransaction(tx: {
   date: string;
   amount: number | string;
   description: string;
+  title?: string;
   counterpartyIban?: string | null;
 }): RecurringDraft {
   return {
-    name: payeeName(tx.description),
+    name: bankText(tx) ? tx.title! : payeeName(tx.description),
     cadence: 'MONTHLY',
     amount: Math.abs(Number(tx.amount) || 0).toFixed(2),
     amountVaries: false,

@@ -27,7 +27,7 @@ const split = {
   key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
   fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
 };
-const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], cash: [], total: 0, ...over });
+const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], cash: [], names: [], total: 0, ...over });
 
 const settle = async (el: any) => {
   await new Promise((r) => setTimeout(r, 10));
@@ -109,6 +109,25 @@ describe('suggestion-list', () => {
     await settle(el);
     expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: 'goal-new|loan|x' }]);
     expect(toasts.at(-1).message).toBe('Added to your savings goals.');
+  });
+
+  it('offers a name for what is written in several ways, which can be changed first', async () => {
+    const name = {
+      key: 'payee-new|super sol', kind: 'payee-new', name: 'Super Sol', words: ['super sol'], ibans: [], payments: 12,
+      shown: ['Super Sol Madrid', 'Super Sol Toledo'],
+    };
+    suggestionsApi.getAll.mockResolvedValue(waiting({ names: [name], total: 1 }));
+    const el = await mount({ sections: ['names'] });
+    expect(text(el)).toContain('“Super Sol Madrid” and “Super Sol Toledo”');
+    const input = el.renderRoot.querySelector('input');
+    expect(input.value).toBe('Super Sol');
+    input.value = '  Sol ';
+    input.dispatchEvent(new Event('input'));
+    await settle(el);
+    button(el, i18n.t('suggestions.names_do')).click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: 'payee-new|super sol', name: 'Sol' }]);
+    expect(toasts.at(-1).message).toBe(i18n.t('suggestions.done_names'));
   });
 
   it('offers what looks like a payment into an investment, one by one or all', async () => {

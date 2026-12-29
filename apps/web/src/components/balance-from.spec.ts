@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import './balance-from';
 import type { BalanceFrom } from './balance-from';
 
-const movement = { id: 't1', date: '2026-10-05T00:00:00.000Z', description: 'Groceries' };
+const movement = { id: 't1', date: '2026-10-05T00:00:00.000Z', description: 'COMPRA TARJ. SUPER SOL 0231', title: 'Super Sol' };
 
 async function open(props: Partial<BalanceFrom> = {}) {
   const el = document.createElement('balance-from');
@@ -35,7 +35,7 @@ describe('balance-from', () => {
   it('starts with the balance known and gives the one typed in, also below zero', async () => {
     const { root, balance, type, submit } = await open();
     expect(root.querySelector('input')!.value).toBe('1234.50');
-    expect(root.textContent).toContain('Groceries');
+    expect(root.textContent).toContain('Super Sol');
 
     await type('-20.35');
     submit();

@@ -8,10 +8,12 @@ import {
   Put,
   Query,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
+import { PayeeTitlesInterceptor } from '../payees/payee-titles.interceptor';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
 import { CashService } from './cash.service';
@@ -28,6 +30,7 @@ import {
 /** Wallets: what was taken out of the bank in cash, and what it went on. */
 @Controller('cash')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(PayeeTitlesInterceptor)
 @UsePipes(
   new ValidationPipe({
     transform: true,

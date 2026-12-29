@@ -29,6 +29,7 @@ import { AssetsModule } from './assets/assets.module';
 import { InvestmentsModule } from './investments/investments.module';
 import { LoansModule } from './loans/loans.module';
 import { CashModule } from './cash/cash.module';
+import { PayeesModule } from './payees/payees.module';
 import { TrendsModule } from './trends/trends.module';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -83,6 +84,7 @@ import { ScheduleModule } from '@nestjs/schedule';
           AssetsModule,
           LoansModule,
           CashModule,
+          PayeesModule,
           TrendsModule,
         ],
       },
@@ -112,6 +114,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     AssetsModule,
     LoansModule,
     CashModule,
+    PayeesModule,
     TrendsModule,
   ],
   controllers: [AppController],

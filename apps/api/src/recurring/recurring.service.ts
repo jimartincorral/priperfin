@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { PayeesService } from '../payees/payees.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CategoryType, Prisma, RecurringPayment } from '../generated/client';
 import { normalizeIban } from '../bank-sync/iban';
@@ -71,7 +72,10 @@ const LARGE = 0.1;
 
 @Injectable()
 export class RecurringService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private payees: PayeesService,
+  ) {}
 
   // ---- Reading ----
 
@@ -237,9 +241,10 @@ export class RecurringService {
 
   /** Everything the app shows: tracked payments, suggestions and totals. */
   async getOverview(profileId: string, now = new Date()) {
-    const [data, categories] = await Promise.all([
+    const [data, categories, book] = await Promise.all([
       this.load(profileId, now),
       this.loadCategories(profileId),
+      this.payees.book(profileId),
     ]);
     const payments = data.rows
       .filter((r) => r.status !== 'DISMISSED')
@@ -251,8 +256,9 @@ export class RecurringService {
       data.options,
     ).map((s) => {
       const last = s.payments[s.payments.length - 1];
+      const shown = book.shown(last);
       return {
-        name: s.name,
+        name: shown.id || book.tidy ? shown.name : s.name,
         cadence: s.cadence,
         amount: s.amount,
         amountVaries: s.amountVaries,

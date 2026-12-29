@@ -2,6 +2,8 @@ import { AssetCostsService } from '../assets/asset-costs.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Prisma } from '../generated/client';
+import { payeesMock } from '../test/payees-mock';
+import { PayeesService } from '../payees/payees.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { InvestmentsService } from '../investments/investments.service';
@@ -52,6 +54,7 @@ describe('SuggestionsService', () => {
     answer: jest.fn(),
   };
   const savingsPot = { get: jest.fn(), assign: jest.fn() };
+  const payees = {} as PayeesService & { create: jest.Mock };
   const cash = { noWallet: jest.fn() };
   const goalPayments = {
     overview: jest.fn(),
@@ -120,6 +123,7 @@ describe('SuggestionsService', () => {
     prisma.transaction.groupBy.mockResolvedValue([]);
     prisma.transaction.updateMany.mockResolvedValue({ count: 1 });
     prisma.$transaction.mockImplementation((run) => run(prisma));
+    Object.assign(payees, payeesMock(), { create: jest.fn() });
     budgets.getFacts.mockResolvedValue([]);
     investments.findAll.mockResolvedValue([]);
     loans.findAll.mockResolvedValue([]);
@@ -140,6 +144,7 @@ describe('SuggestionsService', () => {
         { provide: InvestmentsService, useValue: investments },
         { provide: LoansService, useValue: loans },
         { provide: CashService, useValue: cash },
+        { provide: PayeesService, useValue: payees },
         { provide: SavingsPotService, useValue: savingsPot },
         { provide: GoalPaymentsService, useValue: goalPayments },
         { provide: AssetCostsService, useValue: assetCosts },
@@ -583,6 +588,110 @@ describe('SuggestionsService', () => {
         NotFoundException,
       );
       expect(prisma.transaction.updateMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('names for shops', () => {
+    const films = {
+      id: 'n1',
+      name: 'Streaming',
+      words: ['netflix'],
+      ibans: [],
+      category: { id: 'films', type: 'EXPENSE' },
+    };
+    const named = (over: object = {}) =>
+      Object.assign(payees, payeesMock([films], true), {
+        create: jest.fn(),
+        ...over,
+      });
+
+    it('bring their category, after a rule and before the habit', async () => {
+      named();
+      prisma.transaction.findMany.mockResolvedValue([
+        ...netflix(3),
+        transaction(12, 'Netflix 0012', null),
+      ]);
+      expect((await service.getAll('p1', now)).categorise).toMatchObject([
+        {
+          payee: 'Streaming',
+          categoryId: 'films',
+          because: { kind: 'named', text: 'Streaming' },
+        },
+      ]);
+      expect(
+        await service.forDescription({ description: 'netflix 3' }, 'p1', now),
+      ).toMatchObject({ categoryId: 'films', because: { kind: 'named' } });
+
+      prisma.categorizationRule.findMany.mockResolvedValue([
+        rule({ categoryId: 'fun' }),
+      ]);
+      prisma.transaction.findMany.mockResolvedValue([
+        transaction(12, 'Netflix', null, { suggestedByRuleId: 'r1' }),
+      ]);
+      expect((await service.getAll('p1', now)).categorise).toMatchObject([
+        { categoryId: 'fun', because: { kind: 'rule' } },
+      ]);
+    });
+
+    it('need no rule that would do the same', async () => {
+      named();
+      prisma.transaction.findMany.mockResolvedValue(
+        netflix(6).map((t) => ({ ...t, categoryId: 'films' })),
+      );
+      expect((await service.getAll('p1', now)).rules).toEqual([]);
+      // Filed elsewhere all the same: that can be worth a rule
+      prisma.transaction.findMany.mockResolvedValue(netflix(6));
+      expect((await service.getAll('p1', now)).rules).toHaveLength(1);
+    });
+
+    it('are given only once accepted, as suggested or changed', async () => {
+      const key = 'payee-new|super sol';
+      const suggestions = jest.fn((_: string, no: (key: string) => boolean) =>
+        Promise.resolve(
+          no(key)
+            ? []
+            : [
+                {
+                  key,
+                  kind: 'payee-new',
+                  name: 'Super Sol',
+                  words: ['super sol'],
+                  ibans: [],
+                  payments: 9,
+                  shown: ['Super Sol', 'Super Sol Toledo'],
+                },
+              ],
+        ),
+      );
+      named({ suggestions });
+      expect(await service.getAll('p1', now)).toMatchObject({
+        names: [{ key }],
+        total: 1,
+      });
+      expect(payees.create).not.toHaveBeenCalled();
+      await service.accept([{ key, name: ' My shop ' }], 'p1');
+      expect(payees.create).toHaveBeenCalledWith(
+        { name: 'My shop', words: ['super sol'], ibans: [] },
+        'p1',
+      );
+      prisma.dismissedSuggestion.findMany.mockResolvedValue([{ key }]);
+      expect((await service.getAll('p1', now)).names).toEqual([]);
+    });
+
+    it('count as the same place when a category was just chosen', async () => {
+      named();
+      prisma.transaction.findFirst.mockResolvedValue(
+        transaction(12, 'NETFLIX MADRID', 'fun'),
+      );
+      const others = [
+        transaction(11, 'NETFLIX TOLEDO', null),
+        transaction(11, 'BAR TOLEDO', null),
+      ];
+      prisma.transaction.findMany.mockResolvedValue(others);
+      expect(await service.similar('t', 'p1')).toMatchObject({
+        payee: 'Streaming',
+        transactionIds: [others[0].id],
+      });
     });
   });
 

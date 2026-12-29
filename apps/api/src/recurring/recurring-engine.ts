@@ -212,7 +212,7 @@ export const monthlyCost = (amount: number, cadence: Cadence) =>
 
 // ---- Recognising the payee ----
 
-const MONTH_NAMES = new Set(
+export const MONTH_NAMES = new Set(
   (
     'january february march april may june july august september october november december ' +
     'jan feb mar apr jun jul aug sep sept oct nov dec ' +

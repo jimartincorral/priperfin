@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Paid, spendingOf } from '../loans/spending';
+import { SOURCE_SELECT } from '../payees/payee-names';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../generated/client';
 import { GetTransactionsDto } from '../transactions/get-transactions.dto';
@@ -653,6 +654,49 @@ export class ReportsService {
       );
     }
     return { spent, firstRecorded: first?.date ?? null };
+  }
+
+  /**
+   * What each payment of the period was spending, with the rules of
+   * getCategoryBreakdown: a refund is less spent, and what is not spending is
+   * left out. `divisor` is what "average per month" divides by.
+   */
+  async getSpendingLines(query: GetReportsDto, profileId: string) {
+    const { startDate, endDate } = this.getDateRange(query);
+    const category = { select: { id: true, type: true } };
+    const [divisor, rows] = await Promise.all([
+      this.getAveragingDivisor(query, profileId),
+      this.prisma.transaction.findMany({
+        where: {
+          profileId,
+          isTransfer: false,
+          ...(query.accountId ? { accountId: query.accountId } : {}),
+          ...(startDate && endDate
+            ? { date: { gte: startDate, lt: endDate } }
+            : {}),
+        },
+        select: {
+          ...SOURCE_SELECT,
+          amount: true,
+          debtPart: true,
+          category,
+          splits: { select: { amount: true, category } },
+        },
+      }),
+    ]);
+    const lines = rows.flatMap(({ splits, ...row }) => {
+      const parts = splits.length ? splits : [row];
+      const counted = parts.filter(
+        (p) =>
+          (!p.category || p.category.type === 'EXPENSE') &&
+          // Money in without a category is income waiting for one
+          (p.category || p.amount.toNumber() <= 0),
+      );
+      if (!counted.length) return [];
+      const spent = -counted.reduce((sum, p) => sum + spendingOf(p), 0);
+      return [{ ...row, spent: Math.round(spent * 100) / 100 }];
+    });
+    return { divisor, lines };
   }
 
   async getCostObjectBreakdown(query: GetReportsDto, profileId: string) {

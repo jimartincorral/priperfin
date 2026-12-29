@@ -14,8 +14,10 @@ import { askText, type PaidQuestion } from './goal-payments';
 import { monthName } from './savings-pace';
 import { effectText, questionText } from './loans';
 import { namesText } from './ownership';
+import { writtenText } from './payees';
 import { formatDay, money, todayHere } from './recurring';
 import { sharesText } from './savings';
+import { titleOf } from './titles';
 
 /** How suggestions read, wherever they are shown. */
 
@@ -132,11 +134,11 @@ export function describe(
     };
   }
   if (s.kind === 'investment-payment') {
-    const { amount, date, description } = s.transaction;
+    const { amount, date } = s.transaction;
     return {
       icon: '📈',
       title: t(amount < 0 ? 'investment_in' : 'investment_out', { amount: money(amount), investment: s.investment }),
-      detail: t('investment_detail', { text: description, date: formatDay(date, new Date().toISOString().slice(0, 10)) }),
+      detail: t('investment_detail', { text: titleOf(s.transaction), date: formatDay(date, new Date().toISOString().slice(0, 10)) }),
     };
   }
   if (s.kind === 'loan-repayment') {
@@ -145,7 +147,7 @@ export function describe(
       icon: '📉',
       title: `${s.loan}: ${questionText(q, new Date().toISOString().slice(0, 10))}`,
       detail: [
-        q.description && `${q.description}.`,
+        titleOf(q) && `${titleOf(q)}.`,
         t('repayment_detail', { lower: effectText(q, 'LOWER'), sooner: effectText(q, 'SOONER') }),
         q.guess && q.from !== 'typed' && t(q.guess === 'LOWER' ? 'repayment_fits_lower' : 'repayment_fits_sooner'),
       ].filter(Boolean).join(' '),
@@ -171,6 +173,14 @@ export function describe(
       icon: '👛',
       title: t('cash_title', { amount: money(s.amount), n: s.withdrawals }),
       detail: t('cash_detail', { month: monthName(s.since.slice(0, 7)) }),
+    };
+  }
+  if (s.kind === 'payee-new') {
+    const list = writtenText(s);
+    return {
+      icon: '🏪',
+      title: t('names_title', { name: s.name }),
+      detail: t(s.words.length ? 'names_detail' : 'names_account', { list, count: s.payments }),
     };
   }
   const category = nameOf(categories, s.kind.startsWith('category-') ? null : (s as { categoryId: string | null }).categoryId);
@@ -243,6 +253,7 @@ export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind === 'loan-payments') return t('done_loan');
   if (s.kind === 'loan-repayment') return t('done_repayment');
   if (s.kind === 'asset-costs') return t('done_asset_costs');
+  if (s.kind === 'payee-new') return t('done_names');
   return t(s.kind === 'category-merge' ? 'done_merge' : 'done_category');
 }
 

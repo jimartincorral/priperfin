@@ -1,6 +1,7 @@
 import type { CashFound, CashHabit, CashLot, CashPart, CashWallet } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { daysBetween, money, todayHere } from './recurring';
+import { titleOf } from './titles';
 
 /** Cash: what the forms work out, and how it reads. Pure but for the wallet
  * that was used last, which each phone keeps for itself. */
@@ -35,7 +36,7 @@ export function foldLots(lots: CashLot[], today = todayHere()): { recent: CashLo
   return { recent, older: lots.slice(recent.length) };
 }
 
-export const lotName = (lot: CashLot) => (lot.kind === 'COUNT' ? t('lot_count') : lot.description || t('lot_withdrawal'));
+export const lotName = (lot: CashLot) => (lot.kind === 'COUNT' ? t('lot_count') : titleOf(lot) || t('lot_withdrawal'));
 
 // ---- Saying what it went on ----
 

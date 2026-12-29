@@ -3,12 +3,14 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { i18n } from '../i18n/i18n';
 import { dialogStyles } from '../styles/dialog';
 import { formatDay, todayHere } from '../utils/recurring';
+import { titleOf } from '../utils/titles';
 
 /** The movement a balance is set from. */
 export interface BalanceMovement {
   id: string;
   date: string;
-  description?: string;
+  description: string;
+  title?: string;
 }
 
 /**
@@ -71,7 +73,7 @@ export class BalanceFrom extends LitElement {
         @keydown="${(e: KeyboardEvent) => { if (e.key === 'Escape') this.close(); }}"
         @submit="${this.submit}">
         <h2 id="title">${i18n.t('table.set_balance_from_here')}</h2>
-        <span>${[day, movement.description].filter(Boolean).join(' · ')}</span>
+        <span>${[day, titleOf(movement)].filter(Boolean).join(' · ')}</span>
         <label class="field">
           <span>${i18n.t(this.credit ? 'expenses.set_from_movement_owed' : 'expenses.set_from_movement_balance')}</span>
           <input
