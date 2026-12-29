@@ -23,17 +23,22 @@ export class CategoriesService {
   async create(createCategoryDto: CreateCategoryDto, profileId: string) {
     this.logger.log(`Creating category: ${JSON.stringify(createCategoryDto)}`);
     try {
-      // What is split off a category stays as essential as it was
+      // What is split off a category stays as essential as it was, and a cost
+      // of the same home or car
       const parent = createCategoryDto.parentId
         ? await this.prisma.category.findFirst({
             where: { id: createCategoryDto.parentId, profileId },
-            select: { isEssential: true },
+            select: { isEssential: true, assetId: true, isFuel: true },
           })
         : null;
       const result = await this.prisma.category.create({
         data: {
           ...createCategoryDto,
           ...(parent?.isEssential && { isEssential: true }),
+          ...(parent?.assetId && {
+            assetId: parent.assetId,
+            isFuel: parent.isFuel,
+          }),
           profileId,
         },
       });

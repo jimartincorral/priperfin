@@ -408,8 +408,9 @@ describe('BackupService', () => {
     });
   });
 
-  it('restores a goal after the loan or bill it follows', async () => {
+  it('restores what points to another only after it', async () => {
     const order: string[] = [];
+    const created: Record<string, unknown> = {};
     const tx = new Proxy({} as any, {
       get: (target, name: string) =>
         (target[name] ??= {
@@ -417,25 +418,43 @@ describe('BackupService', () => {
           updateMany: jest.fn(),
           upsert: jest.fn(),
           create: jest.fn(() => order.push(name)),
-          createMany: jest.fn(() => order.push(name)),
+          createMany: jest.fn(({ data }: any) => {
+            created[name] = data;
+            order.push(name);
+          }),
         }),
     });
     (prismaMock as any).$transaction = jest.fn((fn: any) => fn(tx));
+    const reading = { id: 'o', assetId: 'a', day: '2026-01-01', km: 9 };
     await service.importProfileData(
       {
         version: 2,
+        assets: [{ id: 'a', values: [], readings: [reading] }],
+        categories: [{ id: 'c', assetId: 'a' }],
+        transactions: [{ id: 't', assetId: 'a' }],
         savingsGoals: [{ id: 'g', loanId: 'l', recurringId: 'r' }],
         loans: [{ id: 'l', changes: [] }],
         recurringPayments: [{ id: 'r' }],
       },
       PROFILE,
     );
-    expect(order.indexOf('savingsGoal')).toBeGreaterThan(order.indexOf('loan'));
-    expect(order.indexOf('savingsGoal')).toBeGreaterThan(
-      order.indexOf('recurringPayment'),
-    );
-    expect(order.indexOf('loan')).toBeGreaterThanOrEqual(0);
-    expect(order.indexOf('recurringPayment')).toBeGreaterThanOrEqual(0);
+    const after = (name: string, other: string) => {
+      expect(order).toContain(other);
+      expect(order.indexOf(name)).toBeGreaterThan(order.indexOf(other));
+    };
+    after('savingsGoal', 'loan');
+    after('savingsGoal', 'recurringPayment');
+    for (const name of [
+      'category',
+      'recurringPayment',
+      'loan',
+      'transaction',
+      'odometerReading',
+    ]) {
+      after(name, 'asset');
+    }
+    expect(created.odometerReading).toEqual([reading]);
+    expect(created.asset).toEqual([{ id: 'a', profileId: PROFILE }]);
   });
 
   // ============================================

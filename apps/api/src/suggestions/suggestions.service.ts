@@ -4,11 +4,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  AssetKind,
   CategorizationRule,
   Prisma,
   RuleMode,
   Transaction,
 } from '../generated/client';
+import { AssetCostsService } from '../assets/asset-costs.service';
+import type { AssetCostsDto } from '../assets/asset-costs.dto';
 import {
   dismissedPaymentKey,
   InvestmentsService,
@@ -127,6 +130,17 @@ export interface GoalSuggestion {
   for: Pick<Payable, 'kind' | 'id' | 'name' | 'amount' | 'due'>;
 }
 
+/** What probably is a cost of a home or car nothing was said about yet. */
+export interface AssetCostsSuggestion {
+  kind: 'asset-costs';
+  assetId: string;
+  asset: string;
+  assetKind: AssetKind;
+  /** The categories and bills it is about. */
+  names: string[];
+  costs: AssetCostsDto;
+}
+
 /** What a goal was saving for looks paid. */
 export interface GoalPaidSuggestion {
   kind: 'goal-paid';
@@ -150,6 +164,7 @@ export interface Suggestions {
   categories: Keyed<CategorySuggestion>[];
   investments: Keyed<InvestmentSuggestion>[];
   loans: Keyed<LoanSuggestion | RepaymentSuggestion>[];
+  assets: Keyed<AssetCostsSuggestion>[];
   /** Suggestions, not transactions: one payee is one decision. */
   total: number;
 }
@@ -185,6 +200,7 @@ const budgetKey = (s: BudgetSuggestion) => `${s.kind}|${s.categoryId}`;
 const categoryKey = (s: CategorySuggestion) =>
   [s.kind, s.fromId ?? '', s.basis?.kind ?? '', s.basis?.text ?? ''].join('|');
 
+const ASSET_COSTS_KEY = 'asset-costs|';
 /** Then the loan's id, and the payment's or the change's. */
 const REPAYMENT_KEY = 'loan-repayment|';
 
@@ -204,6 +220,7 @@ export class SuggestionsService {
     private loans: LoansService,
     private savingsPot: SavingsPotService,
     private goalPayments: GoalPaymentsService,
+    private assetCosts: AssetCostsService,
   ) {}
 
   private matches = (conditionsJson: string, entry: Entry) =>
@@ -287,12 +304,14 @@ export class SuggestionsService {
       allLoans,
       division,
       goals,
+      allAssets,
     ] = await Promise.all([
       this.load(profileId, now),
       this.investmentPayments(profileId, now),
       this.loanPayments(profileId, now),
       this.newSavings(profileId, now),
       this.goals(profileId, now),
+      this.costsOfAssets(profileId, now),
     ]);
     // What was paid first: it decides what there is to divide
     const savings = [
@@ -301,6 +320,7 @@ export class SuggestionsService {
       ...goals.new.filter((s) => !no.has(s.key)),
     ];
     const loans = allLoans.filter((s) => !no.has(s.key));
+    const assets = allAssets.filter((s) => !no.has(s.key));
     // Not something to file under a category as well
     const invested = new Set(investments.map((s) => s.transaction.id));
     const facts: RuleFacts[] = rules;
@@ -385,6 +405,7 @@ export class SuggestionsService {
       categories: categorySuggestions,
       investments,
       loans,
+      assets,
       total:
         savings.length +
         groups.length +
@@ -392,7 +413,8 @@ export class SuggestionsService {
         budgets.length +
         categorySuggestions.length +
         investments.length +
-        loans.length,
+        loans.length +
+        assets.length,
     };
   }
 
@@ -404,6 +426,37 @@ export class SuggestionsService {
     return division
       ? [{ ...division, kind: 'savings-division', amount: unassigned }]
       : [];
+  }
+
+  /**
+   * One per home or car, and only until something was said about it: later on
+   * its own screen marks what else is likely.
+   */
+  private async costsOfAssets(
+    profileId: string,
+    now: Date,
+  ): Promise<Suggestions['assets']> {
+    const { assets, categories, bills } = await this.assetCosts.overview(
+      profileId,
+      now,
+    );
+    return assets.flatMap(({ id, name, kind, chosen, soldOn, likely }) => {
+      const wanted = new Set([...likely.categoryIds, ...likely.recurringIds]);
+      if (chosen || soldOn || !wanted.size) return [];
+      return [
+        {
+          key: `${ASSET_COSTS_KEY}${id}`,
+          kind: 'asset-costs' as const,
+          assetId: id,
+          asset: name,
+          assetKind: kind,
+          names: [...categories, ...bills]
+            .filter((c) => wanted.has(c.id))
+            .map((c) => c.name),
+          costs: likely,
+        },
+      ];
+    });
   }
 
   private async goals(profileId: string, now: Date) {
@@ -760,6 +813,7 @@ export class SuggestionsService {
         ...all.categories,
         ...all.investments,
         ...all.loans,
+        ...all.assets,
       ].map((s) => [s.key, s]),
     );
     const chosen = items.map((item) => ({ item, s: byKey.get(item.key) }));
@@ -838,6 +892,9 @@ export class SuggestionsService {
             item.repayment!,
             profileId,
           );
+          break;
+        case 'asset-costs':
+          await this.assetCosts.setCosts(s!.assetId, s!.costs, profileId);
           break;
         case 'investment-payment':
           await this.investments.addPayments(
@@ -975,8 +1032,11 @@ export class SuggestionsService {
           color: from?.color ?? null,
           type: 'EXPENSE',
           parentId: s.intoId,
-          // The same spending as before, so as essential as it was
+          // The same spending as before, so as essential as it was, and a
+          // cost of the same home or car
           isEssential: from?.isEssential ?? false,
+          assetId: from?.assetId ?? null,
+          isFuel: from?.isFuel ?? false,
         },
       });
       for (const part of chunks(s.transactionIds)) {

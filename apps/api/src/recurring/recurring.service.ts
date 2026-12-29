@@ -79,7 +79,7 @@ export class RecurringService {
     return { ...row, amount: row.amount.toNumber() };
   }
 
-  private async load(profileId: string, now: Date) {
+  private async load(profileId: string, now: Date, months = HISTORY_MONTHS) {
     const today = utcDay(now);
     const [rows, transactions, accounts, newest] = await Promise.all([
       this.prisma.recurringPayment.findMany({
@@ -92,7 +92,7 @@ export class RecurringService {
           // A loan's repayment charged on its own is flagged as a transfer
           OR: [{ isTransfer: false }, { loanId: { not: null } }],
           amount: { lt: 0 },
-          date: { gte: addMonths(today, -HISTORY_MONTHS) },
+          date: { gte: addMonths(today, -months) },
         },
         select: {
           id: true,
@@ -148,6 +148,7 @@ export class RecurringService {
       today,
       knownUntil: (accountId) =>
         (accountId ? until.get(accountId) : undefined) ?? overall,
+      months,
     };
 
     const tracked = rows.map((r) => this.toTracked(r));
@@ -215,6 +216,22 @@ export class RecurringService {
         .map((p) => ({ id: p.id, date: isoDay(p.date), amount: p.amount }))
         .reverse(),
     };
+  }
+
+  /** Which bill each transaction of the last `months` was a payment of. */
+  async paymentsOf(
+    profileId: string,
+    months: number,
+    now = new Date(),
+  ): Promise<Map<string, string>> {
+    const { rows, states } = await this.load(profileId, now, months);
+    return new Map(
+      rows
+        .filter((r) => r.status !== 'DISMISSED')
+        .flatMap((r) =>
+          states.get(r.id)!.payments.map((p) => [p.id, r.id] as const),
+        ),
+    );
   }
 
   /** Everything the app shows: tracked payments, suggestions and totals. */

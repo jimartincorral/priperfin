@@ -44,12 +44,16 @@ export class TransactionsService {
       loanId: _loanId,
       debtPart: _debtPart,
       earlyRepayment: _earlyRepayment,
+      assetId: _assetId,
+      assetLeftOut: _assetLeftOut,
       ...safeDto
     } = dto as CreateTransactionDto & {
       investmentId?: unknown;
       loanId?: unknown;
       debtPart?: unknown;
       earlyRepayment?: unknown;
+      assetId?: unknown;
+      assetLeftOut?: unknown;
     };
     const transaction = await this.prisma.transaction.create({
       data: {
@@ -234,7 +238,8 @@ export class TransactionsService {
 
       // Never let a client move a transaction to another profile or rewrite
       // its primary key through the update body. Payments are booked into an
-      // investment by InvestmentsService only, and into a loan by LoansService.
+      // investment by InvestmentsService only, into a loan by LoansService,
+      // and AssetCostsService says which home or car one is a cost of.
       const {
         profileId: _ignoredProfileId,
         id: _ignoredId,
@@ -242,6 +247,8 @@ export class TransactionsService {
         loanId: _ignoredLoanId,
         debtPart: _ignoredDebtPart,
         earlyRepayment: _ignoredEarlyRepayment,
+        assetId: _ignoredAssetId,
+        assetLeftOut: _ignoredAssetLeftOut,
         ...safeDto
       } = dto as Prisma.TransactionUpdateInput & {
         profileId?: unknown;
@@ -250,6 +257,8 @@ export class TransactionsService {
         loanId?: unknown;
         debtPart?: unknown;
         earlyRepayment?: unknown;
+        assetId?: unknown;
+        assetLeftOut?: unknown;
       };
       // No longer a transfer, so no longer money put into an investment.
       if (transaction.investmentId && safeDto.isTransfer === false) {
@@ -1564,6 +1573,8 @@ export class TransactionsService {
         profileId,
         categoryId: manual.categoryId || importedDto.categoryId || null,
         costObjectId: manual.costObjectId || importedDto.costObjectId || null,
+        assetId: manual.assetId,
+        assetLeftOut: manual.assetLeftOut,
         notes: this.mergeNotes(manual.notes, importedDto.notes || null),
       };
 

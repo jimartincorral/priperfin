@@ -327,6 +327,8 @@ export interface TrackOptions {
    * every bill into a late one.
    */
   knownUntil: (accountId: string | null) => Date;
+  /** How far back the ledger goes, when it is further than usual. */
+  months?: number;
 }
 
 /** The state of every tracked payment, and the transactions they used. */
@@ -352,7 +354,7 @@ function follow(
   t: Tracked,
   rows: Prepared[],
   used: Set<string>,
-  { today, knownUntil }: TrackOptions,
+  { today, knownUntil, months = HISTORY_MONTHS }: TrackOptions,
 ): TrackedState {
   const spec = SPECS[t.cadence];
   // A due date owns the days from a bit before it to a bit before the next
@@ -363,7 +365,7 @@ function follow(
 
   // Whether the payee is only ever paid this. If so, a lone payment on time
   // is it whatever the amount, which is how the end of a cheap trial shows.
-  const from = addMonths(today, -HISTORY_MONTHS);
+  const from = addMonths(today, -months);
   const spanDays = rows.length
     ? daysBetween(rows[0].date, rows[rows.length - 1].date)
     : 0;

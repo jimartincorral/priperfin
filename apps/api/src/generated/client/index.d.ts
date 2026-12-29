@@ -140,6 +140,11 @@ export type Asset = $Result.DefaultSelection<Prisma.$AssetPayload>
  */
 export type AssetValue = $Result.DefaultSelection<Prisma.$AssetValuePayload>
 /**
+ * Model OdometerReading
+ * 
+ */
+export type OdometerReading = $Result.DefaultSelection<Prisma.$OdometerReadingPayload>
+/**
  * Model Loan
  * A mortgage or another loan with a monthly payment, the same every month
  * until something changes (French amortisation). What is owed on a day is
@@ -641,6 +646,16 @@ export class PrismaClient<
   get assetValue(): Prisma.AssetValueDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.odometerReading`: Exposes CRUD operations for the **OdometerReading** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more OdometerReadings
+    * const odometerReadings = await prisma.odometerReading.findMany()
+    * ```
+    */
+  get odometerReading(): Prisma.OdometerReadingDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.loan`: Exposes CRUD operations for the **Loan** model.
     * Example usage:
     * ```ts
@@ -1126,6 +1141,7 @@ export namespace Prisma {
     Investment: 'Investment',
     Asset: 'Asset',
     AssetValue: 'AssetValue',
+    OdometerReading: 'OdometerReading',
     Loan: 'Loan',
     LoanChange: 'LoanChange',
     InvestmentValue: 'InvestmentValue'
@@ -1144,7 +1160,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "loan" | "loanChange" | "investmentValue"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "odometerReading" | "loan" | "loanChange" | "investmentValue"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2850,6 +2866,80 @@ export namespace Prisma {
           }
         }
       }
+      OdometerReading: {
+        payload: Prisma.$OdometerReadingPayload<ExtArgs>
+        fields: Prisma.OdometerReadingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.OdometerReadingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.OdometerReadingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>
+          }
+          findFirst: {
+            args: Prisma.OdometerReadingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.OdometerReadingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>
+          }
+          findMany: {
+            args: Prisma.OdometerReadingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>[]
+          }
+          create: {
+            args: Prisma.OdometerReadingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>
+          }
+          createMany: {
+            args: Prisma.OdometerReadingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.OdometerReadingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>[]
+          }
+          delete: {
+            args: Prisma.OdometerReadingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>
+          }
+          update: {
+            args: Prisma.OdometerReadingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>
+          }
+          deleteMany: {
+            args: Prisma.OdometerReadingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.OdometerReadingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.OdometerReadingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>[]
+          }
+          upsert: {
+            args: Prisma.OdometerReadingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OdometerReadingPayload>
+          }
+          aggregate: {
+            args: Prisma.OdometerReadingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOdometerReading>
+          }
+          groupBy: {
+            args: Prisma.OdometerReadingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<OdometerReadingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.OdometerReadingCountArgs<ExtArgs>
+            result: $Utils.Optional<OdometerReadingCountAggregateOutputType> | number
+          }
+        }
+      }
       Loan: {
         payload: Prisma.$LoanPayload<ExtArgs>
         fields: Prisma.LoanFieldRefs
@@ -3203,6 +3293,7 @@ export namespace Prisma {
     investment?: InvestmentOmit
     asset?: AssetOmit
     assetValue?: AssetValueOmit
+    odometerReading?: OdometerReadingOmit
     loan?: LoanOmit
     loanChange?: LoanChangeOmit
     investmentValue?: InvestmentValueOmit
@@ -3809,12 +3900,20 @@ export namespace Prisma {
 
   export type AssetCountOutputType = {
     values: number
+    readings: number
     loans: number
+    categories: number
+    bills: number
+    transactions: number
   }
 
   export type AssetCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     values?: boolean | AssetCountOutputTypeCountValuesArgs
+    readings?: boolean | AssetCountOutputTypeCountReadingsArgs
     loans?: boolean | AssetCountOutputTypeCountLoansArgs
+    categories?: boolean | AssetCountOutputTypeCountCategoriesArgs
+    bills?: boolean | AssetCountOutputTypeCountBillsArgs
+    transactions?: boolean | AssetCountOutputTypeCountTransactionsArgs
   }
 
   // Custom InputTypes
@@ -3838,8 +3937,36 @@ export namespace Prisma {
   /**
    * AssetCountOutputType without action
    */
+  export type AssetCountOutputTypeCountReadingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OdometerReadingWhereInput
+  }
+
+  /**
+   * AssetCountOutputType without action
+   */
   export type AssetCountOutputTypeCountLoansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: LoanWhereInput
+  }
+
+  /**
+   * AssetCountOutputType without action
+   */
+  export type AssetCountOutputTypeCountCategoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CategoryWhereInput
+  }
+
+  /**
+   * AssetCountOutputType without action
+   */
+  export type AssetCountOutputTypeCountBillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RecurringPaymentWhereInput
+  }
+
+  /**
+   * AssetCountOutputType without action
+   */
+  export type AssetCountOutputTypeCountTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TransactionWhereInput
   }
 
 
@@ -3926,6 +4053,8 @@ export namespace Prisma {
     budgetRolloverFrom: string | null
     type: $Enums.CategoryType | null
     isEssential: boolean | null
+    assetId: string | null
+    isFuel: boolean | null
     parentId: string | null
     profileId: string | null
     createdAt: Date | null
@@ -3942,6 +4071,8 @@ export namespace Prisma {
     budgetRolloverFrom: string | null
     type: $Enums.CategoryType | null
     isEssential: boolean | null
+    assetId: string | null
+    isFuel: boolean | null
     parentId: string | null
     profileId: string | null
     createdAt: Date | null
@@ -3958,6 +4089,8 @@ export namespace Prisma {
     budgetRolloverFrom: number
     type: number
     isEssential: number
+    assetId: number
+    isFuel: number
     parentId: number
     profileId: number
     createdAt: number
@@ -3984,6 +4117,8 @@ export namespace Prisma {
     budgetRolloverFrom?: true
     type?: true
     isEssential?: true
+    assetId?: true
+    isFuel?: true
     parentId?: true
     profileId?: true
     createdAt?: true
@@ -4000,6 +4135,8 @@ export namespace Prisma {
     budgetRolloverFrom?: true
     type?: true
     isEssential?: true
+    assetId?: true
+    isFuel?: true
     parentId?: true
     profileId?: true
     createdAt?: true
@@ -4016,6 +4153,8 @@ export namespace Prisma {
     budgetRolloverFrom?: true
     type?: true
     isEssential?: true
+    assetId?: true
+    isFuel?: true
     parentId?: true
     profileId?: true
     createdAt?: true
@@ -4119,6 +4258,8 @@ export namespace Prisma {
     budgetRolloverFrom: string | null
     type: $Enums.CategoryType
     isEssential: boolean
+    assetId: string | null
+    isFuel: boolean
     parentId: string | null
     profileId: string
     createdAt: Date
@@ -4154,11 +4295,14 @@ export namespace Prisma {
     budgetRolloverFrom?: boolean
     type?: boolean
     isEssential?: boolean
+    assetId?: boolean
+    isFuel?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     budgetHistory?: boolean | Category$budgetHistoryArgs<ExtArgs>
+    asset?: boolean | Category$assetArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
     children?: boolean | Category$childrenArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -4180,10 +4324,13 @@ export namespace Prisma {
     budgetRolloverFrom?: boolean
     type?: boolean
     isEssential?: boolean
+    assetId?: boolean
+    isFuel?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    asset?: boolean | Category$assetArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["category"]>
@@ -4198,10 +4345,13 @@ export namespace Prisma {
     budgetRolloverFrom?: boolean
     type?: boolean
     isEssential?: boolean
+    assetId?: boolean
+    isFuel?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    asset?: boolean | Category$assetArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["category"]>
@@ -4216,15 +4366,18 @@ export namespace Prisma {
     budgetRolloverFrom?: boolean
     type?: boolean
     isEssential?: boolean
+    assetId?: boolean
+    isFuel?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type CategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "color" | "icon" | "budget" | "budgetPeriod" | "budgetRolloverFrom" | "type" | "isEssential" | "parentId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["category"]>
+  export type CategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "color" | "icon" | "budget" | "budgetPeriod" | "budgetRolloverFrom" | "type" | "isEssential" | "assetId" | "isFuel" | "parentId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["category"]>
   export type CategoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     budgetHistory?: boolean | Category$budgetHistoryArgs<ExtArgs>
+    asset?: boolean | Category$assetArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
     children?: boolean | Category$childrenArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -4236,10 +4389,12 @@ export namespace Prisma {
     _count?: boolean | CategoryCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CategoryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | Category$assetArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
   }
   export type CategoryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | Category$assetArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
   }
@@ -4248,6 +4403,7 @@ export namespace Prisma {
     name: "Category"
     objects: {
       budgetHistory: Prisma.$CategoryBudgetHistoryPayload<ExtArgs>[]
+      asset: Prisma.$AssetPayload<ExtArgs> | null
       parent: Prisma.$CategoryPayload<ExtArgs> | null
       children: Prisma.$CategoryPayload<ExtArgs>[]
       profile: Prisma.$ProfilePayload<ExtArgs>
@@ -4267,10 +4423,20 @@ export namespace Prisma {
       budgetRolloverFrom: string | null
       type: $Enums.CategoryType
       /**
-       * Could not be stopped, so the safety cushion has to cover it; a group's
-       * includes its subcategories. Only CushionService may write it.
+       * Could not be stopped, so the safety cushion has to cover it. It speaks for
+       * what is booked in the category itself, never for its subcategories. Only
+       * CushionService may write it.
        */
       isEssential: boolean
+      /**
+       * What is booked in it, not in its subcategories, is a cost of this home or
+       * car. Only AssetCostsService may write it, and isFuel.
+       */
+      assetId: string | null
+      /**
+       * It is what a car runs on, for the cost per kilometre.
+       */
+      isFuel: boolean
       parentId: string | null
       profileId: string
       createdAt: Date
@@ -4670,6 +4836,7 @@ export namespace Prisma {
   export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     budgetHistory<T extends Category$budgetHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Category$budgetHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryBudgetHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    asset<T extends Category$assetArgs<ExtArgs> = {}>(args?: Subset<T, Category$assetArgs<ExtArgs>>): Prisma__AssetClient<$Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     parent<T extends Category$parentArgs<ExtArgs> = {}>(args?: Subset<T, Category$parentArgs<ExtArgs>>): Prisma__CategoryClient<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     children<T extends Category$childrenArgs<ExtArgs> = {}>(args?: Subset<T, Category$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -4716,6 +4883,8 @@ export namespace Prisma {
     readonly budgetRolloverFrom: FieldRef<"Category", 'String'>
     readonly type: FieldRef<"Category", 'CategoryType'>
     readonly isEssential: FieldRef<"Category", 'Boolean'>
+    readonly assetId: FieldRef<"Category", 'String'>
+    readonly isFuel: FieldRef<"Category", 'Boolean'>
     readonly parentId: FieldRef<"Category", 'String'>
     readonly profileId: FieldRef<"Category", 'String'>
     readonly createdAt: FieldRef<"Category", 'DateTime'>
@@ -5135,6 +5304,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CategoryBudgetHistoryScalarFieldEnum | CategoryBudgetHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * Category.asset
+   */
+  export type Category$assetArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Asset
+     */
+    select?: AssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Asset
+     */
+    omit?: AssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AssetInclude<ExtArgs> | null
+    where?: AssetWhereInput
   }
 
   /**
@@ -9028,6 +9216,8 @@ export namespace Prisma {
     loanId: string | null
     debtPart: Decimal | null
     earlyRepayment: $Enums.EarlyRepayment | null
+    assetId: string | null
+    assetLeftOut: boolean | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -9057,6 +9247,8 @@ export namespace Prisma {
     loanId: string | null
     debtPart: Decimal | null
     earlyRepayment: $Enums.EarlyRepayment | null
+    assetId: string | null
+    assetLeftOut: boolean | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -9086,6 +9278,8 @@ export namespace Prisma {
     loanId: number
     debtPart: number
     earlyRepayment: number
+    assetId: number
+    assetLeftOut: number
     externalId: number
     pending: number
     bankBookedOn: number
@@ -9127,6 +9321,8 @@ export namespace Prisma {
     loanId?: true
     debtPart?: true
     earlyRepayment?: true
+    assetId?: true
+    assetLeftOut?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9156,6 +9352,8 @@ export namespace Prisma {
     loanId?: true
     debtPart?: true
     earlyRepayment?: true
+    assetId?: true
+    assetLeftOut?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9185,6 +9383,8 @@ export namespace Prisma {
     loanId?: true
     debtPart?: true
     earlyRepayment?: true
+    assetId?: true
+    assetLeftOut?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9301,6 +9501,8 @@ export namespace Prisma {
     loanId: string | null
     debtPart: Decimal | null
     earlyRepayment: $Enums.EarlyRepayment | null
+    assetId: string | null
+    assetLeftOut: boolean
     externalId: string | null
     pending: boolean
     bankBookedOn: string | null
@@ -9349,6 +9551,8 @@ export namespace Prisma {
     loanId?: boolean
     debtPart?: boolean
     earlyRepayment?: boolean
+    assetId?: boolean
+    assetLeftOut?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9364,6 +9568,7 @@ export namespace Prisma {
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
+    asset?: boolean | Transaction$assetArgs<ExtArgs>
     splits?: boolean | Transaction$splitsArgs<ExtArgs>
     _count?: boolean | TransactionCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
@@ -9388,6 +9593,8 @@ export namespace Prisma {
     loanId?: boolean
     debtPart?: boolean
     earlyRepayment?: boolean
+    assetId?: boolean
+    assetLeftOut?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9403,6 +9610,7 @@ export namespace Prisma {
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
+    asset?: boolean | Transaction$assetArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
 
   export type TransactionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -9425,6 +9633,8 @@ export namespace Prisma {
     loanId?: boolean
     debtPart?: boolean
     earlyRepayment?: boolean
+    assetId?: boolean
+    assetLeftOut?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9440,6 +9650,7 @@ export namespace Prisma {
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
+    asset?: boolean | Transaction$assetArgs<ExtArgs>
   }, ExtArgs["result"]["transaction"]>
 
   export type TransactionSelectScalar = {
@@ -9462,6 +9673,8 @@ export namespace Prisma {
     loanId?: boolean
     debtPart?: boolean
     earlyRepayment?: boolean
+    assetId?: boolean
+    assetLeftOut?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9471,7 +9684,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "assetId" | "assetLeftOut" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
   export type TransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
     account?: boolean | Transaction$accountArgs<ExtArgs>
@@ -9481,6 +9694,7 @@ export namespace Prisma {
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
+    asset?: boolean | Transaction$assetArgs<ExtArgs>
     splits?: boolean | Transaction$splitsArgs<ExtArgs>
     _count?: boolean | TransactionCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -9493,6 +9707,7 @@ export namespace Prisma {
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
+    asset?: boolean | Transaction$assetArgs<ExtArgs>
   }
   export type TransactionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
@@ -9503,6 +9718,7 @@ export namespace Prisma {
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
+    asset?: boolean | Transaction$assetArgs<ExtArgs>
   }
 
   export type $TransactionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9516,6 +9732,7 @@ export namespace Prisma {
       transferAccount: Prisma.$AccountPayload<ExtArgs> | null
       investment: Prisma.$InvestmentPayload<ExtArgs> | null
       loan: Prisma.$LoanPayload<ExtArgs> | null
+      asset: Prisma.$AssetPayload<ExtArgs> | null
       splits: Prisma.$TransactionSplitPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -9555,6 +9772,13 @@ export namespace Prisma {
        * repayment. Null: nothing. LoansService alone writes it.
        */
       earlyRepayment: $Enums.EarlyRepayment | null
+      /**
+       * What the user said about this payment alone, before its category and its
+       * bill: a cost of this home or car, or of none. AssetCostsService alone
+       * writes both.
+       */
+      assetId: string | null
+      assetLeftOut: boolean
       externalId: string | null
       /**
        * Bank sync: the bank has not booked this yet, so amount and date may still
@@ -9981,6 +10205,7 @@ export namespace Prisma {
     transferAccount<T extends Transaction$transferAccountArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$transferAccountArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     investment<T extends Transaction$investmentArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$investmentArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     loan<T extends Transaction$loanArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$loanArgs<ExtArgs>>): Prisma__LoanClient<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    asset<T extends Transaction$assetArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$assetArgs<ExtArgs>>): Prisma__AssetClient<$Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     splits<T extends Transaction$splitsArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$splitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionSplitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -10030,6 +10255,8 @@ export namespace Prisma {
     readonly loanId: FieldRef<"Transaction", 'String'>
     readonly debtPart: FieldRef<"Transaction", 'Decimal'>
     readonly earlyRepayment: FieldRef<"Transaction", 'EarlyRepayment'>
+    readonly assetId: FieldRef<"Transaction", 'String'>
+    readonly assetLeftOut: FieldRef<"Transaction", 'Boolean'>
     readonly externalId: FieldRef<"Transaction", 'String'>
     readonly pending: FieldRef<"Transaction", 'Boolean'>
     readonly bankBookedOn: FieldRef<"Transaction", 'String'>
@@ -10561,6 +10788,25 @@ export namespace Prisma {
      */
     include?: LoanInclude<ExtArgs> | null
     where?: LoanWhereInput
+  }
+
+  /**
+   * Transaction.asset
+   */
+  export type Transaction$assetArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Asset
+     */
+    select?: AssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Asset
+     */
+    omit?: AssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AssetInclude<ExtArgs> | null
+    where?: AssetWhereInput
   }
 
   /**
@@ -21359,6 +21605,7 @@ export namespace Prisma {
     matchIban: string | null
     skippedUntil: Date | null
     endedAt: Date | null
+    assetId: string | null
     profileId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -21377,6 +21624,7 @@ export namespace Prisma {
     matchIban: string | null
     skippedUntil: Date | null
     endedAt: Date | null
+    assetId: string | null
     profileId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -21395,6 +21643,7 @@ export namespace Prisma {
     matchIban: number
     skippedUntil: number
     endedAt: number
+    assetId: number
     profileId: number
     createdAt: number
     updatedAt: number
@@ -21423,6 +21672,7 @@ export namespace Prisma {
     matchIban?: true
     skippedUntil?: true
     endedAt?: true
+    assetId?: true
     profileId?: true
     createdAt?: true
     updatedAt?: true
@@ -21441,6 +21691,7 @@ export namespace Prisma {
     matchIban?: true
     skippedUntil?: true
     endedAt?: true
+    assetId?: true
     profileId?: true
     createdAt?: true
     updatedAt?: true
@@ -21459,6 +21710,7 @@ export namespace Prisma {
     matchIban?: true
     skippedUntil?: true
     endedAt?: true
+    assetId?: true
     profileId?: true
     createdAt?: true
     updatedAt?: true
@@ -21564,6 +21816,7 @@ export namespace Prisma {
     matchIban: string | null
     skippedUntil: Date | null
     endedAt: Date | null
+    assetId: string | null
     profileId: string
     createdAt: Date
     updatedAt: Date
@@ -21601,10 +21854,12 @@ export namespace Prisma {
     matchIban?: boolean
     skippedUntil?: boolean
     endedAt?: boolean
+    assetId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     savingsGoals?: boolean | RecurringPayment$savingsGoalsArgs<ExtArgs>
+    asset?: boolean | RecurringPayment$assetArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     _count?: boolean | RecurringPaymentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["recurringPayment"]>
@@ -21622,9 +21877,11 @@ export namespace Prisma {
     matchIban?: boolean
     skippedUntil?: boolean
     endedAt?: boolean
+    assetId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    asset?: boolean | RecurringPayment$assetArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["recurringPayment"]>
 
@@ -21641,9 +21898,11 @@ export namespace Prisma {
     matchIban?: boolean
     skippedUntil?: boolean
     endedAt?: boolean
+    assetId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    asset?: boolean | RecurringPayment$assetArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["recurringPayment"]>
 
@@ -21660,21 +21919,25 @@ export namespace Prisma {
     matchIban?: boolean
     skippedUntil?: boolean
     endedAt?: boolean
+    assetId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type RecurringPaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "status" | "cadence" | "amount" | "amountKnownOn" | "amountVaries" | "anchorDate" | "matchText" | "matchIban" | "skippedUntil" | "endedAt" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["recurringPayment"]>
+  export type RecurringPaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "status" | "cadence" | "amount" | "amountKnownOn" | "amountVaries" | "anchorDate" | "matchText" | "matchIban" | "skippedUntil" | "endedAt" | "assetId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["recurringPayment"]>
   export type RecurringPaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     savingsGoals?: boolean | RecurringPayment$savingsGoalsArgs<ExtArgs>
+    asset?: boolean | RecurringPayment$assetArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     _count?: boolean | RecurringPaymentCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type RecurringPaymentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | RecurringPayment$assetArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
   }
   export type RecurringPaymentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | RecurringPayment$assetArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
   }
 
@@ -21682,6 +21945,7 @@ export namespace Prisma {
     name: "RecurringPayment"
     objects: {
       savingsGoals: Prisma.$SavingsGoalPayload<ExtArgs>[]
+      asset: Prisma.$AssetPayload<ExtArgs> | null
       profile: Prisma.$ProfilePayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -21719,6 +21983,11 @@ export namespace Prisma {
        */
       skippedUntil: Date | null
       endedAt: Date | null
+      /**
+       * Its payments are a cost of this home or car, whatever their category
+       * says. Only AssetCostsService may write it.
+       */
+      assetId: string | null
       profileId: string
       createdAt: Date
       updatedAt: Date
@@ -22117,6 +22386,7 @@ export namespace Prisma {
   export interface Prisma__RecurringPaymentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     savingsGoals<T extends RecurringPayment$savingsGoalsArgs<ExtArgs> = {}>(args?: Subset<T, RecurringPayment$savingsGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    asset<T extends RecurringPayment$assetArgs<ExtArgs> = {}>(args?: Subset<T, RecurringPayment$assetArgs<ExtArgs>>): Prisma__AssetClient<$Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -22159,6 +22429,7 @@ export namespace Prisma {
     readonly matchIban: FieldRef<"RecurringPayment", 'String'>
     readonly skippedUntil: FieldRef<"RecurringPayment", 'DateTime'>
     readonly endedAt: FieldRef<"RecurringPayment", 'DateTime'>
+    readonly assetId: FieldRef<"RecurringPayment", 'String'>
     readonly profileId: FieldRef<"RecurringPayment", 'String'>
     readonly createdAt: FieldRef<"RecurringPayment", 'DateTime'>
     readonly updatedAt: FieldRef<"RecurringPayment", 'DateTime'>
@@ -22577,6 +22848,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SavingsGoalScalarFieldEnum | SavingsGoalScalarFieldEnum[]
+  }
+
+  /**
+   * RecurringPayment.asset
+   */
+  export type RecurringPayment$assetArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Asset
+     */
+    select?: AssetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Asset
+     */
+    omit?: AssetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AssetInclude<ExtArgs> | null
+    where?: AssetWhereInput
   }
 
   /**
@@ -29668,7 +29958,11 @@ export namespace Prisma {
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     values?: boolean | Asset$valuesArgs<ExtArgs>
+    readings?: boolean | Asset$readingsArgs<ExtArgs>
     loans?: boolean | Asset$loansArgs<ExtArgs>
+    categories?: boolean | Asset$categoriesArgs<ExtArgs>
+    bills?: boolean | Asset$billsArgs<ExtArgs>
+    transactions?: boolean | Asset$transactionsArgs<ExtArgs>
     _count?: boolean | AssetCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["asset"]>
 
@@ -29708,7 +30002,11 @@ export namespace Prisma {
   export type AssetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     values?: boolean | Asset$valuesArgs<ExtArgs>
+    readings?: boolean | Asset$readingsArgs<ExtArgs>
     loans?: boolean | Asset$loansArgs<ExtArgs>
+    categories?: boolean | Asset$categoriesArgs<ExtArgs>
+    bills?: boolean | Asset$billsArgs<ExtArgs>
+    transactions?: boolean | Asset$transactionsArgs<ExtArgs>
     _count?: boolean | AssetCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type AssetIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -29726,7 +30024,17 @@ export namespace Prisma {
        * The first one is from the day it was the user's.
        */
       values: Prisma.$AssetValuePayload<ExtArgs>[]
+      /**
+       * Cars: what the odometer said, for the cost per kilometre.
+       */
+      readings: Prisma.$OdometerReadingPayload<ExtArgs>[]
       loans: Prisma.$LoanPayload<ExtArgs>[]
+      /**
+       * What it costs is worked out from these; see src/assets/asset-costs.ts.
+       */
+      categories: Prisma.$CategoryPayload<ExtArgs>[]
+      bills: Prisma.$RecurringPaymentPayload<ExtArgs>[]
+      transactions: Prisma.$TransactionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -30136,7 +30444,11 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     values<T extends Asset$valuesArgs<ExtArgs> = {}>(args?: Subset<T, Asset$valuesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AssetValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    readings<T extends Asset$readingsArgs<ExtArgs> = {}>(args?: Subset<T, Asset$readingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     loans<T extends Asset$loansArgs<ExtArgs> = {}>(args?: Subset<T, Asset$loansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    categories<T extends Asset$categoriesArgs<ExtArgs> = {}>(args?: Subset<T, Asset$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    bills<T extends Asset$billsArgs<ExtArgs> = {}>(args?: Subset<T, Asset$billsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    transactions<T extends Asset$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, Asset$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -30591,6 +30903,30 @@ export namespace Prisma {
   }
 
   /**
+   * Asset.readings
+   */
+  export type Asset$readingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    where?: OdometerReadingWhereInput
+    orderBy?: OdometerReadingOrderByWithRelationInput | OdometerReadingOrderByWithRelationInput[]
+    cursor?: OdometerReadingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OdometerReadingScalarFieldEnum | OdometerReadingScalarFieldEnum[]
+  }
+
+  /**
    * Asset.loans
    */
   export type Asset$loansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -30612,6 +30948,78 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: LoanScalarFieldEnum | LoanScalarFieldEnum[]
+  }
+
+  /**
+   * Asset.categories
+   */
+  export type Asset$categoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Category
+     */
+    select?: CategorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Category
+     */
+    omit?: CategoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryInclude<ExtArgs> | null
+    where?: CategoryWhereInput
+    orderBy?: CategoryOrderByWithRelationInput | CategoryOrderByWithRelationInput[]
+    cursor?: CategoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CategoryScalarFieldEnum | CategoryScalarFieldEnum[]
+  }
+
+  /**
+   * Asset.bills
+   */
+  export type Asset$billsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RecurringPayment
+     */
+    select?: RecurringPaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RecurringPayment
+     */
+    omit?: RecurringPaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RecurringPaymentInclude<ExtArgs> | null
+    where?: RecurringPaymentWhereInput
+    orderBy?: RecurringPaymentOrderByWithRelationInput | RecurringPaymentOrderByWithRelationInput[]
+    cursor?: RecurringPaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RecurringPaymentScalarFieldEnum | RecurringPaymentScalarFieldEnum[]
+  }
+
+  /**
+   * Asset.transactions
+   */
+  export type Asset$transactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transaction
+     */
+    select?: TransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transaction
+     */
+    omit?: TransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransactionInclude<ExtArgs> | null
+    where?: TransactionWhereInput
+    orderBy?: TransactionOrderByWithRelationInput | TransactionOrderByWithRelationInput[]
+    cursor?: TransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TransactionScalarFieldEnum | TransactionScalarFieldEnum[]
   }
 
   /**
@@ -31736,6 +32144,1112 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: AssetValueInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model OdometerReading
+   */
+
+  export type AggregateOdometerReading = {
+    _count: OdometerReadingCountAggregateOutputType | null
+    _avg: OdometerReadingAvgAggregateOutputType | null
+    _sum: OdometerReadingSumAggregateOutputType | null
+    _min: OdometerReadingMinAggregateOutputType | null
+    _max: OdometerReadingMaxAggregateOutputType | null
+  }
+
+  export type OdometerReadingAvgAggregateOutputType = {
+    km: number | null
+  }
+
+  export type OdometerReadingSumAggregateOutputType = {
+    km: number | null
+  }
+
+  export type OdometerReadingMinAggregateOutputType = {
+    id: string | null
+    assetId: string | null
+    day: string | null
+    km: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type OdometerReadingMaxAggregateOutputType = {
+    id: string | null
+    assetId: string | null
+    day: string | null
+    km: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type OdometerReadingCountAggregateOutputType = {
+    id: number
+    assetId: number
+    day: number
+    km: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type OdometerReadingAvgAggregateInputType = {
+    km?: true
+  }
+
+  export type OdometerReadingSumAggregateInputType = {
+    km?: true
+  }
+
+  export type OdometerReadingMinAggregateInputType = {
+    id?: true
+    assetId?: true
+    day?: true
+    km?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type OdometerReadingMaxAggregateInputType = {
+    id?: true
+    assetId?: true
+    day?: true
+    km?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type OdometerReadingCountAggregateInputType = {
+    id?: true
+    assetId?: true
+    day?: true
+    km?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type OdometerReadingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OdometerReading to aggregate.
+     */
+    where?: OdometerReadingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OdometerReadings to fetch.
+     */
+    orderBy?: OdometerReadingOrderByWithRelationInput | OdometerReadingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: OdometerReadingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OdometerReadings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OdometerReadings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned OdometerReadings
+    **/
+    _count?: true | OdometerReadingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: OdometerReadingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: OdometerReadingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: OdometerReadingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: OdometerReadingMaxAggregateInputType
+  }
+
+  export type GetOdometerReadingAggregateType<T extends OdometerReadingAggregateArgs> = {
+        [P in keyof T & keyof AggregateOdometerReading]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOdometerReading[P]>
+      : GetScalarType<T[P], AggregateOdometerReading[P]>
+  }
+
+
+
+
+  export type OdometerReadingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OdometerReadingWhereInput
+    orderBy?: OdometerReadingOrderByWithAggregationInput | OdometerReadingOrderByWithAggregationInput[]
+    by: OdometerReadingScalarFieldEnum[] | OdometerReadingScalarFieldEnum
+    having?: OdometerReadingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: OdometerReadingCountAggregateInputType | true
+    _avg?: OdometerReadingAvgAggregateInputType
+    _sum?: OdometerReadingSumAggregateInputType
+    _min?: OdometerReadingMinAggregateInputType
+    _max?: OdometerReadingMaxAggregateInputType
+  }
+
+  export type OdometerReadingGroupByOutputType = {
+    id: string
+    assetId: string
+    day: string
+    km: number
+    createdAt: Date
+    updatedAt: Date
+    _count: OdometerReadingCountAggregateOutputType | null
+    _avg: OdometerReadingAvgAggregateOutputType | null
+    _sum: OdometerReadingSumAggregateOutputType | null
+    _min: OdometerReadingMinAggregateOutputType | null
+    _max: OdometerReadingMaxAggregateOutputType | null
+  }
+
+  type GetOdometerReadingGroupByPayload<T extends OdometerReadingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<OdometerReadingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof OdometerReadingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], OdometerReadingGroupByOutputType[P]>
+            : GetScalarType<T[P], OdometerReadingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type OdometerReadingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    assetId?: boolean
+    day?: boolean
+    km?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["odometerReading"]>
+
+  export type OdometerReadingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    assetId?: boolean
+    day?: boolean
+    km?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["odometerReading"]>
+
+  export type OdometerReadingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    assetId?: boolean
+    day?: boolean
+    km?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["odometerReading"]>
+
+  export type OdometerReadingSelectScalar = {
+    id?: boolean
+    assetId?: boolean
+    day?: boolean
+    km?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type OdometerReadingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "assetId" | "day" | "km" | "createdAt" | "updatedAt", ExtArgs["result"]["odometerReading"]>
+  export type OdometerReadingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }
+  export type OdometerReadingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }
+  export type OdometerReadingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }
+
+  export type $OdometerReadingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "OdometerReading"
+    objects: {
+      asset: Prisma.$AssetPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      assetId: string
+      /**
+       * YYYY-MM-DD
+       */
+      day: string
+      km: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["odometerReading"]>
+    composites: {}
+  }
+
+  type OdometerReadingGetPayload<S extends boolean | null | undefined | OdometerReadingDefaultArgs> = $Result.GetResult<Prisma.$OdometerReadingPayload, S>
+
+  type OdometerReadingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<OdometerReadingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: OdometerReadingCountAggregateInputType | true
+    }
+
+  export interface OdometerReadingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['OdometerReading'], meta: { name: 'OdometerReading' } }
+    /**
+     * Find zero or one OdometerReading that matches the filter.
+     * @param {OdometerReadingFindUniqueArgs} args - Arguments to find a OdometerReading
+     * @example
+     * // Get one OdometerReading
+     * const odometerReading = await prisma.odometerReading.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends OdometerReadingFindUniqueArgs>(args: SelectSubset<T, OdometerReadingFindUniqueArgs<ExtArgs>>): Prisma__OdometerReadingClient<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one OdometerReading that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {OdometerReadingFindUniqueOrThrowArgs} args - Arguments to find a OdometerReading
+     * @example
+     * // Get one OdometerReading
+     * const odometerReading = await prisma.odometerReading.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends OdometerReadingFindUniqueOrThrowArgs>(args: SelectSubset<T, OdometerReadingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__OdometerReadingClient<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OdometerReading that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OdometerReadingFindFirstArgs} args - Arguments to find a OdometerReading
+     * @example
+     * // Get one OdometerReading
+     * const odometerReading = await prisma.odometerReading.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends OdometerReadingFindFirstArgs>(args?: SelectSubset<T, OdometerReadingFindFirstArgs<ExtArgs>>): Prisma__OdometerReadingClient<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OdometerReading that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OdometerReadingFindFirstOrThrowArgs} args - Arguments to find a OdometerReading
+     * @example
+     * // Get one OdometerReading
+     * const odometerReading = await prisma.odometerReading.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends OdometerReadingFindFirstOrThrowArgs>(args?: SelectSubset<T, OdometerReadingFindFirstOrThrowArgs<ExtArgs>>): Prisma__OdometerReadingClient<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more OdometerReadings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OdometerReadingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all OdometerReadings
+     * const odometerReadings = await prisma.odometerReading.findMany()
+     * 
+     * // Get first 10 OdometerReadings
+     * const odometerReadings = await prisma.odometerReading.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const odometerReadingWithIdOnly = await prisma.odometerReading.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends OdometerReadingFindManyArgs>(args?: SelectSubset<T, OdometerReadingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a OdometerReading.
+     * @param {OdometerReadingCreateArgs} args - Arguments to create a OdometerReading.
+     * @example
+     * // Create one OdometerReading
+     * const OdometerReading = await prisma.odometerReading.create({
+     *   data: {
+     *     // ... data to create a OdometerReading
+     *   }
+     * })
+     * 
+     */
+    create<T extends OdometerReadingCreateArgs>(args: SelectSubset<T, OdometerReadingCreateArgs<ExtArgs>>): Prisma__OdometerReadingClient<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many OdometerReadings.
+     * @param {OdometerReadingCreateManyArgs} args - Arguments to create many OdometerReadings.
+     * @example
+     * // Create many OdometerReadings
+     * const odometerReading = await prisma.odometerReading.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends OdometerReadingCreateManyArgs>(args?: SelectSubset<T, OdometerReadingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many OdometerReadings and returns the data saved in the database.
+     * @param {OdometerReadingCreateManyAndReturnArgs} args - Arguments to create many OdometerReadings.
+     * @example
+     * // Create many OdometerReadings
+     * const odometerReading = await prisma.odometerReading.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many OdometerReadings and only return the `id`
+     * const odometerReadingWithIdOnly = await prisma.odometerReading.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends OdometerReadingCreateManyAndReturnArgs>(args?: SelectSubset<T, OdometerReadingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a OdometerReading.
+     * @param {OdometerReadingDeleteArgs} args - Arguments to delete one OdometerReading.
+     * @example
+     * // Delete one OdometerReading
+     * const OdometerReading = await prisma.odometerReading.delete({
+     *   where: {
+     *     // ... filter to delete one OdometerReading
+     *   }
+     * })
+     * 
+     */
+    delete<T extends OdometerReadingDeleteArgs>(args: SelectSubset<T, OdometerReadingDeleteArgs<ExtArgs>>): Prisma__OdometerReadingClient<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one OdometerReading.
+     * @param {OdometerReadingUpdateArgs} args - Arguments to update one OdometerReading.
+     * @example
+     * // Update one OdometerReading
+     * const odometerReading = await prisma.odometerReading.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends OdometerReadingUpdateArgs>(args: SelectSubset<T, OdometerReadingUpdateArgs<ExtArgs>>): Prisma__OdometerReadingClient<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more OdometerReadings.
+     * @param {OdometerReadingDeleteManyArgs} args - Arguments to filter OdometerReadings to delete.
+     * @example
+     * // Delete a few OdometerReadings
+     * const { count } = await prisma.odometerReading.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends OdometerReadingDeleteManyArgs>(args?: SelectSubset<T, OdometerReadingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OdometerReadings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OdometerReadingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many OdometerReadings
+     * const odometerReading = await prisma.odometerReading.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends OdometerReadingUpdateManyArgs>(args: SelectSubset<T, OdometerReadingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OdometerReadings and returns the data updated in the database.
+     * @param {OdometerReadingUpdateManyAndReturnArgs} args - Arguments to update many OdometerReadings.
+     * @example
+     * // Update many OdometerReadings
+     * const odometerReading = await prisma.odometerReading.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more OdometerReadings and only return the `id`
+     * const odometerReadingWithIdOnly = await prisma.odometerReading.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends OdometerReadingUpdateManyAndReturnArgs>(args: SelectSubset<T, OdometerReadingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one OdometerReading.
+     * @param {OdometerReadingUpsertArgs} args - Arguments to update or create a OdometerReading.
+     * @example
+     * // Update or create a OdometerReading
+     * const odometerReading = await prisma.odometerReading.upsert({
+     *   create: {
+     *     // ... data to create a OdometerReading
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the OdometerReading we want to update
+     *   }
+     * })
+     */
+    upsert<T extends OdometerReadingUpsertArgs>(args: SelectSubset<T, OdometerReadingUpsertArgs<ExtArgs>>): Prisma__OdometerReadingClient<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of OdometerReadings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OdometerReadingCountArgs} args - Arguments to filter OdometerReadings to count.
+     * @example
+     * // Count the number of OdometerReadings
+     * const count = await prisma.odometerReading.count({
+     *   where: {
+     *     // ... the filter for the OdometerReadings we want to count
+     *   }
+     * })
+    **/
+    count<T extends OdometerReadingCountArgs>(
+      args?: Subset<T, OdometerReadingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], OdometerReadingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a OdometerReading.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OdometerReadingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends OdometerReadingAggregateArgs>(args: Subset<T, OdometerReadingAggregateArgs>): Prisma.PrismaPromise<GetOdometerReadingAggregateType<T>>
+
+    /**
+     * Group by OdometerReading.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OdometerReadingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends OdometerReadingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: OdometerReadingGroupByArgs['orderBy'] }
+        : { orderBy?: OdometerReadingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, OdometerReadingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOdometerReadingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the OdometerReading model
+   */
+  readonly fields: OdometerReadingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for OdometerReading.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__OdometerReadingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    asset<T extends AssetDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AssetDefaultArgs<ExtArgs>>): Prisma__AssetClient<$Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the OdometerReading model
+   */
+  interface OdometerReadingFieldRefs {
+    readonly id: FieldRef<"OdometerReading", 'String'>
+    readonly assetId: FieldRef<"OdometerReading", 'String'>
+    readonly day: FieldRef<"OdometerReading", 'String'>
+    readonly km: FieldRef<"OdometerReading", 'Int'>
+    readonly createdAt: FieldRef<"OdometerReading", 'DateTime'>
+    readonly updatedAt: FieldRef<"OdometerReading", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * OdometerReading findUnique
+   */
+  export type OdometerReadingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * Filter, which OdometerReading to fetch.
+     */
+    where: OdometerReadingWhereUniqueInput
+  }
+
+  /**
+   * OdometerReading findUniqueOrThrow
+   */
+  export type OdometerReadingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * Filter, which OdometerReading to fetch.
+     */
+    where: OdometerReadingWhereUniqueInput
+  }
+
+  /**
+   * OdometerReading findFirst
+   */
+  export type OdometerReadingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * Filter, which OdometerReading to fetch.
+     */
+    where?: OdometerReadingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OdometerReadings to fetch.
+     */
+    orderBy?: OdometerReadingOrderByWithRelationInput | OdometerReadingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for OdometerReadings.
+     */
+    cursor?: OdometerReadingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OdometerReadings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OdometerReadings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OdometerReadings.
+     */
+    distinct?: OdometerReadingScalarFieldEnum | OdometerReadingScalarFieldEnum[]
+  }
+
+  /**
+   * OdometerReading findFirstOrThrow
+   */
+  export type OdometerReadingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * Filter, which OdometerReading to fetch.
+     */
+    where?: OdometerReadingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OdometerReadings to fetch.
+     */
+    orderBy?: OdometerReadingOrderByWithRelationInput | OdometerReadingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for OdometerReadings.
+     */
+    cursor?: OdometerReadingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OdometerReadings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OdometerReadings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OdometerReadings.
+     */
+    distinct?: OdometerReadingScalarFieldEnum | OdometerReadingScalarFieldEnum[]
+  }
+
+  /**
+   * OdometerReading findMany
+   */
+  export type OdometerReadingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * Filter, which OdometerReadings to fetch.
+     */
+    where?: OdometerReadingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OdometerReadings to fetch.
+     */
+    orderBy?: OdometerReadingOrderByWithRelationInput | OdometerReadingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing OdometerReadings.
+     */
+    cursor?: OdometerReadingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OdometerReadings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OdometerReadings.
+     */
+    skip?: number
+    distinct?: OdometerReadingScalarFieldEnum | OdometerReadingScalarFieldEnum[]
+  }
+
+  /**
+   * OdometerReading create
+   */
+  export type OdometerReadingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * The data needed to create a OdometerReading.
+     */
+    data: XOR<OdometerReadingCreateInput, OdometerReadingUncheckedCreateInput>
+  }
+
+  /**
+   * OdometerReading createMany
+   */
+  export type OdometerReadingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many OdometerReadings.
+     */
+    data: OdometerReadingCreateManyInput | OdometerReadingCreateManyInput[]
+  }
+
+  /**
+   * OdometerReading createManyAndReturn
+   */
+  export type OdometerReadingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * The data used to create many OdometerReadings.
+     */
+    data: OdometerReadingCreateManyInput | OdometerReadingCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OdometerReading update
+   */
+  export type OdometerReadingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * The data needed to update a OdometerReading.
+     */
+    data: XOR<OdometerReadingUpdateInput, OdometerReadingUncheckedUpdateInput>
+    /**
+     * Choose, which OdometerReading to update.
+     */
+    where: OdometerReadingWhereUniqueInput
+  }
+
+  /**
+   * OdometerReading updateMany
+   */
+  export type OdometerReadingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update OdometerReadings.
+     */
+    data: XOR<OdometerReadingUpdateManyMutationInput, OdometerReadingUncheckedUpdateManyInput>
+    /**
+     * Filter which OdometerReadings to update
+     */
+    where?: OdometerReadingWhereInput
+    /**
+     * Limit how many OdometerReadings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * OdometerReading updateManyAndReturn
+   */
+  export type OdometerReadingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * The data used to update OdometerReadings.
+     */
+    data: XOR<OdometerReadingUpdateManyMutationInput, OdometerReadingUncheckedUpdateManyInput>
+    /**
+     * Filter which OdometerReadings to update
+     */
+    where?: OdometerReadingWhereInput
+    /**
+     * Limit how many OdometerReadings to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OdometerReading upsert
+   */
+  export type OdometerReadingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * The filter to search for the OdometerReading to update in case it exists.
+     */
+    where: OdometerReadingWhereUniqueInput
+    /**
+     * In case the OdometerReading found by the `where` argument doesn't exist, create a new OdometerReading with this data.
+     */
+    create: XOR<OdometerReadingCreateInput, OdometerReadingUncheckedCreateInput>
+    /**
+     * In case the OdometerReading was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<OdometerReadingUpdateInput, OdometerReadingUncheckedUpdateInput>
+  }
+
+  /**
+   * OdometerReading delete
+   */
+  export type OdometerReadingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
+    /**
+     * Filter which OdometerReading to delete.
+     */
+    where: OdometerReadingWhereUniqueInput
+  }
+
+  /**
+   * OdometerReading deleteMany
+   */
+  export type OdometerReadingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OdometerReadings to delete
+     */
+    where?: OdometerReadingWhereInput
+    /**
+     * Limit how many OdometerReadings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * OdometerReading without action
+   */
+  export type OdometerReadingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OdometerReading
+     */
+    select?: OdometerReadingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OdometerReading
+     */
+    omit?: OdometerReadingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OdometerReadingInclude<ExtArgs> | null
   }
 
 
@@ -35411,6 +36925,8 @@ export namespace Prisma {
     budgetRolloverFrom: 'budgetRolloverFrom',
     type: 'type',
     isEssential: 'isEssential',
+    assetId: 'assetId',
+    isFuel: 'isFuel',
     parentId: 'parentId',
     profileId: 'profileId',
     createdAt: 'createdAt',
@@ -35487,6 +37003,8 @@ export namespace Prisma {
     loanId: 'loanId',
     debtPart: 'debtPart',
     earlyRepayment: 'earlyRepayment',
+    assetId: 'assetId',
+    assetLeftOut: 'assetLeftOut',
     externalId: 'externalId',
     pending: 'pending',
     bankBookedOn: 'bankBookedOn',
@@ -35645,6 +37163,7 @@ export namespace Prisma {
     matchIban: 'matchIban',
     skippedUntil: 'skippedUntil',
     endedAt: 'endedAt',
+    assetId: 'assetId',
     profileId: 'profileId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -35760,6 +37279,18 @@ export namespace Prisma {
   };
 
   export type AssetValueScalarFieldEnum = (typeof AssetValueScalarFieldEnum)[keyof typeof AssetValueScalarFieldEnum]
+
+
+  export const OdometerReadingScalarFieldEnum: {
+    id: 'id',
+    assetId: 'assetId',
+    day: 'day',
+    km: 'km',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type OdometerReadingScalarFieldEnum = (typeof OdometerReadingScalarFieldEnum)[keyof typeof OdometerReadingScalarFieldEnum]
 
 
   export const LoanScalarFieldEnum: {
@@ -35959,11 +37490,14 @@ export namespace Prisma {
     budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
     isEssential?: BoolFilter<"Category"> | boolean
+    assetId?: StringNullableFilter<"Category"> | string | null
+    isFuel?: BoolFilter<"Category"> | boolean
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
     createdAt?: DateTimeFilter<"Category"> | Date | string
     updatedAt?: DateTimeFilter<"Category"> | Date | string
     budgetHistory?: CategoryBudgetHistoryListRelationFilter
+    asset?: XOR<AssetNullableScalarRelationFilter, AssetWhereInput> | null
     parent?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
     children?: CategoryListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
@@ -35984,11 +37518,14 @@ export namespace Prisma {
     budgetRolloverFrom?: SortOrderInput | SortOrder
     type?: SortOrder
     isEssential?: SortOrder
+    assetId?: SortOrderInput | SortOrder
+    isFuel?: SortOrder
     parentId?: SortOrderInput | SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     budgetHistory?: CategoryBudgetHistoryOrderByRelationAggregateInput
+    asset?: AssetOrderByWithRelationInput
     parent?: CategoryOrderByWithRelationInput
     children?: CategoryOrderByRelationAggregateInput
     profile?: ProfileOrderByWithRelationInput
@@ -36012,11 +37549,14 @@ export namespace Prisma {
     budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
     isEssential?: BoolFilter<"Category"> | boolean
+    assetId?: StringNullableFilter<"Category"> | string | null
+    isFuel?: BoolFilter<"Category"> | boolean
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
     createdAt?: DateTimeFilter<"Category"> | Date | string
     updatedAt?: DateTimeFilter<"Category"> | Date | string
     budgetHistory?: CategoryBudgetHistoryListRelationFilter
+    asset?: XOR<AssetNullableScalarRelationFilter, AssetWhereInput> | null
     parent?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
     children?: CategoryListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
@@ -36037,6 +37577,8 @@ export namespace Prisma {
     budgetRolloverFrom?: SortOrderInput | SortOrder
     type?: SortOrder
     isEssential?: SortOrder
+    assetId?: SortOrderInput | SortOrder
+    isFuel?: SortOrder
     parentId?: SortOrderInput | SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -36061,6 +37603,8 @@ export namespace Prisma {
     budgetRolloverFrom?: StringNullableWithAggregatesFilter<"Category"> | string | null
     type?: EnumCategoryTypeWithAggregatesFilter<"Category"> | $Enums.CategoryType
     isEssential?: BoolWithAggregatesFilter<"Category"> | boolean
+    assetId?: StringNullableWithAggregatesFilter<"Category"> | string | null
+    isFuel?: BoolWithAggregatesFilter<"Category"> | boolean
     parentId?: StringNullableWithAggregatesFilter<"Category"> | string | null
     profileId?: StringWithAggregatesFilter<"Category"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Category"> | Date | string
@@ -36354,6 +37898,8 @@ export namespace Prisma {
     loanId?: StringNullableFilter<"Transaction"> | string | null
     debtPart?: DecimalNullableFilter<"Transaction"> | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
+    assetId?: StringNullableFilter<"Transaction"> | string | null
+    assetLeftOut?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -36369,6 +37915,7 @@ export namespace Prisma {
     transferAccount?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
     investment?: XOR<InvestmentNullableScalarRelationFilter, InvestmentWhereInput> | null
     loan?: XOR<LoanNullableScalarRelationFilter, LoanWhereInput> | null
+    asset?: XOR<AssetNullableScalarRelationFilter, AssetWhereInput> | null
     splits?: TransactionSplitListRelationFilter
   }
 
@@ -36392,6 +37939,8 @@ export namespace Prisma {
     loanId?: SortOrderInput | SortOrder
     debtPart?: SortOrderInput | SortOrder
     earlyRepayment?: SortOrderInput | SortOrder
+    assetId?: SortOrderInput | SortOrder
+    assetLeftOut?: SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -36407,6 +37956,7 @@ export namespace Prisma {
     transferAccount?: AccountOrderByWithRelationInput
     investment?: InvestmentOrderByWithRelationInput
     loan?: LoanOrderByWithRelationInput
+    asset?: AssetOrderByWithRelationInput
     splits?: TransactionSplitOrderByRelationAggregateInput
   }
 
@@ -36434,6 +37984,8 @@ export namespace Prisma {
     loanId?: StringNullableFilter<"Transaction"> | string | null
     debtPart?: DecimalNullableFilter<"Transaction"> | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
+    assetId?: StringNullableFilter<"Transaction"> | string | null
+    assetLeftOut?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -36449,6 +38001,7 @@ export namespace Prisma {
     transferAccount?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
     investment?: XOR<InvestmentNullableScalarRelationFilter, InvestmentWhereInput> | null
     loan?: XOR<LoanNullableScalarRelationFilter, LoanWhereInput> | null
+    asset?: XOR<AssetNullableScalarRelationFilter, AssetWhereInput> | null
     splits?: TransactionSplitListRelationFilter
   }, "id" | "profileId_externalId">
 
@@ -36472,6 +38025,8 @@ export namespace Prisma {
     loanId?: SortOrderInput | SortOrder
     debtPart?: SortOrderInput | SortOrder
     earlyRepayment?: SortOrderInput | SortOrder
+    assetId?: SortOrderInput | SortOrder
+    assetLeftOut?: SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -36509,6 +38064,8 @@ export namespace Prisma {
     loanId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     debtPart?: DecimalNullableWithAggregatesFilter<"Transaction"> | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: EnumEarlyRepaymentNullableWithAggregatesFilter<"Transaction"> | $Enums.EarlyRepayment | null
+    assetId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
+    assetLeftOut?: BoolWithAggregatesFilter<"Transaction"> | boolean
     externalId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     pending?: BoolWithAggregatesFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
@@ -37274,10 +38831,12 @@ export namespace Prisma {
     matchIban?: StringNullableFilter<"RecurringPayment"> | string | null
     skippedUntil?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
     endedAt?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    assetId?: StringNullableFilter<"RecurringPayment"> | string | null
     profileId?: StringFilter<"RecurringPayment"> | string
     createdAt?: DateTimeFilter<"RecurringPayment"> | Date | string
     updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
     savingsGoals?: SavingsGoalListRelationFilter
+    asset?: XOR<AssetNullableScalarRelationFilter, AssetWhereInput> | null
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
   }
 
@@ -37294,10 +38853,12 @@ export namespace Prisma {
     matchIban?: SortOrderInput | SortOrder
     skippedUntil?: SortOrderInput | SortOrder
     endedAt?: SortOrderInput | SortOrder
+    assetId?: SortOrderInput | SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     savingsGoals?: SavingsGoalOrderByRelationAggregateInput
+    asset?: AssetOrderByWithRelationInput
     profile?: ProfileOrderByWithRelationInput
   }
 
@@ -37317,10 +38878,12 @@ export namespace Prisma {
     matchIban?: StringNullableFilter<"RecurringPayment"> | string | null
     skippedUntil?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
     endedAt?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    assetId?: StringNullableFilter<"RecurringPayment"> | string | null
     profileId?: StringFilter<"RecurringPayment"> | string
     createdAt?: DateTimeFilter<"RecurringPayment"> | Date | string
     updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
     savingsGoals?: SavingsGoalListRelationFilter
+    asset?: XOR<AssetNullableScalarRelationFilter, AssetWhereInput> | null
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
   }, "id">
 
@@ -37337,6 +38900,7 @@ export namespace Prisma {
     matchIban?: SortOrderInput | SortOrder
     skippedUntil?: SortOrderInput | SortOrder
     endedAt?: SortOrderInput | SortOrder
+    assetId?: SortOrderInput | SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -37363,6 +38927,7 @@ export namespace Prisma {
     matchIban?: StringNullableWithAggregatesFilter<"RecurringPayment"> | string | null
     skippedUntil?: DateTimeNullableWithAggregatesFilter<"RecurringPayment"> | Date | string | null
     endedAt?: DateTimeNullableWithAggregatesFilter<"RecurringPayment"> | Date | string | null
+    assetId?: StringNullableWithAggregatesFilter<"RecurringPayment"> | string | null
     profileId?: StringWithAggregatesFilter<"RecurringPayment"> | string
     createdAt?: DateTimeWithAggregatesFilter<"RecurringPayment"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"RecurringPayment"> | Date | string
@@ -37821,7 +39386,11 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Asset"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     values?: AssetValueListRelationFilter
+    readings?: OdometerReadingListRelationFilter
     loans?: LoanListRelationFilter
+    categories?: CategoryListRelationFilter
+    bills?: RecurringPaymentListRelationFilter
+    transactions?: TransactionListRelationFilter
   }
 
   export type AssetOrderByWithRelationInput = {
@@ -37834,7 +39403,11 @@ export namespace Prisma {
     updatedAt?: SortOrder
     profile?: ProfileOrderByWithRelationInput
     values?: AssetValueOrderByRelationAggregateInput
+    readings?: OdometerReadingOrderByRelationAggregateInput
     loans?: LoanOrderByRelationAggregateInput
+    categories?: CategoryOrderByRelationAggregateInput
+    bills?: RecurringPaymentOrderByRelationAggregateInput
+    transactions?: TransactionOrderByRelationAggregateInput
   }
 
   export type AssetWhereUniqueInput = Prisma.AtLeast<{
@@ -37850,7 +39423,11 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Asset"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     values?: AssetValueListRelationFilter
+    readings?: OdometerReadingListRelationFilter
     loans?: LoanListRelationFilter
+    categories?: CategoryListRelationFilter
+    bills?: RecurringPaymentListRelationFilter
+    transactions?: TransactionListRelationFilter
   }, "id">
 
   export type AssetOrderByWithAggregationInput = {
@@ -37942,6 +39519,69 @@ export namespace Prisma {
     value?: DecimalWithAggregatesFilter<"AssetValue"> | Decimal | DecimalJsLike | number | string
     createdAt?: DateTimeWithAggregatesFilter<"AssetValue"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"AssetValue"> | Date | string
+  }
+
+  export type OdometerReadingWhereInput = {
+    AND?: OdometerReadingWhereInput | OdometerReadingWhereInput[]
+    OR?: OdometerReadingWhereInput[]
+    NOT?: OdometerReadingWhereInput | OdometerReadingWhereInput[]
+    id?: StringFilter<"OdometerReading"> | string
+    assetId?: StringFilter<"OdometerReading"> | string
+    day?: StringFilter<"OdometerReading"> | string
+    km?: IntFilter<"OdometerReading"> | number
+    createdAt?: DateTimeFilter<"OdometerReading"> | Date | string
+    updatedAt?: DateTimeFilter<"OdometerReading"> | Date | string
+    asset?: XOR<AssetScalarRelationFilter, AssetWhereInput>
+  }
+
+  export type OdometerReadingOrderByWithRelationInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    day?: SortOrder
+    km?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    asset?: AssetOrderByWithRelationInput
+  }
+
+  export type OdometerReadingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    assetId_day?: OdometerReadingAssetIdDayCompoundUniqueInput
+    AND?: OdometerReadingWhereInput | OdometerReadingWhereInput[]
+    OR?: OdometerReadingWhereInput[]
+    NOT?: OdometerReadingWhereInput | OdometerReadingWhereInput[]
+    assetId?: StringFilter<"OdometerReading"> | string
+    day?: StringFilter<"OdometerReading"> | string
+    km?: IntFilter<"OdometerReading"> | number
+    createdAt?: DateTimeFilter<"OdometerReading"> | Date | string
+    updatedAt?: DateTimeFilter<"OdometerReading"> | Date | string
+    asset?: XOR<AssetScalarRelationFilter, AssetWhereInput>
+  }, "id" | "assetId_day">
+
+  export type OdometerReadingOrderByWithAggregationInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    day?: SortOrder
+    km?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: OdometerReadingCountOrderByAggregateInput
+    _avg?: OdometerReadingAvgOrderByAggregateInput
+    _max?: OdometerReadingMaxOrderByAggregateInput
+    _min?: OdometerReadingMinOrderByAggregateInput
+    _sum?: OdometerReadingSumOrderByAggregateInput
+  }
+
+  export type OdometerReadingScalarWhereWithAggregatesInput = {
+    AND?: OdometerReadingScalarWhereWithAggregatesInput | OdometerReadingScalarWhereWithAggregatesInput[]
+    OR?: OdometerReadingScalarWhereWithAggregatesInput[]
+    NOT?: OdometerReadingScalarWhereWithAggregatesInput | OdometerReadingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"OdometerReading"> | string
+    assetId?: StringWithAggregatesFilter<"OdometerReading"> | string
+    day?: StringWithAggregatesFilter<"OdometerReading"> | string
+    km?: IntWithAggregatesFilter<"OdometerReading"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"OdometerReading"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"OdometerReading"> | Date | string
   }
 
   export type LoanWhereInput = {
@@ -38214,9 +39854,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -38237,6 +39879,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -38260,9 +39904,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -38283,6 +39929,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38306,6 +39954,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -38322,6 +39972,7 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -38336,6 +39987,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38644,6 +40297,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -38659,6 +40313,7 @@ export namespace Prisma {
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -38682,6 +40337,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -38704,6 +40361,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38719,6 +40377,7 @@ export namespace Prisma {
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -38742,6 +40401,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38772,6 +40433,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -38793,6 +40456,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38822,6 +40486,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39643,6 +41309,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsGoals?: SavingsGoalCreateNestedManyWithoutRecurringInput
+    asset?: AssetCreateNestedOneWithoutBillsInput
     profile: ProfileCreateNestedOneWithoutRecurringPaymentsInput
   }
 
@@ -39659,6 +41326,7 @@ export namespace Prisma {
     matchIban?: string | null
     skippedUntil?: Date | string | null
     endedAt?: Date | string | null
+    assetId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39681,6 +41349,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsGoals?: SavingsGoalUpdateManyWithoutRecurringNestedInput
+    asset?: AssetUpdateOneWithoutBillsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput
   }
 
@@ -39697,6 +41366,7 @@ export namespace Prisma {
     matchIban?: NullableStringFieldUpdateOperationsInput | string | null
     skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39716,6 +41386,7 @@ export namespace Prisma {
     matchIban?: string | null
     skippedUntil?: Date | string | null
     endedAt?: Date | string | null
+    assetId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39751,6 +41422,7 @@ export namespace Prisma {
     matchIban?: NullableStringFieldUpdateOperationsInput | string | null
     skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40233,7 +41905,11 @@ export namespace Prisma {
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAssetsInput
     values?: AssetValueCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingCreateNestedManyWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
+    categories?: CategoryCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
+    transactions?: TransactionCreateNestedManyWithoutAssetInput
   }
 
   export type AssetUncheckedCreateInput = {
@@ -40245,7 +41921,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
   }
 
   export type AssetUpdateInput = {
@@ -40257,7 +41937,11 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     values?: AssetValueUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUpdateManyWithoutAssetNestedInput
   }
 
   export type AssetUncheckedUpdateInput = {
@@ -40269,7 +41953,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
   }
 
   export type AssetCreateManyInput = {
@@ -40359,6 +42047,68 @@ export namespace Prisma {
     assetId?: StringFieldUpdateOperationsInput | string
     day?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OdometerReadingCreateInput = {
+    id?: string
+    day: string
+    km: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    asset: AssetCreateNestedOneWithoutReadingsInput
+  }
+
+  export type OdometerReadingUncheckedCreateInput = {
+    id?: string
+    assetId: string
+    day: string
+    km: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OdometerReadingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    km?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    asset?: AssetUpdateOneRequiredWithoutReadingsNestedInput
+  }
+
+  export type OdometerReadingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assetId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    km?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OdometerReadingCreateManyInput = {
+    id?: string
+    assetId: string
+    day: string
+    km: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OdometerReadingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    km?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OdometerReadingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assetId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    km?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -40719,6 +42469,11 @@ export namespace Prisma {
     none?: CategoryBudgetHistoryWhereInput
   }
 
+  export type AssetNullableScalarRelationFilter = {
+    is?: AssetWhereInput | null
+    isNot?: AssetWhereInput | null
+  }
+
   export type CategoryNullableScalarRelationFilter = {
     is?: CategoryWhereInput | null
     isNot?: CategoryWhereInput | null
@@ -40808,6 +42563,8 @@ export namespace Prisma {
     budgetRolloverFrom?: SortOrder
     type?: SortOrder
     isEssential?: SortOrder
+    assetId?: SortOrder
+    isFuel?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -40828,6 +42585,8 @@ export namespace Prisma {
     budgetRolloverFrom?: SortOrder
     type?: SortOrder
     isEssential?: SortOrder
+    assetId?: SortOrder
+    isFuel?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -40844,6 +42603,8 @@ export namespace Prisma {
     budgetRolloverFrom?: SortOrder
     type?: SortOrder
     isEssential?: SortOrder
+    assetId?: SortOrder
+    isFuel?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -41249,6 +43010,8 @@ export namespace Prisma {
     loanId?: SortOrder
     debtPart?: SortOrder
     earlyRepayment?: SortOrder
+    assetId?: SortOrder
+    assetLeftOut?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -41283,6 +43046,8 @@ export namespace Prisma {
     loanId?: SortOrder
     debtPart?: SortOrder
     earlyRepayment?: SortOrder
+    assetId?: SortOrder
+    assetLeftOut?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -41312,6 +43077,8 @@ export namespace Prisma {
     loanId?: SortOrder
     debtPart?: SortOrder
     earlyRepayment?: SortOrder
+    assetId?: SortOrder
+    assetLeftOut?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -41940,6 +43707,7 @@ export namespace Prisma {
     matchIban?: SortOrder
     skippedUntil?: SortOrder
     endedAt?: SortOrder
+    assetId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -41962,6 +43730,7 @@ export namespace Prisma {
     matchIban?: SortOrder
     skippedUntil?: SortOrder
     endedAt?: SortOrder
+    assetId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -41980,6 +43749,7 @@ export namespace Prisma {
     matchIban?: SortOrder
     skippedUntil?: SortOrder
     endedAt?: SortOrder
+    assetId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -42282,7 +44052,17 @@ export namespace Prisma {
     none?: AssetValueWhereInput
   }
 
+  export type OdometerReadingListRelationFilter = {
+    every?: OdometerReadingWhereInput
+    some?: OdometerReadingWhereInput
+    none?: OdometerReadingWhereInput
+  }
+
   export type AssetValueOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type OdometerReadingOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -42379,9 +44159,44 @@ export namespace Prisma {
     value?: SortOrder
   }
 
-  export type AssetNullableScalarRelationFilter = {
-    is?: AssetWhereInput | null
-    isNot?: AssetWhereInput | null
+  export type OdometerReadingAssetIdDayCompoundUniqueInput = {
+    assetId: string
+    day: string
+  }
+
+  export type OdometerReadingCountOrderByAggregateInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    day?: SortOrder
+    km?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type OdometerReadingAvgOrderByAggregateInput = {
+    km?: SortOrder
+  }
+
+  export type OdometerReadingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    day?: SortOrder
+    km?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type OdometerReadingMinOrderByAggregateInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    day?: SortOrder
+    km?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type OdometerReadingSumOrderByAggregateInput = {
+    km?: SortOrder
   }
 
   export type LoanChangeListRelationFilter = {
@@ -42592,6 +44407,12 @@ export namespace Prisma {
     connect?: CategoryBudgetHistoryWhereUniqueInput | CategoryBudgetHistoryWhereUniqueInput[]
   }
 
+  export type AssetCreateNestedOneWithoutCategoriesInput = {
+    create?: XOR<AssetCreateWithoutCategoriesInput, AssetUncheckedCreateWithoutCategoriesInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutCategoriesInput
+    connect?: AssetWhereUniqueInput
+  }
+
   export type CategoryCreateNestedOneWithoutChildrenInput = {
     create?: XOR<CategoryCreateWithoutChildrenInput, CategoryUncheckedCreateWithoutChildrenInput>
     connectOrCreate?: CategoryCreateOrConnectWithoutChildrenInput
@@ -42739,6 +44560,16 @@ export namespace Prisma {
     update?: CategoryBudgetHistoryUpdateWithWhereUniqueWithoutCategoryInput | CategoryBudgetHistoryUpdateWithWhereUniqueWithoutCategoryInput[]
     updateMany?: CategoryBudgetHistoryUpdateManyWithWhereWithoutCategoryInput | CategoryBudgetHistoryUpdateManyWithWhereWithoutCategoryInput[]
     deleteMany?: CategoryBudgetHistoryScalarWhereInput | CategoryBudgetHistoryScalarWhereInput[]
+  }
+
+  export type AssetUpdateOneWithoutCategoriesNestedInput = {
+    create?: XOR<AssetCreateWithoutCategoriesInput, AssetUncheckedCreateWithoutCategoriesInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutCategoriesInput
+    upsert?: AssetUpsertWithoutCategoriesInput
+    disconnect?: AssetWhereInput | boolean
+    delete?: AssetWhereInput | boolean
+    connect?: AssetWhereUniqueInput
+    update?: XOR<XOR<AssetUpdateToOneWithWhereWithoutCategoriesInput, AssetUpdateWithoutCategoriesInput>, AssetUncheckedUpdateWithoutCategoriesInput>
   }
 
   export type CategoryUpdateOneWithoutChildrenNestedInput = {
@@ -43357,6 +45188,12 @@ export namespace Prisma {
     connect?: LoanWhereUniqueInput
   }
 
+  export type AssetCreateNestedOneWithoutTransactionsInput = {
+    create?: XOR<AssetCreateWithoutTransactionsInput, AssetUncheckedCreateWithoutTransactionsInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutTransactionsInput
+    connect?: AssetWhereUniqueInput
+  }
+
   export type TransactionSplitCreateNestedManyWithoutParentInput = {
     create?: XOR<TransactionSplitCreateWithoutParentInput, TransactionSplitUncheckedCreateWithoutParentInput> | TransactionSplitCreateWithoutParentInput[] | TransactionSplitUncheckedCreateWithoutParentInput[]
     connectOrCreate?: TransactionSplitCreateOrConnectWithoutParentInput | TransactionSplitCreateOrConnectWithoutParentInput[]
@@ -43451,6 +45288,16 @@ export namespace Prisma {
     delete?: LoanWhereInput | boolean
     connect?: LoanWhereUniqueInput
     update?: XOR<XOR<LoanUpdateToOneWithWhereWithoutTransactionsInput, LoanUpdateWithoutTransactionsInput>, LoanUncheckedUpdateWithoutTransactionsInput>
+  }
+
+  export type AssetUpdateOneWithoutTransactionsNestedInput = {
+    create?: XOR<AssetCreateWithoutTransactionsInput, AssetUncheckedCreateWithoutTransactionsInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutTransactionsInput
+    upsert?: AssetUpsertWithoutTransactionsInput
+    disconnect?: AssetWhereInput | boolean
+    delete?: AssetWhereInput | boolean
+    connect?: AssetWhereUniqueInput
+    update?: XOR<XOR<AssetUpdateToOneWithWhereWithoutTransactionsInput, AssetUpdateWithoutTransactionsInput>, AssetUncheckedUpdateWithoutTransactionsInput>
   }
 
   export type TransactionSplitUpdateManyWithoutParentNestedInput = {
@@ -44436,6 +46283,12 @@ export namespace Prisma {
     connect?: SavingsGoalWhereUniqueInput | SavingsGoalWhereUniqueInput[]
   }
 
+  export type AssetCreateNestedOneWithoutBillsInput = {
+    create?: XOR<AssetCreateWithoutBillsInput, AssetUncheckedCreateWithoutBillsInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutBillsInput
+    connect?: AssetWhereUniqueInput
+  }
+
   export type ProfileCreateNestedOneWithoutRecurringPaymentsInput = {
     create?: XOR<ProfileCreateWithoutRecurringPaymentsInput, ProfileUncheckedCreateWithoutRecurringPaymentsInput>
     connectOrCreate?: ProfileCreateOrConnectWithoutRecurringPaymentsInput
@@ -44469,6 +46322,16 @@ export namespace Prisma {
     update?: SavingsGoalUpdateWithWhereUniqueWithoutRecurringInput | SavingsGoalUpdateWithWhereUniqueWithoutRecurringInput[]
     updateMany?: SavingsGoalUpdateManyWithWhereWithoutRecurringInput | SavingsGoalUpdateManyWithWhereWithoutRecurringInput[]
     deleteMany?: SavingsGoalScalarWhereInput | SavingsGoalScalarWhereInput[]
+  }
+
+  export type AssetUpdateOneWithoutBillsNestedInput = {
+    create?: XOR<AssetCreateWithoutBillsInput, AssetUncheckedCreateWithoutBillsInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutBillsInput
+    upsert?: AssetUpsertWithoutBillsInput
+    disconnect?: AssetWhereInput | boolean
+    delete?: AssetWhereInput | boolean
+    connect?: AssetWhereUniqueInput
+    update?: XOR<XOR<AssetUpdateToOneWithWhereWithoutBillsInput, AssetUpdateWithoutBillsInput>, AssetUncheckedUpdateWithoutBillsInput>
   }
 
   export type ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput = {
@@ -44720,11 +46583,39 @@ export namespace Prisma {
     connect?: AssetValueWhereUniqueInput | AssetValueWhereUniqueInput[]
   }
 
+  export type OdometerReadingCreateNestedManyWithoutAssetInput = {
+    create?: XOR<OdometerReadingCreateWithoutAssetInput, OdometerReadingUncheckedCreateWithoutAssetInput> | OdometerReadingCreateWithoutAssetInput[] | OdometerReadingUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: OdometerReadingCreateOrConnectWithoutAssetInput | OdometerReadingCreateOrConnectWithoutAssetInput[]
+    createMany?: OdometerReadingCreateManyAssetInputEnvelope
+    connect?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+  }
+
   export type LoanCreateNestedManyWithoutAssetInput = {
     create?: XOR<LoanCreateWithoutAssetInput, LoanUncheckedCreateWithoutAssetInput> | LoanCreateWithoutAssetInput[] | LoanUncheckedCreateWithoutAssetInput[]
     connectOrCreate?: LoanCreateOrConnectWithoutAssetInput | LoanCreateOrConnectWithoutAssetInput[]
     createMany?: LoanCreateManyAssetInputEnvelope
     connect?: LoanWhereUniqueInput | LoanWhereUniqueInput[]
+  }
+
+  export type CategoryCreateNestedManyWithoutAssetInput = {
+    create?: XOR<CategoryCreateWithoutAssetInput, CategoryUncheckedCreateWithoutAssetInput> | CategoryCreateWithoutAssetInput[] | CategoryUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: CategoryCreateOrConnectWithoutAssetInput | CategoryCreateOrConnectWithoutAssetInput[]
+    createMany?: CategoryCreateManyAssetInputEnvelope
+    connect?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+  }
+
+  export type RecurringPaymentCreateNestedManyWithoutAssetInput = {
+    create?: XOR<RecurringPaymentCreateWithoutAssetInput, RecurringPaymentUncheckedCreateWithoutAssetInput> | RecurringPaymentCreateWithoutAssetInput[] | RecurringPaymentUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutAssetInput | RecurringPaymentCreateOrConnectWithoutAssetInput[]
+    createMany?: RecurringPaymentCreateManyAssetInputEnvelope
+    connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+  }
+
+  export type TransactionCreateNestedManyWithoutAssetInput = {
+    create?: XOR<TransactionCreateWithoutAssetInput, TransactionUncheckedCreateWithoutAssetInput> | TransactionCreateWithoutAssetInput[] | TransactionUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutAssetInput | TransactionCreateOrConnectWithoutAssetInput[]
+    createMany?: TransactionCreateManyAssetInputEnvelope
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
   }
 
   export type AssetValueUncheckedCreateNestedManyWithoutAssetInput = {
@@ -44734,11 +46625,39 @@ export namespace Prisma {
     connect?: AssetValueWhereUniqueInput | AssetValueWhereUniqueInput[]
   }
 
+  export type OdometerReadingUncheckedCreateNestedManyWithoutAssetInput = {
+    create?: XOR<OdometerReadingCreateWithoutAssetInput, OdometerReadingUncheckedCreateWithoutAssetInput> | OdometerReadingCreateWithoutAssetInput[] | OdometerReadingUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: OdometerReadingCreateOrConnectWithoutAssetInput | OdometerReadingCreateOrConnectWithoutAssetInput[]
+    createMany?: OdometerReadingCreateManyAssetInputEnvelope
+    connect?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+  }
+
   export type LoanUncheckedCreateNestedManyWithoutAssetInput = {
     create?: XOR<LoanCreateWithoutAssetInput, LoanUncheckedCreateWithoutAssetInput> | LoanCreateWithoutAssetInput[] | LoanUncheckedCreateWithoutAssetInput[]
     connectOrCreate?: LoanCreateOrConnectWithoutAssetInput | LoanCreateOrConnectWithoutAssetInput[]
     createMany?: LoanCreateManyAssetInputEnvelope
     connect?: LoanWhereUniqueInput | LoanWhereUniqueInput[]
+  }
+
+  export type CategoryUncheckedCreateNestedManyWithoutAssetInput = {
+    create?: XOR<CategoryCreateWithoutAssetInput, CategoryUncheckedCreateWithoutAssetInput> | CategoryCreateWithoutAssetInput[] | CategoryUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: CategoryCreateOrConnectWithoutAssetInput | CategoryCreateOrConnectWithoutAssetInput[]
+    createMany?: CategoryCreateManyAssetInputEnvelope
+    connect?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+  }
+
+  export type RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput = {
+    create?: XOR<RecurringPaymentCreateWithoutAssetInput, RecurringPaymentUncheckedCreateWithoutAssetInput> | RecurringPaymentCreateWithoutAssetInput[] | RecurringPaymentUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutAssetInput | RecurringPaymentCreateOrConnectWithoutAssetInput[]
+    createMany?: RecurringPaymentCreateManyAssetInputEnvelope
+    connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+  }
+
+  export type TransactionUncheckedCreateNestedManyWithoutAssetInput = {
+    create?: XOR<TransactionCreateWithoutAssetInput, TransactionUncheckedCreateWithoutAssetInput> | TransactionCreateWithoutAssetInput[] | TransactionUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutAssetInput | TransactionCreateOrConnectWithoutAssetInput[]
+    createMany?: TransactionCreateManyAssetInputEnvelope
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
   }
 
   export type EnumAssetKindFieldUpdateOperationsInput = {
@@ -44767,6 +46686,20 @@ export namespace Prisma {
     deleteMany?: AssetValueScalarWhereInput | AssetValueScalarWhereInput[]
   }
 
+  export type OdometerReadingUpdateManyWithoutAssetNestedInput = {
+    create?: XOR<OdometerReadingCreateWithoutAssetInput, OdometerReadingUncheckedCreateWithoutAssetInput> | OdometerReadingCreateWithoutAssetInput[] | OdometerReadingUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: OdometerReadingCreateOrConnectWithoutAssetInput | OdometerReadingCreateOrConnectWithoutAssetInput[]
+    upsert?: OdometerReadingUpsertWithWhereUniqueWithoutAssetInput | OdometerReadingUpsertWithWhereUniqueWithoutAssetInput[]
+    createMany?: OdometerReadingCreateManyAssetInputEnvelope
+    set?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+    disconnect?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+    delete?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+    connect?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+    update?: OdometerReadingUpdateWithWhereUniqueWithoutAssetInput | OdometerReadingUpdateWithWhereUniqueWithoutAssetInput[]
+    updateMany?: OdometerReadingUpdateManyWithWhereWithoutAssetInput | OdometerReadingUpdateManyWithWhereWithoutAssetInput[]
+    deleteMany?: OdometerReadingScalarWhereInput | OdometerReadingScalarWhereInput[]
+  }
+
   export type LoanUpdateManyWithoutAssetNestedInput = {
     create?: XOR<LoanCreateWithoutAssetInput, LoanUncheckedCreateWithoutAssetInput> | LoanCreateWithoutAssetInput[] | LoanUncheckedCreateWithoutAssetInput[]
     connectOrCreate?: LoanCreateOrConnectWithoutAssetInput | LoanCreateOrConnectWithoutAssetInput[]
@@ -44779,6 +46712,48 @@ export namespace Prisma {
     update?: LoanUpdateWithWhereUniqueWithoutAssetInput | LoanUpdateWithWhereUniqueWithoutAssetInput[]
     updateMany?: LoanUpdateManyWithWhereWithoutAssetInput | LoanUpdateManyWithWhereWithoutAssetInput[]
     deleteMany?: LoanScalarWhereInput | LoanScalarWhereInput[]
+  }
+
+  export type CategoryUpdateManyWithoutAssetNestedInput = {
+    create?: XOR<CategoryCreateWithoutAssetInput, CategoryUncheckedCreateWithoutAssetInput> | CategoryCreateWithoutAssetInput[] | CategoryUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: CategoryCreateOrConnectWithoutAssetInput | CategoryCreateOrConnectWithoutAssetInput[]
+    upsert?: CategoryUpsertWithWhereUniqueWithoutAssetInput | CategoryUpsertWithWhereUniqueWithoutAssetInput[]
+    createMany?: CategoryCreateManyAssetInputEnvelope
+    set?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+    disconnect?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+    delete?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+    connect?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+    update?: CategoryUpdateWithWhereUniqueWithoutAssetInput | CategoryUpdateWithWhereUniqueWithoutAssetInput[]
+    updateMany?: CategoryUpdateManyWithWhereWithoutAssetInput | CategoryUpdateManyWithWhereWithoutAssetInput[]
+    deleteMany?: CategoryScalarWhereInput | CategoryScalarWhereInput[]
+  }
+
+  export type RecurringPaymentUpdateManyWithoutAssetNestedInput = {
+    create?: XOR<RecurringPaymentCreateWithoutAssetInput, RecurringPaymentUncheckedCreateWithoutAssetInput> | RecurringPaymentCreateWithoutAssetInput[] | RecurringPaymentUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutAssetInput | RecurringPaymentCreateOrConnectWithoutAssetInput[]
+    upsert?: RecurringPaymentUpsertWithWhereUniqueWithoutAssetInput | RecurringPaymentUpsertWithWhereUniqueWithoutAssetInput[]
+    createMany?: RecurringPaymentCreateManyAssetInputEnvelope
+    set?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    disconnect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    delete?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    update?: RecurringPaymentUpdateWithWhereUniqueWithoutAssetInput | RecurringPaymentUpdateWithWhereUniqueWithoutAssetInput[]
+    updateMany?: RecurringPaymentUpdateManyWithWhereWithoutAssetInput | RecurringPaymentUpdateManyWithWhereWithoutAssetInput[]
+    deleteMany?: RecurringPaymentScalarWhereInput | RecurringPaymentScalarWhereInput[]
+  }
+
+  export type TransactionUpdateManyWithoutAssetNestedInput = {
+    create?: XOR<TransactionCreateWithoutAssetInput, TransactionUncheckedCreateWithoutAssetInput> | TransactionCreateWithoutAssetInput[] | TransactionUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutAssetInput | TransactionCreateOrConnectWithoutAssetInput[]
+    upsert?: TransactionUpsertWithWhereUniqueWithoutAssetInput | TransactionUpsertWithWhereUniqueWithoutAssetInput[]
+    createMany?: TransactionCreateManyAssetInputEnvelope
+    set?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    disconnect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    delete?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    update?: TransactionUpdateWithWhereUniqueWithoutAssetInput | TransactionUpdateWithWhereUniqueWithoutAssetInput[]
+    updateMany?: TransactionUpdateManyWithWhereWithoutAssetInput | TransactionUpdateManyWithWhereWithoutAssetInput[]
+    deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
   }
 
   export type AssetValueUncheckedUpdateManyWithoutAssetNestedInput = {
@@ -44795,6 +46770,20 @@ export namespace Prisma {
     deleteMany?: AssetValueScalarWhereInput | AssetValueScalarWhereInput[]
   }
 
+  export type OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput = {
+    create?: XOR<OdometerReadingCreateWithoutAssetInput, OdometerReadingUncheckedCreateWithoutAssetInput> | OdometerReadingCreateWithoutAssetInput[] | OdometerReadingUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: OdometerReadingCreateOrConnectWithoutAssetInput | OdometerReadingCreateOrConnectWithoutAssetInput[]
+    upsert?: OdometerReadingUpsertWithWhereUniqueWithoutAssetInput | OdometerReadingUpsertWithWhereUniqueWithoutAssetInput[]
+    createMany?: OdometerReadingCreateManyAssetInputEnvelope
+    set?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+    disconnect?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+    delete?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+    connect?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+    update?: OdometerReadingUpdateWithWhereUniqueWithoutAssetInput | OdometerReadingUpdateWithWhereUniqueWithoutAssetInput[]
+    updateMany?: OdometerReadingUpdateManyWithWhereWithoutAssetInput | OdometerReadingUpdateManyWithWhereWithoutAssetInput[]
+    deleteMany?: OdometerReadingScalarWhereInput | OdometerReadingScalarWhereInput[]
+  }
+
   export type LoanUncheckedUpdateManyWithoutAssetNestedInput = {
     create?: XOR<LoanCreateWithoutAssetInput, LoanUncheckedCreateWithoutAssetInput> | LoanCreateWithoutAssetInput[] | LoanUncheckedCreateWithoutAssetInput[]
     connectOrCreate?: LoanCreateOrConnectWithoutAssetInput | LoanCreateOrConnectWithoutAssetInput[]
@@ -44809,6 +46798,48 @@ export namespace Prisma {
     deleteMany?: LoanScalarWhereInput | LoanScalarWhereInput[]
   }
 
+  export type CategoryUncheckedUpdateManyWithoutAssetNestedInput = {
+    create?: XOR<CategoryCreateWithoutAssetInput, CategoryUncheckedCreateWithoutAssetInput> | CategoryCreateWithoutAssetInput[] | CategoryUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: CategoryCreateOrConnectWithoutAssetInput | CategoryCreateOrConnectWithoutAssetInput[]
+    upsert?: CategoryUpsertWithWhereUniqueWithoutAssetInput | CategoryUpsertWithWhereUniqueWithoutAssetInput[]
+    createMany?: CategoryCreateManyAssetInputEnvelope
+    set?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+    disconnect?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+    delete?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+    connect?: CategoryWhereUniqueInput | CategoryWhereUniqueInput[]
+    update?: CategoryUpdateWithWhereUniqueWithoutAssetInput | CategoryUpdateWithWhereUniqueWithoutAssetInput[]
+    updateMany?: CategoryUpdateManyWithWhereWithoutAssetInput | CategoryUpdateManyWithWhereWithoutAssetInput[]
+    deleteMany?: CategoryScalarWhereInput | CategoryScalarWhereInput[]
+  }
+
+  export type RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput = {
+    create?: XOR<RecurringPaymentCreateWithoutAssetInput, RecurringPaymentUncheckedCreateWithoutAssetInput> | RecurringPaymentCreateWithoutAssetInput[] | RecurringPaymentUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: RecurringPaymentCreateOrConnectWithoutAssetInput | RecurringPaymentCreateOrConnectWithoutAssetInput[]
+    upsert?: RecurringPaymentUpsertWithWhereUniqueWithoutAssetInput | RecurringPaymentUpsertWithWhereUniqueWithoutAssetInput[]
+    createMany?: RecurringPaymentCreateManyAssetInputEnvelope
+    set?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    disconnect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    delete?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    connect?: RecurringPaymentWhereUniqueInput | RecurringPaymentWhereUniqueInput[]
+    update?: RecurringPaymentUpdateWithWhereUniqueWithoutAssetInput | RecurringPaymentUpdateWithWhereUniqueWithoutAssetInput[]
+    updateMany?: RecurringPaymentUpdateManyWithWhereWithoutAssetInput | RecurringPaymentUpdateManyWithWhereWithoutAssetInput[]
+    deleteMany?: RecurringPaymentScalarWhereInput | RecurringPaymentScalarWhereInput[]
+  }
+
+  export type TransactionUncheckedUpdateManyWithoutAssetNestedInput = {
+    create?: XOR<TransactionCreateWithoutAssetInput, TransactionUncheckedCreateWithoutAssetInput> | TransactionCreateWithoutAssetInput[] | TransactionUncheckedCreateWithoutAssetInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutAssetInput | TransactionCreateOrConnectWithoutAssetInput[]
+    upsert?: TransactionUpsertWithWhereUniqueWithoutAssetInput | TransactionUpsertWithWhereUniqueWithoutAssetInput[]
+    createMany?: TransactionCreateManyAssetInputEnvelope
+    set?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    disconnect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    delete?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    update?: TransactionUpdateWithWhereUniqueWithoutAssetInput | TransactionUpdateWithWhereUniqueWithoutAssetInput[]
+    updateMany?: TransactionUpdateManyWithWhereWithoutAssetInput | TransactionUpdateManyWithWhereWithoutAssetInput[]
+    deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
+  }
+
   export type AssetCreateNestedOneWithoutValuesInput = {
     create?: XOR<AssetCreateWithoutValuesInput, AssetUncheckedCreateWithoutValuesInput>
     connectOrCreate?: AssetCreateOrConnectWithoutValuesInput
@@ -44821,6 +46852,20 @@ export namespace Prisma {
     upsert?: AssetUpsertWithoutValuesInput
     connect?: AssetWhereUniqueInput
     update?: XOR<XOR<AssetUpdateToOneWithWhereWithoutValuesInput, AssetUpdateWithoutValuesInput>, AssetUncheckedUpdateWithoutValuesInput>
+  }
+
+  export type AssetCreateNestedOneWithoutReadingsInput = {
+    create?: XOR<AssetCreateWithoutReadingsInput, AssetUncheckedCreateWithoutReadingsInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutReadingsInput
+    connect?: AssetWhereUniqueInput
+  }
+
+  export type AssetUpdateOneRequiredWithoutReadingsNestedInput = {
+    create?: XOR<AssetCreateWithoutReadingsInput, AssetUncheckedCreateWithoutReadingsInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutReadingsInput
+    upsert?: AssetUpsertWithoutReadingsInput
+    connect?: AssetWhereUniqueInput
+    update?: XOR<XOR<AssetUpdateToOneWithWhereWithoutReadingsInput, AssetUpdateWithoutReadingsInput>, AssetUncheckedUpdateWithoutReadingsInput>
   }
 
   export type ProfileCreateNestedOneWithoutLoansInput = {
@@ -45461,6 +47506,41 @@ export namespace Prisma {
     data: CategoryBudgetHistoryCreateManyCategoryInput | CategoryBudgetHistoryCreateManyCategoryInput[]
   }
 
+  export type AssetCreateWithoutCategoriesInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAssetsInput
+    values?: AssetValueCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    loans?: LoanCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
+    transactions?: TransactionCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetUncheckedCreateWithoutCategoriesInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    profileId: string
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetCreateOrConnectWithoutCategoriesInput = {
+    where: AssetWhereUniqueInput
+    create: XOR<AssetCreateWithoutCategoriesInput, AssetUncheckedCreateWithoutCategoriesInput>
+  }
+
   export type CategoryCreateWithoutChildrenInput = {
     id?: string
     name: string
@@ -45471,9 +47551,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
@@ -45493,6 +47575,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -45520,9 +47604,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
@@ -45542,6 +47628,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -45626,6 +47714,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -45640,6 +47729,7 @@ export namespace Prisma {
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -45662,6 +47752,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -45871,6 +47963,47 @@ export namespace Prisma {
     rolloverFrom?: StringNullableFilter<"CategoryBudgetHistory"> | string | null
   }
 
+  export type AssetUpsertWithoutCategoriesInput = {
+    update: XOR<AssetUpdateWithoutCategoriesInput, AssetUncheckedUpdateWithoutCategoriesInput>
+    create: XOR<AssetCreateWithoutCategoriesInput, AssetUncheckedCreateWithoutCategoriesInput>
+    where?: AssetWhereInput
+  }
+
+  export type AssetUpdateToOneWithWhereWithoutCategoriesInput = {
+    where?: AssetWhereInput
+    data: XOR<AssetUpdateWithoutCategoriesInput, AssetUncheckedUpdateWithoutCategoriesInput>
+  }
+
+  export type AssetUpdateWithoutCategoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
+    values?: AssetValueUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    loans?: LoanUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUpdateManyWithoutAssetNestedInput
+  }
+
+  export type AssetUncheckedUpdateWithoutCategoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    profileId?: StringFieldUpdateOperationsInput | string
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
+  }
+
   export type CategoryUpsertWithoutChildrenInput = {
     update: XOR<CategoryUpdateWithoutChildrenInput, CategoryUncheckedUpdateWithoutChildrenInput>
     create: XOR<CategoryCreateWithoutChildrenInput, CategoryUncheckedCreateWithoutChildrenInput>
@@ -45892,9 +48025,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
@@ -45914,6 +48049,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45955,6 +48092,8 @@ export namespace Prisma {
     budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
     isEssential?: BoolFilter<"Category"> | boolean
+    assetId?: StringNullableFilter<"Category"> | string | null
+    isFuel?: BoolFilter<"Category"> | boolean
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
     createdAt?: DateTimeFilter<"Category"> | Date | string
@@ -46057,6 +48196,8 @@ export namespace Prisma {
     loanId?: StringNullableFilter<"Transaction"> | string | null
     debtPart?: DecimalNullableFilter<"Transaction"> | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
+    assetId?: StringNullableFilter<"Transaction"> | string | null
+    assetLeftOut?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -46218,8 +48359,10 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -46240,6 +48383,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -46278,8 +48423,10 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -46300,6 +48447,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46437,6 +48586,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46451,6 +48601,7 @@ export namespace Prisma {
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -46473,6 +48624,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46504,6 +48657,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46518,6 +48672,7 @@ export namespace Prisma {
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -46540,6 +48695,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46889,6 +49046,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46903,6 +49061,7 @@ export namespace Prisma {
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -46925,6 +49084,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -47072,9 +49233,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -47094,6 +49257,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -47402,6 +49567,41 @@ export namespace Prisma {
     create: XOR<LoanCreateWithoutTransactionsInput, LoanUncheckedCreateWithoutTransactionsInput>
   }
 
+  export type AssetCreateWithoutTransactionsInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAssetsInput
+    values?: AssetValueCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    loans?: LoanCreateNestedManyWithoutAssetInput
+    categories?: CategoryCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetUncheckedCreateWithoutTransactionsInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    profileId: string
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetCreateOrConnectWithoutTransactionsInput = {
+    where: AssetWhereUniqueInput
+    create: XOR<AssetCreateWithoutTransactionsInput, AssetUncheckedCreateWithoutTransactionsInput>
+  }
+
   export type TransactionSplitCreateWithoutParentInput = {
     id?: string
     amount: Decimal | DecimalJsLike | number | string
@@ -47452,9 +49652,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -47474,6 +49676,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47819,6 +50023,47 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutLoanNestedInput
   }
 
+  export type AssetUpsertWithoutTransactionsInput = {
+    update: XOR<AssetUpdateWithoutTransactionsInput, AssetUncheckedUpdateWithoutTransactionsInput>
+    create: XOR<AssetCreateWithoutTransactionsInput, AssetUncheckedCreateWithoutTransactionsInput>
+    where?: AssetWhereInput
+  }
+
+  export type AssetUpdateToOneWithWhereWithoutTransactionsInput = {
+    where?: AssetWhereInput
+    data: XOR<AssetUpdateWithoutTransactionsInput, AssetUncheckedUpdateWithoutTransactionsInput>
+  }
+
+  export type AssetUpdateWithoutTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
+    values?: AssetValueUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    loans?: LoanUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
+  }
+
+  export type AssetUncheckedUpdateWithoutTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    profileId?: StringFieldUpdateOperationsInput | string
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
+  }
+
   export type TransactionSplitUpsertWithWhereUniqueWithoutParentInput = {
     where: TransactionSplitWhereUniqueInput
     update: XOR<TransactionSplitUpdateWithoutParentInput, TransactionSplitUncheckedUpdateWithoutParentInput>
@@ -47845,9 +50090,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -47867,6 +50114,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -47947,6 +50196,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -47961,6 +50211,7 @@ export namespace Prisma {
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -47983,6 +50234,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -48023,9 +50276,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -48045,6 +50300,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48248,9 +50505,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -48270,6 +50529,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -48359,9 +50620,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -48381,6 +50644,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48462,6 +50727,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -48477,6 +50743,7 @@ export namespace Prisma {
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
   }
 
   export type TransactionUncheckedCreateWithoutSplitsInput = {
@@ -48499,6 +50766,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -48523,9 +50792,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -48545,6 +50816,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -48612,6 +50885,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -48627,6 +50901,7 @@ export namespace Prisma {
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
   }
 
   export type TransactionUncheckedUpdateWithoutSplitsInput = {
@@ -48649,6 +50924,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -48679,9 +50956,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -48701,6 +50980,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48756,9 +51037,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
@@ -48778,6 +51061,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -48904,6 +51189,7 @@ export namespace Prisma {
     endedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    asset?: AssetCreateNestedOneWithoutBillsInput
     profile: ProfileCreateNestedOneWithoutRecurringPaymentsInput
   }
 
@@ -48920,6 +51206,7 @@ export namespace Prisma {
     matchIban?: string | null
     skippedUntil?: Date | string | null
     endedAt?: Date | string | null
+    assetId?: string | null
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -48951,9 +51238,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
@@ -48973,6 +51262,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49117,6 +51408,7 @@ export namespace Prisma {
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    asset?: AssetUpdateOneWithoutBillsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput
   }
 
@@ -49133,6 +51425,7 @@ export namespace Prisma {
     matchIban?: NullableStringFieldUpdateOperationsInput | string | null
     skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49177,9 +51470,11 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    isFuel?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
@@ -49199,6 +51494,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49318,6 +51615,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -49332,6 +51630,7 @@ export namespace Prisma {
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -49354,6 +51653,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -49611,6 +51912,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsGoals?: SavingsGoalCreateNestedManyWithoutRecurringInput
+    asset?: AssetCreateNestedOneWithoutBillsInput
   }
 
   export type RecurringPaymentUncheckedCreateWithoutProfileInput = {
@@ -49626,6 +51928,7 @@ export namespace Prisma {
     matchIban?: string | null
     skippedUntil?: Date | string | null
     endedAt?: Date | string | null
+    assetId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutRecurringInput
@@ -49704,7 +52007,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: AssetValueCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingCreateNestedManyWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
+    categories?: CategoryCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
+    transactions?: TransactionCreateNestedManyWithoutAssetInput
   }
 
   export type AssetUncheckedCreateWithoutProfileInput = {
@@ -49715,7 +52022,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
   }
 
   export type AssetCreateOrConnectWithoutProfileInput = {
@@ -50073,6 +52384,7 @@ export namespace Prisma {
     matchIban?: StringNullableFilter<"RecurringPayment"> | string | null
     skippedUntil?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
     endedAt?: DateTimeNullableFilter<"RecurringPayment"> | Date | string | null
+    assetId?: StringNullableFilter<"RecurringPayment"> | string | null
     profileId?: StringFilter<"RecurringPayment"> | string
     createdAt?: DateTimeFilter<"RecurringPayment"> | Date | string
     updatedAt?: DateTimeFilter<"RecurringPayment"> | Date | string
@@ -50467,6 +52779,41 @@ export namespace Prisma {
     data: SavingsGoalCreateManyRecurringInput | SavingsGoalCreateManyRecurringInput[]
   }
 
+  export type AssetCreateWithoutBillsInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAssetsInput
+    values?: AssetValueCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    loans?: LoanCreateNestedManyWithoutAssetInput
+    categories?: CategoryCreateNestedManyWithoutAssetInput
+    transactions?: TransactionCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetUncheckedCreateWithoutBillsInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    profileId: string
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetCreateOrConnectWithoutBillsInput = {
+    where: AssetWhereUniqueInput
+    create: XOR<AssetCreateWithoutBillsInput, AssetUncheckedCreateWithoutBillsInput>
+  }
+
   export type ProfileCreateWithoutRecurringPaymentsInput = {
     id?: string
     name: string
@@ -50532,6 +52879,47 @@ export namespace Prisma {
   export type SavingsGoalUpdateManyWithWhereWithoutRecurringInput = {
     where: SavingsGoalScalarWhereInput
     data: XOR<SavingsGoalUpdateManyMutationInput, SavingsGoalUncheckedUpdateManyWithoutRecurringInput>
+  }
+
+  export type AssetUpsertWithoutBillsInput = {
+    update: XOR<AssetUpdateWithoutBillsInput, AssetUncheckedUpdateWithoutBillsInput>
+    create: XOR<AssetCreateWithoutBillsInput, AssetUncheckedCreateWithoutBillsInput>
+    where?: AssetWhereInput
+  }
+
+  export type AssetUpdateToOneWithWhereWithoutBillsInput = {
+    where?: AssetWhereInput
+    data: XOR<AssetUpdateWithoutBillsInput, AssetUncheckedUpdateWithoutBillsInput>
+  }
+
+  export type AssetUpdateWithoutBillsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
+    values?: AssetValueUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    loans?: LoanUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUpdateManyWithoutAssetNestedInput
+  }
+
+  export type AssetUncheckedUpdateWithoutBillsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    profileId?: StringFieldUpdateOperationsInput | string
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
   }
 
   export type ProfileUpsertWithoutRecurringPaymentsInput = {
@@ -51290,6 +53678,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51304,6 +53693,7 @@ export namespace Prisma {
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -51326,6 +53716,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51522,6 +53914,31 @@ export namespace Prisma {
     data: AssetValueCreateManyAssetInput | AssetValueCreateManyAssetInput[]
   }
 
+  export type OdometerReadingCreateWithoutAssetInput = {
+    id?: string
+    day: string
+    km: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OdometerReadingUncheckedCreateWithoutAssetInput = {
+    id?: string
+    day: string
+    km: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OdometerReadingCreateOrConnectWithoutAssetInput = {
+    where: OdometerReadingWhereUniqueInput
+    create: XOR<OdometerReadingCreateWithoutAssetInput, OdometerReadingUncheckedCreateWithoutAssetInput>
+  }
+
+  export type OdometerReadingCreateManyAssetInputEnvelope = {
+    data: OdometerReadingCreateManyAssetInput | OdometerReadingCreateManyAssetInput[]
+  }
+
   export type LoanCreateWithoutAssetInput = {
     id?: string
     name: string
@@ -51567,6 +53984,181 @@ export namespace Prisma {
 
   export type LoanCreateManyAssetInputEnvelope = {
     data: LoanCreateManyAssetInput | LoanCreateManyAssetInput[]
+  }
+
+  export type CategoryCreateWithoutAssetInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    isFuel?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    parent?: CategoryCreateNestedOneWithoutChildrenInput
+    children?: CategoryCreateNestedManyWithoutParentInput
+    profile: ProfileCreateNestedOneWithoutCategoriesInput
+    transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryUncheckedCreateWithoutAssetInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    isFuel?: boolean
+    parentId?: string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
+    children?: CategoryUncheckedCreateNestedManyWithoutParentInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryCreateOrConnectWithoutAssetInput = {
+    where: CategoryWhereUniqueInput
+    create: XOR<CategoryCreateWithoutAssetInput, CategoryUncheckedCreateWithoutAssetInput>
+  }
+
+  export type CategoryCreateManyAssetInputEnvelope = {
+    data: CategoryCreateManyAssetInput | CategoryCreateManyAssetInput[]
+  }
+
+  export type RecurringPaymentCreateWithoutAssetInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutRecurringInput
+    profile: ProfileCreateNestedOneWithoutRecurringPaymentsInput
+  }
+
+  export type RecurringPaymentUncheckedCreateWithoutAssetInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutRecurringInput
+  }
+
+  export type RecurringPaymentCreateOrConnectWithoutAssetInput = {
+    where: RecurringPaymentWhereUniqueInput
+    create: XOR<RecurringPaymentCreateWithoutAssetInput, RecurringPaymentUncheckedCreateWithoutAssetInput>
+  }
+
+  export type RecurringPaymentCreateManyAssetInputEnvelope = {
+    data: RecurringPaymentCreateManyAssetInput | RecurringPaymentCreateManyAssetInput[]
+  }
+
+  export type TransactionCreateWithoutAssetInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutTransactionsInput
+    account?: AccountCreateNestedOneWithoutTransactionsInput
+    costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
+    profile: ProfileCreateNestedOneWithoutTransactionsInput
+    suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
+    loan?: LoanCreateNestedOneWithoutTransactionsInput
+    splits?: TransactionSplitCreateNestedManyWithoutParentInput
+  }
+
+  export type TransactionUncheckedCreateWithoutAssetInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    categoryId?: string | null
+    accountId?: string | null
+    costObjectId?: string | null
+    profileId: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    suggestedByRuleId?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    transferAccountId?: string | null
+    investmentId?: string | null
+    loanId?: string | null
+    debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    splits?: TransactionSplitUncheckedCreateNestedManyWithoutParentInput
+  }
+
+  export type TransactionCreateOrConnectWithoutAssetInput = {
+    where: TransactionWhereUniqueInput
+    create: XOR<TransactionCreateWithoutAssetInput, TransactionUncheckedCreateWithoutAssetInput>
+  }
+
+  export type TransactionCreateManyAssetInputEnvelope = {
+    data: TransactionCreateManyAssetInput | TransactionCreateManyAssetInput[]
   }
 
   export type ProfileUpsertWithoutAssetsInput = {
@@ -51654,6 +54246,34 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"AssetValue"> | Date | string
   }
 
+  export type OdometerReadingUpsertWithWhereUniqueWithoutAssetInput = {
+    where: OdometerReadingWhereUniqueInput
+    update: XOR<OdometerReadingUpdateWithoutAssetInput, OdometerReadingUncheckedUpdateWithoutAssetInput>
+    create: XOR<OdometerReadingCreateWithoutAssetInput, OdometerReadingUncheckedCreateWithoutAssetInput>
+  }
+
+  export type OdometerReadingUpdateWithWhereUniqueWithoutAssetInput = {
+    where: OdometerReadingWhereUniqueInput
+    data: XOR<OdometerReadingUpdateWithoutAssetInput, OdometerReadingUncheckedUpdateWithoutAssetInput>
+  }
+
+  export type OdometerReadingUpdateManyWithWhereWithoutAssetInput = {
+    where: OdometerReadingScalarWhereInput
+    data: XOR<OdometerReadingUpdateManyMutationInput, OdometerReadingUncheckedUpdateManyWithoutAssetInput>
+  }
+
+  export type OdometerReadingScalarWhereInput = {
+    AND?: OdometerReadingScalarWhereInput | OdometerReadingScalarWhereInput[]
+    OR?: OdometerReadingScalarWhereInput[]
+    NOT?: OdometerReadingScalarWhereInput | OdometerReadingScalarWhereInput[]
+    id?: StringFilter<"OdometerReading"> | string
+    assetId?: StringFilter<"OdometerReading"> | string
+    day?: StringFilter<"OdometerReading"> | string
+    km?: IntFilter<"OdometerReading"> | number
+    createdAt?: DateTimeFilter<"OdometerReading"> | Date | string
+    updatedAt?: DateTimeFilter<"OdometerReading"> | Date | string
+  }
+
   export type LoanUpsertWithWhereUniqueWithoutAssetInput = {
     where: LoanWhereUniqueInput
     update: XOR<LoanUpdateWithoutAssetInput, LoanUncheckedUpdateWithoutAssetInput>
@@ -51670,6 +54290,54 @@ export namespace Prisma {
     data: XOR<LoanUpdateManyMutationInput, LoanUncheckedUpdateManyWithoutAssetInput>
   }
 
+  export type CategoryUpsertWithWhereUniqueWithoutAssetInput = {
+    where: CategoryWhereUniqueInput
+    update: XOR<CategoryUpdateWithoutAssetInput, CategoryUncheckedUpdateWithoutAssetInput>
+    create: XOR<CategoryCreateWithoutAssetInput, CategoryUncheckedCreateWithoutAssetInput>
+  }
+
+  export type CategoryUpdateWithWhereUniqueWithoutAssetInput = {
+    where: CategoryWhereUniqueInput
+    data: XOR<CategoryUpdateWithoutAssetInput, CategoryUncheckedUpdateWithoutAssetInput>
+  }
+
+  export type CategoryUpdateManyWithWhereWithoutAssetInput = {
+    where: CategoryScalarWhereInput
+    data: XOR<CategoryUpdateManyMutationInput, CategoryUncheckedUpdateManyWithoutAssetInput>
+  }
+
+  export type RecurringPaymentUpsertWithWhereUniqueWithoutAssetInput = {
+    where: RecurringPaymentWhereUniqueInput
+    update: XOR<RecurringPaymentUpdateWithoutAssetInput, RecurringPaymentUncheckedUpdateWithoutAssetInput>
+    create: XOR<RecurringPaymentCreateWithoutAssetInput, RecurringPaymentUncheckedCreateWithoutAssetInput>
+  }
+
+  export type RecurringPaymentUpdateWithWhereUniqueWithoutAssetInput = {
+    where: RecurringPaymentWhereUniqueInput
+    data: XOR<RecurringPaymentUpdateWithoutAssetInput, RecurringPaymentUncheckedUpdateWithoutAssetInput>
+  }
+
+  export type RecurringPaymentUpdateManyWithWhereWithoutAssetInput = {
+    where: RecurringPaymentScalarWhereInput
+    data: XOR<RecurringPaymentUpdateManyMutationInput, RecurringPaymentUncheckedUpdateManyWithoutAssetInput>
+  }
+
+  export type TransactionUpsertWithWhereUniqueWithoutAssetInput = {
+    where: TransactionWhereUniqueInput
+    update: XOR<TransactionUpdateWithoutAssetInput, TransactionUncheckedUpdateWithoutAssetInput>
+    create: XOR<TransactionCreateWithoutAssetInput, TransactionUncheckedCreateWithoutAssetInput>
+  }
+
+  export type TransactionUpdateWithWhereUniqueWithoutAssetInput = {
+    where: TransactionWhereUniqueInput
+    data: XOR<TransactionUpdateWithoutAssetInput, TransactionUncheckedUpdateWithoutAssetInput>
+  }
+
+  export type TransactionUpdateManyWithWhereWithoutAssetInput = {
+    where: TransactionScalarWhereInput
+    data: XOR<TransactionUpdateManyMutationInput, TransactionUncheckedUpdateManyWithoutAssetInput>
+  }
+
   export type AssetCreateWithoutValuesInput = {
     id?: string
     name: string
@@ -51678,7 +54346,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAssetsInput
+    readings?: OdometerReadingCreateNestedManyWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
+    categories?: CategoryCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
+    transactions?: TransactionCreateNestedManyWithoutAssetInput
   }
 
   export type AssetUncheckedCreateWithoutValuesInput = {
@@ -51689,7 +54361,11 @@ export namespace Prisma {
     yearlyChange?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
   }
 
   export type AssetCreateOrConnectWithoutValuesInput = {
@@ -51716,7 +54392,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
+    readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUpdateManyWithoutAssetNestedInput
   }
 
   export type AssetUncheckedUpdateWithoutValuesInput = {
@@ -51727,7 +54407,87 @@ export namespace Prisma {
     yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
+  }
+
+  export type AssetCreateWithoutReadingsInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAssetsInput
+    values?: AssetValueCreateNestedManyWithoutAssetInput
+    loans?: LoanCreateNestedManyWithoutAssetInput
+    categories?: CategoryCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
+    transactions?: TransactionCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetUncheckedCreateWithoutReadingsInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    profileId: string
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetCreateOrConnectWithoutReadingsInput = {
+    where: AssetWhereUniqueInput
+    create: XOR<AssetCreateWithoutReadingsInput, AssetUncheckedCreateWithoutReadingsInput>
+  }
+
+  export type AssetUpsertWithoutReadingsInput = {
+    update: XOR<AssetUpdateWithoutReadingsInput, AssetUncheckedUpdateWithoutReadingsInput>
+    create: XOR<AssetCreateWithoutReadingsInput, AssetUncheckedCreateWithoutReadingsInput>
+    where?: AssetWhereInput
+  }
+
+  export type AssetUpdateToOneWithWhereWithoutReadingsInput = {
+    where?: AssetWhereInput
+    data: XOR<AssetUpdateWithoutReadingsInput, AssetUncheckedUpdateWithoutReadingsInput>
+  }
+
+  export type AssetUpdateWithoutReadingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
+    values?: AssetValueUpdateManyWithoutAssetNestedInput
+    loans?: LoanUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUpdateManyWithoutAssetNestedInput
+  }
+
+  export type AssetUncheckedUpdateWithoutReadingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    profileId?: StringFieldUpdateOperationsInput | string
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
   }
 
   export type ProfileCreateWithoutLoansInput = {
@@ -51790,6 +54550,10 @@ export namespace Prisma {
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAssetsInput
     values?: AssetValueCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    categories?: CategoryCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
+    transactions?: TransactionCreateNestedManyWithoutAssetInput
   }
 
   export type AssetUncheckedCreateWithoutLoansInput = {
@@ -51801,6 +54565,10 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
   }
 
   export type AssetCreateOrConnectWithoutLoansInput = {
@@ -51853,6 +54621,7 @@ export namespace Prisma {
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51867,6 +54636,7 @@ export namespace Prisma {
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
     splits?: TransactionSplitCreateNestedManyWithoutParentInput
   }
 
@@ -51889,6 +54659,8 @@ export namespace Prisma {
     investmentId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -52036,6 +54808,10 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     values?: AssetValueUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUpdateManyWithoutAssetNestedInput
   }
 
   export type AssetUncheckedUpdateWithoutLoansInput = {
@@ -52047,6 +54823,10 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
   }
 
   export type LoanChangeUpsertWithWhereUniqueWithoutLoanInput = {
@@ -52287,6 +55067,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -52311,6 +55093,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -52416,9 +55200,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
@@ -52438,6 +55224,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52460,6 +55248,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52477,6 +55267,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52491,6 +55282,7 @@ export namespace Prisma {
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -52513,6 +55305,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52542,6 +55336,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52768,6 +55564,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -52796,6 +55594,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -52864,6 +55664,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52878,6 +55679,7 @@ export namespace Prisma {
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -52900,6 +55702,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52929,6 +55733,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52950,6 +55756,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52964,6 +55771,7 @@ export namespace Prisma {
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -52986,6 +55794,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53015,6 +55825,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53094,6 +55906,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -53125,6 +55939,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53139,6 +55954,7 @@ export namespace Prisma {
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -53161,6 +55977,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53190,6 +56008,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53288,6 +56108,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -53309,6 +56131,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53323,6 +56146,7 @@ export namespace Prisma {
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -53345,6 +56169,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53374,6 +56200,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53403,6 +56231,8 @@ export namespace Prisma {
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
     isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
     parentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -53454,6 +56284,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -53558,6 +56390,7 @@ export namespace Prisma {
     matchIban?: string | null
     skippedUntil?: Date | string | null
     endedAt?: Date | string | null
+    assetId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -53644,9 +56477,11 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
@@ -53666,6 +56501,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -53688,6 +56525,8 @@ export namespace Prisma {
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
     isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -53800,6 +56639,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53814,6 +56654,7 @@ export namespace Prisma {
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -53836,6 +56677,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53865,6 +56708,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54140,6 +56985,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsGoals?: SavingsGoalUpdateManyWithoutRecurringNestedInput
+    asset?: AssetUpdateOneWithoutBillsNestedInput
   }
 
   export type RecurringPaymentUncheckedUpdateWithoutProfileInput = {
@@ -54155,6 +57001,7 @@ export namespace Prisma {
     matchIban?: NullableStringFieldUpdateOperationsInput | string | null
     skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutRecurringNestedInput
@@ -54173,6 +57020,7 @@ export namespace Prisma {
     matchIban?: NullableStringFieldUpdateOperationsInput | string | null
     skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -54240,7 +57088,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUpdateManyWithoutAssetNestedInput
   }
 
   export type AssetUncheckedUpdateWithoutProfileInput = {
@@ -54251,7 +57103,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
   }
 
   export type AssetUncheckedUpdateManyWithoutProfileInput = {
@@ -54510,6 +57366,8 @@ export namespace Prisma {
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -54555,6 +57413,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54569,6 +57428,7 @@ export namespace Prisma {
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -54591,6 +57451,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54620,6 +57482,8 @@ export namespace Prisma {
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54637,6 +57501,14 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type OdometerReadingCreateManyAssetInput = {
+    id?: string
+    day: string
+    km: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type LoanCreateManyAssetInput = {
     id?: string
     name: string
@@ -54649,6 +57521,71 @@ export namespace Prisma {
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CategoryCreateManyAssetInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    isFuel?: boolean
+    parentId?: string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RecurringPaymentCreateManyAssetInput = {
+    id?: string
+    name: string
+    status?: $Enums.RecurringStatus
+    cadence: $Enums.RecurringCadence
+    amount: Decimal | DecimalJsLike | number | string
+    amountKnownOn?: Date | string | null
+    amountVaries?: boolean
+    anchorDate: Date | string
+    matchText?: string | null
+    matchIban?: string | null
+    skippedUntil?: Date | string | null
+    endedAt?: Date | string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TransactionCreateManyAssetInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    categoryId?: string | null
+    accountId?: string | null
+    costObjectId?: string | null
+    profileId: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    suggestedByRuleId?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    transferAccountId?: string | null
+    investmentId?: string | null
+    loanId?: string | null
+    debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -54673,6 +57610,30 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     day?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OdometerReadingUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    km?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OdometerReadingUncheckedUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    km?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OdometerReadingUncheckedUpdateManyWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    km?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -54731,6 +57692,219 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CategoryUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    parent?: CategoryUpdateOneWithoutChildrenNestedInput
+    children?: CategoryUpdateManyWithoutParentNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
+    transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type CategoryUncheckedUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
+    children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type CategoryUncheckedUpdateManyWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RecurringPaymentUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsGoals?: SavingsGoalUpdateManyWithoutRecurringNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutRecurringPaymentsNestedInput
+  }
+
+  export type RecurringPaymentUncheckedUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutRecurringNestedInput
+  }
+
+  export type RecurringPaymentUncheckedUpdateManyWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: EnumRecurringStatusFieldUpdateOperationsInput | $Enums.RecurringStatus
+    cadence?: EnumRecurringCadenceFieldUpdateOperationsInput | $Enums.RecurringCadence
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    amountKnownOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountVaries?: BoolFieldUpdateOperationsInput | boolean
+    anchorDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    matchText?: NullableStringFieldUpdateOperationsInput | string | null
+    matchIban?: NullableStringFieldUpdateOperationsInput | string | null
+    skippedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TransactionUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutTransactionsNestedInput
+    account?: AccountUpdateOneWithoutTransactionsNestedInput
+    costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
+    suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
+    loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    splits?: TransactionSplitUpdateManyWithoutParentNestedInput
+  }
+
+  export type TransactionUncheckedUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    splits?: TransactionSplitUncheckedUpdateManyWithoutParentNestedInput
+  }
+
+  export type TransactionUncheckedUpdateManyWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type LoanChangeCreateManyLoanInput = {
     id?: string
     day: string
@@ -54762,6 +57936,8 @@ export namespace Prisma {
     investmentId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -54840,6 +58016,7 @@ export namespace Prisma {
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54854,6 +58031,7 @@ export namespace Prisma {
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
     splits?: TransactionSplitUpdateManyWithoutParentNestedInput
   }
 
@@ -54876,6 +58054,8 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54905,6 +58085,8 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null

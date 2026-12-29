@@ -304,6 +304,48 @@ describe('RecurringService', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
+  it('knows which transactions were payments of a bill, years back', async () => {
+    const { service } = setup(
+      [
+        ['2021-03-01', -300, 'POLIZA COCHE'],
+        ['2022-03-01', -310, 'POLIZA COCHE'],
+        ['2023-03-02', -320, 'POLIZA COCHE'],
+        ['2024-03-01', -330, 'POLIZA COCHE'],
+        ['2025-03-01', -340, 'POLIZA COCHE'],
+        ['2026-03-01', -350, 'POLIZA COCHE'],
+        ['2026-03-05', -20, 'MERCADONA'],
+      ],
+      synced,
+    );
+    const { id } = await service.create(
+      {
+        name: 'Poliza coche',
+        cadence: 'YEARLY',
+        amount: 350,
+        anchorDate: '2026-03-01',
+      },
+      'p1',
+      now,
+    );
+    const all = await service.paymentsOf('p1', 72, now);
+    expect([...all]).toEqual(
+      ['t0', 't1', 't2', 't3', 't4', 't5'].map((t) => [t, id]),
+    );
+    // Usually it looks back two years
+    expect((await service.paymentsOf('p1', 25, now)).size).toBe(2);
+    await service.dismiss(
+      {
+        name: 'x',
+        cadence: 'YEARLY',
+        amount: 20,
+        anchorDate: '2026-03-05',
+        matchText: 'mercadona',
+      },
+      'p1',
+    );
+    expect((await service.paymentsOf('p1', 72, now)).size).toBe(6);
+  });
+
   describe('bills a goal can save for', () => {
     const bills: Array<[string, number, string]> = [
       ['2025-03-10', -580, 'ASEGURADORA'],
