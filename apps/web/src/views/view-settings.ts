@@ -26,6 +26,7 @@ import {
 
 import 'emoji-picker-element';
 import '../components/auto-backups';
+import { accountIcon } from '../utils/cash';
 import { currencySymbol } from '../utils/currency';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
@@ -2726,6 +2727,7 @@ export class ViewSettings extends LitElement {
                             padding: 4px 8px;
                             border-radius: 12px;
                             font-size: 0.75rem;
+                            white-space: nowrap;
                             background: ${acc.type === 'CREDIT'
                                                               ? 'var(--md-sys-color-tertiary-container)'
                                                               : 'var(--md-sys-color-secondary-container)'};
@@ -2734,18 +2736,20 @@ export class ViewSettings extends LitElement {
                                                               : 'var(--md-sys-color-on-secondary-container)'};
                           "
                                                       >
-                                                          ${acc.type === 'CREDIT'
-                                                              ? `💳 ${i18n.t('accounts.credit')}`
-                                                              : `🏦 ${i18n.t('accounts.debit')}`}
+                                                          ${accountIcon(acc)} ${i18n.t(acc.isWallet
+                                                              ? 'cash.account_type'
+                                                              : acc.type === 'CREDIT' ? 'accounts.credit' : 'accounts.debit')}
                                                       </span>
                                                   </td>
                                                   <td>
-                                                      ${currencySymbol(this.currency)}${Number(
+                                                      ${acc.isWallet ? '—' : `${currencySymbol(this.currency)}${Number(
                                                           acc.initialBalance,
-                                                      ).toFixed(2)}
+                                                      ).toFixed(2)}`}
                                                   </td>
                                                   <td>
-                                                      <div class="actions">
+                                                      ${acc.isWallet
+                                                          ? html`<a href="${this.cashLink(acc)}">${i18n.t('cash.open')}</a>`
+                                                          : html`<div class="actions">
                                                           <button @click="${() => this.startEditAccount(acc)}">
                                                               ${i18n.t('common.edit')}
                                                           </button>
@@ -2755,7 +2759,7 @@ export class ViewSettings extends LitElement {
                                                           >
                                                               🗑
                                                           </button>
-                                                      </div>
+                                                      </div>`}
                                                   </td>
                                               </tr>
                                           `,
@@ -2773,6 +2777,7 @@ export class ViewSettings extends LitElement {
                           >
                               + ${i18n.t('accounts.new_account')}
                           </button>
+                          ${this.renderCashLink()}
                       `
                     : html`
                           <div
@@ -3215,7 +3220,7 @@ export class ViewSettings extends LitElement {
                                                                                                   name: this.suggestedAccountName(bankAcc, conn.aspspName),
                                                                                               })}
                                                                                           </option>
-                                                                                          ${this.accounts.map(
+                                                                                          ${this.accounts.filter((a) => !a.isWallet).map(
                                                                                               (a) =>
                                                                                                   html`<option
                                                                                                       value="${a.id}"
@@ -3918,6 +3923,7 @@ export class ViewSettings extends LitElement {
     }
 
     private accountGlyph(account: any): string {
+        if (account.isWallet) return 'account_balance_wallet';
         if (account.type === 'CREDIT') return 'credit_card';
         if (/saving/i.test(account.name)) return 'savings';
         if (/cash|wallet/i.test(account.name)) return 'wallet';
@@ -3966,10 +3972,40 @@ export class ViewSettings extends LitElement {
             </div>
 
             ${this.accounts.map(account => this.renderAccountRow(account))}
+            ${this.renderCashLink()}
+        `;
+    }
+
+    private cashLink = (account: any) => `cash?${new URLSearchParams({ wallet: account.id })}`;
+
+    /** The way to a first wallet; with one, its row leads there. */
+    private renderCashLink() {
+        if (this.accounts.some(a => a.isWallet)) return nothing;
+        return html`<p style="margin: 16px 0 0"><a href="cash?setup" style="color: var(--md-sys-color-primary); font-weight: 500">${i18n.t('cash.intro_title')}</a></p>`;
+    }
+
+    /** What is in a wallet follows from its cash, so there is nothing to change here. */
+    private renderWalletRow(account: any) {
+        const balance = this.accountBalances[account.id];
+        return html`
+            <a class="ds-account-row" style="grid-template-columns: ${this.accountColumns}; color: inherit; text-decoration: none" href="${this.cashLink(account)}">
+                <div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+                    ${icon(this.accountGlyph(account), 20)}
+                    <div style="min-width: 0">
+                        <div class="ds-account-name">${account.name}</div>
+                        <div class="ds-account-meta">${i18n.t('cash.account_note')}</div>
+                    </div>
+                </div>
+                <div><span class="d-tag square">${i18n.t('cash.account_type')}</span></div>
+                ${this.showOpeningBalance ? html`<div class="ds-opening">—</div>` : nothing}
+                <div class="ds-current">${balance === undefined ? '—' : this.money(balance)}</div>
+                <div class="ds-actions"><span class="d-row-chevron">${icon('chevron_right', 20)}</span></div>
+            </a>
         `;
     }
 
     private renderAccountRow(account: any) {
+        if (account.isWallet) return this.renderWalletRow(account);
         const open = this.openAccountId === account.id;
         const balance = this.accountBalances[account.id];
         const credit = account.type === 'CREDIT';

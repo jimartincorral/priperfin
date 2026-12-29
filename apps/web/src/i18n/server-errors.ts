@@ -31,6 +31,17 @@ const SPANISH: Record<string, string> = {
   'That day has not come yet': 'Ese día aún no ha llegado',
   'One of these payments is already used elsewhere. Load the page again.': 'Uno de estos pagos ya se usa en otro sitio. Vuelve a cargar la página.',
 
+  // Cash
+  'Wallet not found': 'No se encontró la cartera',
+  'Count not found': 'Ese recuento ya no está',
+  'There is not that much left to explain. Load the page again.':
+    'Ya no queda tanto por explicar. Vuelve a cargar la página.',
+  'This is cash you have not explained yet. Say what it went on under Cash.':
+    'Esto es efectivo sin explicar. Di en qué se fue en Efectivo.',
+  'This account is a wallet: no bank keeps what is in it.': 'Esta cuenta es una cartera: ningún banco guarda lo que hay en ella.',
+  'This account is a wallet. Remove it under Cash.': 'Esta cuenta es una cartera. Quítala en Efectivo.',
+  'This account is a wallet. Say how much is in it under Cash.': 'Esta cuenta es una cartera. Di cuánto hay en ella en Efectivo.',
+
   // Loans, a home and other valuables
   'Loan not found': 'No se encontró el préstamo',
   'That day is before the loan starts': 'Ese día es anterior al préstamo',

@@ -450,9 +450,10 @@ export class CashService implements OnApplicationBootstrap {
             accountName: leg?.account?.name ?? null,
           };
         }),
-      entries: entries
-        .slice(0, ENTRIES)
-        .map(({ at: _at, splits: _splits, ...e }) => e),
+      entries: entries.slice(0, ENTRIES).map(({ at: _at, splits, ...e }) => ({
+        ...e,
+        divided: splits.length > 0,
+      })),
       ...habits(entries, now),
       since,
       went: whereItWent(
