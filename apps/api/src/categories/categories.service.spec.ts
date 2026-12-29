@@ -66,6 +66,17 @@ describe('CategoriesService', () => {
         });
       }
     });
+
+    it('is a cost of the same home or car as it', async () => {
+      const dto = { name: 'Charging', type: 'EXPENSE', parentId: 'fuel' };
+      prismaMock.category.create.mockResolvedValue(createMockCategory({}));
+      const cost = { assetId: 'car', isFuel: true };
+      prismaMock.category.findFirst.mockResolvedValue(cost as never);
+      await service.create(dto as any, profileId);
+      expect(prismaMock.category.create).toHaveBeenLastCalledWith({
+        data: { ...dto, ...cost, profileId },
+      });
+    });
   });
 
   describe('findAll', () => {

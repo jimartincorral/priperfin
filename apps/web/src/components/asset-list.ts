@@ -1,14 +1,13 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { assetsApi, type Asset } from '../api/client';
+import { assetCostsApi, assetsApi, type Asset, type AssetCost } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { desktopUI } from '../styles/desktop-ui';
 import { icon, mobileUI } from '../styles/mobile-ui';
 import { rateText } from '../utils/loans';
+import { ASSET_GLYPHS, costLine, costsLink } from '../utils/ownership';
 import { formatDay, money, todayHere } from '../utils/recurring';
 import './asset-editor';
-
-const GLYPHS = { HOME: 'home', CAR: 'directions_car', OTHER: 'diamond' };
 
 /**
  * A home, a car and other valuables, with what they are worth typed in by
@@ -18,6 +17,8 @@ const GLYPHS = { HOME: 'home', CAR: 'directions_car', OTHER: 'diamond' };
 @customElement('asset-list')
 export class AssetList extends LitElement {
   @state() private assets: Asset[] | null = null;
+  /** What each costs; until it is known the list does without. */
+  @state() private costs: AssetCost[] = [];
   @state() private error = '';
   @state() private busy = false;
   @state() private editing: Asset | 'new' | null = null;
@@ -52,6 +53,17 @@ export class AssetList extends LitElement {
       this.error = '';
     } catch (e: any) {
       this.error = `${this.t('load_failed')}: ${e?.message ?? e}`;
+      return;
+    }
+    void this.loadCosts();
+  }
+
+  private async loadCosts() {
+    if (!this.assets?.length) return;
+    try {
+      this.costs = (await assetCostsApi.get()).assets;
+    } catch (e) {
+      console.error('[Assets] costs failed', e);
     }
   }
 
@@ -133,7 +145,7 @@ export class AssetList extends LitElement {
     return html`
       <article>
         <div class="line">
-          ${icon(GLYPHS[a.kind], 20)}
+          ${icon(ASSET_GLYPHS[a.kind], 20)}
           <h3>${a.name}</h3>
           <span class="worth">${money(a.worth)}</span>
         </div>
@@ -146,6 +158,8 @@ export class AssetList extends LitElement {
                 })
               : a.valuedOn ? this.t('value_from', { date: formatDay(a.valuedOn, today) }) : nothing}
         </p>
+
+        ${this.renderCosts(a, open)}
 
         ${this.valueFor === a.id && !this.was ? this.renderValueForm(a) : html`
           <div class="acts">
@@ -180,6 +194,18 @@ export class AssetList extends LitElement {
           </div>
         ` : nothing}
       </article>
+    `;
+  }
+
+  /** To what it costs. Of a ring there is nothing to say, unless they ask. */
+  private renderCosts(a: Asset, open: boolean) {
+    const cost = this.costs.find((c) => c.id === a.id);
+    const line = costLine(cost);
+    if (!line && !open && (a.kind === 'OTHER' || cost?.soldOn)) return nothing;
+    return html`
+      <a class="costs" href="${costsLink(a.id)}">
+        <span>${line ?? i18n.t('ownership.see')}</span>${icon('chevron_right', 18)}
+      </a>
     `;
   }
 
@@ -222,6 +248,8 @@ export class AssetList extends LitElement {
     .line .m-icon { color: var(--md-sys-color-on-surface-variant); }
     .worth { font: 500 18px/24px 'Roboto', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .muted { font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); text-wrap: pretty; }
+    .costs { display: inline-flex; align-items: center; align-self: flex-start; gap: 2px; padding: 4px 0; color: var(--md-sys-color-primary); font: 500 13px/18px 'Roboto', sans-serif; text-decoration: none; }
+    .costs:hover span:first-child { text-decoration: underline; }
     .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; }
     .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
     .empty p { color: var(--md-sys-color-on-surface-variant); text-wrap: pretty; }
@@ -242,6 +270,7 @@ export class AssetList extends LitElement {
       .d-btn.small, .d-btn-tonal, .d-btn-text { min-height: 44px; border-radius: 22px; }
       .d-icon-btn.small { width: 44px; height: 44px; min-width: 44px; border-radius: 22px; }
       .d-input { height: 44px; font-size: 16px; }
+      .costs { min-height: 36px; }
       li { min-height: 48px; gap: 0; }
     }
   `];

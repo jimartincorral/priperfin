@@ -15,13 +15,14 @@ import { i18n } from '../i18n/i18n';
 import { icon, mobileUI, watchMobileViewport } from '../styles/mobile-ui';
 import { desktopUI } from '../styles/desktop-ui';
 import { monthOnly, nextMonth, toMonth } from '../utils/budgets';
+import { costsLink } from '../utils/ownership';
 import { formatDay, money } from '../utils/recurring';
 import { countText, describe, doneText, newCategoryName, newRuleName, paidQuestion, type NamedCategory } from '../utils/suggestions';
 import { NOTIFY_EVENT, type ToastDetail } from './app-toast';
 import './rule-editor';
 
-export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'categorise' | 'rules' | 'budgets' | 'categories';
-const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'categorise', 'rules', 'budgets', 'categories'];
+export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'categorise' | 'rules' | 'budgets' | 'categories';
+const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'categorise', 'rules', 'budgets', 'categories'];
 
 /**
  * What PriPerFin suggests, with the buttons to accept it or turn it down. The
@@ -267,6 +268,14 @@ export class SuggestionList extends LitElement {
       }
       case 'investment-payment':
         return html`${this.button(this.t('accept'), () => this.accept([s]), true)}${no}`;
+      case 'asset-costs':
+        return html`
+          ${this.button(this.t('accept'), () => this.accept([s]), true)}
+          <a class="${this.isMobile ? 'm-btn short outlined' : 'd-btn-outlined'}" href="${costsLink(s.assetId, true)}">
+            <span>${this.t('asset_costs_choose')}</span>
+          </a>
+          ${no}
+        `;
       case 'category-merge':
         return html`${this.button(this.t('category_merge_do'), () => this.acceptCategory(s), true)}${no}`;
       default:

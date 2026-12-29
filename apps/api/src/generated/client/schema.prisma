@@ -25,9 +25,16 @@ model Category {
   budgetRolloverFrom  String? // YYYY-MM since when money rolls over; null = it does not
   budgetHistory       CategoryBudgetHistory[]
   type                CategoryType            @default(EXPENSE)
-  /// Could not be stopped, so the safety cushion has to cover it; a group's
-  /// includes its subcategories. Only CushionService may write it.
+  /// Could not be stopped, so the safety cushion has to cover it. It speaks for
+  /// what is booked in the category itself, never for its subcategories. Only
+  /// CushionService may write it.
   isEssential         Boolean                 @default(false)
+  /// What is booked in it, not in its subcategories, is a cost of this home or
+  /// car. Only AssetCostsService may write it, and isFuel.
+  assetId             String?
+  asset               Asset?                  @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  /// It is what a car runs on, for the cost per kilometre.
+  isFuel              Boolean                 @default(false)
   parentId            String?
   parent              Category?               @relation("CategoryToCategory", fields: [parentId], references: [id], onDelete: SetNull)
   children            Category[]              @relation("CategoryToCategory")
@@ -172,6 +179,13 @@ model Transaction {
   /// What the user said about a payment on a loan that looks like an early
   /// repayment. Null: nothing. LoansService alone writes it.
   earlyRepayment EarlyRepayment?
+
+  /// What the user said about this payment alone, before its category and its
+  /// bill: a cost of this home or car, or of none. AssetCostsService alone
+  /// writes both.
+  assetId      String?
+  asset        Asset?  @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  assetLeftOut Boolean @default(false)
 
   externalId           String? // Import dedup key, unique within a profile
   /// Bank sync: the bank has not booked this yet, so amount and date may still
@@ -435,6 +449,10 @@ model RecurringPayment {
   skippedUntil  DateTime?
   endedAt       DateTime?
   savingsGoals  SavingsGoal[]
+  /// Its payments are a cost of this home or car, whatever their category
+  /// says. Only AssetCostsService may write it.
+  assetId       String?
+  asset         Asset?           @relation(fields: [assetId], references: [id], onDelete: SetNull)
   profileId     String
   profile       Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
   createdAt     DateTime         @default(now())
@@ -577,19 +595,25 @@ enum AssetKind {
 
 /// Something the user owns besides money: a home, a car, other valuables.
 model Asset {
-  id           String       @id @default(uuid())
+  id           String             @id @default(uuid())
   name         String
-  kind         AssetKind    @default(HOME)
+  kind         AssetKind          @default(HOME)
   profileId    String
-  profile      Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile      Profile            @relation(fields: [profileId], references: [id], onDelete: Cascade)
   /// Per cent a year its worth changes by after the last figure (-15: it loses
   /// 15 % a year). Null: it stays at that figure.
   yearlyChange Decimal?
   /// The first one is from the day it was the user's.
   values       AssetValue[]
+  /// Cars: what the odometer said, for the cost per kilometre.
+  readings     OdometerReading[]
   loans        Loan[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  /// What it costs is worked out from these; see src/assets/asset-costs.ts.
+  categories   Category[]
+  bills        RecurringPayment[]
+  transactions Transaction[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
 
   @@index([profileId])
 }
@@ -601,6 +625,19 @@ model AssetValue {
   /// YYYY-MM-DD
   day       String
   value     Decimal
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([assetId, day])
+}
+
+model OdometerReading {
+  id        String   @id @default(uuid())
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  /// YYYY-MM-DD
+  day       String
+  km        Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

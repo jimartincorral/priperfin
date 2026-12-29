@@ -45,6 +45,10 @@ describe('how suggestions read', () => {
         key: 'k', kind: 'investment-payment' as const, investmentId: 'i', investment: 'Fund',
         transaction: { id: 'a', date: '2026-12-08', amount, description: 'SUBSCRIPTION' },
       })),
+      ...(['HOME', 'CAR', 'OTHER'] as const).map((assetKind, i) => ({
+        key: 'k', kind: 'asset-costs' as const, assetId: 'x', asset: 'Mine', assetKind,
+        names: ['Petrol', 'Garage', 'Insurance'].slice(i),
+      })),
     ];
     for (const language of ['en', 'es'] as const) {
       i18n.setLocale(language);

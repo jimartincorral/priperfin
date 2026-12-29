@@ -1,3 +1,4 @@
+import { AssetCostsService } from '../assets/asset-costs.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Prisma } from '../generated/client';
@@ -55,6 +56,7 @@ describe('SuggestionsService', () => {
     follow: jest.fn(),
     markPaid: jest.fn(),
   };
+  const assetCosts = { overview: jest.fn(), setCosts: jest.fn() };
   let service: SuggestionsService;
 
   let next = 0;
@@ -121,6 +123,11 @@ describe('SuggestionsService', () => {
     loans.findAll.mockResolvedValue([]);
     savingsPot.get.mockResolvedValue({ division: null, unassigned: 0 });
     goalPayments.overview.mockResolvedValue({ active: [], suggested: [] });
+    assetCosts.overview.mockResolvedValue({
+      assets: [],
+      categories: [],
+      bills: [],
+    });
     const module = await Test.createTestingModule({
       providers: [
         SuggestionsService,
@@ -132,11 +139,71 @@ describe('SuggestionsService', () => {
         { provide: LoansService, useValue: loans },
         { provide: SavingsPotService, useValue: savingsPot },
         { provide: GoalPaymentsService, useValue: goalPayments },
+        { provide: AssetCostsService, useValue: assetCosts },
       ],
     }).compile();
     service = module.get(SuggestionsService);
   });
   afterEach(() => jest.useRealTimers());
+
+  describe('what a home or car costs', () => {
+    const costs = {
+      categoryIds: ['fuel'],
+      recurringIds: ['policy'],
+      fuelIds: ['fuel'],
+    };
+    const with_ = (over: object = {}) =>
+      assetCosts.overview.mockResolvedValue({
+        assets: [
+          {
+            id: 'car',
+            name: 'Ibiza',
+            kind: 'CAR',
+            chosen: false,
+            soldOn: null,
+            likely: costs,
+            ...over,
+          },
+        ],
+        categories: [
+          { id: 'fuel', name: 'Fuel' },
+          { id: 'food', name: 'Food' },
+        ],
+        bills: [{ id: 'policy', name: 'Policy' }],
+      });
+
+    it('is one suggestion, set only once accepted', async () => {
+      with_();
+      const all = await service.getAll('p1', now);
+      expect(all.total).toBe(1);
+      expect(all.assets).toEqual([
+        {
+          key: 'asset-costs|car',
+          kind: 'asset-costs',
+          assetId: 'car',
+          asset: 'Ibiza',
+          assetKind: 'CAR',
+          names: ['Fuel', 'Policy'],
+          costs,
+        },
+      ]);
+      expect(assetCosts.setCosts).not.toHaveBeenCalled();
+      await service.accept([{ key: 'asset-costs|car' }], 'p1');
+      expect(assetCosts.setCosts).toHaveBeenCalledWith('car', costs, 'p1');
+    });
+
+    it('is not suggested once something was said, or it was sold', async () => {
+      const nothing = { categoryIds: [], recurringIds: [], fuelIds: [] };
+      for (const over of [
+        { chosen: true },
+        { soldOn: '2026-01-01' },
+        { likely: nothing },
+      ]) {
+        with_(over);
+        expect((await service.getAll('p1', now)).assets).toEqual([]);
+      }
+    });
+  });
 
   describe('payments of a loan', () => {
     const payment = (id: string, day: string) => ({

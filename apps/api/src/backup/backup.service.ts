@@ -189,7 +189,7 @@ export class BackupService {
     });
     const assets = await this.prisma.asset.findMany({
       where: { profileId },
-      include: { values: true },
+      include: { values: true, readings: true },
     });
     const loans = await this.prisma.loan.findMany({
       where: { profileId },
@@ -312,6 +312,22 @@ export class BackupService {
           });
         }
 
+        // Valuables (absent from backups made before v1.40), before what may
+        // be a cost of one or paid for it
+        if (data.assets?.length) {
+          await tx.asset.createMany({
+            data: data.assets.map(({ values: _, readings: __, ...a }: any) => ({
+              ...a,
+              profileId: targetProfileId,
+            })),
+          });
+          const values = data.assets.flatMap((a: any) => a.values ?? []);
+          if (values.length) await tx.assetValue.createMany({ data: values });
+          // Absent from backups made before v1.46
+          const readings = data.assets.flatMap((a: any) => a.readings ?? []);
+          if (readings.length)
+            await tx.odometerReading.createMany({ data: readings });
+        }
         // Categories (Two pass: create then link)
         if (data.categories?.length) {
           // Pass 1: Create with parentId = null
@@ -411,18 +427,7 @@ export class BackupService {
             await tx.investmentValue.createMany({ data: values });
         }
 
-        // Valuables and loans (absent from backups made before v1.40), the
-        // valuables first: a loan may say which one it paid for
-        if (data.assets?.length) {
-          await tx.asset.createMany({
-            data: data.assets.map(({ values: _, ...a }: any) => ({
-              ...a,
-              profileId: targetProfileId,
-            })),
-          });
-          const values = data.assets.flatMap((a: any) => a.values ?? []);
-          if (values.length) await tx.assetValue.createMany({ data: values });
-        }
+        // Loans (absent from backups made before v1.40)
         if (data.loans?.length) {
           await tx.loan.createMany({
             data: data.loans.map(({ changes: _, ...l }: any) => ({

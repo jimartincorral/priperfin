@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Cushion, CushionCategory } from '../api/client';
 import { i18n } from '../i18n/i18n';
-import { basisText, essentialCost, essentialGroups, goalAmount, goalSource, goalText, groupTicked, monthsText, tickEssential } from './cushion';
+import { groupTicked, tick } from './category-ticks';
+import { basisText, essentialCost, essentialGroups, goalAmount, goalSource, goalText, monthsText } from './cushion';
 
 const category = (id: string, own: number, over: Partial<CushionCategory> = {}): CushionCategory =>
   ({ id, name: id, icon: '', parentId: null, isEssential: false, own, monthly: own, ...over });
@@ -78,26 +79,26 @@ describe('the essentials', () => {
   });
 
   it('ticks all of a group at once, also what is not listed, and takes it off again', () => {
-    const chosen = tickEssential(group('food'), new Set(['fun']), null, true);
+    const chosen = tick(group('food'), new Set(['fun']), null, true);
     expect(sorted(chosen)).toEqual(['cafes', 'food', 'fun', 'snacks']);
     expect(groupTicked(group('food'), chosen)).toBe('all');
     expect(essentialCost(categories, chosen, 300)).toBe(970);
-    expect([...tickEssential(group('food'), chosen, null, false)]).toEqual(['fun']);
+    expect([...tick(group('food'), chosen, null, false)]).toEqual(['fun']);
   });
 
   it('leaves the rest of the group ticked without one of its subcategories', () => {
-    const all = tickEssential(group('food'), new Set(), null, true);
-    const chosen = tickEssential(group('food'), all, 'cafes', false);
+    const all = tick(group('food'), new Set(), null, true);
+    const chosen = tick(group('food'), all, 'cafes', false);
     expect([...chosen]).toEqual(['food']);
     expect(groupTicked(group('food'), chosen)).toBe('some');
     expect(essentialCost(categories, chosen, 0)).toBe(450);
-    expect(sorted(tickEssential(group('food'), chosen, 'cafes', true))).toEqual(sorted(all));
+    expect(sorted(tick(group('food'), chosen, 'cafes', true))).toEqual(sorted(all));
   });
 
   it('counts the group itself as ticked once all it consists of is', () => {
-    const rent = tickEssential(group('home'), new Set(), 'rent', true);
+    const rent = tick(group('home'), new Set(), 'rent', true);
     expect([...rent]).toEqual(['rent']);
-    const both = tickEssential(group('home'), rent, 'power', true);
+    const both = tick(group('home'), rent, 'power', true);
     expect(sorted(both)).toEqual(['home', 'power', 'rent']);
     expect(essentialCost(categories, both, 0)).toBe(900);
     expect(groupTicked(group('home'), new Set())).toBe('none');

@@ -40,6 +40,12 @@ const SPANISH: Record<string, string> = {
   'It needs at least one value': 'Debe quedar al menos un valor',
   'Not found among your valuables': 'No se encontró entre tus bienes',
   'There is already a value for that day': 'Ya hay un valor para ese día',
+  'One of these categories or bills is no longer there. Load the page again.':
+    'Una de estas categorías o recibos ya no existe. Vuelve a cargar la página.',
+  'Only an expense can be a cost of your home or car': 'Solo un gasto puede ser un coste de tu casa o coche',
+  'There is already a reading for that day': 'Ya hay una lectura para ese día',
+  'An odometer never goes back: this does not fit another reading':
+    'Un cuentakilómetros nunca retrocede: esto no encaja con otra lectura',
   'That value is not there': 'Ese valor ya no está',
   'The last payment cannot be more than what was borrowed': 'La última cuota no puede ser mayor que lo que te prestaron',
   'Say what the early repayment changed': 'Di qué cambió la amortización anticipada',

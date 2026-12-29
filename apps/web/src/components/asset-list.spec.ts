@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../i18n/i18n';
 
-const { api, assetsApi, loansApi, autoBackupApi } = vi.hoisted(() => ({
+const { api, assetCostsApi, assetsApi, loansApi, autoBackupApi } = vi.hoisted(() => ({
   api: { download: vi.fn() },
+  assetCostsApi: { get: vi.fn() },
   assetsApi: { getAll: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), setValue: vi.fn(), removeValue: vi.fn() },
   loansApi: { getAll: vi.fn() },
   autoBackupApi: { get: vi.fn(), setEnabled: vi.fn(), restore: vi.fn() },
 }));
-vi.mock('../api/client', () => ({ api, assetsApi, loansApi, autoBackupApi }));
+vi.mock('../api/client', () => ({ api, assetCostsApi, assetsApi, loansApi, autoBackupApi }));
 
 const asset = (extra = {}) => ({
   id: 'home', name: 'Flat', kind: 'HOME', worth: 150000, yearlyChange: null, valuedOn: '2026-06-01',
@@ -48,6 +49,7 @@ beforeEach(() => {
   i18n.setLocale('en');
   localStorage.setItem('priperfin_currency', 'EUR');
   assetsApi.getAll.mockResolvedValue([asset()]);
+  assetCostsApi.get.mockResolvedValue({ assets: [] });
 });
 afterEach(() => {
   el?.remove();
@@ -69,6 +71,24 @@ describe('home and valuables', () => {
     expect(flat).toMatch(/Flat €150,000\.00 Value from .*Jun.*\./);
     expect(car).toMatch(/Car €9,200\.00 €150,000\.00 on .*Jun.*, going down 15% a year\./);
     expect(old).toMatch(/Not yours since .*Jun.*\./);
+  });
+
+  it('says what each costs, and is there without it when that fails', async () => {
+    assetsApi.getAll.mockResolvedValue([asset(), asset({ id: 'car', name: 'Car', kind: 'CAR' }), asset({ id: 'ring', name: 'Ring', kind: 'OTHER' })]);
+    const year = { from: '2025-12-01', to: '2026-11-30', months: 12, total: 4668, perMonth: 389, lost: 0, gained: 0, paidPerMonth: 205, parts: [{}] };
+    assetCostsApi.get.mockResolvedValue({ assets: [{ id: 'car', year }, { id: 'home', year: null }, { id: 'ring', year: null }] });
+    const root = await mount('asset-list');
+    const links = () => [...root.querySelectorAll('a[href^="ownership"]')].map((a) => [a.getAttribute('href'), text(a).replace('chevron_right', '')]);
+    expect(links()).toEqual([
+      ['ownership?id=home', 'See what it costs you'], ['ownership?id=car', 'It costs you about €389 a month'],
+    ]);
+    assetCostsApi.get.mockRejectedValue(new Error('No connection'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    el.remove();
+    const again = await mount('asset-list');
+    expect(again.querySelectorAll('article')).toHaveLength(3);
+    expect(again.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('saves a new value and tells the screen around it', async () => {

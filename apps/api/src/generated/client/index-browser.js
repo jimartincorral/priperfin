@@ -127,6 +127,8 @@ exports.Prisma.CategoryScalarFieldEnum = {
   budgetRolloverFrom: 'budgetRolloverFrom',
   type: 'type',
   isEssential: 'isEssential',
+  assetId: 'assetId',
+  isFuel: 'isFuel',
   parentId: 'parentId',
   profileId: 'profileId',
   createdAt: 'createdAt',
@@ -191,6 +193,8 @@ exports.Prisma.TransactionScalarFieldEnum = {
   loanId: 'loanId',
   debtPart: 'debtPart',
   earlyRepayment: 'earlyRepayment',
+  assetId: 'assetId',
+  assetLeftOut: 'assetLeftOut',
   externalId: 'externalId',
   pending: 'pending',
   bankBookedOn: 'bankBookedOn',
@@ -319,6 +323,7 @@ exports.Prisma.RecurringPaymentScalarFieldEnum = {
   matchIban: 'matchIban',
   skippedUntil: 'skippedUntil',
   endedAt: 'endedAt',
+  assetId: 'assetId',
   profileId: 'profileId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -405,6 +410,15 @@ exports.Prisma.AssetValueScalarFieldEnum = {
   assetId: 'assetId',
   day: 'day',
   value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OdometerReadingScalarFieldEnum = {
+  id: 'id',
+  assetId: 'assetId',
+  day: 'day',
+  km: 'km',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -542,6 +556,7 @@ exports.Prisma.ModelName = {
   Investment: 'Investment',
   Asset: 'Asset',
   AssetValue: 'AssetValue',
+  OdometerReading: 'OdometerReading',
   Loan: 'Loan',
   LoanChange: 'LoanChange',
   InvestmentValue: 'InvestmentValue'

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AssetsModule } from '../assets/assets.module';
 import { BudgetsModule } from '../budgets/budgets.module';
 import { InvestmentsModule } from '../investments/investments.module';
 import { LoansModule } from '../loans/loans.module';
@@ -11,6 +12,7 @@ import { SuggestionsService } from './suggestions.service';
 @Module({
   imports: [
     PrismaModule,
+    AssetsModule,
     BudgetsModule,
     InvestmentsModule,
     LoansModule,

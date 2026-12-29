@@ -313,6 +313,7 @@ export class PriPerFinApp extends LitElement {
       main:has(> view-search),
       main:has(> view-bank-check),
       main:has(> view-loans),
+      main:has(> view-ownership),
       main:has(> view-categories),
       main:has(> view-settings) {
         padding: 0;
@@ -599,6 +600,15 @@ export class PriPerFinApp extends LitElement {
         component: 'view-loans',
       },
       {
+        path: '/ownership',
+        action: async (context, commands) => {
+          const auth = this.authGuard(context, commands);
+          if (auth) return auth;
+          await import('./views/view-ownership');
+        },
+        component: 'view-ownership',
+      },
+      {
         path: '/categories',
         action: async (context, commands) => {
           const auth = this.authGuard(context, commands);
@@ -656,7 +666,7 @@ export class PriPerFinApp extends LitElement {
               <div class="icon-container"><span class="material-symbols-outlined">savings</span></div>
               <span class="nav-label">${i18n.t('nav.goals')}</span>
           </a>
-          <a href="reports${this.getCurrentQueryParams()}" class="nav-item ${['/reports', '/loans'].includes(this.currentPath) ? 'active' : ''}">
+          <a href="reports${this.getCurrentQueryParams()}" class="nav-item ${['/reports', '/loans', '/ownership'].includes(this.currentPath) ? 'active' : ''}">
                <div class="icon-container"><span class="material-symbols-outlined">bar_chart</span></div>
                <span class="nav-label">${i18n.t('nav.reports')}</span>
           </a>

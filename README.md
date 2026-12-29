@@ -14,6 +14,7 @@ A comprehensive personal finance management system for Home Assistant.
   - Spending per category, net worth and investments over time, see [Over time](#reports-over-time)
   - How long your savings would last without income, see [Safety cushion](#safety-cushion)
 - **Loans and property**: What you owe on a mortgage or another loan, what your home or car is worth, and what repaying early would save, see [Loans, home and valuables](#loans-home-and-valuables)
+- **What your home and car cost**: Everything you spend on each, with the interest of its loan and the value it loses, per month, per year and per kilometre, see [What it costs you](#what-it-costs-you)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Search**: Looks in all your years at once and adds up what each one came to, see [Search](#search)
@@ -393,6 +394,38 @@ A home, a car or anything else of value, by what you type in now and then.
 - When you sell it, type in a value of 0. Deleting it takes it out of the past as
   well.
 
+### What it costs you
+
+Under each home and car, **See what it costs you** opens what it cost on average
+per month in the last twelve complete months, what that consists of, and each
+calendar year.
+
+- **Choose what belongs to it.** Tick whole categories, such as fuel or
+  electricity, and single bills, such as the car's insurance when it shares a
+  category with the home's. The likely ones are ticked the first time, from the
+  kind of shop, the names you gave and what is booked next to its loan. You also
+  find them under [Suggestions](#suggestions). Nothing counts until you save or
+  accept.
+- **One payment can be different.** Open it on **Expenses** and choose under **A
+  cost of** what it belongs to, or **Nothing you own**. The cross next to a
+  payment on the costs screen leaves it out as well. What you say about a payment
+  comes first, then its loan, then its bill, and then its category.
+- **What you paid for it is no cost**, because you have it now. PriPerFin asks
+  about large payments from around the day it became yours.
+- **The value it loses is a cost.** It comes from the values you typed in, or from
+  the percentage a year. What it gains is shown apart and not taken off, because
+  you only have it if you sell.
+- **Of its loan only the interest is a cost.** The loan has to say what it paid
+  for: open it and choose the home or car. **Leaves your accounts a month** shows
+  what you really pay, with the whole loan payment and without the lost value.
+  Early repayments are in neither.
+- **Kilometres**, for a car and only if you like. Type in what the odometer says
+  now and then. With two readings a month or more apart, you see what each
+  kilometre costs, all in and for the categories you marked as fuel.
+
+It starts with the first complete month PriPerFin knows, or with the day it became
+yours. A few months can look dear when a yearly bill is among them.
+
 ## Search
 
 Finds any transaction, in all your years at once, and adds up what you paid each
@@ -443,6 +476,8 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
 - **Loans.** Payments that look like those of a
   [loan](#loans-home-and-valuables) you added, and what an early repayment
   changed.
+- **Home and valuables.** The categories and bills that probably belong to your
+  home or car, to see [what it costs you](#what-it-costs-you).
 - **Savings goals.** How to divide new savings, when your total
   [follows your accounts](#savings-goals); a goal for the
   [last payment of a loan or a large bill](#saving-for-a-payment-you-know-is-coming);

@@ -857,6 +857,8 @@ describe('TransactionsService', () => {
       await service.update('tx-a', 'profile-1', {
         notes: 'x',
         investmentId: 'someone-elses',
+        assetId: 'someone-elses',
+        assetLeftOut: true,
       } as any);
       expect(written()).toEqual({ notes: 'x' });
     });

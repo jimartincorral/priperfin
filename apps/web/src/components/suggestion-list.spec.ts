@@ -27,7 +27,7 @@ const split = {
   key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
   fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
 };
-const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], loans: [], total: 0, ...over });
+const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], total: 0, ...over });
 
 const settle = async (el: any) => {
   await new Promise((r) => setTimeout(r, 10));
@@ -153,6 +153,23 @@ describe('suggestion-list', () => {
     ([...el.renderRoot.querySelectorAll('button')].find((b: any) => /^Accept/.test(b.textContent.trim())) as HTMLButtonElement).click();
     await settle(el);
     expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: loan.key, transactionIds: ['a', 'b'] }]);
+  });
+
+  it('says what probably belongs to a car, to accept or to choose', async () => {
+    const costs = {
+      key: 'asset-costs|car', kind: 'asset-costs', assetId: 'car', asset: 'Small car', assetKind: 'CAR', names: ['Petrol', 'Garage'],
+    };
+    suggestionsApi.getAll.mockResolvedValue(waiting({ assets: [costs], total: 1 }));
+    const el = await mount();
+    expect(text(el)).toContain('Petrol and Garage');
+    expect(text(el)).toContain('Small car');
+    expect(el.renderRoot.querySelector('a').getAttribute('href')).toBe('ownership?id=car&choose=1');
+    button(el, 'Accept').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: 'asset-costs|car' }]);
+    button(el, 'No, thanks').click();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenCalledWith('asset-costs|car');
   });
 
   it('asks what an early repayment changed', async () => {
