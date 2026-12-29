@@ -1,9 +1,9 @@
 name: macOS Installer
 
 # Builds the macOS installer of the newest release and adds it there. Apart from
-# release.yml, because GitHub often has no free Mac and gives a job up after 15
-# minutes: that is no reason for a release to fail, and trying again later is all
-# it takes. Runs that find nothing to do take a few seconds.
+# release.yml, because GitHub often has no free Mac: that is no reason for a
+# release to fail, and trying again later is all it takes. Without a Mac, a run
+# cancels itself. Runs that find nothing to do take a few seconds.
 on:
   schedule:
     # Not on the hour, when GitHub starts most schedules. GitHub switches
@@ -54,8 +54,6 @@ jobs:
     if: needs.find.outputs.missing == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
-    # Whether this was an error or only a missing machine is for `attach` to say.
-    continue-on-error: true
     outputs:
       built: ${{ steps.keep.outcome }}
     steps:
@@ -157,6 +155,27 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  # GitHub fails a job that got no machine for 15 minutes, and the run with it.
+  # Every three hours that would look like an error, so this is a little faster.
+  give-up:
+    name: Give Up Without a Mac
+    needs: find
+    if: needs.find.outputs.missing == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Wait for the Mac
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: .github/scripts/mac-installer.sh give-up "Build on a Mac"
+
   attach:
     name: Add It to the Release
     needs: [find, build]
@@ -194,9 +213,12 @@ jobs:
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if .github/scripts/mac-installer.sh had-a-mac "Build on a Mac"; then
-            .github/scripts/mac-installer.sh failed "${TAG}" "${RUN_URL}"
-            echo "::error::The macOS installer of ${TAG} could not be built. See the job \"Build on a Mac\"."
-            exit 1
-          fi
-          echo "::notice::GitHub had no free Mac. ${TAG} keeps its note, and this is tried again within three hours."
+          case "$(.github/scripts/mac-installer.sh outcome "Build on a Mac")" in
+            no-mac) echo "::notice::GitHub had no free Mac. ${TAG} keeps its note, and this is tried again within three hours." ;;
+            stopped) echo "::notice::The build was stopped before it was done. ${TAG} keeps its note, and this is tried again within three hours." ;;
+            *)
+              .github/scripts/mac-installer.sh failed "${TAG}" "${RUN_URL}"
+              echo "::error::The macOS installer of ${TAG} could not be built. See the job \"Build on a Mac\"."
+              exit 1
+              ;;
+          esac
