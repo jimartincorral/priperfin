@@ -11,6 +11,7 @@ import { en } from '../i18n/en';
 import { i18n } from '../i18n/i18n';
 import { budgetLabel } from './budgets';
 import { askText, type PaidQuestion } from './goal-payments';
+import { monthName } from './savings-pace';
 import { effectText, questionText } from './loans';
 import { namesText } from './ownership';
 import { formatDay, money, todayHere } from './recurring';
@@ -163,6 +164,13 @@ export function describe(
       icon: s.assetKind === 'HOME' ? '🏠' : s.assetKind === 'CAR' ? '🚗' : '💎',
       title: t(names.length === 1 ? 'asset_costs_one' : 'asset_costs', { asset, names: namesText(names) }),
       detail: t('asset_costs_detail', { asset }),
+    };
+  }
+  if (s.kind === 'cash-wallet') {
+    return {
+      icon: '👛',
+      title: t('cash_title', { amount: money(s.amount), n: s.withdrawals }),
+      detail: t('cash_detail', { month: monthName(s.since.slice(0, 7)) }),
     };
   }
   const category = nameOf(categories, s.kind.startsWith('category-') ? null : (s as { categoryId: string | null }).categoryId);

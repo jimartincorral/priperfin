@@ -55,6 +55,8 @@ export const free = (profileId: string) =>
     loanId: null,
     // One leg of a transfer between two accounts is accounted for already
     transferId: null,
+    // What is not explained of a withdrawal is no payment to anyone
+    cashKey: null,
     // A pending amount can still change
     pending: false,
     splits: { none: {} },

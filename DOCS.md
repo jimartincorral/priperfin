@@ -62,6 +62,16 @@ search box there and press Enter, or choose **Search all years**. It looks in al
 your years at once, by shop, category, amount, year or note, and shows the total
 of each year.
 
+### Where Your Cash Went
+
+Press **Where does your cash go?** below your accounts in **Settings** and set up a
+wallet for each person, with the accounts and cards that fill it. From then on, a
+line on **Expenses** opens it. What you take out goes in by itself and still counts
+as spending in that month. Say what it went on with **Paid in cash**
+when you pay, or with **Say where it went** for a whole withdrawal. Count your wallet
+now and then: what is still in it does not count as spending. Full guide in the
+[README](https://github.com/jimartincorral/priperfin#cash).
+
 ### Importing from CSV
 1. Go to the "Expenses" tab
 2. Click "Import CSV"

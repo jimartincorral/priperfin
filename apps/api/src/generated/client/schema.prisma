@@ -41,6 +41,7 @@ model Category {
   profileId           String
   profile             Profile                 @relation(fields: [profileId], references: [id], onDelete: Cascade)
   transactions        Transaction[]
+  cashWallets         Account[]
   transactionSplits   TransactionSplit[]
   savingsGoals        SavingsGoal[]
   categorizationRules CategorizationRule[]
@@ -95,6 +96,21 @@ model Account {
   ignoredBankDifference Decimal?
   /// Its balance is part of what the savings goals are filled from.
   isSavings             Boolean          @default(false)
+  /// The cash of one person, made and kept by CashService: what is taken out
+  /// of the bank comes in, what it went on goes out. Only that service writes
+  /// this and the three below.
+  isWallet              Boolean          @default(false)
+  /// On a wallet: withdrawals from this day on go in by themselves, YYYY-MM-DD.
+  walletFrom            String?
+  /// On a wallet: where what nobody explained is booked when the withdrawal
+  /// itself has no category.
+  cashCategoryId        String?
+  cashCategory          Category?        @relation(fields: [cashCategoryId], references: [id], onDelete: SetNull)
+  /// The wallet that withdrawals from this account go into.
+  walletId              String?
+  wallet                Account?         @relation("WalletFeeds", fields: [walletId], references: [id], onDelete: SetNull)
+  feeds                 Account[]        @relation("WalletFeeds")
+  cashCounts            CashCount[]
   bankBalances          BankBalance[]
   transactions          Transaction[]
   transferTransactions  Transaction[]    @relation("AccountTransferTarget")
@@ -187,6 +203,16 @@ model Transaction {
   asset        Asset?  @relation(fields: [assetId], references: [id], onDelete: SetNull)
   assetLeftOut Boolean @default(false)
 
+  /// Set on what CashService keeps in a wallet by itself, so the user cannot
+  /// change it: `left:<id>` is what of a withdrawal (or count) is not explained
+  /// yet, `extra:<id>` is cash that never came in. CashService alone writes
+  /// these three.
+  cashKey     String?
+  /// In a wallet: the withdrawal (its leg there) or count this explains.
+  cashLot     String?
+  /// Looks like a withdrawal, but the user said it goes in no wallet.
+  cashLeftOut Boolean @default(false)
+
   externalId           String? // Import dedup key, unique within a profile
   /// Bank sync: the bank has not booked this yet, so amount and date may still
   /// change. Updated in place once booked; deleted if the bank drops it.
@@ -214,6 +240,7 @@ model Transaction {
   @@index([transferId])
   @@index([investmentId])
   @@index([loanId])
+  @@index([cashKey])
 }
 
 model CategorizationRule {
@@ -631,6 +658,20 @@ model AssetValue {
   updatedAt DateTime @updatedAt
 
   @@unique([assetId, day])
+}
+
+/// How much cash was in a wallet at the end of a day, as the user counted it.
+model CashCount {
+  id        String   @id @default(uuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  /// YYYY-MM-DD
+  day       String
+  amount    Decimal
+  /// When it was entered last: what is paid later that day is paid after it.
+  countedAt DateTime @default(now())
+
+  @@unique([accountId, day])
 }
 
 /// Keeping a car against replacing it: only what was typed in. The figures of

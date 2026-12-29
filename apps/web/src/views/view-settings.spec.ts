@@ -116,6 +116,23 @@ describe('view-settings desktop accounts', () => {
     expect((form!.querySelector('input[type="text"]') as HTMLInputElement).value).toBe('');
   });
 
+  it('leads to a first wallet, and then to the wallet itself, which is not edited here', async () => {
+    store.accounts = [{ id: 'a1', name: 'Everyday', type: 'DEBIT', initialBalance: 0 }];
+    let el = await mount();
+    await openSection(el, 'accounts');
+    expect($(el, 'a[href="cash?setup"]')?.textContent).toBe('Where does your cash go?');
+    el.remove();
+
+    store.accounts = [...store.accounts, { id: 'w1', name: 'Robin', type: 'DEBIT', initialBalance: 0, isWallet: true }];
+    el = await mount();
+    await openSection(el, 'accounts');
+    expect($(el, 'a[href="cash?setup"]')).toBeNull();
+    const row = $(el, 'a[href="cash?wallet=w1"]');
+    expect(row?.textContent?.replace(/\s+/g, ' ')).toContain('Robin Set up under Cash');
+    expect(row?.querySelector('button')).toBeNull();
+    el.remove();
+  });
+
   it('cancel closes the new-account form without saving', async () => {
     const el = await mount();
     await openSection(el, 'accounts');

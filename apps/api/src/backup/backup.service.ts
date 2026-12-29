@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
+import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
 import {
   profileSettingKey,
@@ -37,6 +38,7 @@ export class BackupService {
     private prisma: PrismaService,
     private configService: ConfigService,
     private loans: LoansService,
+    private cash: CashService,
   ) {
     this.backupDir = this.configService.get<string>(
       'BACKUP_DIR',
@@ -183,6 +185,9 @@ export class BackupService {
     const bankBalances = await this.prisma.bankBalance.findMany({
       where: { account: { profileId } },
     });
+    const cashCounts = await this.prisma.cashCount.findMany({
+      where: { account: { profileId } },
+    });
     const investments = await this.prisma.investment.findMany({
       where: { profileId },
       include: { values: true },
@@ -216,6 +221,7 @@ export class BackupService {
       accountBalances,
       monthlyBalances,
       bankBalances,
+      cashCounts,
       investments,
       assets,
       loans,
@@ -298,6 +304,9 @@ export class BackupService {
               ...a,
               profileId: targetProfileId,
               initialBalance: a.initialBalance, // Decimal handling?
+              // Set below: what these point to may not be there yet
+              walletId: null,
+              cashCategoryId: null,
             })),
           });
         }
@@ -520,6 +529,19 @@ export class BackupService {
           });
         }
 
+        // Wallets (absent from backups made before v1.48): the category their
+        // cash is booked in, which accounts feed them, and what was counted
+        for (const { id, walletId, cashCategoryId } of data.accounts ?? []) {
+          if (!walletId && !cashCategoryId) continue;
+          await tx.account.update({
+            where: { id },
+            data: { walletId, cashCategoryId },
+          });
+        }
+        if (data.cashCounts?.length) {
+          await tx.cashCount.createMany({ data: data.cashCounts });
+        }
+
         // What the bank said on past days (missing from older backups)
         if (data.bankBalances?.length) {
           await tx.bankBalance.createMany({ data: data.bankBalances });
@@ -735,6 +757,7 @@ export class BackupService {
       // 3. Import
       await this.importProfileData(data, profileId);
       await this.loans.settleAll(profileId);
+      await this.cash.settleAll(profileId);
     } finally {
       await fs
         .rm(tempRestoreDir, { recursive: true, force: true })

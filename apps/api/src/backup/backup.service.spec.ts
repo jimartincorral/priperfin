@@ -31,6 +31,7 @@ jest.mock('fs', () => ({
 
 import { BackupService } from './backup.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
 
 // Create a mock PrismaService instance
@@ -69,6 +70,7 @@ import { pipeline } from 'stream/promises';
 import * as tar from 'tar';
 
 const loansMock = { settleAll: jest.fn() };
+const cashMock = { settleAll: jest.fn() };
 
 const PROFILE = 'aaaaaaaa-0000-0000-0000-000000000001';
 const OTHER = 'aaaaaaaa-0000-0000-0000-000000000002';
@@ -95,6 +97,7 @@ describe('BackupService', () => {
         { provide: PrismaService, useValue: prismaMock },
         { provide: ConfigService, useValue: configServiceMock },
         { provide: LoansService, useValue: loansMock },
+        { provide: CashService, useValue: cashMock },
       ],
     }).compile();
 
@@ -466,6 +469,67 @@ describe('BackupService', () => {
     ]);
   });
 
+  it('restores wallets once the accounts and categories are there', async () => {
+    const order: string[] = [];
+    const calls: Record<string, any[]> = {};
+    const tx = new Proxy({} as any, {
+      get: (target, name: string) => {
+        const note = (method: string) =>
+          jest.fn((args: any) => {
+            order.push(`${name}.${method}`);
+            (calls[`${name}.${method}`] ??= []).push(args);
+          });
+        return (target[name] ??= {
+          deleteMany: jest.fn(),
+          updateMany: jest.fn(),
+          upsert: jest.fn(),
+          create: note('create'),
+          createMany: note('createMany'),
+          update: note('update'),
+        });
+      },
+    });
+    (prismaMock as any).$transaction = jest.fn((fn: any) => fn(tx));
+    const count = { id: 'n', accountId: 'w', day: '2026-12-01', amount: 20 };
+    await service.importProfileData(
+      {
+        version: 2,
+        accounts: [
+          { id: 'bank', walletId: 'w', initialBalance: 0 },
+          { id: 'w', isWallet: true, cashCategoryId: 'c', initialBalance: 0 },
+          { id: 'old', initialBalance: 0 },
+        ],
+        categories: [{ id: 'c' }],
+        cashCounts: [count],
+      },
+      PROFILE,
+    );
+    expect(
+      calls['account.createMany'][0].data.map((a: any) => [
+        a.walletId,
+        a.cashCategoryId,
+      ]),
+    ).toEqual([
+      [null, null],
+      [null, null],
+      [null, null],
+    ]);
+    expect(calls['account.update']).toEqual([
+      {
+        where: { id: 'bank' },
+        data: { walletId: 'w', cashCategoryId: undefined },
+      },
+      {
+        where: { id: 'w' },
+        data: { walletId: undefined, cashCategoryId: 'c' },
+      },
+    ]);
+    expect(order.indexOf('account.update')).toBeGreaterThan(
+      order.findIndex((o) => o.startsWith('category.create')),
+    );
+    expect(calls['cashCount.createMany']).toEqual([{ data: [count] }]);
+  });
+
   // ============================================
   // restoreBackup() Tests
   // ============================================
@@ -524,6 +588,7 @@ describe('BackupService', () => {
 
       expect(importData).toHaveBeenCalledWith({ version: 2 }, 'profile-1');
       expect(loansMock.settleAll).toHaveBeenCalledWith('profile-1');
+      expect(cashMock.settleAll).toHaveBeenCalledWith('profile-1');
     });
 
     it('should say so when the file is not a backup', async () => {
@@ -556,6 +621,7 @@ describe('BackupService', () => {
           { provide: PrismaService, useValue: prismaMock },
           { provide: ConfigService, useValue: customConfigMock },
           { provide: LoansService, useValue: loansMock },
+          { provide: CashService, useValue: cashMock },
         ],
       }).compile();
 
@@ -579,6 +645,7 @@ describe('BackupService', () => {
             { provide: PrismaService, useValue: prismaMock },
             { provide: ConfigService, useValue: invalidKeyConfigMock },
             { provide: LoansService, useValue: loansMock },
+            { provide: CashService, useValue: cashMock },
           ],
         }).compile(),
       ).rejects.toThrow('Invalid backup encryption key length');
@@ -600,6 +667,7 @@ describe('BackupService', () => {
           { provide: PrismaService, useValue: prismaMock },
           { provide: ConfigService, useValue: validKeyConfigMock },
           { provide: LoansService, useValue: loansMock },
+          { provide: CashService, useValue: cashMock },
         ],
       }).compile();
 

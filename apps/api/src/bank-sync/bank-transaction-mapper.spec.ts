@@ -158,6 +158,33 @@ describe('mapBankTransaction', () => {
     ).toBeNull();
   });
 
+  it('knows cash that was taken out without a merchant category code', () => {
+    const code = (over: Parameters<typeof tx>[0]) =>
+      mapBankTransaction(
+        tx({ credit_debit_indicator: 'DBIT', ...over }),
+        'acc-1',
+      )?.merchantCategoryCode;
+    expect(code({ bank_transaction_code: 'PMNT-CCRD-CWDL' })).toBe('6011');
+    expect(
+      code({ bank_transaction_code: { code: 'CCRD', sub_code: 'CWDL' } }),
+    ).toBe('6011');
+    expect(code({ bank_transaction_code: 'PMNT-CCRD-POSD' })).toBeNull();
+    // Money that came back
+    expect(
+      code({
+        credit_debit_indicator: 'CRDT',
+        bank_transaction_code: 'PMNT-CCRD-CWDL',
+      }),
+    ).toBeNull();
+    // What the card network says goes first
+    expect(
+      code({
+        bank_transaction_code: 'PMNT-CCRD-CWDL',
+        merchant_category_code: '6010',
+      }),
+    ).toBe('6010');
+  });
+
   it('returns null for a zero amount', () => {
     expect(
       mapBankTransaction(

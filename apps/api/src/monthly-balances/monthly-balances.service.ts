@@ -1,5 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+
+export const COUNTED_BY_HAND =
+  'This account is a wallet. Say how much is in it under Cash.';
 
 @Injectable()
 export class MonthlyBalancesService {
@@ -30,6 +37,7 @@ export class MonthlyBalancesService {
       if (!account) {
         throw new NotFoundException('Account not found');
       }
+      if (account.isWallet) throw new BadRequestException(COUNTED_BY_HAND);
     }
 
     // Find existing record first

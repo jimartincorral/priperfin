@@ -19,6 +19,23 @@ export function normalizeMcc(value: unknown): string | null {
   return digits.padStart(4, '0');
 }
 
+/** ISO 18245, "automated cash disbursements". */
+const CASH_MACHINE = '6011';
+
+/**
+ * Banks that send no merchant category code may still say that cash was taken
+ * out: ISO 20022 calls that CWDL, with a card (PMNT-CCRD-CWDL) or over the
+ * counter (PMNT-CNTR-CWDL). It is kept as the code for cash machines.
+ */
+function isCashWithdrawal(tx: BankTransaction): boolean {
+  const code = tx.bank_transaction_code;
+  if (!code) return false;
+  const parts = typeof code === 'string' ? [code] : [code.code, code.sub_code];
+  return parts.some(
+    (part) => typeof part === 'string' && /\bCWDL\b/.test(part),
+  );
+}
+
 /**
  * Statuses that are not final yet but usually become a booked transaction:
  * a card hold, a pending transfer, a scheduled payment. They are imported
@@ -167,7 +184,9 @@ export function mapBankTransaction(
     notes: notes ?? undefined,
     externalId,
     counterpartyIban,
-    merchantCategoryCode: normalizeMcc(tx.merchant_category_code),
+    merchantCategoryCode:
+      normalizeMcc(tx.merchant_category_code) ??
+      (debit && isCashWithdrawal(tx) ? CASH_MACHINE : null),
     bankBookedOn: isoDate(tx.booking_date),
   };
 }

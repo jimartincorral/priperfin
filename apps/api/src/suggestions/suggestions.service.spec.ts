@@ -5,6 +5,7 @@ import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { InvestmentsService } from '../investments/investments.service';
+import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
 import { GoalPaymentsService } from '../savings-goals/goal-payments.service';
 import { SavingsPotService } from '../savings-goals/savings-pot.service';
@@ -51,6 +52,7 @@ describe('SuggestionsService', () => {
     answer: jest.fn(),
   };
   const savingsPot = { get: jest.fn(), assign: jest.fn() };
+  const cash = { noWallet: jest.fn() };
   const goalPayments = {
     overview: jest.fn(),
     follow: jest.fn(),
@@ -137,6 +139,7 @@ describe('SuggestionsService', () => {
         { provide: RulesService, useValue: rules },
         { provide: InvestmentsService, useValue: investments },
         { provide: LoansService, useValue: loans },
+        { provide: CashService, useValue: cash },
         { provide: SavingsPotService, useValue: savingsPot },
         { provide: GoalPaymentsService, useValue: goalPayments },
         { provide: AssetCostsService, useValue: assetCosts },
@@ -657,6 +660,38 @@ describe('SuggestionsService', () => {
     await expect(
       service.accept([{ key: 'budget-raise|gone' }], 'p1'),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  it('leaves alone a category that a wallet uses, however rarely', async () => {
+    const category = (id: string, count = {}) => ({
+      id,
+      name: id,
+      type: 'EXPENSE',
+      parentId: 'out',
+      budget: null,
+      _count: { children: 0, savingsGoals: 0, cashWallets: 0, ...count },
+    });
+    prisma.category.findMany.mockResolvedValue([
+      { ...category('out', { children: 2 }), parentId: null },
+      category('zoo'),
+      category('cash', { cashWallets: 1 }),
+    ]);
+    // Once each, long ago
+    prisma.transaction.groupBy.mockImplementation(({ _min }) =>
+      Promise.resolve(
+        _min
+          ? ['zoo', 'cash'].map((categoryId) => ({
+              categoryId,
+              _count: { _all: 1 },
+              _min: { date: new Date('2025-01-10') },
+            }))
+          : [],
+      ),
+    );
+    const { categories } = await service.getAll('p1', now);
+    expect(categories).toMatchObject([
+      { kind: 'category-merge', fromId: 'zoo', intoId: 'out' },
+    ]);
   });
 
   it('turns budgets down for half a year, everything else for good', async () => {

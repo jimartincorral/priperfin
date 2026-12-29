@@ -79,6 +79,9 @@ export class AdminController {
     await this.prisma.bankBalance.deleteMany({
       where: { account: { profileId: profile.id } },
     });
+    await this.prisma.cashCount.deleteMany({
+      where: { account: { profileId: profile.id } },
+    });
     await this.prisma.investment.deleteMany({
       where: { profileId: profile.id },
     });

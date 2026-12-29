@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { COUNTED_BY_HAND } from '../monthly-balances/monthly-balances.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -87,6 +88,7 @@ export class AccountBalancesService {
     if (!account) {
       throw new NotFoundException('Account not found or access denied');
     }
+    if (account.isWallet) throw new BadRequestException(COUNTED_BY_HAND);
 
     const existing = await this.findByDate(asOfDate, profileId, accountId);
 

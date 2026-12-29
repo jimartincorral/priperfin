@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.48.0 - 2026-12-29
+
+Where does your cash go? What you take out of a cash machine is no longer one expense that nobody can explain.
+
+- **A wallet for each of you.** Accept the suggestion, or press **Where does your cash go?** below your accounts in **Settings**, and say which accounts and cards fill each wallet. PriPerFin finds the withdrawals it already has. Accept once, and new ones go in by themselves. You can take any of them out again.
+- **No total changes by itself.** Cash counts as spending in the month you took it out, as before, under **Cash not explained yet**. When you say what it went on, that part moves to its category.
+- **When you pay:** press **Paid in cash** on **Expenses**, type the amount and choose the category. What you pay often is one tap away.
+- **Or now and then:** press **Say where it went** on a withdrawal and divide it, for example into market and cleaning. **Same as last time** fills in what you chose before.
+- **What is still in your pocket is not spent.** Count your wallet when you like. What is left in it stops counting as spending, and what is missing shows as not explained.
+- **See where it went:** the cash of the last twelve months by category, and how much nobody explained.
+- To have your bank's withdrawals counted as before, remove the wallet: everything goes back to how it was.
+
 ## v1.47.0 - 2026-12-29
 
 Keep your car, or replace it? PriPerFin now compares what each choice would really cost you.

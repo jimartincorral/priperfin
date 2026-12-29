@@ -21,8 +21,8 @@ import { countText, describe, doneText, newCategoryName, newRuleName, paidQuesti
 import { NOTIFY_EVENT, type ToastDetail } from './app-toast';
 import './rule-editor';
 
-export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'categorise' | 'rules' | 'budgets' | 'categories';
-const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'categorise', 'rules', 'budgets', 'categories'];
+export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'cash' | 'categorise' | 'rules' | 'budgets' | 'categories';
+const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'cash', 'categorise', 'rules', 'budgets', 'categories'];
 
 /**
  * What PriPerFin suggests, with the buttons to accept it or turn it down. The
@@ -274,6 +274,11 @@ export class SuggestionList extends LitElement {
           <a class="${this.isMobile ? 'm-btn short outlined' : 'd-btn-outlined'}" href="${costsLink(s.assetId, true)}">
             <span>${this.t('asset_costs_choose')}</span>
           </a>
+          ${no}
+        `;
+      case 'cash-wallet':
+        return html`
+          <a class="${this.isMobile ? 'm-btn short' : 'd-btn small'}" href="cash?setup"><span>${this.t('cash_do')}</span></a>
           ${no}
         `;
       case 'category-merge':

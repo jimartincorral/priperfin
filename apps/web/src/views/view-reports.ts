@@ -32,6 +32,7 @@ import {
 import { i18n } from '../i18n/i18n';
 import { getAppBasePath } from '../utils/router-paths';
 import { calculateMonthlyStats } from '../utils/expense-utils';
+import { accountIcon } from '../utils/cash';
 import { currencySymbol, getStoredCurrency } from '../utils/currency';
 import { TREND_RANGES, type TrendRange } from '../utils/trends';
 import { budgetBarPercent, budgetHint, budgetNote, usedPercent } from '../utils/budgets';
@@ -916,7 +917,7 @@ export class ViewReports extends LitElement {
       options.push({
         value: account.id,
         label: account.name,
-        icon: account.type === 'CREDIT' ? '💳' : '🏦'
+        icon: accountIcon(account)
       });
     });
     
@@ -1489,7 +1490,7 @@ export class ViewReports extends LitElement {
   private accountChipLabel(): string {
     const account = this.accounts.find(a => a.id === this.selectedAccountId);
     if (!account) return `🏦 ${i18n.t('reports.all_accounts_short')}`;
-    return `${account.type === 'CREDIT' ? '💳' : '🏦'} ${account.name}`;
+    return `${accountIcon(account)} ${account.name}`;
   }
 
   /** Account picker as a sheet, sharing getAccountOptions() with the desktop select. */
