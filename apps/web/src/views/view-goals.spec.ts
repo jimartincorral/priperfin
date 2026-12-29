@@ -94,6 +94,33 @@ describe('a goal that follows a payment', () => {
   });
 });
 
+describe('the safety cushion as a goal', () => {
+  const cushion = (over: object = {}) =>
+    goal('Cushion', { isEvergreen: true, targetDate: null, targetMonths: 12, cushionMonths: 6, cushionEssential: true, ...over });
+
+  it('says what sets its amount and leaves the rest to edit', async () => {
+    const root = await mount([goal('Trip'), cushion()]);
+    const card = [...root.querySelectorAll('.dg-row')].find((r) => text(r).includes('Cushion: 6 months')) as HTMLElement;
+    card.click();
+    await settle();
+    expect(text(root.querySelector('.g-follows'))).toContain('Its amount is 6 months of the essentials, and changes with them.');
+    expect(root.querySelector('.g-follows a')!.getAttribute('href')).toBe('reports?view=time');
+    expect([...root.querySelectorAll('.dg-expand input:disabled')].length).toBe(1);
+  });
+
+  it('keeps its amount once it no longer follows the spending', async () => {
+    const root = await mount([cushion({ cushionEssential: false })]);
+    (root.querySelector('.dg-row') as HTMLElement).click();
+    await settle();
+    goalsApi.list.mockResolvedValue([cushion({ cushionMonths: null })]);
+    const said = new Promise((r) => window.addEventListener('priperfin-notify', (e) => r((e as CustomEvent).detail.message), { once: true }));
+    await press(root, 'Stop following');
+    expect(goalsApi.unfollow).toHaveBeenCalledWith('Cushion');
+    expect(await said).toBe('It keeps the amount it has now.');
+    expect(root.querySelector('.dg-expand input:disabled')).toBeNull();
+  });
+});
+
 describe('a goal that was paid', () => {
   it('asks about it, and no longer counts as behind or as money to save', async () => {
     const root = await mount([paidCar]);

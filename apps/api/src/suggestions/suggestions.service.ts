@@ -975,6 +975,8 @@ export class SuggestionsService {
           color: from?.color ?? null,
           type: 'EXPENSE',
           parentId: s.intoId,
+          // The same spending as before, so as essential as it was
+          isEssential: from?.isEssential ?? false,
         },
       });
       for (const part of chunks(s.transactionIds)) {

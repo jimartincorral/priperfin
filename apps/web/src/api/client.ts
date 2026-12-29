@@ -796,6 +796,10 @@ export interface SavingsGoal {
     payment: { id: string; key: string; day: string; amount: number; description: string } | null;
     /** Paid, or nothing left to pay: no more has to be saved for it. */
     settled: boolean;
+    /** The safety cushion: its amount is this many months of spending. */
+    cushionMonths: number | null;
+    /** Of the essentials only. */
+    cushionEssential: boolean;
 }
 
 export interface PaidGoal {
@@ -809,6 +813,61 @@ export interface PaidGoal {
     /** Only the latest one of a bill can be taken back. */
     latest: boolean;
 }
+
+export interface CushionPoint {
+    /** The end of a month, or today. */
+    day: string;
+    savings: number;
+    /** The months it covered; null: it cannot be told. */
+    all: number | null;
+    essential: number | null;
+}
+
+export interface CushionCategory {
+    id: string;
+    name: string;
+    icon: string;
+    parentId: string | null;
+    /** Only what is booked in it, not in its subcategories. */
+    isEssential: boolean;
+    /** What is booked in it, on average. */
+    own: number;
+    /** The same with its subcategories. */
+    monthly: number;
+}
+
+/** How long the savings would last if no more money came in. */
+export interface Cushion {
+    source: 'followed' | 'typed';
+    savings: number;
+    /** What a month costs; null: too few months yet, or nobody said what is essential. */
+    monthly: { all: number | null; essential: number | null };
+    /** The complete months that comes from. */
+    from: string | null;
+    to: string | null;
+    /** The first month in which it is known; null: nothing is recorded. */
+    knownFrom: string | null;
+    /** Oldest first, today last. Only today for savings that are typed in. */
+    points: CushionPoint[];
+    categories: CushionCategory[];
+    /** What the loans cost per month: always essential. */
+    loans: number;
+    goal: { id: string; months: number; essential: boolean } | null;
+}
+
+export const cushionApi = {
+    async get(): Promise<Cushion> {
+        return api.get('/cushion');
+    },
+    /** Every essential category, each one on its own; the others are not. */
+    async setEssentials(categoryIds: string[]): Promise<Cushion> {
+        return api.put('/cushion/essentials', { categoryIds });
+    },
+    /** Makes it a goal, new or one there is, or changes that goal. */
+    async setGoal(goal: { months: number; essential: boolean; goalId?: string; name?: string }): Promise<Cushion> {
+        return api.put('/cushion/goal', goal);
+    },
+};
 
 export const goalsApi = {
     async list(): Promise<SavingsGoal[]> {

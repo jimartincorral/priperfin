@@ -101,6 +101,10 @@ spending of any category with its average and budget, your net worth, and
 investments that bank sync cannot reach. For those you type in the value now and
 then, and the money you put in stops counting as spending.
 
+The **safety cushion**, below net worth, says how many months your savings would
+last if no more money came in, living as you do now and with only the essentials.
+You can make it a goal whose amount follows what you spend.
+
 Below them you can add your **loans**, such as a mortgage, and your **home and
 valuables**. Net worth then counts both. Of each loan payment you add, only the
 interest counts as spending, because the rest pays off your debt. For each loan

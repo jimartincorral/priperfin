@@ -121,6 +121,13 @@ const factsOf = (row: LoanRow): LoanFacts => ({
   payments: row.transactions.map(loanPaymentOf),
 });
 
+/** The payment that left nothing owed. */
+const payerOf = (row: LoanRow, history: LoanHistory) =>
+  row.transactions.find((t) => {
+    const day = dayOf(t.date);
+    return history.owed(day) === 0 && history.owed(addDays(day, -1)) > 0;
+  });
+
 /** An early repayment the user has to say the effect of. */
 export interface RepaymentQuestion {
   /** The payment's, or that of the change when it was typed in. */
@@ -429,6 +436,23 @@ export class LoansService implements OnApplicationBootstrap {
   }
 
   /**
+   * The payments that do not come back month after month: early repayments,
+   * and the larger last one of a loan that has one.
+   */
+  async oneOffPayments(profileId: string): Promise<Set<string>> {
+    const ids = new Set<string>();
+    for (const row of await this.load(profileId)) {
+      const history = new LoanHistory(factsOf(row));
+      for (const [id, { kind }] of history.shares) {
+        if (kind === 'extra') ids.add(id);
+      }
+      const last = row.finalPayment && payerOf(row, history);
+      if (last) ids.add(last.id);
+    }
+    return ids;
+  }
+
+  /**
    * The larger last payment of each loan that has one: what it comes to, when
    * it is due, and the payment that left nothing owed once there is one.
    */
@@ -442,14 +466,7 @@ export class LoansService implements OnApplicationBootstrap {
       const { lastAmount, endsOn, owed } = loanStanding(history, facts, today);
       if (!endsOn) return [];
       const paidOff = owed === 0;
-      const payer = row.transactions.find((t) => {
-        const day = dayOf(t.date);
-        return (
-          paidOff &&
-          history.owed(day) === 0 &&
-          history.owed(addDays(day, -1)) > 0
-        );
-      });
+      const payer = paidOff ? payerOf(row, history) : undefined;
       return [
         {
           id: row.id,

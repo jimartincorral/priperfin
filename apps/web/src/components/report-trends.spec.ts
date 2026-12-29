@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../i18n/i18n';
 
-const { trendsApi, investmentsApi, bankCheckApi } = vi.hoisted(() => ({
+const { trendsApi, investmentsApi, bankCheckApi, cushionApi } = vi.hoisted(() => ({
   trendsApi: { getSpending: vi.fn(), getNetWorth: vi.fn() },
   investmentsApi: {
     getAll: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), setValue: vi.fn(), removeValue: vi.fn(),
     searchPayments: vi.fn(), addPayments: vi.fn(), dismissPayments: vi.fn(), removePayment: vi.fn(),
   },
   bankCheckApi: { getAll: vi.fn() },
+  cushionApi: { get: vi.fn() },
 }));
-vi.mock('../api/client', () => ({ trendsApi, investmentsApi, bankCheckApi }));
+vi.mock('../api/client', () => ({ trendsApi, investmentsApi, bankCheckApi, cushionApi }));
 
 const spending = {
   months: ['2026-09', '2026-10', '2026-11', '2026-12'],
@@ -67,6 +68,7 @@ beforeEach(() => {
   trendsApi.getNetWorth.mockResolvedValue(netWorth);
   investmentsApi.getAll.mockResolvedValue([fund()]);
   bankCheckApi.getAll.mockResolvedValue([]);
+  cushionApi.get.mockResolvedValue({ knownFrom: null, points: [], categories: [], monthly: { all: null, essential: null }, goal: null });
 });
 afterEach(() => {
   el?.remove();

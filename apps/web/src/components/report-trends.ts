@@ -31,6 +31,7 @@ import './asset-list';
 import './bank-check-teaser';
 import './investment-list';
 import './loan-list';
+import './savings-cushion';
 import './time-chart';
 
 /** Where the choice of what counts in net worth is remembered. */
@@ -91,6 +92,7 @@ export class ReportTrends extends LitElement {
     await Promise.all([
       this.loadSpending(),
       this.loadNetWorth(),
+      this.renderRoot.querySelector('savings-cushion')?.load(),
       this.renderRoot.querySelector('investment-list')?.load(),
       this.renderRoot.querySelector('asset-list')?.load(),
       this.renderRoot.querySelector('loan-list')?.load(),
@@ -258,18 +260,28 @@ export class ReportTrends extends LitElement {
   private renderNetWorth() {
     const data = this.netWorth;
     return html`
-      <section class="d-panel">
-        ${data ? this.renderNetWorthChart(data) : html`
-          <h2>${this.t('net_worth')}</h2>
-          ${this.netWorthError ? html`<p class="error" role="alert">${this.netWorthError}</p>` : html`<div class="wait"></div>`}
-        `}
-      </section>
       <div class="stack">
-        <investment-list @changed="${() => { void this.loadSpending(); void this.loadNetWorth(); }}"></investment-list>
+        <section class="d-panel">
+          ${data ? this.renderNetWorthChart(data) : html`
+            <h2>${this.t('net_worth')}</h2>
+            ${this.netWorthError ? html`<p class="error" role="alert">${this.netWorthError}</p>` : html`<div class="wait"></div>`}
+          `}
+        </section>
+        <savings-cushion .range="${this.range}"></savings-cushion>
+      </div>
+      <div class="stack">
+        <investment-list @changed="${this.onInvestments}"></investment-list>
         <asset-list @changed="${() => void this.loadNetWorth()}"></asset-list>
         <loan-list></loan-list>
       </div>
     `;
+  }
+
+  /** A payment into one is no spending, and what it is worth may be savings. */
+  private onInvestments() {
+    void this.loadSpending();
+    void this.loadNetWorth();
+    void this.renderRoot.querySelector('savings-cushion')?.load();
   }
 
   private renderNetWorthChart(data: NetWorthHistory) {

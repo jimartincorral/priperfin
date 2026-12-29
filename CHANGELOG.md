@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.45.0 - 2026-12-29
+
+How long would your savings last if no more money came in? Reports now says so, and can turn it into a goal.
+
+- **Safety cushion**, in **Reports → Over time**: how many months your savings cover, living as you do now. It uses what you really spent on average over the last twelve months, so yearly bills are in it. It needs three complete months.
+- **With only the essentials.** Press **Choose the essentials** and tick what you would still pay, such as your home, food and insurance. You then see both figures side by side.
+- **How it changed**, month by month, when your savings total follows your accounts. With a total you type in, you see today's figure.
+- **Loan payments count whole**, not only their interest, because the bank asks for all of it. Early repayments and money you save or invest do not count.
+- **Make it a goal.** Choose how many months to cover, of everything you spend or only the essentials. The amount then goes up and down with your spending. It can be a new goal or one you already have. **Stop following** on the goal keeps the amount it has.
+
 ## v1.44.0 - 2026-12-29
 
 Goals now says whether you will be ready in time, from what you really save.
