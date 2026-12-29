@@ -85,6 +85,32 @@ describe('suggestion-list', () => {
     expect(toasts.at(-1).message).toContain('or in a month');
   });
 
+  it('offers a goal for what is due, and asks whether its savings paid it', async () => {
+    const paid = {
+      key: 'goal-paid|g1|t1', kind: 'goal-paid', for: 'bill', goalId: 'g1', goal: 'Insurance', savedAmount: 650,
+      payment: { id: 't1', day: '2026-12-18', amount: 620, description: 'INSURER LTD' },
+    };
+    const fresh = (kind: string, name: string) => ({
+      key: `goal-new|${kind}|x`, kind: 'goal-new', for: { kind, id: 'x', name, amount: 7000, due: '2028-06-01' },
+    });
+    suggestionsApi.getAll.mockResolvedValue(waiting({ savings: [paid, fresh('loan', 'Car'), fresh('bill', 'Tax')], total: 3 }));
+    const el = await mount();
+    expect(text(el)).toMatch(/Insurance: .620\.00 was paid on Dec 18.*Did these savings pay it\?/);
+    expect(text(el)).toMatch(/Save for the last payment of Car: .7,000\.00 It is due on Jun 1, 2028\./);
+    expect(text(el)).toMatch(/Save for Tax: .7,000\.00/);
+
+    button(el, 'No, other money').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: 'goal-paid|g1|t1', fromSavings: false }]);
+    button(el, 'Yes, these savings').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: 'goal-paid|g1|t1', fromSavings: true }]);
+    button(el, 'Add the goal').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: 'goal-new|loan|x' }]);
+    expect(toasts.at(-1).message).toBe('Added to your savings goals.');
+  });
+
   it('offers what looks like a payment into an investment, one by one or all', async () => {
     const payment = (id: string, amount: number) => ({
       key: `investment-payment:i:${id}`, kind: 'investment-payment', investmentId: 'i', investment: 'Fund',

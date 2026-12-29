@@ -740,6 +740,70 @@ export interface SavingsPot {
     division: Pick<SavingsSuggestion, 'key' | 'shares' | 'left'> | null;
 }
 
+/** What a goal takes its amount and day from. */
+export interface GoalFollows {
+    kind: 'loan' | 'bill';
+    id: string;
+    name: string;
+    /** The loan is paid off or the bill has ended. */
+    over: boolean;
+}
+
+/** A goal as the server sends it: money as text, days as timestamps. */
+export interface SavingsGoal {
+    id: string;
+    name: string;
+    targetAmount: string;
+    savedAmount: string;
+    startDate: string;
+    targetDate: string | null;
+    categoryId: string | null;
+    isEvergreen: boolean;
+    targetMonths: number | null;
+    follows: GoalFollows | null;
+    /** It looks paid: the user has to say whether these savings paid it. */
+    payment: { id: string; key: string; day: string; amount: number; description: string } | null;
+    /** Paid, or nothing left to pay: no more has to be saved for it. */
+    settled: boolean;
+}
+
+export interface PaidGoal {
+    id: string;
+    name: string;
+    kind: 'loan' | 'bill' | null;
+    paidOn: string;
+    amount: number;
+    /** What of it the goal had saved. */
+    fromSavings: number;
+    /** Only the latest one of a bill can be taken back. */
+    latest: boolean;
+}
+
+export const goalsApi = {
+    async list(): Promise<SavingsGoal[]> {
+        return api.get('/savings-goals');
+    },
+    async paid(): Promise<PaidGoal[]> {
+        return api.get('/savings-goals/paid');
+    },
+    /** A goal for the last payment of a loan, or for a bill. */
+    async follow(what: { loanId: string } | { recurringId: string }): Promise<{ id: string }> {
+        return api.post('/savings-goals/follow', what);
+    },
+    async unfollow(id: string) {
+        return api.delete(`/savings-goals/${id}/follow`);
+    },
+    async markPaid(id: string, answer: { paymentId?: string; fromSavings: boolean }): Promise<{ paidId: string }> {
+        return api.post(`/savings-goals/${id}/paid`, answer);
+    },
+    async markUnpaid(paidId: string) {
+        return api.delete(`/savings-goals/${paidId}/paid`);
+    },
+    async remove(id: string) {
+        return api.delete(`/savings-goals/${id}`);
+    },
+};
+
 /** Every answer is the savings as they are after it. */
 export const savingsApi = {
     async get(): Promise<SavingsPot> {
@@ -755,8 +819,28 @@ export const savingsApi = {
     },
 };
 
+/** Something to be paid that has no goal yet. */
+export interface GoalSuggestion {
+    key: string;
+    kind: 'goal-new';
+    for: { kind: 'loan' | 'bill'; id: string; name: string; amount: number; due: string };
+}
+
+/** What a goal was for was paid: did its savings pay it? */
+export interface GoalPaidSuggestion {
+    key: string;
+    kind: 'goal-paid';
+    for: 'loan' | 'bill';
+    goalId: string;
+    goal: string;
+    savedAmount: number;
+    payment: { id: string; day: string; amount: number; description: string };
+}
+
 export type Suggestion =
     | SavingsSuggestion
+    | GoalSuggestion
+    | GoalPaidSuggestion
     | CategoriseSuggestion
     | RuleSuggestion
     | BudgetSuggestion
@@ -766,7 +850,7 @@ export type Suggestion =
     | RepaymentSuggestion;
 
 export interface Suggestions {
-    savings: SavingsSuggestion[];
+    savings: (SavingsSuggestion | GoalSuggestion | GoalPaidSuggestion)[];
     categorise: CategoriseSuggestion[];
     rules: RuleSuggestion[];
     budgets: BudgetSuggestion[];
@@ -787,6 +871,8 @@ export interface AcceptSuggestion {
     from?: 'this' | 'next';
     /** Early repayments: what it changed. */
     repayment?: RepaymentEffect;
+    /** Goals that were paid: false when other money paid it. */
+    fromSavings?: boolean;
 }
 
 /** What an accept changed on transactions, to take it back with. */

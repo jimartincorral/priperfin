@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { InvestmentsService } from '../investments/investments.service';
 import { LoansService } from '../loans/loans.service';
+import { GoalPaymentsService } from '../savings-goals/goal-payments.service';
 import { SavingsPotService } from '../savings-goals/savings-pot.service';
 import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
 import { RulesService } from '../rules/rules.service';
@@ -49,6 +50,11 @@ describe('SuggestionsService', () => {
     answer: jest.fn(),
   };
   const savingsPot = { get: jest.fn(), assign: jest.fn() };
+  const goalPayments = {
+    overview: jest.fn(),
+    follow: jest.fn(),
+    markPaid: jest.fn(),
+  };
   let service: SuggestionsService;
 
   let next = 0;
@@ -114,6 +120,7 @@ describe('SuggestionsService', () => {
     investments.findAll.mockResolvedValue([]);
     loans.findAll.mockResolvedValue([]);
     savingsPot.get.mockResolvedValue({ division: null, unassigned: 0 });
+    goalPayments.overview.mockResolvedValue({ active: [], suggested: [] });
     const module = await Test.createTestingModule({
       providers: [
         SuggestionsService,
@@ -124,6 +131,7 @@ describe('SuggestionsService', () => {
         { provide: InvestmentsService, useValue: investments },
         { provide: LoansService, useValue: loans },
         { provide: SavingsPotService, useValue: savingsPot },
+        { provide: GoalPaymentsService, useValue: goalPayments },
       ],
     }).compile();
     service = module.get(SuggestionsService);
@@ -307,6 +315,95 @@ describe('SuggestionsService', () => {
       await service.dismiss('savings-division|80000', 'p1');
       const { create } = prisma.dismissedSuggestion.upsert.mock.calls[0][0];
       expect(create.until.getTime() - now.getTime()).toBe(30 * 86_400_000);
+    });
+  });
+
+  describe('goals for something to be paid', () => {
+    const goal = (over: object = {}) => ({
+      id: 'g1',
+      name: 'Insurance',
+      savedAmount: new Prisma.Decimal(600),
+      follows: { kind: 'bill', id: 'ins', name: 'Insurance', over: false },
+      payment: null,
+      ...over,
+    });
+    const payment = {
+      id: 't9',
+      day: '2026-12-20',
+      amount: 620,
+      description: 'ASEGURADORA',
+    };
+    const car = {
+      kind: 'loan',
+      id: 'car',
+      name: 'Car',
+      amount: 7000,
+      due: '2028-06-01',
+      worthSaving: true,
+      payments: [],
+    };
+
+    it('are suggested, and added only once accepted', async () => {
+      goalPayments.overview.mockResolvedValue({
+        active: [goal()],
+        suggested: [car, { ...car, kind: 'bill', id: 'tax', name: 'Tax' }],
+      });
+      const all = await service.getAll('p1', now);
+      expect(all.savings).toMatchObject([
+        {
+          key: 'goal-new|loan|car',
+          kind: 'goal-new',
+          for: { kind: 'loan', id: 'car', amount: 7000, due: '2028-06-01' },
+        },
+        { key: 'goal-new|bill|tax' },
+      ]);
+      expect(all.total).toBe(2);
+      expect(goalPayments.follow).not.toHaveBeenCalled();
+
+      await service.accept(
+        [{ key: 'goal-new|loan|car' }, { key: 'goal-new|bill|tax' }],
+        'p1',
+      );
+      expect(goalPayments.follow.mock.calls).toEqual([
+        [{ loanId: 'car' }, 'p1'],
+        [{ recurringId: 'tax' }, 'p1'],
+      ]);
+    });
+
+    it('ask whether they paid it, and never once turned down', async () => {
+      const key = 'goal-paid|g1|t9';
+      goalPayments.overview.mockResolvedValue({
+        active: [goal({ payment: { ...payment, key } })],
+        suggested: [],
+      });
+      const all = await service.getAll('p1', now);
+      expect(all.savings).toEqual([
+        {
+          key,
+          kind: 'goal-paid',
+          for: 'bill',
+          goalId: 'g1',
+          goal: 'Insurance',
+          savedAmount: 600,
+          payment,
+        },
+      ]);
+      await service.accept([{ key }], 'p1');
+      expect(goalPayments.markPaid).toHaveBeenLastCalledWith(
+        'g1',
+        { paymentId: 't9' },
+        'p1',
+      );
+      await service.accept([{ key, fromSavings: false }], 'p1');
+      expect(goalPayments.markPaid).toHaveBeenLastCalledWith(
+        'g1',
+        { paymentId: 't9', fromSavings: false },
+        'p1',
+      );
+
+      await service.dismiss(key, 'p1');
+      const { create } = prisma.dismissedSuggestion.upsert.mock.calls[0][0];
+      expect(create.until ?? null).toBeNull();
     });
   });
 

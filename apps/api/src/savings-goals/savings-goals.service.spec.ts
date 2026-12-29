@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { GoalPaymentsService } from './goal-payments.service';
 import { SavingsGoalsService } from './savings-goals.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { createPrismaMock, PrismaMock } from '../test/prisma-mock.factory';
@@ -10,14 +11,17 @@ const Decimal = Prisma.Decimal;
 describe('SavingsGoalsService', () => {
   let service: SavingsGoalsService;
   let prismaMock: PrismaMock;
+  const payments = { active: jest.fn(), dropped: jest.fn() };
 
   beforeEach(async () => {
     prismaMock = createPrismaMock();
+    jest.resetAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SavingsGoalsService,
         { provide: PrismaService, useValue: prismaMock },
+        { provide: GoalPaymentsService, useValue: payments },
       ],
     }).compile();
 
@@ -242,7 +246,7 @@ describe('SavingsGoalsService', () => {
 
       expect(result.savedAmount.toNumber()).toBe(2500);
       expect(prismaMock.savingsGoal.findFirst).toHaveBeenCalledWith({
-        where: { id, profileId: 'profile-1' },
+        where: { id, profileId: 'profile-1', paidOn: null },
       });
       expect(prismaMock.savingsGoal.update).toHaveBeenCalledWith({
         where: { id },
@@ -290,7 +294,7 @@ describe('SavingsGoalsService', () => {
         }),
       ];
 
-      prismaMock.savingsGoal.findMany.mockResolvedValue(mockGoals);
+      payments.active.mockResolvedValue(mockGoals);
 
       const result = await service.findAll('profile-1');
 
@@ -311,46 +315,69 @@ describe('SavingsGoalsService', () => {
         category,
       };
 
-      prismaMock.savingsGoal.findMany.mockResolvedValue([mockGoal]);
+      payments.active.mockResolvedValue([mockGoal]);
 
       const result = await service.findAll('profile-1');
 
       expect(result[0].category).toBeDefined();
       expect(result[0].category?.name).toBe('Travel');
     });
+  });
 
-    it('should order goals by targetDate ascending', async () => {
-      prismaMock.savingsGoal.findMany.mockResolvedValue([]);
-
-      await service.findAll('profile-1');
-
-      expect(prismaMock.savingsGoal.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { profileId: 'profile-1' },
-          orderBy: { targetDate: 'asc' },
-        }),
+  describe('a goal that follows a payment', () => {
+    it('keeps the amount and the day of the loan', async () => {
+      prismaMock.savingsGoal.findFirst.mockResolvedValue(
+        createMockSavingsGoal({ id: 'g1', loanId: 'car' } as never),
       );
+      await service.update('g1', 'profile-1', {
+        name: 'The car',
+        targetAmount: 1,
+        targetDate: '2030-01-01',
+        isEvergreen: true,
+        savedAmount: 300,
+      } as never);
+      const { data } = prismaMock.savingsGoal.update.mock.calls[0][0];
+      expect(data).toMatchObject({ name: 'The car', savedAmount: 300 });
+      expect(data.targetAmount).toBeUndefined();
+      expect(data.targetDate).toBeUndefined();
+      expect(data.isEvergreen).toBeUndefined();
     });
   });
 
   describe('remove', () => {
     it('should delete savings goal by id', async () => {
-      prismaMock.savingsGoal.deleteMany.mockResolvedValue({ count: 1 });
+      const goal = createMockSavingsGoal({ id: 'goal-1' });
+      prismaMock.savingsGoal.findFirst.mockResolvedValue(goal);
 
       const result = await service.remove('goal-1', 'profile-1');
 
       expect(result).toEqual({ success: true });
-      expect(prismaMock.savingsGoal.deleteMany).toHaveBeenCalledWith({
+      expect(prismaMock.savingsGoal.findFirst).toHaveBeenCalledWith({
         where: { id: 'goal-1', profileId: 'profile-1' },
       });
+      expect(prismaMock.savingsGoal.delete).toHaveBeenCalledWith({
+        where: { id: 'goal-1' },
+      });
+      // So that it is not suggested again
+      expect(payments.dropped).toHaveBeenCalledWith(goal, 'profile-1');
+    });
+
+    it('says nothing about new goals when a paid one is cleared away', async () => {
+      prismaMock.savingsGoal.findFirst.mockResolvedValue(
+        createMockSavingsGoal({ paidOn: '2026-12-01' } as never),
+      );
+      await service.remove('goal-1', 'profile-1');
+      expect(prismaMock.savingsGoal.delete).toHaveBeenCalled();
+      expect(payments.dropped).not.toHaveBeenCalled();
     });
 
     it('should throw when goal not found or not owned by profile', async () => {
-      prismaMock.savingsGoal.deleteMany.mockResolvedValue({ count: 0 });
+      prismaMock.savingsGoal.findFirst.mockResolvedValue(null);
 
       await expect(service.remove('goal-x', 'profile-1')).rejects.toThrow(
         'Savings goal not found or access denied',
       );
+      expect(prismaMock.savingsGoal.delete).not.toHaveBeenCalled();
     });
   });
 });

@@ -434,6 +434,60 @@ describe('LoansService', () => {
     expect(prisma.loan.create.mock.calls[0][0].data.finalPayment).toBe(50000);
   });
 
+  describe('last payments, for the goals that save for one', () => {
+    /** 6,000 without interest over 4 months: 1,000 a month and 3,000 last. */
+    const car = (over: object = {}) =>
+      loan({
+        id: 'car',
+        name: 'Car',
+        amount: new Decimal(6000),
+        months: 4,
+        rate: new Decimal(0),
+        finalPayment: new Decimal(3000),
+        ...over,
+      });
+
+    it('are what is agreed on the day the loan ends', async () => {
+      prisma.loan.findMany.mockResolvedValue([loan(), car()]);
+      expect(await service.lastPayments('p', now)).toEqual([
+        {
+          id: 'car',
+          name: 'Car',
+          amount: 3000,
+          endsOn: '2026-05-01',
+          paidOff: false,
+          paidBy: null,
+        },
+      ]);
+    });
+
+    it('come with the payment that left nothing owed', async () => {
+      const paid = [
+        tx('t1', '2026-02-01', -1000),
+        tx('t2', '2026-03-01', -1000),
+        tx('t3', '2026-04-01', -1000),
+        tx('t4', '2026-05-04', -3000, 'CUOTA FINAL'),
+      ];
+      prisma.loan.findMany.mockResolvedValue([car({ transactions: paid })]);
+      const later = new Date('2026-05-10T10:00:00Z');
+      expect(await service.lastPayments('p', later)).toMatchObject([
+        {
+          amount: 3000,
+          paidOff: true,
+          paidBy: { id: 't4', day: '2026-05-04', amount: 3000 },
+        },
+      ]);
+    });
+
+    it('come without one when none of the payments is known', async () => {
+      prisma.loan.findMany.mockResolvedValue([car()]);
+      const later = new Date('2026-05-10T10:00:00Z');
+      expect(await service.lastPayments('p', later)).toMatchObject([
+        { paidOff: true, paidBy: null, endsOn: '2026-05-01' },
+      ]);
+    });
+  });
+
   describe('changes', () => {
     it('keep only what belongs to their kind', async () => {
       await service.setChange(

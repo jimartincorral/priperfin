@@ -10,8 +10,11 @@ import { CreateRecurringDto, UpdateRecurringDto } from './recurring.dto';
 import {
   addDays,
   addMonths,
+  Cadence,
+  earlyDays,
   HISTORY_MONTHS,
   LedgerRow,
+  median,
   monthlyCost,
   normalizePayee,
   suggest,
@@ -60,6 +63,10 @@ export interface CategoryView {
 
 /** Days before a due date it is announced. */
 const DUE_SOON_DAYS = 3;
+/** Those that come so seldom that one can be saved for. */
+export const SELDOM: Cadence[] = ['YEARLY', 'SEMIANNUAL'];
+/** What part of a usual month's spending makes a bill a large one. */
+const LARGE = 0.1;
 
 @Injectable()
 export class RecurringService {
@@ -332,6 +339,50 @@ export class RecurringService {
       next: next && { ...next, date: isoDay(next.date) },
       alerts,
     };
+  }
+
+  /** What there is to pay and what was paid, for the goals that follow one. */
+  async getBills(profileId: string, now = new Date()) {
+    const { today, rows, states, ledger } = await this.load(profileId, now);
+    const usual = this.usualMonth(ledger, today);
+    return rows
+      .filter((row) => row.status !== 'DISMISSED')
+      .map((row) => {
+        const s = states.get(row.id)!;
+        return {
+          id: row.id,
+          name: row.name,
+          amount: s.expected,
+          due: isoDay(s.dueDate),
+          over: row.status === 'ENDED' || s.state === 'stopped',
+          seldom: SELDOM.includes(row.cadence),
+          large: s.expected >= usual * LARGE,
+          early: earlyDays(row.cadence),
+          // Newest first; what a pending one comes to can still change
+          payments: s.payments
+            .filter((p) => !p.pending)
+            .map((p) => ({
+              id: p.id,
+              day: isoDay(p.date),
+              amount: p.amount,
+              description: p.description,
+            }))
+            .reverse(),
+        };
+      });
+  }
+
+  /** What goes out in the middle one of the last twelve complete months. */
+  private usualMonth(ledger: LedgerRow[], today: Date) {
+    const month = (d: Date) => isoDay(d).slice(0, 7);
+    const months = new Map<string, number>();
+    for (const row of ledger) {
+      const key = month(row.date);
+      if (key < month(today) && key >= month(addMonths(today, -12))) {
+        months.set(key, (months.get(key) ?? 0) + row.amount);
+      }
+    }
+    return months.size ? median([...months.values()]) : 0;
   }
 
   /** The totals and alerts alone, for the Home Assistant summary. */

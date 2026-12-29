@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { EarlyRepayment, LoanChangeKind, Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { fromCents } from '../monthly-balances/ledger';
+import { addDays, fromCents } from '../monthly-balances/ledger';
 import { wording } from '../investments/investment-engine';
 import {
   allOrNone,
@@ -426,6 +426,50 @@ export class LoansService implements OnApplicationBootstrap {
       });
     }
     return { id };
+  }
+
+  /**
+   * The larger last payment of each loan that has one: what it comes to, when
+   * it is due, and the payment that left nothing owed once there is one.
+   */
+  async lastPayments(profileId: string, now = new Date()) {
+    const today = dayOf(now);
+    return (await this.load(profileId)).flatMap((row) => {
+      const agreed = row.finalPayment?.toNumber();
+      if (!agreed) return [];
+      const facts = factsOf(row);
+      const history = new LoanHistory(facts);
+      const { lastAmount, endsOn, owed } = loanStanding(history, facts, today);
+      if (!endsOn) return [];
+      const paidOff = owed === 0;
+      const payer = row.transactions.find((t) => {
+        const day = dayOf(t.date);
+        return (
+          paidOff &&
+          history.owed(day) === 0 &&
+          history.owed(addDays(day, -1)) > 0
+        );
+      });
+      return [
+        {
+          id: row.id,
+          name: row.name,
+          // Rounding the others leaves cents in it; the contract says no such
+          amount:
+            paidOff || Math.abs(lastAmount - agreed) < 1 ? agreed : lastAmount,
+          endsOn,
+          paidOff,
+          paidBy: payer
+            ? {
+                id: payer.id,
+                day: dayOf(payer.date),
+                amount: -payer.amount.toNumber(),
+                description: payer.description,
+              }
+            : null,
+        },
+      ];
+    });
   }
 
   /**

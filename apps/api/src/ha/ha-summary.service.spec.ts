@@ -176,12 +176,18 @@ describe('HaSummaryService', () => {
         targetAmount: new Decimal(600),
         shouldHaveSaved: null,
       }, // evergreen: on track
+      {
+        savedAmount: new Decimal(0),
+        targetAmount: new Decimal(500),
+        shouldHaveSaved: null,
+        settled: true,
+      }, // its bill was paid: nothing left to save
     ]);
 
     const summary = await service.getSummary(profile, now);
 
     expect(summary.goals).toEqual({
-      count: 4,
+      count: 5,
       totalSaved: 2500,
       totalLeft: 1300,
       behindCount: 1,

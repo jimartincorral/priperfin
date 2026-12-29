@@ -1,14 +1,22 @@
 import { Module } from '@nestjs/common';
+import { LoansModule } from '../loans/loans.module';
+import { RecurringModule } from '../recurring/recurring.module';
 import { TrendsModule } from '../trends/trends.module';
+import { GoalPaymentsController } from './goal-payments.controller';
+import { GoalPaymentsService } from './goal-payments.service';
 import { SavingsGoalsService } from './savings-goals.service';
 import { SavingsGoalsController } from './savings-goals.controller';
 import { SavingsPotController } from './savings-pot.controller';
 import { SavingsPotService } from './savings-pot.service';
 
 @Module({
-  imports: [TrendsModule],
-  providers: [SavingsGoalsService, SavingsPotService],
-  exports: [SavingsGoalsService, SavingsPotService],
-  controllers: [SavingsPotController, SavingsGoalsController],
+  imports: [LoansModule, RecurringModule, TrendsModule],
+  providers: [GoalPaymentsService, SavingsGoalsService, SavingsPotService],
+  exports: [GoalPaymentsService, SavingsGoalsService, SavingsPotService],
+  controllers: [
+    SavingsPotController,
+    GoalPaymentsController,
+    SavingsGoalsController,
+  ],
 })
 export class SavingsGoalsModule {}

@@ -16,7 +16,7 @@ import { icon, mobileUI, watchMobileViewport } from '../styles/mobile-ui';
 import { desktopUI } from '../styles/desktop-ui';
 import { monthOnly, nextMonth, toMonth } from '../utils/budgets';
 import { formatDay, money } from '../utils/recurring';
-import { countText, describe, doneText, newCategoryName, newRuleName, type NamedCategory } from '../utils/suggestions';
+import { countText, describe, doneText, newCategoryName, newRuleName, paidQuestion, type NamedCategory } from '../utils/suggestions';
 import { NOTIFY_EVENT, type ToastDetail } from './app-toast';
 import './rule-editor';
 
@@ -255,6 +255,16 @@ export class SuggestionList extends LitElement {
           </a>
           ${this.button(i18n.t('savings.not_now'), () => this.dismiss(s))}
         `;
+      case 'goal-new':
+        return html`${this.button(this.t('goal_new_do'), () => this.accept([s]), true)}${no}`;
+      case 'goal-paid': {
+        const { saved } = paidQuestion(s);
+        const answer = (key: string, fromSavings: boolean, main: boolean) =>
+          this.button(i18n.t(`goal_payments.${key}`), () => this.accept([s], { fromSavings }), main);
+        return saved > 0
+          ? html`${answer('yes', true, true)}${answer('no', false, false)}`
+          : answer('keep', false, true);
+      }
       case 'investment-payment':
         return html`${this.button(this.t('accept'), () => this.accept([s]), true)}${no}`;
       case 'category-merge':

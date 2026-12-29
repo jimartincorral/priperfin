@@ -23,7 +23,7 @@ export class SavingsGoalsController {
   constructor(private readonly savingsGoalsService: SavingsGoalsService) {}
 
   @Post()
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   create(
     @Body() createSavingsGoalDto: CreateSavingsGoalDto,
     @CurrentProfile() profile: Profile,
@@ -37,7 +37,7 @@ export class SavingsGoalsController {
   }
 
   @Patch(':id')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   update(
     @Param('id') id: string,
     @Body() updateSavingsGoalDto: UpdateSavingsGoalDto,

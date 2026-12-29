@@ -1,6 +1,7 @@
 import type {
   BudgetSuggestion,
   CategorySuggestion,
+  GoalPaidSuggestion,
   RuleSuggestion,
   Suggestion,
   SuggestionReason,
@@ -9,8 +10,9 @@ import type {
 import { en } from '../i18n/en';
 import { i18n } from '../i18n/i18n';
 import { budgetLabel } from './budgets';
+import { askText, type PaidQuestion } from './goal-payments';
 import { effectText, questionText } from './loans';
-import { formatDay, money } from './recurring';
+import { formatDay, money, todayHere } from './recurring';
 import { sharesText } from './savings';
 
 /** How suggestions read, wherever they are shown. */
@@ -96,6 +98,16 @@ function describeBudget(s: BudgetSuggestion, category: string) {
   }
 }
 
+/** Asked in the same words as on Goals. */
+export const paidQuestion = (s: GoalPaidSuggestion): PaidQuestion => ({
+  goalId: s.goalId,
+  name: s.goal,
+  kind: s.for,
+  payment: s.payment,
+  amount: s.payment.amount,
+  saved: s.savedAmount,
+});
+
 /** What is suggested and why, in two lines. */
 export function describe(
   s: Suggestion,
@@ -106,6 +118,15 @@ export function describe(
       icon: '🐷',
       title: t('savings_title', { amount: money(s.amount) }),
       detail: t(s.left > 0 ? 'savings_detail_left' : 'savings_detail', { shares: sharesText(s.shares), left: money(s.left) }),
+    };
+  }
+  if (s.kind === 'goal-paid') return { icon: '🐷', ...askText(paidQuestion(s), todayHere()) };
+  if (s.kind === 'goal-new') {
+    const { kind, name, amount, due } = s.for;
+    return {
+      icon: '🐷',
+      title: t(`goal_new_${kind}`, { name, amount: money(amount) }),
+      detail: t(`goal_new_${kind}_detail`, { date: formatDay(due, todayHere()) }),
     };
   }
   if (s.kind === 'investment-payment') {
@@ -199,6 +220,8 @@ export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind.startsWith('rule-')) return t('done_rule_change');
   if (s.kind.startsWith('budget-')) return t('done_budget');
   if (s.kind === 'savings-division') return i18n.t('savings.divided');
+  if (s.kind === 'goal-new') return t('done_goal');
+  if (s.kind === 'goal-paid') return i18n.t('goal_payments.done');
   if (s.kind === 'investment-payment') return t('done_investment');
   if (s.kind === 'loan-payments') return t('done_loan');
   if (s.kind === 'loan-repayment') return t('done_repayment');

@@ -408,6 +408,36 @@ describe('BackupService', () => {
     });
   });
 
+  it('restores a goal after the loan or bill it follows', async () => {
+    const order: string[] = [];
+    const tx = new Proxy({} as any, {
+      get: (target, name: string) =>
+        (target[name] ??= {
+          deleteMany: jest.fn(),
+          updateMany: jest.fn(),
+          upsert: jest.fn(),
+          create: jest.fn(() => order.push(name)),
+          createMany: jest.fn(() => order.push(name)),
+        }),
+    });
+    (prismaMock as any).$transaction = jest.fn((fn: any) => fn(tx));
+    await service.importProfileData(
+      {
+        version: 2,
+        savingsGoals: [{ id: 'g', loanId: 'l', recurringId: 'r' }],
+        loans: [{ id: 'l', changes: [] }],
+        recurringPayments: [{ id: 'r' }],
+      },
+      PROFILE,
+    );
+    expect(order.indexOf('savingsGoal')).toBeGreaterThan(order.indexOf('loan'));
+    expect(order.indexOf('savingsGoal')).toBeGreaterThan(
+      order.indexOf('recurringPayment'),
+    );
+    expect(order.indexOf('loan')).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf('recurringPayment')).toBeGreaterThanOrEqual(0);
+  });
+
   // ============================================
   // restoreBackup() Tests
   // ============================================

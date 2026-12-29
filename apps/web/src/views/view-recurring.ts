@@ -6,6 +6,7 @@ import {
   type RecurringPayment,
   type RecurringSuggestion,
 } from '../api/client';
+import '../components/payment-goal';
 import '../components/recurring-editor';
 import { NOTIFY_EVENT } from '../components/app-toast';
 import { i18n } from '../i18n/i18n';
@@ -210,6 +211,9 @@ export class ViewRecurring extends LitElement {
           <p>${p.category?.icon ?? ''} ${categoryText(p.category)}</p>
         </div>
       </div>
+      ${p.status === 'ACTIVE' && (p.cadence === 'YEARLY' || p.cadence === 'SEMIANNUAL')
+        ? html`<payment-goal kind="bill" .for="${p.id}"></payment-goal>`
+        : nothing}
       <div class="acts">${this.renderActions(p)}</div>
     `;
   }
@@ -465,6 +469,7 @@ export class ViewRecurring extends LitElement {
     .notice.warn { background: var(--pf-status-warn-bg); color: var(--pf-status-warn-text); }
     .notice + .facts { margin-top: 14px; }
 
+    payment-goal { margin-top: 14px; }
     .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 32px; }
     .facts p + h3 { margin-top: 12px; }
     .facts p { overflow-wrap: anywhere; }

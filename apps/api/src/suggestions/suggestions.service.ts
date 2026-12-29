@@ -19,6 +19,11 @@ import { BudgetsService } from '../budgets/budgets.service';
 import { addMonths, monthOf, round2 } from '../budgets/budget-engine';
 import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
 import { RulesService } from '../rules/rules.service';
+import { Payable, Payment } from '../savings-goals/goal-payments';
+import {
+  goalKey,
+  GoalPaymentsService,
+} from '../savings-goals/goal-payments.service';
 import { Division } from '../savings-goals/savings-division';
 import {
   DIVISION_KEY,
@@ -116,8 +121,24 @@ export type SavingsSuggestion = Division & {
   amount: number;
 };
 
+/** A goal for the last payment of a loan, or for a bill that comes seldom. */
+export interface GoalSuggestion {
+  kind: 'goal-new';
+  for: Pick<Payable, 'kind' | 'id' | 'name' | 'amount' | 'due'>;
+}
+
+/** What a goal was saving for looks paid. */
+export interface GoalPaidSuggestion {
+  kind: 'goal-paid';
+  for: Payable['kind'];
+  goalId: string;
+  goal: string;
+  savedAmount: number;
+  payment: Payment;
+}
+
 export interface Suggestions {
-  savings: Keyed<SavingsSuggestion>[];
+  savings: Keyed<SavingsSuggestion | GoalSuggestion | GoalPaidSuggestion>[];
   categorise: CategoriseSuggestion[];
   rules: Keyed<
     (NewRule | RuleChange) & {
@@ -182,6 +203,7 @@ export class SuggestionsService {
     private investments: InvestmentsService,
     private loans: LoansService,
     private savingsPot: SavingsPotService,
+    private goalPayments: GoalPaymentsService,
   ) {}
 
   private matches = (conditionsJson: string, entry: Entry) =>
@@ -259,13 +281,25 @@ export class SuggestionsService {
   }
 
   async getAll(profileId: string, now = new Date()): Promise<Suggestions> {
-    const [{ entries, rules, categories, no }, investments, allLoans, savings] =
-      await Promise.all([
-        this.load(profileId, now),
-        this.investmentPayments(profileId, now),
-        this.loanPayments(profileId, now),
-        this.newSavings(profileId, now),
-      ]);
+    const [
+      { entries, rules, categories, no },
+      investments,
+      allLoans,
+      division,
+      goals,
+    ] = await Promise.all([
+      this.load(profileId, now),
+      this.investmentPayments(profileId, now),
+      this.loanPayments(profileId, now),
+      this.newSavings(profileId, now),
+      this.goals(profileId, now),
+    ]);
+    // What was paid first: it decides what there is to divide
+    const savings = [
+      ...goals.paid,
+      ...division,
+      ...goals.new.filter((s) => !no.has(s.key)),
+    ];
     const loans = allLoans.filter((s) => !no.has(s.key));
     // Not something to file under a category as well
     const invested = new Set(investments.map((s) => s.transaction.id));
@@ -370,6 +404,35 @@ export class SuggestionsService {
     return division
       ? [{ ...division, kind: 'savings-division', amount: unassigned }]
       : [];
+  }
+
+  private async goals(profileId: string, now: Date) {
+    const { active, suggested } = await this.goalPayments.overview(
+      profileId,
+      now,
+    );
+    return {
+      paid: active.flatMap(({ id, name, savedAmount, follows, payment }) => {
+        if (!follows || !payment) return [];
+        const { key, ...paid } = payment;
+        return [
+          {
+            key,
+            kind: 'goal-paid' as const,
+            for: follows.kind,
+            goalId: id,
+            goal: name,
+            savedAmount: savedAmount.toNumber(),
+            payment: paid,
+          },
+        ];
+      }),
+      new: suggested.map(({ kind, id, name, amount, due }) => ({
+        key: goalKey(kind, id),
+        kind: 'goal-new' as const,
+        for: { kind, id, name, amount, due },
+      })),
+    };
   }
 
   /**
@@ -740,6 +803,21 @@ export class SuggestionsService {
         case 'savings-division':
           await this.savingsPot.assign(
             s!.shares.filter((share) => share.amount > 0),
+            profileId,
+          );
+          break;
+        case 'goal-new':
+          await this.goalPayments.follow(
+            s!.for.kind === 'loan'
+              ? { loanId: s!.for.id }
+              : { recurringId: s!.for.id },
+            profileId,
+          );
+          break;
+        case 'goal-paid':
+          await this.goalPayments.markPaid(
+            s!.goalId,
+            { paymentId: s!.payment.id, fromSavings: item.fromSavings },
             profileId,
           );
           break;

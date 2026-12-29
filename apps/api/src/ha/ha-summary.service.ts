@@ -137,7 +137,7 @@ export class HaSummaryService {
       const saved = goal.savedAmount.toNumber();
       const target = goal.targetAmount.toNumber();
       totalSaved += saved;
-      totalLeft += Math.max(0, target - saved);
+      if (!goal.settled) totalLeft += Math.max(0, target - saved);
       if (
         getGoalStatus({
           savedAmount: saved,

@@ -377,18 +377,6 @@ export class BackupService {
           });
         }
 
-        // Savings Goals
-        if (data.savingsGoals?.length) {
-          await tx.savingsGoal.createMany({
-            data: data.savingsGoals.map((s: any) => ({
-              ...s,
-              profileId: targetProfileId,
-              targetAmount: s.targetAmount,
-              savedAmount: s.savedAmount,
-            })),
-          });
-        }
-
         // Simulator scenarios (absent from backups made before they existed)
         if (data.scenarios?.length) {
           await tx.scenario.createMany({
@@ -444,6 +432,18 @@ export class BackupService {
           });
           const changes = data.loans.flatMap((l: any) => l.changes ?? []);
           if (changes.length) await tx.loanChange.createMany({ data: changes });
+        }
+
+        // Savings goals, after the loans and bills one may follow
+        if (data.savingsGoals?.length) {
+          await tx.savingsGoal.createMany({
+            data: data.savingsGoals.map((s: any) => ({
+              ...s,
+              profileId: targetProfileId,
+              targetAmount: s.targetAmount,
+              savedAmount: s.savedAmount,
+            })),
+          });
         }
 
         // Transactions
