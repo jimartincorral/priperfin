@@ -6,6 +6,7 @@ import { BankSyncService } from '../bank-sync/bank-sync.service';
 import { RecurringService } from '../recurring/recurring.service';
 import { SuggestionsService } from '../suggestions/suggestions.service';
 import { BudgetsService } from '../budgets/budgets.service';
+import { WITHOUT_CATEGORY } from '../transactions/without-category';
 import { NetWorthService } from '../trends/net-worth.service';
 import type { NetWorthTotals } from '../trends/net-worth';
 import { GetReportsDto } from '../reports/dto/get-reports.dto';
@@ -96,13 +97,7 @@ export class HaSummaryService {
     ] = await Promise.all([
       this.prisma.setting.findUnique({ where: { key: 'currency' } }),
       this.prisma.transaction.count({
-        // Cash nobody explained asks for that, not for a category.
-        where: {
-          profileId,
-          categoryId: null,
-          isTransfer: false,
-          cashKey: null,
-        },
+        where: { profileId, ...WITHOUT_CATEGORY },
       }),
       this.suggestions.countRules(profileId, now),
       this.reports.getCashFlowTotals(profileId, { gte, lt }),

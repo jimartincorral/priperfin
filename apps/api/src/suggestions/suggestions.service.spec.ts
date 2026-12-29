@@ -12,6 +12,8 @@ import { LoansService } from '../loans/loans.service';
 import { GoalPaymentsService } from '../savings-goals/goal-payments.service';
 import { SavingsPotService } from '../savings-goals/savings-pot.service';
 import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
+import { DivisionsService } from '../rules/divisions.service';
+import { divisionsMock } from '../test/divisions-mock';
 import { RulesService } from '../rules/rules.service';
 import { SuggestionsService } from './suggestions.service';
 
@@ -47,6 +49,7 @@ describe('SuggestionsService', () => {
     setBudget: jest.fn(),
   };
   const rules = { create: jest.fn(), update: jest.fn() };
+  const divisions = divisionsMock();
   const investments = { findAll: jest.fn(), addPayments: jest.fn() };
   const loans = {
     findAll: jest.fn(),
@@ -81,6 +84,8 @@ describe('SuggestionsService', () => {
     merchantCategoryCode: null,
     categoryId,
     suggestedByRuleId: null,
+    dividedByRuleId: null,
+    createdAt: now,
     splits: [],
     ...over,
   });
@@ -102,6 +107,7 @@ describe('SuggestionsService', () => {
       ],
     }),
     createdAt: now,
+    parts: [],
     lastMatched: null,
     changedAt: null,
     ...over,
@@ -124,6 +130,7 @@ describe('SuggestionsService', () => {
     prisma.transaction.updateMany.mockResolvedValue({ count: 1 });
     prisma.$transaction.mockImplementation((run) => run(prisma));
     Object.assign(payees, payeesMock(), { create: jest.fn() });
+    divisions.waiting.mockResolvedValue([]);
     budgets.getFacts.mockResolvedValue([]);
     investments.findAll.mockResolvedValue([]);
     loans.findAll.mockResolvedValue([]);
@@ -141,6 +148,7 @@ describe('SuggestionsService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: BudgetsService, useValue: budgets },
         { provide: RulesService, useValue: rules },
+        { provide: DivisionsService, useValue: divisions },
         { provide: InvestmentsService, useValue: investments },
         { provide: LoansService, useValue: loans },
         { provide: CashService, useValue: cash },
@@ -763,6 +771,184 @@ describe('SuggestionsService', () => {
       { amount: 150, period: 'MONTHLY', rollover: true, month: '2027-01' },
       'p1',
     );
+  });
+
+  describe('dividing payments', () => {
+    const divided = (id: string, amount: number, over = {}) => ({
+      id,
+      date: '2026-12-05',
+      amount,
+      description: 'Telco',
+      splits: [
+        { amount: -30, categoryId: 'mobile', costObjectId: null },
+        { amount: amount + 30, categoryId: 'internet', costObjectId: null },
+      ],
+      usual: true,
+      ...over,
+    });
+    const newest = new Date('2026-12-06T10:00:00.000Z');
+    const many = 'divide-all|r9|2026-12-06T10:00:00.000Z';
+
+    it('asks once for those of the usual size, and one by one for the rest', async () => {
+      divisions.waiting.mockResolvedValue([
+        {
+          rule: { id: 'r9', name: 'Telco' },
+          typical: -65,
+          newest,
+          transactions: [
+            divided('a', -65),
+            divided('b', -66),
+            divided('c', -140, { usual: false }),
+            divided('d', -20, { splits: null }),
+          ],
+        },
+      ] as never);
+      const { divide, total } = await service.getAll('p1', now);
+      expect(
+        divide.map((s) => [
+          s.key,
+          s.unusual,
+          s.transactions.map((t) => t.id).join(),
+        ]),
+      ).toEqual([
+        [many, false, 'a,b'],
+        ['divide|c', true, 'c'],
+        ['divide|d', true, 'd'],
+      ]);
+      expect(divide[0].transactions[0]).not.toHaveProperty('usual');
+      expect(total).toBe(3);
+
+      divisions.divide.mockResolvedValue({ transactionIds: ['b'] });
+      const done = await service.accept(
+        [{ key: many, transactionIds: ['b', 'c'] }],
+        'p1',
+      );
+      expect(divisions.divide).toHaveBeenCalledWith('r9', ['b'], 'p1');
+      expect(done).toMatchObject({ divided: ['b'], rules: [] });
+    });
+
+    const bills = (mobile: number, over = {}, from = 8) =>
+      Array.from({ length: 4 }, (_, i) =>
+        transaction(from + i, 'RECIBO TELCO CASA', null, {
+          amount: new Prisma.Decimal(-65 - i),
+          splits: [
+            { amount: mobile, categoryId: 'mobile' },
+            { amount: -65 - i - mobile, categoryId: 'internet' },
+          ].map((s) => ({
+            ...s,
+            amount: new Prisma.Decimal(s.amount),
+            costObjectId: null,
+            description: null,
+          })),
+          ...over,
+        }),
+      );
+    const parts = (value: number) => [
+      expect.objectContaining({ kind: 'AMOUNT', value, categoryId: 'mobile' }),
+      expect.objectContaining({ kind: 'REST', categoryId: 'internet' }),
+    ];
+
+    it('offers a rule for what is always divided alike', async () => {
+      prisma.transaction.findMany.mockResolvedValue(bills(-30));
+      const [s] = (await service.getAll('p1', now)).rules;
+      expect(s).toMatchObject({
+        kind: 'rule-divide',
+        rule: null,
+        agree: 4,
+        total: 4,
+        parts: parts(30),
+      });
+      rules.create.mockResolvedValue({ id: 'new' });
+      const done = await service.accept([{ key: s.key }], 'p1');
+      expect(rules.create).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'AUTO_APPLY', parts: parts(30) }),
+        'p1',
+      );
+      // Which earlier payments, if any, is the next question
+      expect(done).toMatchObject({ rules: ['new'], divided: [] });
+      expect(divisions.divide).not.toHaveBeenCalled();
+
+      prisma.dismissedSuggestion.findMany.mockResolvedValue([{ key: s.key }]);
+      expect((await service.getAll('p1', now)).rules).toEqual([]);
+    });
+
+    it('does not offer one category for what is divided', async () => {
+      // Whole in the months before, all in one category
+      const before = Array.from({ length: 6 }, (_, i) =>
+        transaction(1 + i, 'RECIBO TELCO CASA', 'internet'),
+      );
+      prisma.transaction.findMany.mockResolvedValue([...bills(-30), ...before]);
+      const kinds = async () =>
+        (await service.getAll('p1', now)).rules.map((s) => s.kind);
+      const { rules: offered } = await service.getAll('p1', now);
+      expect(offered.map((s) => s.kind)).toEqual(['rule-divide']);
+      // They do not want it divided: then the category is worth a rule
+      prisma.dismissedSuggestion.findMany.mockResolvedValue([
+        { key: offered[0].key },
+      ]);
+      expect(await kinds()).toEqual(['rule-new']);
+      prisma.dismissedSuggestion.findMany.mockResolvedValue([]);
+      prisma.categorizationRule.findMany.mockResolvedValue([
+        rule({
+          id: 'r9',
+          name: 'Telco',
+          categoryId: null,
+          conditionsJson: JSON.parse(JSON.stringify(offered[0])).conditionsJson,
+          parts: bills(-30)[0].splits.map((s, i) => ({
+            ...s,
+            kind: i ? 'REST' : 'AMOUNT',
+            value: i ? null : new Prisma.Decimal(30),
+          })),
+        }),
+      ]);
+      expect(await kinds()).toEqual([]);
+    });
+
+    it('offers to change a rule they keep correcting', async () => {
+      prisma.transaction.findMany.mockResolvedValue(bills(-34));
+      prisma.categorizationRule.findMany.mockResolvedValue([
+        rule({
+          id: 'r9',
+          name: 'Telco',
+          categoryId: null,
+          mode: 'AUTO_APPLY',
+          createdAt: new Date('2026-06-01'),
+          conditionsJson: JSON.stringify({
+            operator: 'AND',
+            conditions: [
+              { field: 'description', operator: 'contains', value: 'telco' },
+            ],
+          }),
+          parts: [
+            {
+              kind: 'AMOUNT',
+              value: new Prisma.Decimal(30),
+              categoryId: 'mobile',
+              costObjectId: null,
+              description: null,
+            },
+            {
+              kind: 'REST',
+              value: null,
+              categoryId: 'internet',
+              costObjectId: null,
+              description: null,
+            },
+          ],
+        }),
+      ]);
+      const [s, ...more] = (await service.getAll('p1', now)).rules;
+      expect(more).toEqual([]);
+      expect(s).toMatchObject({
+        kind: 'rule-parts',
+        rule: { name: 'Telco' },
+        parts: parts(34),
+      });
+      await service.accept([{ key: s.key }], 'p1');
+      expect(rules.update).toHaveBeenCalledWith('r9', 'p1', {
+        parts: parts(34),
+      });
+    });
   });
 
   it('refuses a suggestion that no longer applies', async () => {

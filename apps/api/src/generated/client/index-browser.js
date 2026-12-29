@@ -190,6 +190,7 @@ exports.Prisma.TransactionScalarFieldEnum = {
   suggestedCategoryId: 'suggestedCategoryId',
   merchant: 'merchant',
   suggestedByRuleId: 'suggestedByRuleId',
+  dividedByRuleId: 'dividedByRuleId',
   isTransfer: 'isTransfer',
   transferId: 'transferId',
   transferAccountId: 'transferAccountId',
@@ -219,6 +220,7 @@ exports.Prisma.CategorizationRuleScalarFieldEnum = {
   priority: 'priority',
   categoryId: 'categoryId',
   mode: 'mode',
+  dividesSince: 'dividesSince',
   profileId: 'profileId',
   conditionsJson: 'conditionsJson',
   matchCount: 'matchCount',
@@ -226,6 +228,17 @@ exports.Prisma.CategorizationRuleScalarFieldEnum = {
   changedAt: 'changedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RulePartScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  position: 'position',
+  kind: 'kind',
+  value: 'value',
+  categoryId: 'categoryId',
+  costObjectId: 'costObjectId',
+  description: 'description'
 };
 
 exports.Prisma.DismissedSuggestionScalarFieldEnum = {
@@ -533,6 +546,12 @@ exports.RuleMode = exports.$Enums.RuleMode = {
   SUGGEST: 'SUGGEST'
 };
 
+exports.RulePartKind = exports.$Enums.RulePartKind = {
+  AMOUNT: 'AMOUNT',
+  PERCENT: 'PERCENT',
+  REST: 'REST'
+};
+
 exports.SuggestionStatus = exports.$Enums.SuggestionStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',
@@ -574,6 +593,7 @@ exports.Prisma.ModelName = {
   CostObject: 'CostObject',
   Transaction: 'Transaction',
   CategorizationRule: 'CategorizationRule',
+  RulePart: 'RulePart',
   DismissedSuggestion: 'DismissedSuggestion',
   RuleSuggestion: 'RuleSuggestion',
   TransactionSplit: 'TransactionSplit',

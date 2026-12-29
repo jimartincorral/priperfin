@@ -21,6 +21,7 @@ import {
   type RecurringOverview,
 } from '../api/client';
 import '../components/csv-wizard';
+import '../components/divide-earlier';
 import '../components/split-transaction-modal';
 import '../components/rule-editor';
 import '../components/filterable-select';
@@ -58,7 +59,7 @@ import {
 
 import { i18n } from '../i18n/i18n';
 import { translateServerError } from '../i18n/server-errors';
-import { calculateMonthlyStats, countedLines } from '../utils/expense-utils';
+import { calculateMonthlyStats, categoryFilter, countedLines, inCategory, lacksCategory } from '../utils/expense-utils';
 import { getAppBasePath } from '../utils/router-paths';
 import { accountIcon, lotLink, lotOf, withoutWalletSide } from '../utils/cash';
 import { currencySymbol } from '../utils/currency';
@@ -67,6 +68,7 @@ import { budgetBarPercent, budgetHint, usedPercent } from '../utils/budgets';
 import { byTransaction, countText } from '../utils/suggestions';
 import { payeeLink } from '../utils/payees';
 import { searchLink } from '../utils/search';
+import { splitsText } from '../utils/divisions';
 import { bankText, titleOf } from '../utils/titles';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
@@ -280,6 +282,8 @@ export class ViewExpenses extends LitElement {
 
   @state() showSplitModal = false;
   @state() splitTransaction: any = null;
+  /** The new rule whose earlier payments the user picks from. */
+  @state() private earlierRule: string | null = null;
 
   @state() showRuleModal = false;
   @state() ruleTransaction: any = null;
@@ -393,18 +397,8 @@ export class ViewExpenses extends LitElement {
     }
 
     if (this.filterCategoryId) {
-      if (this.filterCategoryId === 'uncategorized') {
-        filtered = filtered.filter(t => !t.categoryId || t.categoryId === 'uncategorized');
-      } else {
-        const isParent = this.categories.some(c => c.id === this.filterCategoryId && !c.parentId);
-        if (isParent) {
-          const children = this.categories.filter(c => c.parentId === this.filterCategoryId).map(c => c.id);
-          const ids = [this.filterCategoryId, ...children];
-          filtered = filtered.filter(t => ids.includes(t.categoryId));
-        } else {
-          filtered = filtered.filter(t => t.categoryId === this.filterCategoryId);
-        }
-      }
+      const wanted = categoryFilter(this.filterCategoryId, this.categories);
+      filtered = filtered.filter(t => inCategory(t, wanted));
     }
 
     if (this.filterType && this.filterType !== 'all') {
@@ -2018,9 +2012,10 @@ export class ViewExpenses extends LitElement {
     this.splitTransaction = null;
   }
 
-  async handleSplitSave() {
-    await this.loadData(true);
+  async handleSplitSave(e: CustomEvent<{ ruleId: string | null }>) {
     this.closeSplitModal();
+    this.earlierRule = e.detail.ruleId;
+    await this.loadData(true);
   }
 
   async handleWizardImport(e: CustomEvent) {
@@ -2203,8 +2198,10 @@ export class ViewExpenses extends LitElement {
           // Create the rule
           const rule = await api.post('/rules', e.detail);
           
+          // What divides payments: the user picks which earlier ones
+          if (e.detail.parts) this.earlierRule = rule.id;
           // Ask if user wants to apply to historical transactions
-          if (await this.askConfirm(i18n.t('rules.rule_created'), i18n.t('rules.apply_rule'))) {
+          else if (await this.askConfirm(i18n.t('rules.rule_created'), i18n.t('rules.apply_rule'))) {
               try {
                   const result = await api.post(`/rules/${rule.id}/apply`, {});
                   const count = result.matchCount || result.matched || 0;
@@ -2322,7 +2319,7 @@ export class ViewExpenses extends LitElement {
 
   /** Rows needing attention: uncategorized, whether or not one is suggested. */
   private get needsReviewTransactions() {
-    return this.transactions.filter(t => (!t.categoryId || t.categoryId === 'uncategorized') && !t.isTransfer && !t.cashKey);
+    return this.transactions.filter(lacksCategory);
   }
 
   /**
@@ -2332,7 +2329,7 @@ export class ViewExpenses extends LitElement {
   private get mobileTransactions() {
     let rows = this.filteredTransactions;
     if (this.quickFilter === 'review' || this.quickFilter === 'uncategorized') {
-      rows = rows.filter(t => (!t.categoryId || t.categoryId === 'uncategorized') && !t.isTransfer && !t.cashKey);
+      rows = rows.filter(lacksCategory);
     }
     // Newest first regardless of the desktop sort, which the phone doesn't expose
     return [...rows].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -2974,6 +2971,7 @@ export class ViewExpenses extends LitElement {
         ${this.renderPayee(tx)}
         ${tx.pending ? html`<p class="x-pending-note">${i18n.t('bank_sync.pending_hint')}</p>` : nothing}
         ${tx.loan ? html`<p class="x-pending-note">📉 ${this.loanNote(tx)}</p>` : nothing}
+        ${tx.splits?.length ? html`<p class="x-pending-note">🔀 ${this.partsNote(tx)}</p>` : nothing}
 
         <label class="m-field-with-icon">
           <input
@@ -3466,6 +3464,10 @@ export class ViewExpenses extends LitElement {
     `;
   }
 
+  private partsNote(tx: any): string {
+    return i18n.t(tx.dividedByRuleId ? 'divide.note_rule' : 'divide.note_hand', { parts: splitsText(tx.splits, this.categories) });
+  }
+
   /** Who it was with: all of theirs, and what to call them. */
   private renderPayee(tx: any, bank = true) {
     const link = payeeLink({ id: tx.payeeId, key: tx.payeeKey });
@@ -3557,8 +3559,18 @@ export class ViewExpenses extends LitElement {
         .categories="${this.categories}"
         .costObjects="${this.costObjects}"
         @close="${this.closeSplitModal}"
-        @save="${this.handleSplitSave}">
+        @save="${this.handleSplitSave}"
+        @changed="${() => this.loadData(true)}">
       </split-transaction-modal>
+
+      <divide-earlier
+        quiet
+        .rule="${this.earlierRule}"
+        .categories="${this.categories}"
+        @close="${() => { this.earlierRule = null; }}"
+        @done="${() => { this.earlierRule = null; void this.loadData(true); }}"
+        @changed="${() => this.loadData(true)}">
+      </divide-earlier>
 
       ${this.showRuleModal ? html`
         <rule-editor
@@ -3852,12 +3864,15 @@ export class ViewExpenses extends LitElement {
   private get filteredSpendByCategory(): Map<string, number> {
     const spend = new Map<string, number>();
     const types = new Map(this.categories.map(c => [c.id, c.type || 'EXPENSE']));
+    const wanted = this.filterCategoryId ? categoryFilter(this.filterCategoryId, this.categories) : () => true;
 
     this.filteredTransactions.forEach(tx => {
       if (tx.isTransfer) return;
       // As in the reports: a split counts on each of its parts, and money that
       // comes back into an expense category offsets what was spent there.
       countedLines(tx).forEach((line: any) => {
+        // Of a divided one, only the parts that were asked for
+        if (!wanted(line.categoryId)) return;
         const amount = Number(line.amount) || 0;
         const type = types.get(line.categoryId);
         if (amount > 0 && type !== 'EXPENSE') return;
@@ -5063,6 +5078,7 @@ export class ViewExpenses extends LitElement {
         ${this.renderAssetField(tx, 'd-input')}
         ${footnote(tx.externalId ? 'lock' : 'info', provenance)}
         ${tx.loan ? footnote('percent', this.loanNote(tx)) : nothing}
+        ${tx.splits?.length ? footnote('call_split', this.partsNote(tx)) : nothing}
         ${tx.pending ? footnote('schedule', i18n.t('bank_sync.pending_hint')) : nothing}
         ${tx.merchantCategoryCode ? footnote('storefront', i18n.t('desktop.merchant_category', { code: tx.merchantCategoryCode })) : nothing}
       </div>

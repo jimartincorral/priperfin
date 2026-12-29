@@ -49,6 +49,23 @@ describe('how suggestions read', () => {
         key: 'k', kind: 'asset-costs' as const, assetId: 'x', asset: 'Mine', assetKind,
         names: ['Petrol', 'Garage', 'Insurance'].slice(i),
       })),
+      ...[[1, false, true], [2, false, true], [1, true, true], [1, true, false]].map(([n, unusual, fits]) => ({
+        key: 'k', kind: 'divide' as const, rule: { id: 'r', name: 'Market' }, unusual: !!unusual, typical: -50,
+        transactions: Array.from({ length: Number(n) }, (_, i) => ({
+          id: `${i}`, date: '2026-12-05', amount: -50, description: 'MARKET',
+          splits: fits ? [
+            { amount: -40, categoryId: 'food', costObjectId: null, description: null },
+            { amount: -10, categoryId: 'fun', costObjectId: null, description: null },
+          ] : null,
+        })),
+      })),
+      ...(['rule-divide', 'rule-parts'] as const).map((kind) => ({
+        key: 'k', kind, agree: 3, total: 4, text: 'market', rule: kind === 'rule-parts' ? { name: 'Market', categoryId: null } : null,
+        parts: [
+          { kind: 'PERCENT' as const, value: 20, categoryId: 'fun', costObjectId: null, description: null },
+          { kind: 'REST' as const, value: null, categoryId: 'food', costObjectId: null, description: null },
+        ],
+      })),
     ];
     for (const language of ['en', 'es'] as const) {
       i18n.setLocale(language);

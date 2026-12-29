@@ -1,6 +1,7 @@
 import type {
   BudgetSuggestion,
   CategorySuggestion,
+  DivisionSuggestion,
   GoalPaidSuggestion,
   RuleSuggestion,
   Suggestion,
@@ -10,6 +11,7 @@ import type {
 import { en } from '../i18n/en';
 import { i18n } from '../i18n/i18n';
 import { budgetLabel } from './budgets';
+import { countText as divided, partsText, ruleName, splitsText } from './divisions';
 import { askText, type PaidQuestion } from './goal-payments';
 import { monthName } from './savings-pace';
 import { effectText, questionText } from './loans';
@@ -67,7 +69,8 @@ export function newCategoryName(s: CategorySuggestion): string {
 }
 
 /** What a new rule is called: "supermarkets → Groceries". */
-export function newRuleName(s: RuleSuggestion, categories: NamedCategory[]): string {
+export function newRuleName(s: RuleSuggestion | DivisionSuggestion, categories: NamedCategory[]): string {
+  if ('parts' in s) return ruleName(s.text ?? '', s.parts, categories);
   const what = s.field === 'mcc' ? shopsText(s.text!) : s.text!;
   return `${what} → ${nameOf(categories, s.categoryId)}`.slice(0, 100);
 }
@@ -183,6 +186,39 @@ export function describe(
       detail: t(s.words.length ? 'names_detail' : 'names_account', { list, count: s.payments }),
     };
   }
+  if (s.kind === 'divide') {
+    const [first] = s.transactions;
+    const params = {
+      rule: s.rule.name,
+      amount: money(first.amount),
+      typical: money(s.typical ?? 0),
+      parts: splitsText(first.splits ?? [], categories),
+    };
+    const when = `${titleOf(first)}, ${formatDay(first.date, todayHere())}`;
+    if (!s.unusual) {
+      return {
+        icon: '🔀',
+        title: countText('divide', s.transactions.length, params),
+        detail: s.transactions.length === 1 ? `${when}: ${params.parts}.` : t('divide_detail', params),
+      };
+    }
+    return {
+      icon: '🔀',
+      title: t(first.splits ? 'divide_unusual' : 'divide_short', params),
+      detail: [`${when}.`, t(first.splits ? 'divide_unusual_detail' : 'divide_short_detail', params)].join(' '),
+    };
+  }
+  if ('parts' in s) {
+    const params = {
+      what: t('quoted', { text: s.text ?? '' }),
+      rule: s.rule?.name ?? '',
+      parts: partsText(s.parts, categories),
+      agree: s.agree,
+      total: s.total,
+    };
+    const key = s.kind.replace('-', '_');
+    return { icon: '🔀', title: t(key, params), detail: t(`${key}_detail`, params) };
+  }
   const category = nameOf(categories, s.kind.startsWith('category-') ? null : (s as { categoryId: string | null }).categoryId);
   const iconOf = (id: string | null) => categories.find((c) => c.id === id)?.icon || '🏷️';
 
@@ -243,7 +279,8 @@ export function describe(
 /** What to say once it is accepted. */
 export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind === 'categorise') return countText('done_categorised', transactions);
-  if (s.kind === 'rule-new') return t('done_rule');
+  if (s.kind === 'divide') return divided('divided', transactions);
+  if (s.kind === 'rule-new' || s.kind === 'rule-divide') return t('done_rule');
   if (s.kind.startsWith('rule-')) return t('done_rule_change');
   if (s.kind.startsWith('budget-')) return t('done_budget');
   if (s.kind === 'savings-division') return i18n.t('savings.divided');

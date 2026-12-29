@@ -2,10 +2,12 @@ import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { api } from '../api/client';
 import { i18n } from '../i18n/i18n';
+import '../components/divide-earlier';
 import '../components/rule-editor';
 import '../components/suggestion-list';
 import type { SuggestionList, SuggestionSection } from '../components/suggestion-list';
 import { NOTIFY_EVENT } from '../components/app-toast';
+import { partsText } from '../utils/divisions';
 import {
   bottomSheet,
   icon,
@@ -26,6 +28,8 @@ export class ViewRules extends LitElement {
   @state() categories: any[] = [];
   @state() applying = false;
   @state() applyingAll = false;
+  /** The rule whose earlier payments the user picks from. */
+  @state() private dividing: { rule: string; quiet: boolean } | null = null;
 
   // --- Mobile layer (<= 600px). The desktop list above the breakpoint is untouched. ---
   @state() isMobile = false;
@@ -165,6 +169,8 @@ export class ViewRules extends LitElement {
       white-space: nowrap;
     }
     
+    .parts { flex-basis: 100%; font: 500 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface); overflow-wrap: anywhere; }
+
     .badge {
       padding: 2px 6px;
       border-radius: 4px;
@@ -428,13 +434,12 @@ export class ViewRules extends LitElement {
 
   async handleSave(ruleData: any) {
     try {
-      if (this.editingRule && this.editingRule.id) {
-        await api.patch(`/rules/${this.editingRule.id}`, ruleData);
-      } else {
-        await api.post('/rules', ruleData);
-      }
-      
+      const saved = this.editingRule?.id
+        ? await api.patch(`/rules/${this.editingRule.id}`, ruleData)
+        : await api.post('/rules', ruleData);
+
       this.showEditor = false;
+      if (ruleData.parts && saved.enabled !== false) this.dividing = { rule: saved.id, quiet: true };
       await this.loadRules();
       this.reloadSuggestions();
     } catch (e: any) {
@@ -476,6 +481,10 @@ export class ViewRules extends LitElement {
 
   // NEW: Apply rule to existing transactions
   async applyRule(rule: any) {
+    if (rule.parts?.length) {
+      this.dividing = { rule: rule.id, quiet: false };
+      return;
+    }
     if (!(await this.askConfirm(i18n.t('rules.apply_confirm'), i18n.t('rules.apply_rule')))) return;
     
     this.applying = true;
@@ -500,7 +509,8 @@ export class ViewRules extends LitElement {
     this.applyingAll = true;
     try {
       let totalMatched = 0;
-      const enabledRules = this.rules.filter(r => r.enabled);
+      // What divides payments has the user pick which ones
+      const enabledRules = this.rules.filter(r => r.enabled && !r.parts?.length);
       
       for (const rule of enabledRules) {
         try {
@@ -560,7 +570,7 @@ export class ViewRules extends LitElement {
         <div class="u-card-line2">
           ${rule.category
             ? html`<span class="m-tag">${rule.category.icon} ${rule.category.name}</span>`
-            : nothing}
+            : rule.parts?.length ? html`<span class="parts">🔀 ${partsText(rule.parts, this.categories)}</span>` : nothing}
           <span>
             ${i18n.t('rules.match_count').replace('{count}', rule.matchCount || 0)} ·
             ${this.formatLastMatched(rule)}
@@ -609,6 +619,19 @@ export class ViewRules extends LitElement {
           </div>
         ` : nothing}
       </div>
+    `;
+  }
+
+  private renderDividing() {
+    return html`
+      <divide-earlier
+        .rule="${this.dividing?.rule ?? null}"
+        ?quiet="${this.dividing?.quiet}"
+        .categories="${this.categories}"
+        @close="${() => { this.dividing = null; }}"
+        @done="${() => { this.dividing = null; void this.loadRules(); this.reloadSuggestions(); }}"
+        @changed="${() => { void this.loadRules(); this.reloadSuggestions(); }}">
+      </divide-earlier>
     `;
   }
 
@@ -682,6 +705,7 @@ export class ViewRules extends LitElement {
           @cancel="${() => this.showEditor = false}"
         ></rule-editor>
       ` : ''}
+      ${this.renderDividing()}
     `;
   }
 
@@ -759,7 +783,9 @@ export class ViewRules extends LitElement {
                   }
                 </div>
                 <div class="rule-desc">
-                  ${rule.category ? html`<span class="rule-category">${rule.category.icon} ${rule.category.name}</span>` : ''}
+                  ${rule.category
+                    ? html`<span class="rule-category">${rule.category.icon} ${rule.category.name}</span>`
+                    : rule.parts?.length ? html`<span class="parts">🔀 ${partsText(rule.parts, this.categories)}</span>` : ''}
                   <span>${i18n.t('rules.match_count').replace('{count}', rule.matchCount || 0)}</span>
                   <span>•</span>
                   <span>${i18n.t('rules.last_matched')}: ${this.formatLastMatched(rule)}</span>
@@ -811,6 +837,7 @@ export class ViewRules extends LitElement {
           @cancel="${() => this.showEditor = false}"
         ></rule-editor>
       ` : ''}
+      ${this.renderDividing()}
     `;
   }
 }

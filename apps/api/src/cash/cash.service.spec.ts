@@ -1,4 +1,5 @@
 import type { LoansService } from '../loans/loans.service';
+import { divisionsMock } from '../test/divisions-mock';
 import { payeesMock } from '../test/payees-mock';
 import { testDatabase } from '../test/test-database';
 import { PrismaService } from '../prisma/prisma.service';
@@ -27,6 +28,7 @@ describe('CashService', () => {
       } as unknown as LoansService,
       cash,
       payeesMock(),
+      divisionsMock(),
     );
   }, 60_000);
 

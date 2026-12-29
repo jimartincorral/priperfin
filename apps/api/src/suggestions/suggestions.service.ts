@@ -29,6 +29,13 @@ import { PayeesService } from '../payees/payees.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { addMonths, monthOf, round2 } from '../budgets/budget-engine';
+import {
+  Divided,
+  DivisionsService,
+  factsOf,
+  LEFT_WHOLE,
+  LEFT_WHOLE_UP_TO,
+} from '../rules/divisions.service';
 import { RuleEvaluatorService } from '../rules/rule-evaluator.service';
 import { RulesService } from '../rules/rules.service';
 import { Payable, Payment } from '../savings-goals/goal-payments';
@@ -41,6 +48,15 @@ import {
   DIVISION_KEY,
   SavingsPotService,
 } from '../savings-goals/savings-pot.service';
+import {
+  DividedEntry,
+  DividingFacts,
+  DivisionChange,
+  NewDivision,
+  partsKey,
+  reviewDivisions,
+  suggestDivisions,
+} from './division-suggestions';
 import {
   Entry,
   History,
@@ -159,6 +175,18 @@ export interface CashSuggestion {
   since: string;
 }
 
+/** Payments a rule would divide, but not without asking: it only suggests, or
+ * they are of an unusual size. */
+export interface DivideSuggestion {
+  kind: 'divide';
+  rule: { id: string; name: string };
+  unusual: boolean;
+  /** What such a payment usually is, signed. */
+  typical: number | null;
+  /** `splits` is null when its fixed amounts are more than the payment. */
+  transactions: Omit<Divided, 'usual'>[];
+}
+
 /** What a goal was saving for looks paid. */
 export interface GoalPaidSuggestion {
   kind: 'goal-paid';
@@ -172,8 +200,9 @@ export interface GoalPaidSuggestion {
 export interface Suggestions {
   savings: Keyed<SavingsSuggestion | GoalSuggestion | GoalPaidSuggestion>[];
   categorise: CategoriseSuggestion[];
+  divide: Keyed<DivideSuggestion>[];
   rules: Keyed<
-    (NewRule | RuleChange) & {
+    (NewRule | RuleChange | NewDivision | DivisionChange) & {
       /** The rule to change, and where it puts transactions now. */
       rule: { name: string; categoryId: string | null } | null;
     }
@@ -190,7 +219,7 @@ export interface Suggestions {
 }
 
 /** What is known of a transaction, and what says who it was with. */
-type Loaded = Entry & SourceRow;
+type Loaded = DividedEntry & SourceRow;
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -215,10 +244,18 @@ const categoriseKey = (payee: string, categoryId: string) =>
   `categorise|${payee}|${categoryId}`;
 const newRuleKey = (conditionsJson: string, categoryId: string | null) =>
   `rule-new|${conditionsKey(conditionsJson)}|${categoryId}`;
-const ruleKey = (s: NewRule | RuleChange) =>
-  s.kind === 'rule-new'
-    ? newRuleKey(s.conditionsJson, s.categoryId)
-    : `${s.kind}|${s.ruleId}|${s.categoryId ?? ''}`;
+const ruleKey = (s: NewRule | RuleChange | NewDivision | DivisionChange) => {
+  switch (s.kind) {
+    case 'rule-new':
+      return newRuleKey(s.conditionsJson, s.categoryId);
+    case 'rule-divide':
+      return `${s.kind}|${conditionsKey(s.conditionsJson)}|${partsKey(s.parts)}`;
+    case 'rule-parts':
+      return `${s.kind}|${s.ruleId}|${partsKey(s.parts)}`;
+    default:
+      return `${s.kind}|${s.ruleId}|${s.categoryId ?? ''}`;
+  }
+};
 const budgetKey = (s: BudgetSuggestion) => `${s.kind}|${s.categoryId}`;
 const categoryKey = (s: CategorySuggestion) =>
   [s.kind, s.fromId ?? '', s.basis?.kind ?? '', s.basis?.text ?? ''].join('|');
@@ -247,6 +284,7 @@ export class SuggestionsService {
     private assetCosts: AssetCostsService,
     private cash: CashService,
     private payees: PayeesService,
+    private divisions: DivisionsService,
   ) {}
 
   private matches = (conditionsJson: string, entry: Entry) =>
@@ -282,10 +320,22 @@ export class SuggestionsService {
             merchantCategoryCode: true,
             categoryId: true,
             suggestedByRuleId: true,
-            splits: { select: { categoryId: true } },
+            dividedByRuleId: true,
+            createdAt: true,
+            splits: {
+              select: {
+                amount: true,
+                categoryId: true,
+                costObjectId: true,
+                description: true,
+              },
+            },
           },
         }),
-        this.prisma.categorizationRule.findMany({ where: { profileId } }),
+        this.prisma.categorizationRule.findMany({
+          where: { profileId },
+          include: { parts: { orderBy: { position: 'asc' } } },
+        }),
         this.prisma.category.findMany({
           where: { profileId },
           include: {
@@ -309,15 +359,18 @@ export class SuggestionsService {
         this.payees.book(profileId),
       ]);
 
-    const entries = transactions.map(({ splits, suggestedByRuleId, ...t }) => ({
-      ...t,
-      amount: t.amount.toNumber(),
-      iban: t.counterpartyIban,
-      mcc: t.merchantCategoryCode,
-      ruleId: suggestedByRuleId,
-      split: splits.length > 0,
-      splitCategories: splits.map((s) => s.categoryId),
-    }));
+    const entries = transactions.map(
+      ({ splits, suggestedByRuleId, dividedByRuleId, ...t }) => ({
+        ...t,
+        amount: t.amount.toNumber(),
+        iban: t.counterpartyIban,
+        mcc: t.merchantCategoryCode,
+        ruleId: suggestedByRuleId,
+        split: splits.length > 0,
+        parts: splits.map((s) => ({ ...s, amount: s.amount.toNumber() })),
+        dividedBy: dividedByRuleId,
+      }),
+    );
     const no = new Set(dismissed.map((d) => d.key));
     for (const d of declined) {
       no.add(newRuleKey(d.conditionsJson, d.categoryId));
@@ -343,6 +396,7 @@ export class SuggestionsService {
       this.costsOfAssets(profileId, now),
       this.cash.noWallet(profileId, now),
     ]);
+    const divide = await this.toDivide(profileId);
     // What was paid first: it decides what there is to divide
     const savings = [
       ...goals.paid,
@@ -356,8 +410,17 @@ export class SuggestionsService {
         ? [{ ...cashTaken, kind: 'cash-wallet', key: CASH_KEY }]
         : [];
     // Not something to file under a category as well
-    const invested = new Set(investments.map((s) => s.transaction.id));
-    const facts: RuleFacts[] = rules;
+    const elsewhere = new Set([
+      ...investments.map((s) => s.transaction.id),
+      ...divide.flatMap((s) => s.transactions.map((t) => t.id)),
+    ]);
+    const facts: RuleFacts[] = rules.map((r) => ({
+      ...r,
+      divides: r.parts.length > 0,
+    }));
+    const dividing: DividingFacts[] = rules
+      .filter((r) => r.parts.length)
+      .map((r) => ({ ...r, parts: factsOf(r.parts) }));
     const byId = new Map(
       rules.map((r) => [r.id, { name: r.name, categoryId: r.categoryId }]),
     );
@@ -371,7 +434,7 @@ export class SuggestionsService {
         .map((c) => c.ruleId),
     );
     const { groups, unknown } = this.categorise(
-      entries.filter((e) => e.categoryId || !invested.has(e.id)),
+      entries.filter((e) => e.categoryId || !elsewhere.has(e.id)),
       rules.filter((r) => !doubted.has(r.id)),
       no,
       book,
@@ -379,18 +442,24 @@ export class SuggestionsService {
     const names = await this.payees.suggestions(profileId, (key) =>
       no.has(key),
     );
-    // A name with a category does what a rule for it would
-    const unnamed = entries.filter(
+    const divisions = suggestDivisions(entries, dividing, this.matches, (s) =>
+      no.has(ruleKey(s)),
+    );
+    const divided = [...dividing.filter((r) => r.enabled), ...divisions];
+    // A name with a category does what a rule for it would, and what is
+    // divided is not to go into one category as a whole
+    const open = entries.filter(
       (e) =>
-        !e.categoryId ||
-        book.categoryFor(sourceOf(e), e.amount) !== e.categoryId,
+        (!e.categoryId ||
+          book.categoryFor(sourceOf(e), e.amount) !== e.categoryId) &&
+        !divided.some((r) => this.matches(r.conditionsJson, e)),
     );
 
     const ruleSuggestions = [
       ...changes,
-      ...suggestNewRules(unnamed, facts, this.matches, (s) =>
-        no.has(ruleKey(s)),
-      ),
+      ...suggestNewRules(open, facts, this.matches, (s) => no.has(ruleKey(s))),
+      ...reviewDivisions(entries, dividing, this.matches),
+      ...divisions,
     ]
       .map((s) => ({
         ...s,
@@ -447,6 +516,7 @@ export class SuggestionsService {
     return {
       savings,
       categorise: groups,
+      divide,
       rules: ruleSuggestions,
       budgets,
       categories: categorySuggestions,
@@ -458,6 +528,7 @@ export class SuggestionsService {
       total:
         savings.length +
         groups.length +
+        divide.length +
         ruleSuggestions.length +
         budgets.length +
         categorySuggestions.length +
@@ -467,6 +538,39 @@ export class SuggestionsService {
         assets.length +
         cash.length,
     };
+  }
+
+  /** Those of the usual size are one decision per rule, each other one is
+   * its own. */
+  private async toDivide(profileId: string): Promise<Suggestions['divide']> {
+    const waiting = await this.divisions.waiting(profileId);
+    return waiting.flatMap(({ rule, typical, transactions, newest }) => {
+      const plain = ({ usual: _usual, ...t }: Divided) => t;
+      const usual = transactions.filter((t) => t.usual && t.splits);
+      const unusual = transactions.filter((t) => !t.usual || !t.splits);
+      return [
+        ...(usual.length
+          ? [
+              {
+                key: `${LEFT_WHOLE_UP_TO}${rule.id}|${newest.toISOString()}`,
+                kind: 'divide' as const,
+                rule,
+                unusual: false,
+                typical,
+                transactions: usual.map(plain),
+              },
+            ]
+          : []),
+        ...unusual.map((t) => ({
+          key: LEFT_WHOLE + t.id,
+          kind: 'divide' as const,
+          rule,
+          unusual: true,
+          typical,
+          transactions: [plain(t)],
+        })),
+      ];
+    });
   }
 
   private async newSavings(
@@ -761,9 +865,12 @@ export class SuggestionsService {
       categoryId: null,
       ruleId: null,
       split: false,
+      parts: [],
+      dividedBy: null,
+      createdAt: now,
     };
     const rule = rules
-      .filter((r) => r.enabled)
+      .filter((r) => r.enabled && !r.parts.length)
       .sort((a, b) => b.priority - a.priority)
       .find((r) => this.matches(r.conditionsJson, entry));
     if (rule?.categoryId) {
@@ -889,6 +996,7 @@ export class SuggestionsService {
       [
         ...all.savings,
         ...all.categorise,
+        ...all.divide,
         ...all.rules,
         ...all.budgets,
         ...all.categories,
@@ -911,10 +1019,27 @@ export class SuggestionsService {
     }
 
     const categorised: CategorisedDto[] = [];
+    const divided: string[] = [];
+    const newRules: string[] = [];
     for (const { item, s } of chosen) {
       switch (s!.kind) {
         case 'categorise':
           categorised.push(await this.acceptCategory(s!, item, profileId));
+          break;
+        case 'divide': {
+          const only = item.transactionIds && new Set(item.transactionIds);
+          const ids = s!.transactions
+            .map((t) => t.id)
+            .filter((id) => !only || only.has(id));
+          const done = await this.divisions.divide(s!.rule.id, ids, profileId);
+          divided.push(...done.transactionIds);
+          break;
+        }
+        case 'rule-divide':
+          newRules.push(await this.addDividing(s!, item, profileId));
+          break;
+        case 'rule-parts':
+          await this.rules.update(s!.ruleId, profileId, { parts: s!.parts });
           break;
         case 'rule-new':
         case 'rule-automatic':
@@ -995,7 +1120,7 @@ export class SuggestionsService {
           break;
       }
     }
-    return { accepted: items.length, categorised };
+    return { accepted: items.length, categorised, divided, rules: newRules };
   }
 
   private async acceptCategory(
@@ -1058,6 +1183,23 @@ export class SuggestionsService {
     );
   }
 
+  private async addDividing(
+    s: NewDivision,
+    item: AcceptItemDto,
+    profileId: string,
+  ): Promise<string> {
+    const { id } = await this.rules.create(
+      {
+        name: item.name?.trim() || s.text,
+        conditionsJson: s.conditionsJson,
+        mode: RuleMode.AUTO_APPLY,
+        parts: s.parts,
+      },
+      profileId,
+    );
+    return id;
+  }
+
   private async acceptBudget(
     s: BudgetSuggestion,
     item: AcceptItemDto,
@@ -1096,7 +1238,7 @@ export class SuggestionsService {
         ? this.prisma.categorizationRule.findMany({
             where: { profileId, categoryId: s.fromId },
           })
-        : [],
+        : ([] as CategorizationRule[]),
     ]);
     // Rules and names that only ever pick these transactions follow them.
     const moving = new Set(s.transactionIds);
@@ -1162,6 +1304,7 @@ export class SuggestionsService {
       await tx.transaction.updateMany(move);
       await tx.transactionSplit.updateMany(move);
       await tx.categorizationRule.updateMany(move);
+      await tx.rulePart.updateMany(move);
       await tx.payee.updateMany(move);
       await tx.category.deleteMany({ where: { id: fromId, profileId } });
     });

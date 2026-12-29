@@ -1,9 +1,12 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state, property } from 'lit/decorators.js';
-import { api } from '../api/client';
+import { api, type RulePart } from '../api/client';
 import './filterable-select';
+import './rule-parts';
+import { startParts } from './rule-parts';
 import type { SelectOption } from './filterable-select';
 import { i18n } from '../i18n/i18n';
+import { partsProblem } from '../utils/divisions';
 import { NOTIFY_EVENT } from './app-toast';
 
 @customElement('rule-editor')
@@ -17,6 +20,11 @@ export class RuleEditor extends LitElement {
   @state() conditions: any[] = []; // Array of condition objects
   @state() testResults: any[] = [];
   @state() testing = false;
+  /** How it divides payments; null for a rule that sets a category. */
+  @state() parts: RulePart[] | null = null;
+  @state() private costObjects: { id: string; name: string }[] = [];
+  /** What was filled in, while the other action is chosen. */
+  private otherParts: RulePart[] | null = null;
 
   private readonly onLangChange = () => this.requestUpdate();
 
@@ -100,6 +108,12 @@ export class RuleEditor extends LitElement {
     .btn-primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none; padding: 10px 24px; border-radius: 20px; cursor: pointer; }
     .btn-secondary { background: transparent; border: 1px solid var(--md-sys-color-outline); color: var(--md-sys-color-on-surface); padding: 10px 24px; border-radius: 20px; cursor: pointer; }
     
+    .choice { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 12px; padding: 0; border: none; }
+    .choice label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; font-size: 0.9375rem; color: var(--md-sys-color-on-surface); cursor: pointer; }
+    .choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--md-sys-color-primary); }
+    .mode-hint { margin-top: 8px; font-size: 0.75rem; line-height: 1rem; color: var(--md-sys-color-on-surface-variant); }
+    rule-parts { padding: 16px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; background: var(--md-sys-color-surface-container); }
+
     .test-results {
         margin-top: 16px;
         padding: 12px;
@@ -117,6 +131,7 @@ export class RuleEditor extends LitElement {
         this.name = this.rule.name;
         this.mode = this.rule.mode;
         this.categoryId = this.rule.categoryId || '';
+        this.setParts(this.rule.parts?.length ? this.rule.parts : null);
         try {
             const parsed = JSON.parse(this.rule.conditionsJson);
             // Flatten to array if simple AND group
@@ -139,6 +154,30 @@ export class RuleEditor extends LitElement {
   disconnectedCallback() {
     i18n.removeEventListener('lang-change', this.onLangChange);
     super.disconnectedCallback();
+  }
+
+  private setParts(parts: RulePart[] | null) {
+    this.parts = parts;
+    if (parts && !this.costObjects.length) void this.loadCostObjects();
+  }
+
+  private async loadCostObjects() {
+    try {
+      this.costObjects = (await api.get('/cost-objects')) ?? [];
+    } catch (e) {
+      // They keep what they have, they only cannot be changed here
+      console.error('[Rules] cost objects could not be loaded', e);
+    }
+  }
+
+  private chooseAction(divide: boolean) {
+    if (divide === !!this.parts) return;
+    if (divide) {
+      this.setParts(this.otherParts ?? startParts(this.categoryId || null));
+    } else {
+      this.otherParts = this.parts;
+      this.parts = null;
+    }
   }
 
   getCategoryOptions(): SelectOption[] {
@@ -281,6 +320,8 @@ export class RuleEditor extends LitElement {
   async save() {
       if (!this.name) return this.toast(i18n.t('rules.name_required'));
       if (this.conditions.length === 0) return this.toast(i18n.t('rules.condition_required'));
+      const problem = this.parts && partsProblem(this.parts);
+      if (problem) return this.toast(problem);
 
       const conditionsJson = JSON.stringify({
           operator: 'AND',
@@ -303,8 +344,19 @@ export class RuleEditor extends LitElement {
           detail: {
               name: this.name,
               mode: this.mode,
-              categoryId: this.categoryId || null,
-              conditionsJson
+              conditionsJson,
+              ...(this.parts
+                ? {
+                    categoryId: null,
+                    parts: this.parts.map(({ kind, value, categoryId, costObjectId, description }) => ({
+                      kind, value: value === null ? null : Number(value), categoryId, costObjectId, description,
+                    })),
+                  }
+                : {
+                    categoryId: this.categoryId || null,
+                    // Only a rule that divided until now has to be told
+                    ...(this.rule?.parts?.length ? { parts: null } : {}),
+                  }),
           }
       }));
   }
@@ -404,13 +456,31 @@ export class RuleEditor extends LitElement {
             </div>
 
             <div class="form-group">
-                <label>${i18n.t('rules.action_set_category')}</label>
-                <filterable-select
-                  .value="${this.categoryId}"
-                  .options="${this.getCategoryOptions()}"
-                  .placeholder="${i18n.t('rules.select_category')}"
-                  @change="${(e: CustomEvent) => this.categoryId = e.detail.value}">
-                </filterable-select>
+                <fieldset class="choice" aria-label="${i18n.t('rules.action')}">
+                  <label>
+                    <input type="radio" name="action" value="category" .checked="${!this.parts}" @change="${() => this.chooseAction(false)}" />
+                    ${i18n.t('rules.action_category')}
+                  </label>
+                  <label>
+                    <input type="radio" name="action" value="divide" .checked="${!!this.parts}" @change="${() => this.chooseAction(true)}" />
+                    ${i18n.t('rules.action_divide')}
+                  </label>
+                </fieldset>
+                ${this.parts ? html`
+                  <rule-parts
+                    .parts="${this.parts}"
+                    .categories="${this.categories}"
+                    .costObjects="${this.costObjects}"
+                    @change="${(e: CustomEvent<RulePart[]>) => { if (Array.isArray(e.detail)) this.parts = e.detail; }}">
+                  </rule-parts>
+                ` : html`
+                  <filterable-select
+                    .value="${this.categoryId}"
+                    .options="${this.getCategoryOptions()}"
+                    .placeholder="${i18n.t('rules.select_category')}"
+                    @change="${(e: CustomEvent) => this.categoryId = e.detail.value}">
+                  </filterable-select>
+                `}
             </div>
 
             <div class="form-group">
@@ -419,6 +489,7 @@ export class RuleEditor extends LitElement {
                     <option value="SUGGEST">💡 ${i18n.t('rules.mode_suggest_only')}</option>
                     <option value="AUTO_APPLY">⚡ ${i18n.t('rules.mode_auto_apply_full')}</option>
                 </select>
+                ${this.parts ? html`<div class="mode-hint">${i18n.t('rules.mode_divide_hint')}</div>` : ''}
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center;">
