@@ -15,6 +15,7 @@ A comprehensive personal finance management system for Home Assistant.
 - **Loans and property**: What you owe on a mortgage or another loan, what your home or car is worth, and what repaying early would save, see [Loans, home and valuables](#loans-home-and-valuables)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
+- **Search**: Looks in all your years at once and adds up what each one came to, see [Search](#search)
 - **Suggestions**: Proposes categories, rules and budgets from what you did before, on your own installation; nothing changes until you accept it, see [Suggestions](#suggestions)
 - **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, a cancelled subscription, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
 - **CSV Import**: Bulk import transactions from CSV files
@@ -342,6 +343,27 @@ A home, a car or anything else of value, by what you type in now and then.
   for example −15 for a car.
 - When you sell it, type in a value of 0. Deleting it takes it out of the past as
   well.
+
+## Search
+
+Finds any transaction, in all your years at once, and adds up what you paid each
+year: everything you ever paid to one garage, for example.
+
+- **Open it** with the magnifying glass on **Expenses** on a phone. On a computer,
+  type in the search box on **Expenses** and press Enter, or choose **Search all
+  years**.
+- **What to type:** a shop, a category, an amount, a year, a word from your notes or
+  the other party's bank account. With several words, all of them have to be in the
+  transaction, in any order. Accents and capitals make no difference.
+- **The total** takes off money that came back, such as a refund. Choose a year to
+  list only that one.
+- **Transfers between your accounts** are listed but not added up. A loan payment
+  counts whole here, although only its interest is spending in your reports; the
+  search says how much of the total that is. The same goes for money put into an
+  investment.
+- **A split transaction** counts only with the parts that match, unless you search
+  for the transaction itself.
+- **Open a result** to see or change it on **Expenses**, in its own month.
 
 ## Suggestions
 

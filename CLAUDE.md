@@ -46,7 +46,7 @@ pnpm build            # TypeScript compile + Vite build
 ### Backend (apps/api)
 
 NestJS modular architecture with these domain modules:
-- **TransactionsModule**: Financial transactions with CSV import support
+- **TransactionsModule**: Financial transactions with CSV import support. `GET /api/transactions/search?q=[&year=&limit=]` looks in all years: `transaction-search.ts` (pure functions) decides what matches (every word, in the description, merchant, notes, category, amount, year or IBAN; only the matching parts of a split transaction) and adds up each year. Own transfers are listed but not added up; loan payments and investments count whole, with `notSpending` saying what of it the reports leave out. Its controller must stay before `TransactionsController`, whose `:id` route would take `search`. The web screen is `view-search`, wording in `utils/search.ts`; a result opens on Expenses through `?tx=<id>`
 - **CategoriesModule**: Hierarchical categories (income/expense/goal types). `GET /api/categories[?month=YYYY-MM]` gives each budget as it stands in that month
 - **BudgetsModule**: The one place budgets are measured against spending, for Expenses, Reports, Categories and Home Assistant. `budget-engine.ts` (pure functions) treats a budget as a timeline of states: `Category.budget`/`budgetPeriod`/`budgetRolloverFrom` hold the latest one, `CategoryBudgetHistory` what applied up to and including `untilMonth`. Only `BudgetsService` may write them. `GET /api/budgets` takes the report period parameters and returns budget, carry, available and spent per category; `PUT /api/budgets/:categoryId` changes a budget from a month on (or for all months) and `POST …/restart` restarts its running balance. Never read `Category.budget` directly: for a past month it is the wrong figure
 - **AccountsModule**: Bank accounts with debit/credit types
@@ -74,12 +74,12 @@ NestJS modular architecture with these domain modules:
 
 Lit web components with Material Design 3 theming:
 - **priperfin-app.ts**: Root component with Vaadin Router, navigation, and theme system
-- **views/**: Route components (view-expenses, view-recurring, view-suggestions, view-bank-check, view-loans, view-goals, view-reports, view-simulator, view-settings)
+- **views/**: Route components (view-expenses, view-recurring, view-suggestions, view-search, view-bank-check, view-loans, view-goals, view-reports, view-simulator, view-settings)
 - **components/**: Reusable components (csv-wizard)
 - **api/client.ts**: HTTP client for backend communication (port 3000)
 - **i18n/**: Internationalization (en, es translations). The API answers errors in English; `server-errors.ts` translates them for the screen by their English text, and its test fails when an exception in `apps/api` has no translation. To recognise an error in code use `ApiError.status` or `.serverMessage`, never `.message`, which is in the user's language
 
-**Routing**: Vaadin Router with paths: `/`, `/recurring` (not in the phone nav bar; reached from Expenses), `/suggestions` (not in the nav; reached from Expenses), `/bank-check` (not in the nav; reached from Expenses and Settings), `/loans` (not in the nav; reached from Reports → Over time), `/goals`, `/reports`, `/simulator`, `/categories`, `/rules`, `/settings`
+**Routing**: Vaadin Router with paths: `/`, `/recurring` (not in the phone nav bar; reached from Expenses), `/suggestions` (not in the nav; reached from Expenses), `/search` (not in the nav; reached from Expenses), `/bank-check` (not in the nav; reached from Expenses and Settings), `/loans` (not in the nav; reached from Reports → Over time), `/goals`, `/reports`, `/simulator`, `/categories`, `/rules`, `/settings`
 
 ### Key Data Models
 

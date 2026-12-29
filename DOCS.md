@@ -55,6 +55,13 @@ Once the add-on is running, click the "Open Web UI" button in the Home Assistant
 4. Optionally add notes
 5. Click "Save"
 
+### Finding a Transaction
+
+On a phone, tap the magnifying glass on **Expenses**. On a computer, type in the
+search box there and press Enter, or choose **Search all years**. It looks in all
+your years at once, by shop, category, amount, year or note, and shows the total
+of each year.
+
 ### Importing from CSV
 1. Go to the "Expenses" tab
 2. Click "Import CSV"
