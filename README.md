@@ -274,6 +274,9 @@ the same until something changes (the *French* system, usual in Spain).
 - **Add it** from the day you signed it, so your past net worth and payments are
   right, or from what you owe now if you do not have the first figures at hand.
   Use the name your bank writes in the payments.
+- **A larger last payment**, common for cars, goes in under **The last payment is
+  larger**. It counts as one of the payments: 48 a month and then the large one
+  are 49.
 - **Fixed, variable or mixed rate.** For the last two, say when the first review
   is and how often it is reviewed after that. PriPerFin reminds you on Expenses
   two weeks before; type in the new rate and the payment is worked out again.
@@ -283,8 +286,17 @@ the same until something changes (the *French* system, usual in Spain).
   Balances and the Simulator still use the whole payment, because all of it
   leaves your account. Switch on **Add new payments by itself**
   to have those with the same text added as they arrive; it is off until you do.
-- **What has changed.** Add an early repayment, a new rate, or what the bank says
-  you owe when its figure differs from the one here.
+- **Early repayments.** PriPerFin recognises one among the loan's payments and
+  among those that are not in it yet, and asks what it changed: **the payment
+  goes down** or **the loan ends sooner**. For each it shows the payment and the
+  end date, and which one fits what you have paid since. It asks on Expenses, on
+  the loan and under **Suggestions**, and never adds one by itself. Until you
+  answer, one that is already in the loan counts as ending it sooner, unless
+  your later payments say otherwise. You can change your answer under **What has
+  changed**.
+- **What has changed.** Add an early repayment that is in none of your accounts, a
+  new rate, or what the bank says you owe when its figure differs from the one
+  here.
 - **What if you repay early?** What you save by paying more once, every month, or
   up to a fixed sum a month, with a shorter loan or a lower payment. Nothing in
   it is saved.
@@ -300,7 +312,9 @@ check them before you decide. Elsewhere, type in the tax yourself.
 
 A home, a car or anything else of value, by what you type in now and then.
 
-- With **Yours since** and **You paid** it counts in past months too.
+- With **Yours since** and **You paid** it counts in past months too. **Edit**
+  corrects both.
+- **Details** lists every value you typed in. The pencil corrects one, or its day.
 - It can go up or down by a percentage a year after the last value you typed in,
   for example −15 for a car.
 - When you sell it, type in a value of 0. Deleting it takes it out of the past as
@@ -333,7 +347,8 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
 - **Investments.** A payment that looks like one into an
   [investment](#reports-over-time) you added.
 - **Loans.** Payments that look like those of a
-  [loan](#loans-home-and-valuables) you added.
+  [loan](#loans-home-and-valuables) you added, and what an early repayment
+  changed.
 - **Savings goals.** How to divide new savings, when your total
   [follows your accounts](#savings-goals).
 

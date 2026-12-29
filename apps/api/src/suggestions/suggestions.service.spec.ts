@@ -43,7 +43,11 @@ describe('SuggestionsService', () => {
   };
   const rules = { create: jest.fn(), update: jest.fn() };
   const investments = { findAll: jest.fn(), addPayments: jest.fn() };
-  const loans = { findAll: jest.fn(), addPayments: jest.fn() };
+  const loans = {
+    findAll: jest.fn(),
+    addPayments: jest.fn(),
+    answer: jest.fn(),
+  };
   const savingsPot = { get: jest.fn(), assign: jest.fn() };
   let service: SuggestionsService;
 
@@ -140,8 +144,9 @@ describe('SuggestionsService', () => {
           id: 'l',
           name: 'Mortgage',
           likely: [payment('new', '2026-12-01'), payment('old', '2026-11-02')],
+          questions: [],
         },
-        { id: 'quiet', name: 'Car', likely: [] },
+        { id: 'quiet', name: 'Car', likely: [], questions: [] },
       ]),
     );
 
@@ -160,7 +165,12 @@ describe('SuggestionsService', () => {
       ]);
       expect((await service.getAll('p1', now)).loans).toEqual([]);
       loans.findAll.mockResolvedValue([
-        { id: 'l', name: 'Mortgage', likely: [payment('newer', '2026-12-31')] },
+        {
+          id: 'l',
+          name: 'Mortgage',
+          likely: [payment('newer', '2026-12-31')],
+          questions: [],
+        },
       ]);
       expect((await service.getAll('p1', now)).loans).toHaveLength(1);
     });
@@ -177,6 +187,37 @@ describe('SuggestionsService', () => {
       );
       await service.accept([{ key, transactionIds: ['old', 'other'] }], 'p1');
       expect(loans.addPayments).toHaveBeenLastCalledWith('l', ['old'], 'p1');
+    });
+
+    it('ask what an early repayment changed, and tell the loan', async () => {
+      const repayment = { id: 'x', day: '2026-12-08', amount: 5000 };
+      loans.findAll.mockResolvedValue([
+        { id: 'l', name: 'Mortgage', likely: [], questions: [repayment] },
+      ]);
+      const key = 'loan-repayment|l|x';
+      const all = await service.getAll('p1', now);
+      expect(all.loans).toEqual([
+        {
+          key,
+          kind: 'loan-repayment',
+          loanId: 'l',
+          loan: 'Mortgage',
+          repayment,
+        },
+      ]);
+      expect(all.total).toBe(1);
+
+      await expect(service.accept([{ key }], 'p1')).rejects.toThrow(
+        'Say what the early repayment changed',
+      );
+      expect(loans.answer).not.toHaveBeenCalled();
+      await service.accept([{ key, repayment: 'LOWER' }], 'p1');
+      expect(loans.answer).toHaveBeenLastCalledWith('l', 'x', 'LOWER', 'p1');
+      await service.dismiss(key, 'p1');
+      expect(loans.answer).toHaveBeenLastCalledWith('l', 'x', 'NO', 'p1');
+      await service.dismiss(key, 'p1', true);
+      expect(loans.answer).toHaveBeenLastCalledWith('l', 'x', null, 'p1');
+      expect(prisma.dismissedSuggestion.upsert).not.toHaveBeenCalled();
     });
   });
 

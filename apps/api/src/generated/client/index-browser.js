@@ -189,6 +189,7 @@ exports.Prisma.TransactionScalarFieldEnum = {
   investmentId: 'investmentId',
   loanId: 'loanId',
   debtPart: 'debtPart',
+  earlyRepayment: 'earlyRepayment',
   externalId: 'externalId',
   pending: 'pending',
   bankBookedOn: 'bankBookedOn',
@@ -409,6 +410,7 @@ exports.Prisma.LoanScalarFieldEnum = {
   firstPayment: 'firstPayment',
   months: 'months',
   rate: 'rate',
+  finalPayment: 'finalPayment',
   reviewMonths: 'reviewMonths',
   firstReview: 'firstReview',
   followPayments: 'followPayments',
@@ -461,6 +463,12 @@ exports.CategoryType = exports.$Enums.CategoryType = {
 exports.AccountType = exports.$Enums.AccountType = {
   DEBIT: 'DEBIT',
   CREDIT: 'CREDIT'
+};
+
+exports.EarlyRepayment = exports.$Enums.EarlyRepayment = {
+  SOONER: 'SOONER',
+  LOWER: 'LOWER',
+  NO: 'NO'
 };
 
 exports.RuleMode = exports.$Enums.RuleMode = {

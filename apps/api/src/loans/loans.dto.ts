@@ -17,6 +17,7 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
+import { EarlyRepayment } from '../generated/client';
 
 const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const trim = ({ value }: { value: unknown }) =>
@@ -57,6 +58,12 @@ export class LoanDto {
   @Min(0)
   @Max(50)
   rate: number;
+
+  /** The last of those payments, when it is a larger one. */
+  @ValidateIf(given)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  finalPayment?: number | null;
 
   /** Variable rate: months between reviews. */
   @ValidateIf(given)
@@ -113,6 +120,13 @@ export class LoanPaymentsDto {
   @ArrayMaxSize(600)
   @IsString({ each: true })
   transactionIds: string[];
+}
+
+export class RepaymentAnswerDto {
+  /** What an early repayment changed, or NO: it is not one. Null: undecided. */
+  @ValidateIf((_: unknown, value: unknown) => value !== null)
+  @IsIn(Object.values(EarlyRepayment))
+  answer: EarlyRepayment | null;
 }
 
 export class SearchLoanPaymentsDto {

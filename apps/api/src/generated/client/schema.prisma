@@ -116,6 +116,16 @@ model CostObject {
   @@index([profileId])
 }
 
+/// What an early repayment of a loan changed.
+enum EarlyRepayment {
+  /// The loan ends sooner and the payment stays
+  SOONER
+  /// The payment goes down and the end stays
+  LOWER
+  /// It is not an early repayment
+  NO
+}
+
 model Transaction {
   id                  String      @id @default(uuid())
   date                DateTime
@@ -150,12 +160,15 @@ model Transaction {
   investment   Investment? @relation(fields: [investmentId], references: [id], onDelete: SetNull)
 
   /// A payment on a loan. LoansService alone writes both.
-  loanId   String?
-  loan     Loan?    @relation(fields: [loanId], references: [id], onDelete: SetNull)
+  loanId         String?
+  loan           Loan?           @relation(fields: [loanId], references: [id], onDelete: SetNull)
   /// The part of `amount` that paid off the debt, with the same sign. It left
   /// the account but is not spending; what is left of `amount` is the interest.
   /// When it is all of it, the payment is flagged as a transfer as well.
-  debtPart Decimal?
+  debtPart       Decimal?
+  /// What the user said about a payment on a loan that looks like an early
+  /// repayment. Null: nothing. LoansService alone writes it.
+  earlyRepayment EarlyRepayment?
 
   externalId           String? // Import dedup key, unique within a profile
   /// Bank sync: the bank has not booked this yet, so amount and date may still
@@ -591,6 +604,9 @@ model Loan {
   months         Int
   /// Per cent a year.
   rate           Decimal
+  /// What the last of its payments is when it is a larger one, as is common
+  /// for cars. Null: it is like the others.
+  finalPayment   Decimal?
   /// Variable rate: months between reviews. Null: the rate is fixed.
   reviewMonths   Int?
   /// YYYY-MM-DD of the first review.

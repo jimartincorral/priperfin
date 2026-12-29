@@ -4,7 +4,7 @@ import { i18n } from '../i18n/i18n';
 const { loansApi, assetsApi, savingsApi } = vi.hoisted(() => ({
   loansApi: {
     getAll: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), setChange: vi.fn(), removeChange: vi.fn(),
-    searchPayments: vi.fn(), addPayments: vi.fn(), dismissPayments: vi.fn(), removePayment: vi.fn(),
+    searchPayments: vi.fn(), addPayments: vi.fn(), dismissPayments: vi.fn(), removePayment: vi.fn(), answerRepayment: vi.fn(),
   },
   assetsApi: { getAll: vi.fn() },
   savingsApi: { get: vi.fn() },
@@ -15,13 +15,17 @@ const pay = (id: string, extra = {}) => ({
   id, day: '2026-12-05', amount: 665.52, description: `LOAN ${id}`, accountName: 'Main', kind: 'payment', interest: 251.04, principal: 414.48, ...extra,
 });
 const loan = (extra = {}) => ({
-  id: 'l', name: 'Mortgage', assetId: 'home', amount: 120000, firstPayment: '2024-02-05', months: 240, firstRate: 3,
+  id: 'l', name: 'Mortgage', assetId: 'home', amount: 120000, firstPayment: '2024-02-05', months: 240, firstRate: 3, finalPayment: null,
   reviewMonths: null, firstReview: null, followPayments: false, startsOn: '2024-01-05',
   owed: 100000, rate: 3, next: { due: '2027-01-05', amount: 665.52, interest: 250, principal: 415.52 },
-  paymentsLeft: 189, endsOn: '2042-09-05', interestPaid: 9000, interestLeft: 25000, repaid: 20000, nextReview: null,
+  paymentsLeft: 189, lastAmount: 664.1, endsOn: '2042-09-05', interestPaid: 9000, interestLeft: 25000, repaid: 20000, nextReview: null,
   changes: [{ id: 'c1', day: '2025-06-01', kind: 'EXTRA', amount: 5000, shorter: true }],
   years: [2025, 2026, 2027].map((year, i) => ({ year, owed: 110000 - i * 5000, interest: 3300, principal: 4700, extra: 0 })),
-  payments: [pay('p1')], likely: [], ...extra,
+  payments: [pay('p1')], likely: [], questions: [], ...extra,
+});
+const question = (extra = {}) => ({
+  id: 'x', from: 'new', day: '2026-12-10', amount: 10000, description: 'AMORTIZACION', accountName: 'Main',
+  sooner: { amount: 665.52, endsOn: '2040-10-05' }, lower: { amount: 598.8, endsOn: '2042-09-05' }, guess: null, ...extra,
 });
 const home = { id: 'home', name: 'Flat', kind: 'HOME', worth: 150000, yearlyChange: null, values: [{ day: '2024-01-05', value: 150000 }], valuedOn: '2024-01-05' };
 
@@ -88,6 +92,12 @@ describe('a loan', () => {
     ]);
   });
 
+  it('says what the larger last payment is', async () => {
+    loansApi.getAll.mockResolvedValue([loan({ finalPayment: 8500, lastAmount: 8499.98 })]);
+    await mount();
+    expect(text(details().querySelector('dl'))).toContain('Last payment€8,499.98');
+  });
+
   it('shows what is left to say of one that is paid off', async () => {
     loansApi.getAll.mockResolvedValue([loan({ owed: 0, next: null, paymentsLeft: 0, endsOn: null, interestLeft: 0 })]);
     await mount();
@@ -148,7 +158,7 @@ describe('its payments', () => {
     box.dispatchEvent(new Event('change'));
     await settle();
     expect(loansApi.update).toHaveBeenCalledWith('l', {
-      name: 'Mortgage', assetId: 'home', amount: 120000, firstPayment: '2024-02-05', months: 240, rate: 3,
+      name: 'Mortgage', assetId: 'home', amount: 120000, firstPayment: '2024-02-05', months: 240, rate: 3, finalPayment: null,
       reviewMonths: 12, firstReview: '2025-02-05', followPayments: true,
     });
   });
@@ -172,11 +182,19 @@ describe('what changed at the bank', () => {
     await mount();
     await press(details(), 'Early repayment');
     await type(details(), 'figure', '5000');
+    // Neither is chosen for them
+    const save = [...details().querySelectorAll('form button')].find((b) => text(b) === 'Save') as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    await submit(details());
+    expect(loansApi.setChange).not.toHaveBeenCalled();
+    details().querySelector('form input[type="radio"]')!.dispatchEvent(new Event('change'));
+    await settle();
+    expect(save.disabled).toBe(false);
     loansApi.setChange.mockRejectedValue(new Error('That day has not come yet'));
     await submit(details());
     expect(text(details().querySelector('.error'))).toBe('Could not save: That day has not come yet');
     expect((details().querySelector('input[name="figure"]') as HTMLInputElement).value).toBe('5000');
-    expect(loansApi.setChange).toHaveBeenCalledWith('l', { kind: 'EXTRA', day: '2026-12-28', amount: 5000, shorter: true });
+    expect(loansApi.setChange).toHaveBeenCalledWith('l', { kind: 'EXTRA', day: '2026-12-28', amount: 5000, shorter: false });
   });
 
   it('takes a change back', async () => {
@@ -185,6 +203,57 @@ describe('what changed at the bank', () => {
     expect(text(details())).toContain('€5,000.00 repaid early, to end sooner');
     await press(details(), 'Delete this change');
     expect(loansApi.removeChange).toHaveBeenCalledWith('l', 'c1');
+  });
+});
+
+describe('an early repayment', () => {
+  it('asks what it changed, with what each way comes to', async () => {
+    loansApi.getAll.mockResolvedValue([loan({ questions: [question()] })]);
+    await mount();
+    const panel = details().querySelector('.questions')!;
+    expect(text(panel)).toMatch(/^Did you repay early\? €10,000\.00 on .*10.* looks like an early repayment\. What did it change\? AMORTIZACION · Main/);
+    expect([...panel.querySelectorAll('.answer')].map(text)).toEqual([
+      'The payment goes down €598.80 a month, until September 2042', 'The loan ends sooner €665.52 a month, until October 2040',
+    ]);
+    loansApi.answerRepayment.mockResolvedValue(undefined);
+    await press(details(), 'The payment goes down');
+    expect(loansApi.answerRepayment).toHaveBeenLastCalledWith('l', 'x', 'LOWER');
+    await press(details(), 'The loan ends sooner');
+    expect(loansApi.answerRepayment).toHaveBeenLastCalledWith('l', 'x', 'SOONER');
+    await press(details(), 'It is not an early repayment');
+    expect(loansApi.answerRepayment).toHaveBeenLastCalledWith('l', 'x', 'NO');
+    expect(loansApi.getAll).toHaveBeenCalledTimes(4);
+  });
+
+  it('says which one fits the payments since', async () => {
+    loansApi.getAll.mockResolvedValue([loan({ questions: [
+      question({ from: 'linked', guess: 'SOONER' }),
+      question({ id: 'c1', from: 'typed', guess: 'LOWER', description: null }),
+    ] })]);
+    await mount();
+    const [linked, typed] = [...details().querySelectorAll('.question')];
+    expect([...linked.querySelectorAll('.fits')].map((e) => text(e.parentElement!))).toEqual([expect.stringContaining('The loan ends sooner')]);
+    expect(text(typed)).toMatch(/You said the €10,000\.00 you repaid on .* ends the loan sooner, but your payments have gone down since\./);
+    expect(text(typed)).toContain('Leave it as it is');
+  });
+
+  it('is listed with what it changed, and that can be switched', async () => {
+    loansApi.getAll.mockResolvedValue([loan({ payments: [
+      pay('p1'), pay('x', { kind: 'extra', amount: -8000, answer: 'LOWER' }), pay('y', { kind: 'extra', amount: -900, answer: null }),
+    ] })]);
+    await mount();
+    const rows = [...details().querySelectorAll('li')].filter((li) => li.querySelector('.switch'));
+    expect(rows.map(text)).toEqual([
+      expect.stringMatching(/^€8,000\.00 repaid early, to pay less a month .* End it sooner instead$/),
+      expect.stringMatching(/^€5,000\.00 repaid early, to end sooner .* Lower the payment instead/),
+    ]);
+    // One that is a payment is taken out among the payments
+    expect(rows.map((r) => !!r.querySelector('.d-icon-btn'))).toEqual([false, true]);
+    loansApi.answerRepayment.mockResolvedValue(undefined);
+    await press(details(), 'End it sooner instead');
+    expect(loansApi.answerRepayment).toHaveBeenLastCalledWith('l', 'x', 'SOONER');
+    await press(details(), 'Lower the payment instead');
+    expect(loansApi.answerRepayment).toHaveBeenLastCalledWith('l', 'c1', 'LOWER');
   });
 });
 
@@ -216,7 +285,18 @@ describe('repaying early', () => {
 describe('adding a loan', () => {
   const editor = () => inside('loan-editor');
 
+  it('takes it for the home only while no other loan paid for that', async () => {
+    const chosen = () => editor().querySelector<HTMLSelectElement>('[name="asset"]')!.selectedOptions[0].value;
+    await mount('?add=1');
+    expect(chosen()).toBe('');
+    el.remove();
+    loansApi.getAll.mockResolvedValue([]);
+    await mount('?add=1');
+    expect(chosen()).toBe('home');
+  });
+
   it('shows what the terms come to before it saves them', async () => {
+    loansApi.getAll.mockResolvedValue([]);
     await mount('?add=1');
     await type(editor(), 'name', ' Mortgage ');
     await type(editor(), 'amount', '120000');
@@ -227,10 +307,29 @@ describe('adding a loan', () => {
     loansApi.create.mockResolvedValue({ id: 'new' });
     await submit(editor());
     expect(loansApi.create).toHaveBeenCalledWith({
-      name: 'Mortgage', assetId: 'home', amount: 120000, firstPayment: '2024-02-05', months: 240, rate: 3,
+      name: 'Mortgage', assetId: 'home', amount: 120000, firstPayment: '2024-02-05', months: 240, rate: 3, finalPayment: null,
       reviewMonths: null, firstReview: null, followPayments: false,
     });
     expect(editor().querySelector('form')).toBeNull();
+  });
+
+  it('takes a larger last payment', async () => {
+    await mount('?add=1');
+    for (const [name, value] of [['name', 'Car'], ['amount', '20000'], ['firstPayment', '2026-01-05'], ['unit', 'months'], ['term', '49'], ['rate', '6']]) {
+      await type(editor(), name, value);
+    }
+    expect(editor().querySelector('[name="final"]')).toBeNull();
+    const box = editor().querySelector('[name="hasFinal"]') as HTMLInputElement;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await settle();
+    await type(editor(), 'final', '8500');
+    expect(text(editor().querySelector('[role="status"]'))).toBe(
+      'That is €313.36 a month at 6% for 4 years, and a last payment of €8,500.00 in January 2030.',
+    );
+    loansApi.create.mockResolvedValue({ id: 'new' });
+    await submit(editor());
+    expect(loansApi.create).toHaveBeenCalledWith(expect.objectContaining({ months: 49, finalPayment: 8500 }));
   });
 
   it('asks when a variable rate is reviewed', async () => {

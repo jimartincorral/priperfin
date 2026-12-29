@@ -17,6 +17,7 @@ const tx = (
   notes: null,
   merchant: null,
   debtPart: null,
+  earlyRepayment: null,
   isTransfer: false,
   account: { id: 'a', name: 'Bank' },
   ...over,
@@ -30,6 +31,7 @@ const loan = (over: object = {}) => ({
   firstPayment: '2026-02-01',
   months: 300,
   rate: new Decimal(2.5),
+  finalPayment: null,
   reviewMonths: null,
   firstReview: null,
   followPayments: false,
@@ -55,10 +57,15 @@ describe('LoansService', () => {
       update: jest.fn(),
       delete: jest.fn(),
     },
-    loanChange: { upsert: jest.fn(), deleteMany: jest.fn() },
+    loanChange: {
+      upsert: jest.fn(),
+      updateMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
     asset: { findFirst: jest.fn() },
     transaction: {
       findMany: jest.fn(),
+      findFirst: jest.fn(),
       update: jest.fn(),
       updateMany: jest.fn(),
     },
@@ -197,12 +204,18 @@ describe('LoansService', () => {
     await service.removePayment('l1', 't1', 'p');
     expect(prisma.transaction.updateMany.mock.calls[0][0]).toEqual({
       where: { id: 't1', loanId: 'l1', profileId: 'p' },
-      data: { loanId: null, debtPart: null, isTransfer: false },
+      data: {
+        loanId: null,
+        debtPart: null,
+        earlyRepayment: null,
+        isTransfer: false,
+      },
     });
     await service.remove('l1', 'p');
     expect(prisma.transaction.updateMany.mock.calls[1][0].data).toEqual({
       loanId: null,
       debtPart: null,
+      earlyRepayment: null,
       isTransfer: false,
     });
   });
@@ -229,6 +242,196 @@ describe('LoansService', () => {
   it('never makes an import fail', async () => {
     prisma.loan.findMany.mockRejectedValue(new Error('locked'));
     expect(await service.followPayments('p', now)).toBe(0);
+  });
+
+  describe('early repayments', () => {
+    const big = (over: object = {}) =>
+      tx('x', '2026-03-10', -10000, 'AMORTIZACION ANTICIPADA', over);
+
+    it('are asked about, in the loan or not yet, with what each way comes to', async () => {
+      prisma.loan.findMany.mockResolvedValue([
+        loan({ transactions: [tx('t1', '2026-02-02', -672.93), big()] }),
+      ]);
+      prisma.transaction.findMany.mockResolvedValue([
+        tx('new', '2026-04-10', -500, 'Amortizacion parcial'),
+        tx('fee', '2026-04-10', -50, 'Comision amortizacion parcial'),
+      ]);
+      const [view] = await service.findAll('p', now);
+      expect(view.questions).toEqual([
+        expect.objectContaining({
+          id: 'new',
+          from: 'new',
+          day: '2026-04-10',
+          amount: 500,
+          accountName: 'Bank',
+          guess: null,
+        }),
+        expect.objectContaining({
+          id: 'x',
+          from: 'linked',
+          description: 'AMORTIZACION ANTICIPADA',
+          sooner: { amount: 672.93, endsOn: expect.stringMatching(/^204/) },
+          lower: { amount: expect.any(Number), endsOn: '2051-01-01' },
+        }),
+      ]);
+      expect(view.questions[1].lower.amount).toBeLessThan(640);
+      expect(view.likely).toEqual([]);
+      // It pays off the debt while nobody has answered
+      expect(view.payments[1]).toMatchObject({
+        kind: 'extra',
+        debt: 10000,
+        interest: 0,
+        answer: null,
+      });
+      expect(view.owed).toBeCloseTo(138900, -2);
+      expect(view.next!.amount).toBe(672.93);
+    });
+
+    it('lower the payment, or not, once answered', async () => {
+      const as = async (earlyRepayment: string) => {
+        prisma.loan.findMany.mockResolvedValue([
+          loan({ transactions: [big({ earlyRepayment })] }),
+        ]);
+        return (await service.findAll('p', now))[0];
+      };
+      const lower = await as('LOWER');
+      expect(lower.questions).toEqual([]);
+      expect(lower.payments[0].answer).toBe('LOWER');
+      expect(lower.next!.amount).toBeLessThan(640);
+      expect(lower.endsOn).toBe('2051-01-01');
+      const sooner = await as('SOONER');
+      expect(sooner.next!.amount).toBe(672.93);
+      expect(sooner.endsOn! < '2049').toBe(true);
+      const no = await as('NO');
+      expect(no.questions).toEqual([]);
+      expect(no.payments[0]).toMatchObject({ kind: 'unknown', debt: 0 });
+      expect(no.payments[0]).not.toHaveProperty('answer');
+    });
+
+    it('typed in one way are asked about when the payments say the other', async () => {
+      const row = loan({
+        changes: [
+          {
+            id: 'c',
+            kind: 'EXTRA',
+            day: '2026-02-10',
+            amount: new Decimal(10000),
+            shorter: true,
+          },
+        ],
+        transactions: [
+          tx('mar', '2026-03-01', -627.9),
+          tx('apr', '2026-04-01', -627.9),
+        ],
+      });
+      prisma.loan.findMany.mockResolvedValue([row]);
+      const [view] = await service.findAll('p', now);
+      expect(view.questions).toEqual([
+        expect.objectContaining({ id: 'c', from: 'typed', guess: 'LOWER' }),
+      ]);
+      expect(Math.abs(view.questions[0].lower.amount - 627.9)).toBeLessThan(1);
+      prisma.dismissedSuggestion.findMany.mockResolvedValue([
+        { key: 'loan-payment:l1:c' },
+      ]);
+      expect((await service.findAll('p', now))[0].questions).toEqual([]);
+    });
+
+    it('keep the answer with the payment, and take it back', async () => {
+      prisma.transaction.findFirst.mockResolvedValue({ id: 'x' });
+      prisma.loan.findUnique.mockResolvedValue(
+        loan({ transactions: [big({ earlyRepayment: 'LOWER' })] }),
+      );
+      await service.answer('l1', 'x', 'LOWER', 'p');
+      expect(prisma.transaction.findFirst).toHaveBeenCalledWith({
+        where: { id: 'x', profileId: 'p', loanId: 'l1' },
+        select: { id: true },
+      });
+      expect(updates()).toEqual([
+        { id: 'x', earlyRepayment: 'LOWER' },
+        expect.objectContaining({
+          id: 'x',
+          debtPart: -10000,
+          isTransfer: true,
+        }),
+      ]);
+      await service.answer('l1', 'x', null, 'p');
+      expect(updates()[2]).toEqual({ id: 'x', earlyRepayment: null });
+      expect(prisma.dismissedSuggestion.upsert).not.toHaveBeenCalled();
+    });
+
+    it('go into the loan with their answer', async () => {
+      prisma.transaction.findFirst.mockResolvedValue(null);
+      prisma.loanChange.updateMany.mockResolvedValue({ count: 0 });
+      await service.answer('l1', 'x', 'SOONER', 'p');
+      expect(prisma.transaction.updateMany.mock.calls[0][0]).toMatchObject({
+        where: { id: { in: ['x'] }, profileId: 'p', loanId: null },
+        data: { loanId: 'l1', earlyRepayment: 'SOONER' },
+      });
+    });
+
+    it('that were typed in are changed there', async () => {
+      prisma.transaction.findFirst.mockResolvedValue(null);
+      prisma.loanChange.updateMany.mockResolvedValue({ count: 1 });
+      await service.answer('l1', 'c', 'LOWER', 'p');
+      expect(prisma.loanChange.updateMany).toHaveBeenCalledWith({
+        where: { id: 'c', loanId: 'l1', kind: 'EXTRA' },
+        data: { shorter: false },
+      });
+      expect(prisma.transaction.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('that are not one are not asked about again', async () => {
+      prisma.transaction.findFirst.mockResolvedValue(null);
+      const where = { profileId: 'p', key: 'loan-payment:l1:x' };
+      await service.answer('l1', 'x', 'NO', 'p');
+      expect(prisma.dismissedSuggestion.upsert.mock.calls[0][0]).toMatchObject({
+        create: where,
+      });
+      expect(prisma.transaction.updateMany).not.toHaveBeenCalled();
+      await service.answer('l1', 'x', null, 'p');
+      expect(prisma.dismissedSuggestion.deleteMany).toHaveBeenCalledWith({
+        where,
+      });
+    });
+
+    it('are never added by themselves: they need an answer', async () => {
+      const text = 'AMORTIZACION ANTICIPADA';
+      prisma.loan.findMany.mockResolvedValue([
+        loan({
+          followPayments: true,
+          transactions: [big({ earlyRepayment: 'LOWER' })],
+        }),
+      ]);
+      prisma.transaction.findMany.mockResolvedValue([
+        tx('again', '2026-04-10', -3000, text),
+      ]);
+      expect(await service.followPayments('p', now)).toBe(0);
+      expect((await service.findAll('p', now))[0].questions).toHaveLength(1);
+    });
+
+    it('that were in a loan before count as what they are from the start', async () => {
+      prisma.loan.findMany.mockResolvedValue([{ id: 'l1' }]);
+      prisma.loan.findUnique.mockResolvedValue(loan({ transactions: [big()] }));
+      await service.onApplicationBootstrap();
+      expect(updates()).toEqual([
+        expect.objectContaining({
+          id: 'x',
+          debtPart: -10000,
+          isTransfer: true,
+        }),
+      ]);
+      prisma.loan.findMany.mockRejectedValue(new Error('locked'));
+      await expect(service.onApplicationBootstrap()).resolves.toBeUndefined();
+    });
+  });
+
+  it('refuses a last payment larger than the loan', async () => {
+    await expect(
+      service.create({ ...terms, finalPayment: 150001 }, 'p'),
+    ).rejects.toThrow(BadRequestException);
+    prisma.loan.create.mockResolvedValue({ id: 'n' });
+    await service.create({ ...terms, finalPayment: 50000 }, 'p');
+    expect(prisma.loan.create.mock.calls[0][0].data.finalPayment).toBe(50000);
   });
 
   describe('changes', () => {

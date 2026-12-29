@@ -14,7 +14,7 @@ import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
 import { AssetsService } from './assets.service';
-import { AssetDto, AssetValueDto, CreateAssetDto } from './assets.dto';
+import { AssetDto, CreateAssetDto, SetAssetValueDto } from './assets.dto';
 
 /** A home, a car and other valuables, whose worth the user types in. */
 @Controller('assets')
@@ -56,7 +56,7 @@ export class AssetsController {
   @Put(':id/values')
   setValue(
     @Param('id') id: string,
-    @Body() dto: AssetValueDto,
+    @Body() dto: SetAssetValueDto,
     @CurrentProfile() profile: Profile,
   ) {
     return this.assets.setValue(id, dto, profile.id);

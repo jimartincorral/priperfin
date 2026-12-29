@@ -689,6 +689,15 @@ export interface LoanSuggestion {
     transactions: { id: string; date: string; amount: number; description: string }[];
 }
 
+/** An early repayment of a loan: what did it change? */
+export interface RepaymentSuggestion {
+    key: string;
+    kind: 'loan-repayment';
+    loanId: string;
+    loan: string;
+    repayment: RepaymentQuestion;
+}
+
 /** What a goal would get of the savings no goal has yet. */
 export interface GoalShare {
     goalId: string;
@@ -753,7 +762,8 @@ export type Suggestion =
     | BudgetSuggestion
     | CategorySuggestion
     | InvestmentSuggestion
-    | LoanSuggestion;
+    | LoanSuggestion
+    | RepaymentSuggestion;
 
 export interface Suggestions {
     savings: SavingsSuggestion[];
@@ -762,7 +772,7 @@ export interface Suggestions {
     budgets: BudgetSuggestion[];
     categories: CategorySuggestion[];
     investments: InvestmentSuggestion[];
-    loans: LoanSuggestion[];
+    loans: (LoanSuggestion | RepaymentSuggestion)[];
     total: number;
 }
 
@@ -775,6 +785,8 @@ export interface AcceptSuggestion {
     icon?: string;
     /** Budgets: the month it applies from. */
     from?: 'this' | 'next';
+    /** Early repayments: what it changed. */
+    repayment?: RepaymentEffect;
 }
 
 /** What an accept changed on transactions, to take it back with. */
@@ -1003,6 +1015,31 @@ export interface LoanPayment extends InvestmentPayment {
     interest: number;
     /** What it paid off. */
     debt: number;
+    /**
+     * Only an early repayment that was not typed in has one: what the user said
+     * it changed, null when they have not.
+     */
+    answer?: RepaymentEffect | null;
+}
+
+/** An early repayment ends the loan SOONER, or makes the payment LOWER. */
+export type RepaymentEffect = 'SOONER' | 'LOWER';
+
+/** An early repayment the user has to say the effect of. */
+export interface RepaymentQuestion {
+    /** A payment's, or a change's when it was typed in. */
+    id: string;
+    /** `typed`: its payments since then say the other of what was typed in. */
+    from: 'linked' | 'new' | 'typed';
+    day: string;
+    amount: number;
+    description: string | null;
+    accountName: string | null;
+    /** The next payment and the end, each way. */
+    sooner: { amount: number; endsOn: string };
+    lower: { amount: number; endsOn: string };
+    /** What the payments since then say. */
+    guess: RepaymentEffect | null;
 }
 
 export interface LoanYear {
@@ -1024,6 +1061,8 @@ export interface LoanInput {
     months: number;
     /** Per cent a year. */
     rate: number;
+    /** What the last of those payments is when it is a larger one. */
+    finalPayment: number | null;
     /** Variable rate: how often it is reviewed, and when first. */
     reviewMonths: number | null;
     firstReview: string | null;
@@ -1040,6 +1079,7 @@ export interface Loan extends Omit<LoanInput, 'rate'> {
     /** Null once it is paid off. */
     next: { due: string; amount: number; interest: number; principal: number } | null;
     paymentsLeft: number;
+    lastAmount: number;
     endsOn: string | null;
     interestPaid: number;
     interestLeft: number;
@@ -1051,6 +1091,7 @@ export interface Loan extends Omit<LoanInput, 'rate'> {
     years: LoanYear[];
     payments: LoanPayment[];
     likely: InvestmentPayment[];
+    questions: RepaymentQuestion[];
 }
 
 export const loansApi = {
@@ -1079,6 +1120,10 @@ export const loansApi = {
     },
     async removeChange(id: string, changeId: string) {
         return api.delete(`/loans/${id}/changes/${changeId}`);
+    },
+    /** NO: it is not an early repayment. */
+    async answerRepayment(id: string, repaymentId: string, answer: RepaymentEffect | 'NO') {
+        return api.put(`/loans/${id}/repayments/${repaymentId}`, { answer });
     },
     async searchPayments(id: string, search: string): Promise<InvestmentPayment[]> {
         return api.get(`/loans/${id}/payments`, { search });
@@ -1126,8 +1171,9 @@ export const assetsApi = {
     async remove(id: string) {
         return api.delete(`/assets/${id}`);
     },
-    async setValue(id: string, day: string, value: number) {
-        return api.put(`/assets/${id}/values`, { day, value });
+    /** `was`: corrects the value of that day instead of adding one. */
+    async setValue(id: string, day: string, value: number, was?: string) {
+        return api.put(`/assets/${id}/values`, { day, value, ...(was ? { was } : {}) });
     },
     async removeValue(id: string, day: string) {
         return api.delete(`/assets/${id}/values/${day}`);

@@ -9,16 +9,28 @@
 const toCents = (n: number) => Math.round(n * 100);
 const fromCents = (n: number) => n / 100;
 
-const instalmentCents = (owed: number, monthlyRate: number, months: number): number => {
+/** With `final`, the last of the payments is that much. */
+const instalmentCents = (owed: number, monthlyRate: number, months: number, final = 0): number => {
   if (months <= 0) return owed;
+  if (final && months > 1) {
+    // Never more than is owed: the others at least pay the interest.
+    const last = Math.min(final, owed);
+    if (monthlyRate === 0) return Math.round((owed - last) / (months - 1));
+    const growth = (1 + monthlyRate) ** (months - 1);
+    const rest = owed - last / (growth * (1 + monthlyRate));
+    return Math.round((rest * monthlyRate * growth) / (growth - 1));
+  }
   if (monthlyRate === 0) return Math.round(owed / months);
   const growth = (1 + monthlyRate) ** months;
   return Math.round((owed * monthlyRate * growth) / (growth - 1));
 };
 
-/** The monthly payment that clears `owed` in `months`; `rate` is per cent a year. */
-export function monthlyPayment(owed: number, rate: number, months: number): number {
-  return fromCents(instalmentCents(toCents(owed), rate / 1200, months));
+/**
+ * The monthly payment that clears `owed` in `months`, the last one being
+ * `final` when there is one; `rate` is per cent a year.
+ */
+export function monthlyPayment(owed: number, rate: number, months: number, final = 0): number {
+  return fromCents(instalmentCents(toCents(owed), rate / 1200, months, toCents(final)));
 }
 
 export interface ExtraPlan {
@@ -51,13 +63,14 @@ export interface LoanRun {
  * and ends sooner; otherwise the end stays and the payment goes down.
  */
 export function runLoan(
-  loan: { owed: number; rate: number; months: number; payment?: number },
+  loan: { owed: number; rate: number; months: number; payment?: number; final?: number | null },
   extra?: ExtraPlan,
   shorter = false,
 ): LoanRun {
   const r = loan.rate / 1200;
   let owed = toCents(loan.owed);
-  let payment = loan.payment ? toCents(loan.payment) : instalmentCents(owed, r, loan.months);
+  const final = toCents(loan.final ?? 0);
+  let payment = loan.payment ? toCents(loan.payment) : instalmentCents(owed, r, loan.months, final);
   let after = payment;
   let changed = false;
   const run = { interest: 0, fees: 0, extra: 0 };
@@ -65,7 +78,9 @@ export function runLoan(
 
   for (let month = 1; owed > 0 && month <= loan.months; month++) {
     const interest = Math.round(owed * r);
-    const last = month === loan.months;
+    // Sooner done: the larger last payment comes as soon as it clears the rest.
+    const last = month === loan.months
+      || (final > 0 && shorter && changed && owed + interest <= final + payment * 0.005);
     const repaid = last ? owed : Math.min(owed, Math.max(0, payment - interest));
     owed -= repaid;
     run.interest += interest;
@@ -77,7 +92,7 @@ export function runLoan(
         owed -= early;
         run.extra += early;
         run.fees += Math.round((early * extra.fee) / 100);
-        if (!shorter) payment = instalmentCents(owed, r, loan.months - month);
+        if (!shorter) payment = instalmentCents(owed, r, loan.months - month, final);
         if (!changed && owed > 0) after = payment;
         changed = true;
       }

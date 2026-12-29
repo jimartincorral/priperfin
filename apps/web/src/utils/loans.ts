@@ -1,4 +1,4 @@
-import type { Asset, Loan, LoanChange } from '../api/client';
+import type { Asset, Loan, LoanChange, RepaymentEffect, RepaymentQuestion } from '../api/client';
 import type { ChartComparison, ChartPoint } from '../components/time-chart';
 import { i18n } from '../i18n/i18n';
 import { runLoan, type ExtraPlan, type LoanRun } from './mortgage';
@@ -71,7 +71,14 @@ export interface WhatIf {
 /** Null while there is nothing to repay with. */
 export function whatIf(loan: Loan, plan: ExtraPlan): WhatIf | null {
   if (!loan.next || !(plan.amount > 0)) return null;
-  const from = { owed: loan.owed, rate: loan.rate, months: loan.paymentsLeft, payment: loan.next.amount };
+  const from = {
+    owed: loan.owed,
+    rate: loan.rate,
+    months: loan.paymentsLeft,
+    // The next one can be the larger last one
+    payment: loan.paymentsLeft > 1 ? loan.next.amount : undefined,
+    final: loan.finalPayment,
+  };
   const lower = runLoan(from, plan);
   if (!lower.extra) return null;
   return { asNow: runLoan(from), lower, shorter: runLoan(from, plan, true) };
@@ -126,6 +133,27 @@ export function reviewDue(loans: Loan[], today: string): Loan | null {
 export function reviewText(loan: Loan, today: string): string {
   const passed = loan.nextReview! <= today;
   return t(passed ? 'review_passed' : 'review_near', { name: loan.name, date: formatDay(loan.nextReview!, today) });
+}
+
+/** What is asked about an early repayment. */
+export function questionText(q: RepaymentQuestion, today: string): string {
+  const what = { amount: money(q.amount), date: formatDay(q.day, today) };
+  if (q.from !== 'typed') return t('question', what);
+  return t(q.guess === 'LOWER' ? 'question_typed_lower' : 'question_typed_sooner', what);
+}
+
+/** What the loan comes to, either way: "€627.90 a month, until January 2051". */
+export function effectText(q: RepaymentQuestion, effect: RepaymentEffect): string {
+  const { amount, endsOn } = effect === 'SOONER' ? q.sooner : q.lower;
+  return t('question_way', { amount: money(amount), end: monthText(endsOn) });
+}
+
+/** On other screens: what there is to say about a loan's early repayments. */
+export function questionsText(loan: Loan, today: string): string {
+  const [first] = loan.questions;
+  return loan.questions.length > 1
+    ? t('questions_many', { count: loan.questions.length, name: loan.name })
+    : t('questions_one', { amount: money(first.amount), date: formatDay(first.day, today), name: loan.name });
 }
 
 /** A change, in a line. */

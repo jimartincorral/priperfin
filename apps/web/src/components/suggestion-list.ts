@@ -215,6 +215,12 @@ export class SuggestionList extends LitElement {
           ${no}
         `;
       }
+      case 'loan-repayment':
+        return html`
+          ${this.button(i18n.t('loans.effect_lower'), () => this.accept([s], { repayment: 'LOWER' }), true)}
+          ${this.button(i18n.t('loans.effect_shorter'), () => this.accept([s], { repayment: 'SOONER' }), true)}
+          ${this.button(i18n.t(s.repayment.from === 'typed' ? 'loans.question_leave' : 'loans.question_no'), () => this.dismiss(s))}
+        `;
       case 'rule-new':
         return html`
           ${this.button(this.t('rule_create'), () => this.accept([s], { name: newRuleName(s, this.categories) }), true)}

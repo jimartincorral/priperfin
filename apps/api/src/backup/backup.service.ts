@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
+import { LoansService } from '../loans/loans.service';
 import {
   profileSettingKey,
   profileSettingPrefix,
@@ -35,6 +36,7 @@ export class BackupService {
   constructor(
     private prisma: PrismaService,
     private configService: ConfigService,
+    private loans: LoansService,
   ) {
     this.backupDir = this.configService.get<string>(
       'BACKUP_DIR',
@@ -719,6 +721,7 @@ export class BackupService {
 
       // 3. Import
       await this.importProfileData(data, profileId);
+      await this.loans.settleAll(profileId);
     } finally {
       await fs
         .rm(tempRestoreDir, { recursive: true, force: true })

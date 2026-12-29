@@ -79,7 +79,7 @@ describe('home and valuables', () => {
     await type(root, 'value', '155000');
     assetsApi.setValue.mockResolvedValue(undefined);
     await submit(root);
-    expect(assetsApi.setValue).toHaveBeenCalledWith('home', '2026-12-28', 155000);
+    expect(assetsApi.setValue).toHaveBeenCalledWith('home', '2026-12-28', 155000, undefined);
     expect(changed).toHaveBeenCalledTimes(1);
     expect(root.querySelector('form')).toBeNull();
   });
@@ -100,6 +100,63 @@ describe('home and valuables', () => {
     }));
   });
 
+  describe('typed in wrong', () => {
+    const edit = async (values?: object[]) => {
+      if (values) assetsApi.getAll.mockResolvedValue([asset({ values })]);
+      const root = await mount('asset-list');
+      await press(root, 'Edit');
+      return root.querySelector('asset-editor')!.shadowRoot as ShadowRoot;
+    };
+    const field = (root: ShadowRoot, name: string) => root.querySelector(`[name="${name}"]`) as HTMLInputElement;
+
+    it('the day it became theirs is corrected with the rest', async () => {
+      const editor = await edit();
+      expect([field(editor, 'since').value, field(editor, 'paid').value]).toEqual(['2020-01-05', '120000']);
+      // Not after the next value
+      expect(field(editor, 'since').max).toBe('2026-05-31');
+      await type(editor, 'since', '2019-03-20');
+      await submit(editor);
+      expect(assetsApi.update).toHaveBeenCalledWith('home', { name: 'Flat', kind: 'HOME', yearlyChange: null });
+      expect(assetsApi.setValue).toHaveBeenCalledWith('home', '2019-03-20', 120000, '2020-01-05');
+    });
+
+    it('nothing is written about it when it stays', async () => {
+      const editor = await edit();
+      await type(editor, 'name', 'My flat');
+      await submit(editor);
+      expect(assetsApi.update).toHaveBeenCalledTimes(1);
+      expect(assetsApi.setValue).not.toHaveBeenCalled();
+    });
+
+    it('an earlier day does not take away what it is worth now', async () => {
+      const editor = await edit([{ day: '2026-06-01', value: 150000 }]);
+      await type(editor, 'since', '2019-03-20');
+      await type(editor, 'paid', '110000');
+      await submit(editor);
+      expect(assetsApi.setValue).toHaveBeenCalledWith('home', '2019-03-20', 110000, undefined);
+    });
+
+    it('any value is corrected in its place', async () => {
+      const root = await mount('asset-list');
+      await press(root, 'Details');
+      const correct = root.querySelectorAll('[title="Correct this value"]');
+      expect(correct).toHaveLength(2);
+      (correct[1] as HTMLButtonElement).click();
+      await settle();
+      expect(root.querySelector('li form')).not.toBeNull();
+      expect([field(root, 'value').value, field(root, 'day').value]).toEqual(['120000', '2020-01-05']);
+      await type(root, 'day', '2020-02-05');
+      await type(root, 'value', '121000');
+      assetsApi.setValue.mockRejectedValueOnce(new Error('There is already a value for that day'));
+      await submit(root);
+      expect(text(root.querySelector('.error'))).toBe('Could not save: There is already a value for that day');
+      expect(field(root, 'value').value).toBe('121000');
+      await submit(root);
+      expect(assetsApi.setValue).toHaveBeenLastCalledWith('home', '2020-02-05', 121000, '2020-01-05');
+      expect(root.querySelector('form')).toBeNull();
+    });
+  });
+
   it('keeps the last value it has', async () => {
     assetsApi.getAll.mockResolvedValue([asset({ values: [{ day: '2026-06-01', value: 150000 }] })]);
     const root = await mount('asset-list');
@@ -110,14 +167,15 @@ describe('home and valuables', () => {
 
 it('lists the loans, with those that wait for an answer', async () => {
   const likely = [{ id: 'n1' }, { id: 'n2' }];
+  const questions = [{ id: 'x', from: 'new', day: '2026-12-10', amount: 5000 }];
   loansApi.getAll.mockResolvedValue([
-    { id: 'l', name: 'Mortgage', owed: 100000, next: { due: '2027-01-05', amount: 665.52 }, endsOn: '2042-09-05', likely },
-    { id: 'p', name: 'Car', owed: 0, next: null, endsOn: null, likely: [] },
+    { id: 'l', name: 'Mortgage', owed: 100000, next: { due: '2027-01-05', amount: 665.52 }, endsOn: '2042-09-05', likely, questions },
+    { id: 'p', name: 'Car', owed: 0, next: null, endsOn: null, likely: [], questions: [] },
   ]);
   const root = await mount('loan-list');
   const [first, second] = [...root.querySelectorAll('.d-panel > a')];
   expect(first.getAttribute('href')).toBe('loans?loan=l');
-  expect(text(first)).toMatch(/^Mortgage €665\.52 on .*5.*\. Ends in September 2042\. 2 payments look like this loan’s\. €100,000\.00/);
+  expect(text(first)).toMatch(/^Mortgage €665\.52 on .*5.*\. Ends in September 2042\. The €5,000\.00 of .*10.* looks like an early repayment of Mortgage\. What did it change\? 2 payments look like this loan’s\. €100,000\.00/);
   expect(text(second)).toMatch(/^Car Paid off €0\.00/);
 });
 

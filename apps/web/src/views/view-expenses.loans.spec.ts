@@ -34,6 +34,31 @@ describe('loan payments on the Expenses screen', () => {
     expect(el.transferText(early).name).toBe('Pays off Mortgage');
   });
 
+  it('ask what an early repayment changed, next to a rate to review', async () => {
+    localStorage.setItem('priperfin_currency', 'EUR');
+    await screen([]);
+    const teaser = document.createElement('loan-teaser') as any;
+    const x = { id: 'x', from: 'new', day: '2026-12-10', amount: 5000 };
+    teaser.loans = [
+      { ...loan, questions: [x], nextReview: '2020-01-01' },
+      { id: 'c', name: 'Car', questions: [x, x], nextReview: null },
+      { id: 'q', name: 'Quiet', questions: [], nextReview: null },
+    ];
+    document.body.append(teaser);
+    await teaser.updateComplete;
+    const lines = [...teaser.shadowRoot.querySelectorAll('a')].map((a: any) => [a.getAttribute('href'), a.querySelector('span:nth-child(2)').textContent]);
+    expect(lines).toEqual([
+      ['loans?loan=l', expect.stringMatching(/^The €5,000\.00 of .* looks like an early repayment of Mortgage\. What did it change\?$/)],
+      ['loans?loan=c', '2 early repayments of Car to check: what did each change?'],
+      ['loans?loan=l', expect.stringContaining('The rate of Mortgage was reviewed')],
+    ]);
+    teaser.loans = [];
+    await teaser.updateComplete;
+    expect(teaser.hidden).toBe(true);
+    teaser.remove();
+    localStorage.removeItem('priperfin_currency');
+  });
+
   it('can be taken out of the loan again', async () => {
     const el = await screen([payment]);
     el.askConfirm = vi.fn().mockResolvedValue(true);

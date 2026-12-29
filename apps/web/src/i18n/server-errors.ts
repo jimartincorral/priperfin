@@ -39,6 +39,10 @@ const SPANISH: Record<string, string> = {
   'This payment belongs to a loan. Take it out of the loan first.': 'Este pago es de un préstamo. Sácalo antes del préstamo.',
   'It needs at least one value': 'Debe quedar al menos un valor',
   'Not found among your valuables': 'No se encontró entre tus bienes',
+  'There is already a value for that day': 'Ya hay un valor para ese día',
+  'That value is not there': 'Ese valor ya no está',
+  'The last payment cannot be more than what was borrowed': 'La última cuota no puede ser mayor que lo que te prestaron',
+  'Say what the early repayment changed': 'Di qué cambió la amortización anticipada',
 
   // Profiles, PINs and tokens
   'Invalid or revoked API token': 'El token de API no es válido o se ha revocado',

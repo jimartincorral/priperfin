@@ -3,6 +3,7 @@ import {
   IsIn,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   Matches,
   Max,
@@ -24,6 +25,13 @@ export class AssetValueDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   value: number;
+}
+
+export class SetAssetValueDto extends AssetValueDto {
+  /** Corrects the value of this day instead of adding one. */
+  @IsOptional()
+  @Matches(DAY, { message: 'was must be YYYY-MM-DD' })
+  was?: string;
 }
 
 export class AssetDto {

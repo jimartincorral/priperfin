@@ -13,7 +13,7 @@ import {
   dismissedPaymentKey,
   InvestmentsService,
 } from '../investments/investments.service';
-import { LoansService } from '../loans/loans.service';
+import { LoansService, RepaymentQuestion } from '../loans/loans.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { addMonths, monthOf, round2 } from '../budgets/budget-engine';
@@ -101,6 +101,14 @@ export interface LoanSuggestion {
   }[];
 }
 
+/** An early repayment that needs an answer: what did it change? */
+export interface RepaymentSuggestion {
+  kind: 'loan-repayment';
+  loanId: string;
+  loan: string;
+  repayment: RepaymentQuestion;
+}
+
 /** How new savings could be divided between the goals. */
 export type SavingsSuggestion = Division & {
   kind: 'savings-division';
@@ -120,7 +128,7 @@ export interface Suggestions {
   budgets: Keyed<BudgetSuggestion>[];
   categories: Keyed<CategorySuggestion>[];
   investments: Keyed<InvestmentSuggestion>[];
-  loans: Keyed<LoanSuggestion>[];
+  loans: Keyed<LoanSuggestion | RepaymentSuggestion>[];
   /** Suggestions, not transactions: one payee is one decision. */
   total: number;
 }
@@ -155,6 +163,9 @@ const ruleKey = (s: NewRule | RuleChange) =>
 const budgetKey = (s: BudgetSuggestion) => `${s.kind}|${s.categoryId}`;
 const categoryKey = (s: CategorySuggestion) =>
   [s.kind, s.fromId ?? '', s.basis?.kind ?? '', s.basis?.text ?? ''].join('|');
+
+/** Then the loan's id, and the payment's or the change's. */
+const REPAYMENT_KEY = 'loan-repayment|';
 
 /**
  * Works out what could be improved from the transactions, every time it is
@@ -386,14 +397,21 @@ export class SuggestionsService {
   /**
    * One suggestion per loan, however many payments: years of them are one
    * decision. The newest one is in its key, so turning it down lasts until
-   * another payment arrives.
+   * another payment arrives. And one per early repayment to ask about.
    */
   private async loanPayments(
     profileId: string,
     now: Date,
   ): Promise<Suggestions['loans']> {
-    return (await this.loans.findAll(profileId, now)).flatMap((loan) =>
-      loan.likely.length
+    return (await this.loans.findAll(profileId, now)).flatMap((loan) => [
+      ...loan.questions.map((repayment) => ({
+        key: `${REPAYMENT_KEY}${loan.id}|${repayment.id}`,
+        kind: 'loan-repayment' as const,
+        loanId: loan.id,
+        loan: loan.name,
+        repayment,
+      })),
+      ...(loan.likely.length
         ? [
             {
               key: `loan-payments|${loan.id}|${loan.likely[0].id}`,
@@ -410,8 +428,8 @@ export class SuggestionsService {
               ),
             },
           ]
-        : [],
-    );
+        : []),
+    ]);
   }
 
   /** Transactions without a category, one group per payee and category. */
@@ -639,6 +657,12 @@ export class SuggestionsService {
   // ---- Answers ----
 
   async dismiss(key: string, profileId: string, undo = false) {
+    // The loan has to know: such a payment is spending then
+    if (key.startsWith(REPAYMENT_KEY)) {
+      const [loanId, id] = key.slice(REPAYMENT_KEY.length).split('|');
+      await this.loans.answer(loanId, id, undo ? null : 'NO', profileId);
+      return { dismissed: !undo };
+    }
     if (undo) {
       await this.prisma.dismissedSuggestion.deleteMany({
         where: { profileId, key },
@@ -678,6 +702,13 @@ export class SuggestionsService {
     const chosen = items.map((item) => ({ item, s: byKey.get(item.key) }));
     if (chosen.some(({ s }) => !s)) {
       throw new NotFoundException('This suggestion no longer applies');
+    }
+    if (
+      chosen.some(
+        ({ item, s }) => s!.kind === 'loan-repayment' && !item.repayment,
+      )
+    ) {
+      throw new BadRequestException('Say what the early repayment changed');
     }
 
     const categorised: CategorisedDto[] = [];
@@ -722,6 +753,14 @@ export class SuggestionsService {
           }
           break;
         }
+        case 'loan-repayment':
+          await this.loans.answer(
+            s!.loanId,
+            s!.repayment.id,
+            item.repayment!,
+            profileId,
+          );
+          break;
         case 'investment-payment':
           await this.investments.addPayments(
             s!.investmentId,

@@ -24,6 +24,8 @@ export class AssetList extends LitElement {
   @state() private openId: string | null = null;
   /** The one whose value is being typed in. */
   @state() private valueFor: string | null = null;
+  /** The day of the value being corrected; null for a new one. */
+  @state() private was: string | null = null;
   @state() private value = '';
   @state() private day = '';
 
@@ -76,17 +78,18 @@ export class AssetList extends LitElement {
     this.dispatchEvent(new CustomEvent('changed'));
   }
 
-  private startValue(a: Asset) {
+  private startValue(a: Asset, correct?: { day: string; value: number }) {
     this.valueFor = a.id;
-    this.value = '';
-    this.day = todayHere();
+    this.was = correct?.day ?? null;
+    this.value = correct ? String(correct.value) : '';
+    this.day = correct?.day ?? todayHere();
     void this.updateComplete.then(() => (this.renderRoot.querySelector('input[name="value"]') as HTMLInputElement | null)?.focus());
   }
 
   private async saveValue(a: Asset) {
     const value = Number(this.value);
     if (this.value === '' || !(value >= 0) || !this.day) return;
-    if (await this.change(() => assetsApi.setValue(a.id, this.day, value))) this.valueFor = null;
+    if (await this.change(() => assetsApi.setValue(a.id, this.day, value, this.was ?? undefined))) this.valueFor = null;
   }
 
   private async deleteAsset(a: Asset) {
@@ -144,27 +147,10 @@ export class AssetList extends LitElement {
               : a.valuedOn ? this.t('value_from', { date: formatDay(a.valuedOn, today) }) : nothing}
         </p>
 
-        ${this.valueFor === a.id ? html`
-          <form class="value" @submit="${(e: Event) => { e.preventDefault(); void this.saveValue(a); }}">
-            <label>
-              <span>${this.t('field_value')}</span>
-              <input class="d-input" name="value" type="number" inputmode="decimal" step="0.01" min="0" required
-                .value="${this.value}" @input="${(e: Event) => { this.value = (e.target as HTMLInputElement).value; }}" />
-            </label>
-            <label>
-              <span>${this.t('field_day')}</span>
-              <input class="d-input" name="day" type="date" required max="${today}"
-                .value="${this.day}" @change="${(e: Event) => { this.day = (e.target as HTMLInputElement).value; }}" />
-            </label>
-            <p class="muted wide">${this.t('value_hint')}</p>
-            <div class="acts wide">
-              <button class="d-btn small" ?disabled="${this.busy || this.value === ''}">${i18n.t('common.save')}</button>
-              <button type="button" class="d-btn-text" @click="${() => { this.valueFor = null; }}">${i18n.t('common.cancel')}</button>
-            </div>
-          </form>
-        ` : html`
+        ${this.valueFor === a.id && !this.was ? this.renderValueForm(a) : html`
           <div class="acts">
-            <button class="d-btn-tonal" @click="${() => this.startValue(a)}">${icon('edit', 18)}<span>${this.t('update_value')}</span></button>
+            <button class="d-btn-tonal" @click="${() => this.startValue(a)}">${icon('sell', 18)}<span>${this.t('update_value')}</span></button>
+            <button class="d-btn-text" @click="${() => { this.editing = a; }}">${icon('edit', 18)}<span>${this.t('edit_short')}</span></button>
             <button class="d-btn-text" aria-expanded="${open}" @click="${() => { this.openId = open ? null : a.id; }}">
               <span>${this.t(open ? 'less' : 'more')}</span>${icon(open ? 'expand_less' : 'expand_more', 18)}
             </button>
@@ -175,10 +161,12 @@ export class AssetList extends LitElement {
           <div class="details">
             <h4>${this.t('values')}</h4>
             <ul>
-              ${a.values.map((v, i) => html`
+              ${a.values.map((v, i) => this.valueFor === a.id && this.was === v.day ? html`<li>${this.renderValueForm(a)}</li>` : html`
                 <li>
                   <span class="what">${formatDay(v.day, today)}${i === a.values.length - 1 ? html` <span class="muted">${this.t('first_value')}</span>` : nothing}</span>
                   <span class="figure">${money(v.value)}</span>
+                  <button class="d-icon-btn small" ?disabled="${this.busy}" title="${this.t('value_correct')}" aria-label="${this.t('value_correct')}: ${formatDay(v.day, today)}"
+                    @click="${() => this.startValue(a, v)}">${icon('edit', 18)}</button>
                   ${a.values.length > 1 ? html`
                     <button class="d-icon-btn small" ?disabled="${this.busy}" title="${this.t('value_remove')}" aria-label="${this.t('value_remove')}: ${formatDay(v.day, today)}"
                       @click="${() => this.change(() => assetsApi.removeValue(a.id, v.day))}">${icon('delete', 18)}</button>
@@ -187,12 +175,34 @@ export class AssetList extends LitElement {
               `)}
             </ul>
             <div class="acts">
-              <button class="d-btn-text" @click="${() => { this.editing = a; }}">${icon('edit', 18)}<span>${this.t('edit_short')}</span></button>
               <button class="d-btn-text destructive" ?disabled="${this.busy}" @click="${() => this.deleteAsset(a)}">${icon('delete', 18)}<span>${this.t('delete')}</span></button>
             </div>
           </div>
         ` : nothing}
       </article>
+    `;
+  }
+
+  /** For a new value, or to correct one that was typed in. */
+  private renderValueForm(a: Asset) {
+    return html`
+      <form class="value" @submit="${(e: Event) => { e.preventDefault(); void this.saveValue(a); }}">
+        <label>
+          <span>${this.t('field_value')}</span>
+          <input class="d-input" name="value" type="number" inputmode="decimal" step="0.01" min="0" required
+            .value="${this.value}" @input="${(e: Event) => { this.value = (e.target as HTMLInputElement).value; }}" />
+        </label>
+        <label>
+          <span>${this.t('field_day')}</span>
+          <input class="d-input" name="day" type="date" required max="${todayHere()}"
+            .value="${this.day}" @change="${(e: Event) => { this.day = (e.target as HTMLInputElement).value; }}" />
+        </label>
+        ${this.was ? nothing : html`<p class="muted wide">${this.t('value_hint')}</p>`}
+        <div class="acts wide">
+          <button class="d-btn small" ?disabled="${this.busy || this.value === ''}">${i18n.t('common.save')}</button>
+          <button type="button" class="d-btn-text" @click="${() => { this.valueFor = null; this.was = null; }}">${i18n.t('common.cancel')}</button>
+        </div>
+      </form>
     `;
   }
 
@@ -217,6 +227,7 @@ export class AssetList extends LitElement {
     .empty p { color: var(--md-sys-color-on-surface-variant); text-wrap: pretty; }
     .error { padding: 10px 14px; border-radius: 12px; background: var(--pf-status-behind-bg); color: var(--pf-status-behind-text); }
     .value { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 8px; }
+    li .value { width: 100%; margin: 6px 0 10px; }
     .value .wide { grid-column: 1 / -1; }
     label > span { display: block; margin-bottom: 4px; font: 500 13px/16px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .d-input { width: 100%; min-width: 0; box-sizing: border-box; }
