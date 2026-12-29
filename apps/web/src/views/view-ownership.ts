@@ -15,6 +15,7 @@ import { formatDay, money, todayHere } from '../utils/recurring';
 import { getAppBasePath } from '../utils/router-paths';
 import { whole } from '../utils/savings-pace';
 import { transactionLink } from '../utils/search';
+import { titleOf } from '../utils/titles';
 import '../components/asset-costs-editor';
 import '../components/asset-editor';
 import '../components/odometer-readings';
@@ -166,7 +167,7 @@ export class ViewOwnership extends LitElement {
     return html`
       ${a.asks.map((p) => html`
         <section class="d-panel ask">
-          <p><strong>${this.t('ask', { amount: money(p.amount), description: p.description, date: formatDay(p.day, today) })}</strong></p>
+          <p><strong>${this.t('ask', { amount: money(p.amount), description: titleOf(p), date: formatDay(p.day, today) })}</strong></p>
           <p class="muted">${this.t('ask_hint')}</p>
           <div class="acts">
             <button class="d-btn small" ?disabled="${this.busy}" @click="${() => this.setPayment(p, null)}">${this.t('ask_price')}</button>
@@ -212,12 +213,12 @@ export class ViewOwnership extends LitElement {
             ${shown.map((p) => html`
               <li>
                 <a href="${transactionLink(p)}">
-                  <span class="text">${p.description}</span>
+                  <span class="text" title="${p.description}">${titleOf(p)}</span>
                   <span class="muted">${formatDay(p.day, today)}</span>
                 </a>
                 <span class="figure">${p.amount < 0 ? '−' : ''}${money(p.amount)}</span>
                 ${r.kind === 'loan' ? nothing : html`
-                  <button class="d-icon-btn small" ?disabled="${this.busy}" title="${this.t('leave_out')}" aria-label="${this.t('leave_out')}: ${p.description}"
+                  <button class="d-icon-btn small" ?disabled="${this.busy}" title="${this.t('leave_out')}" aria-label="${this.t('leave_out')}: ${titleOf(p)}"
                     @click="${() => this.leaveOut(a, r, p)}">${icon('close', 18)}</button>
                 `}
               </li>

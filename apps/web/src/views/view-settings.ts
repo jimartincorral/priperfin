@@ -2153,6 +2153,14 @@ export class ViewSettings extends LitElement {
                         value: this.themeLabel(),
                         onSelect: () => { this.enumSheet = 'theme'; },
                     })}
+                    <a class="s-row" href="payees" style="text-decoration: none">
+                        ${icon('storefront', 22)}
+                        <span class="s-row-label">
+                            ${i18n.t('payees.title')}
+                            <div class="s-row-caption">${i18n.t('payees.settings_caption')}</div>
+                        </span>
+                        ${icon('chevron_right', 22)}
+                    </a>
                 </div>
 
                 <div class="s-group">
@@ -3885,6 +3893,15 @@ export class ViewSettings extends LitElement {
                         value => { this.theme = value; this.handleThemeChange(value); },
                         true,
                     )}
+                </div>
+
+                <div class="ds-row">
+                    ${icon('storefront', 22)}
+                    <div style="flex: 1; min-width: 0">
+                        <div class="ds-row-label">${i18n.t('payees.title')}</div>
+                        <div class="ds-row-caption">${i18n.t('payees.settings_caption')}</div>
+                    </div>
+                    <a class="d-btn-outlined" style="text-decoration: none" href="payees">${i18n.t('payees.settings_open')}</a>
                 </div>
             </div>
         `;

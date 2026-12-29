@@ -29,6 +29,7 @@ import '../components/suggestion-teaser';
 import '../components/bank-check-teaser';
 import '../components/cash-teaser';
 import '../components/loan-teaser';
+import '../components/payee-editor';
 import '../components/upcoming-payments';
 import 'emoji-picker-element';
 import type { SelectOption } from '../components/filterable-select';
@@ -63,7 +64,9 @@ import { currencySymbol } from '../utils/currency';
 import { draftFromTransaction, type RecurringDraft } from '../utils/recurring';
 import { budgetBarPercent, budgetHint, usedPercent } from '../utils/budgets';
 import { byTransaction, countText } from '../utils/suggestions';
+import { payeeLink } from '../utils/payees';
 import { searchLink } from '../utils/search';
+import { bankText, titleOf } from '../utils/titles';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 
@@ -365,6 +368,7 @@ export class ViewExpenses extends LitElement {
       const lower = this.filterText.toLowerCase();
       filtered = filtered.filter(t =>
         t.description.toLowerCase().includes(lower) ||
+        t.title?.toLowerCase().includes(lower) ||
         (t.notes && t.notes.toLowerCase().includes(lower))
       );
     }
@@ -583,6 +587,8 @@ export class ViewExpenses extends LitElement {
   @state() private recurring: RecurringOverview | null = null;
   /** The transaction being marked as recurring, as the editor's fields. */
   @state() private recurringDraft: RecurringDraft | null = null;
+  /** The payment whose shop or person is being given a name. */
+  @state() private naming: { transactionId: string } | null = null;
 
   private async loadRecurring() {
     try {
@@ -1324,6 +1330,27 @@ export class ViewExpenses extends LitElement {
     .x-asset > span { white-space: nowrap; }
     .x-asset > select { width: auto; min-width: 0; max-width: 320px; }
     .x-asset > select.m-field { flex: 1 1 220px; max-width: none; }
+    .x-payee { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 12px; font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
+    .x-payee .bank { flex-basis: 100%; overflow-wrap: anywhere; }
+    .x-payee a, .x-payee button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      min-height: 32px;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--md-sys-color-primary);
+      font: 500 13px/18px 'Roboto', sans-serif;
+      text-align: start;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .x-payee a:hover, .x-payee button:hover { text-decoration: underline; }
+    .m-sheet .x-payee, .x-sheet-header + .x-payee { margin: -4px 0 4px; }
+    @media (max-width: 600px) { .x-payee a, .x-payee button { min-height: 44px; } }
     .x-pending-note {
       margin: 0 0 12px;
       font: 400 13px/18px 'Roboto', sans-serif;
@@ -2596,7 +2623,7 @@ export class ViewExpenses extends LitElement {
             </span>`}
 
         <div class="x-row-main">
-          <div class="x-row-desc">${this.pendingChip(tx)}${tx.description}</div>
+          <div class="x-row-desc">${this.pendingChip(tx)}${titleOf(tx)}</div>
           ${suggestion && !this.bulkMode ? html`
             <div class="x-suggestion">
               <span class="x-suggestion-name">${suggestion.category.name}?</span>
@@ -2833,7 +2860,7 @@ export class ViewExpenses extends LitElement {
           <div class="x-sheet-header">
             <span class="m-avatar">${lotOf(tx) ? '❔' : '👛'}</span>
             <div style="flex: 1; min-width: 0">
-              <div class="x-sheet-desc">${tx.description}</div>
+              <div class="x-sheet-desc">${titleOf(tx)}</div>
               <div class="x-sheet-meta">
                 ${new Date(tx.date).toLocaleDateString(i18n.getLocale(), {
                   weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -2867,7 +2894,7 @@ export class ViewExpenses extends LitElement {
           <div class="x-sheet-header">
             <span class="m-avatar">${transfer.icon}</span>
             <div style="flex: 1; min-width: 0">
-              <div class="x-sheet-desc">${tx.description}</div>
+              <div class="x-sheet-desc">${titleOf(tx)}</div>
               <div class="x-sheet-meta">
                 ${new Date(tx.date).toLocaleDateString(i18n.getLocale(), {
                   weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -2930,7 +2957,7 @@ export class ViewExpenses extends LitElement {
         <div class="x-sheet-header">
           <span class="m-avatar">${this.categoryLabel(tx)?.icon || ''}</span>
           <div style="flex: 1; min-width: 0">
-            <div class="x-sheet-desc">${tx.description}</div>
+            <div class="x-sheet-desc">${titleOf(tx)}</div>
             <div class="x-sheet-meta">
               ${new Date(tx.date).toLocaleDateString(i18n.getLocale(), {
                 weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -2944,6 +2971,7 @@ export class ViewExpenses extends LitElement {
           </span>
         </div>
 
+        ${this.renderPayee(tx)}
         ${tx.pending ? html`<p class="x-pending-note">${i18n.t('bank_sync.pending_hint')}</p>` : nothing}
         ${tx.loan ? html`<p class="x-pending-note">📉 ${this.loanNote(tx)}</p>` : nothing}
 
@@ -3438,6 +3466,20 @@ export class ViewExpenses extends LitElement {
     `;
   }
 
+  /** Who it was with: all of theirs, and what to call them. */
+  private renderPayee(tx: any, bank = true) {
+    const link = payeeLink({ id: tx.payeeId, key: tx.payeeKey });
+    if (!link) return nothing;
+    const text = bank ? bankText(tx) : null;
+    return html`
+      <div class="x-payee">
+        ${text ? html`<span class="bank">${i18n.t('payees.bank_text', { text })}</span>` : nothing}
+        <a href="${link}">${icon('storefront', 18)}<span>${i18n.t('payees.open', { name: titleOf(tx) })}</span></a>
+        <button @click="${() => { this.sheetTx = null; this.naming = { transactionId: tx.id }; }}">${icon('edit', 18)}<span>${i18n.t(tx.payeeId ? 'payees.change' : 'payees.give')}</span></button>
+      </div>
+    `;
+  }
+
   /** Of what it is a cost, when its category or bill gets that wrong. Saves at once. */
   private renderAssetField(tx: any, cls: string) {
     const { assets } = this;
@@ -3482,6 +3524,14 @@ export class ViewExpenses extends LitElement {
           this.loadRecurring();
         }}">
       </recurring-editor>
+
+      <payee-editor
+        .editing="${this.naming}"
+        .categories="${this.categories}"
+        @close="${() => { this.naming = null; }}"
+        @saved="${() => { this.naming = null; void this.loadData(true, true); }}"
+        @changed="${() => this.loadData(true, true)}">
+      </payee-editor>
 
       ${this.renderAddCategoryModal()}
 
@@ -4672,7 +4722,7 @@ export class ViewExpenses extends LitElement {
           <div class="d-row-date">${new Date(tx.date).toISOString().split('T')[0]}</div>
 
           <div style="min-width: 0; padding-right: 16px">
-            <div class="d-row-desc" title="${tx.description}">${this.pendingChip(tx)}${tx.description}</div>
+            <div class="d-row-desc" title="${tx.description}">${this.pendingChip(tx)}${titleOf(tx)}</div>
           </div>
 
           ${this.renderDesktopCategoryCell(tx)}
@@ -5001,6 +5051,7 @@ export class ViewExpenses extends LitElement {
           </button>
         </div>
 
+        ${this.renderPayee(tx, false)}
         ${this.renderAssetField(tx, 'd-input')}
         ${footnote(tx.externalId ? 'lock' : 'info', provenance)}
         ${tx.loan ? footnote('percent', this.loanNote(tx)) : nothing}

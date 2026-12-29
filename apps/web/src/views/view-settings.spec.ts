@@ -184,3 +184,16 @@ describe('view-settings desktop cost objects', () => {
     expect(api.patch).toHaveBeenCalledWith('/cost-objects/c1', { name: 'Work', icon: '💼', color: '#ff0000' });
   });
 });
+
+describe('names of shops and people', () => {
+  it('are reached from General, on a computer and on the phone', async () => {
+    const el = await mount();
+    await openSection(el, 'general');
+    expect($(el, 'a[href="payees"]')).not.toBeNull();
+    el.isMobile = true;
+    el.mobileSection = null;
+    await el.updateComplete;
+    expect($(el, 'a.s-row[href="payees"]')).not.toBeNull();
+    el.remove();
+  });
+});

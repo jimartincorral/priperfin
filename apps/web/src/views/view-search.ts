@@ -7,6 +7,7 @@ import { desktopUI } from '../styles/desktop-ui';
 import { todayHere } from '../utils/recurring';
 import { getAppBasePath } from '../utils/router-paths';
 import { amountText, countText, detailText, headline, isIncome, net, netOf, notes, transactionLink } from '../utils/search';
+import { titleOf } from '../utils/titles';
 
 /** While typing, how long to wait for the next letter. */
 const PAUSE = 250;
@@ -177,7 +178,7 @@ export class ViewSearch extends LitElement {
         <a class="found" href="${transactionLink(f)}">
           <span class="emoji" aria-hidden="true">${f.category?.icon || icon(f.kind ? 'sync_alt' : f.split ? 'call_split' : 'receipt_long', 20)}</span>
           <span class="what">
-            <span class="desc">${f.description}</span>
+            <span class="desc" title="${f.description}">${titleOf(f)}</span>
             <span class="muted">${detailText(f, today)}</span>
             ${f.notes ? html`<span class="muted note">${f.notes}</span>` : nothing}
           </span>

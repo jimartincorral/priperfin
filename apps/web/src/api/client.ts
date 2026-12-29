@@ -615,7 +615,7 @@ export const budgetsApi = {
 
 /** Why a category is suggested. */
 export interface SuggestionReason {
-    kind: 'payee' | 'iban' | 'words' | 'mcc' | 'rule';
+    kind: 'payee' | 'iban' | 'words' | 'mcc' | 'rule' | 'named';
     text: string;
     /** Of the last `total` times, `agree` went to this category. */
     agree: number;
@@ -628,7 +628,7 @@ export interface CategoriseSuggestion {
     payee: string;
     categoryId: string;
     because: SuggestionReason;
-    transactions: { id: string; date: string; amount: number; description: string }[];
+    transactions: { id: string; date: string; amount: number; description: string; title?: string }[];
 }
 
 export interface RuleSuggestion {
@@ -677,7 +677,7 @@ export interface InvestmentSuggestion {
     kind: 'investment-payment';
     investmentId: string;
     investment: string;
-    transaction: { id: string; date: string; amount: number; description: string };
+    transaction: { id: string; date: string; amount: number; description: string; title?: string };
 }
 
 /** Payments that look like the ones of a loan. */
@@ -686,7 +686,7 @@ export interface LoanSuggestion {
     kind: 'loan-payments';
     loanId: string;
     loan: string;
-    transactions: { id: string; date: string; amount: number; description: string }[];
+    transactions: { id: string; date: string; amount: number; description: string; title?: string }[];
 }
 
 /** An early repayment of a loan: what did it change? */
@@ -717,6 +717,18 @@ export interface CashSuggestion {
     amount: number;
     /** YYYY-MM-DD */
     since: string;
+}
+
+/** Several texts of the bank that are probably one shop, company or person. */
+export interface NameSuggestion {
+    key: string;
+    kind: 'payee-new';
+    name: string;
+    words: string[];
+    ibans: string[];
+    payments: number;
+    /** How it is written now, the most used first. */
+    shown: string[];
 }
 
 /** What a goal would get of the savings no goal has yet. */
@@ -814,7 +826,7 @@ export interface SavingsGoal {
     targetMonths: number | null;
     follows: GoalFollows | null;
     /** It looks paid: the user has to say whether these savings paid it. */
-    payment: { id: string; key: string; day: string; amount: number; description: string } | null;
+    payment: { id: string; key: string; day: string; amount: number; description: string; title?: string } | null;
     /** Paid, or nothing left to pay: no more has to be saved for it. */
     settled: boolean;
     /** The safety cushion: its amount is this many months of spending. */
@@ -952,7 +964,7 @@ export interface GoalPaidSuggestion {
     goalId: string;
     goal: string;
     savedAmount: number;
-    payment: { id: string; day: string; amount: number; description: string };
+    payment: { id: string; day: string; amount: number; description: string; title?: string };
 }
 
 export type Suggestion =
@@ -967,7 +979,8 @@ export type Suggestion =
     | LoanSuggestion
     | RepaymentSuggestion
     | AssetCostsSuggestion
-    | CashSuggestion;
+    | CashSuggestion
+    | NameSuggestion;
 
 export interface Suggestions {
     savings: (SavingsSuggestion | GoalSuggestion | GoalPaidSuggestion)[];
@@ -979,6 +992,7 @@ export interface Suggestions {
     loans: (LoanSuggestion | RepaymentSuggestion)[];
     assets: AssetCostsSuggestion[];
     cash: CashSuggestion[];
+    names: NameSuggestion[];
     total: number;
 }
 
@@ -986,7 +1000,7 @@ export interface AcceptSuggestion {
     key: string;
     /** Categories and loans: only these of its transactions. */
     transactionIds?: string[];
-    /** New categories and rules. */
+    /** New categories, rules and names. */
     name?: string;
     icon?: string;
     /** Budgets: the month it applies from. */
@@ -1067,6 +1081,8 @@ export interface FoundTransaction {
     /** What of `amount` was looked for: less when only some parts of it match. */
     matched: number;
     description: string;
+    /** What it is called; `description` is the bank's own text. */
+    title?: string;
     notes: string | null;
     category: Pick<RecurringCategory, 'name' | 'icon' | 'parentName'> | null;
     /** What was found is split over several categories. */
@@ -1205,6 +1221,7 @@ export interface CashLot {
     /** Not explained yet. */
     left: number;
     description: string | null;
+    title?: string;
     /** The bank's side of a withdrawal. */
     transactionId: string | null;
     accountName: string | null;
@@ -1253,7 +1270,7 @@ export interface CashWallet {
 export interface CashFound {
     accountId: string;
     accountName: string;
-    withdrawals: { id: string; day: string; amount: number; description: string }[];
+    withdrawals: { id: string; day: string; amount: number; description: string; title?: string }[];
 }
 
 export interface CashOverview {
@@ -1316,6 +1333,8 @@ export interface InvestmentPayment {
     day: string;
     amount: number;
     description: string;
+    /** What it is called; `description` is the bank's own text. */
+    title?: string;
     accountName: string | null;
 }
 
@@ -1410,6 +1429,7 @@ export interface RepaymentQuestion {
     day: string;
     amount: number;
     description: string | null;
+    title?: string;
     accountName: string | null;
     /** The next payment and the end, each way. */
     sooner: { amount: number; endsOn: string };
@@ -1568,6 +1588,7 @@ export interface CostPayment {
     id: string;
     day: string;
     description: string;
+    title?: string;
     /** Above zero: it was paid. */
     amount: number;
 }
@@ -1728,5 +1749,126 @@ export const autoBackupApi = {
     },
     async restore(filename: string) {
         return api.post('/backup/automatic/restore', { filename });
+    },
+};
+
+/** A shop, company or person the user gave a name. */
+export interface Payee {
+    id: string;
+    name: string;
+    /** Its payments have one of these in the bank's text, or go to one of these accounts. */
+    words: string[];
+    ibans: string[];
+    /** New payments get it by themselves. */
+    categoryId: string | null;
+}
+
+export interface PayeeList {
+    /** Whether what has no name is shown tidied. */
+    tidy: boolean;
+    payees: (Payee & { payments: number; last: string | null })[];
+    /** Without a name, as they are shown; the most used first. */
+    unnamed: { key: string; name: string; payments: number; last: string }[];
+}
+
+/** What giving a name starts from. */
+export interface PayeeProposal {
+    /** The name it has already. */
+    payee: Payee | null;
+    name: string;
+    words: string[];
+    ibans: string[];
+    description: string;
+}
+
+export interface PayeePreview {
+    payments: number;
+    withoutCategory: number;
+    texts: { description: string; payments: number }[];
+    /** Another name that goes by the same. */
+    taken: string | null;
+}
+
+export interface PayeeInput {
+    name: string;
+    words: string[];
+    ibans: string[];
+    categoryId: string | null;
+    /** Also give the category to its payments that have none. */
+    categorise?: boolean;
+}
+
+/** Where was paid the most in a period. */
+export interface PayeeSpending {
+    total: number;
+    count: number;
+    items: { id: string | null; key: string; name: string; amount: number; payments: number }[];
+}
+
+/** One shop, company or person, in every year. */
+export interface PayeeDetails {
+    /** Null: it has no name yet, and this is only how it is shown. */
+    payee: Payee | null;
+    key: string;
+    name: string;
+    count: number;
+    /** Which way most of the money went. */
+    way: 'out' | 'in';
+    paid: number;
+    received: number;
+    /** What of `paid` paid off a loan or went into an investment. */
+    notSpending: number;
+    first: string | null;
+    last: string | null;
+    years: YearFound[];
+    /** The last 24, the oldest first; net, the way it mostly went. */
+    months: { month: string; amount: number }[];
+    usual: { amount: number; steady: boolean; count: number; months: number } | null;
+    categories: { categoryId: string | null; amount: number }[];
+    texts: { description: string; payments: number }[];
+    payments: {
+        id: string;
+        day: string;
+        amount: number;
+        description: string;
+        notes: string | null;
+        categoryId: string | null;
+        split: boolean;
+        accountName: string | null;
+        pending: boolean;
+    }[];
+}
+
+type SavedPayee = { payee: Payee; categorised: Categorised[number] | null };
+
+export const payeesApi = {
+    async getAll(): Promise<PayeeList> {
+        return api.get('/payees');
+    },
+    async details(of: { id: string } | { key: string }): Promise<PayeeDetails> {
+        return api.get('/payees/details', of);
+    },
+    /** Takes the period parameters of the reports. */
+    async spending(params: Record<string, any>): Promise<PayeeSpending> {
+        return api.get('/payees/spending', params);
+    },
+    async propose(transactionId: string): Promise<PayeeProposal> {
+        return api.get('/payees/proposal', { transactionId });
+    },
+    async preview(of: { id?: string; words: string[]; ibans: string[] }): Promise<PayeePreview> {
+        return api.post('/payees/preview', of);
+    },
+    /** With a name that is there already, this adds to what it goes by. */
+    async create(payee: PayeeInput): Promise<SavedPayee> {
+        return api.post('/payees', payee);
+    },
+    async update(id: string, payee: PayeeInput): Promise<SavedPayee> {
+        return api.put(`/payees/${id}`, payee);
+    },
+    async remove(id: string) {
+        return api.delete(`/payees/${id}`);
+    },
+    async setTidy(on: boolean) {
+        return api.post('/settings/tidy_names', { value: on ? 'on' : 'off' });
     },
 };
