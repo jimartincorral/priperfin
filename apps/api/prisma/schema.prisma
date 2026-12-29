@@ -26,6 +26,9 @@ model Category {
   budgetRolloverFrom String?            // YYYY-MM since when money rolls over; null = it does not
   budgetHistory     CategoryBudgetHistory[]
   type              CategoryType        @default(EXPENSE)
+  /// Could not be stopped, so the safety cushion has to cover it; a group's
+  /// includes its subcategories. Only CushionService may write it.
+  isEssential       Boolean             @default(false)
   parentId          String?
   parent            Category?           @relation("CategoryToCategory", fields: [parentId], references: [id], onDelete: SetNull)
   children          Category[]          @relation("CategoryToCategory")
@@ -327,6 +330,10 @@ model SavingsGoal {
   loan         Loan?     @relation(fields: [loanId], references: [id], onDelete: SetNull)
   recurringId  String?
   recurring    RecurringPayment? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  /// Set: it is the safety cushion, this many months of spending (or of the
+  /// essential part). The amount is then worked out on every read as well.
+  cushionMonths    Int?
+  cushionEssential Boolean @default(false)
   /// YYYY-MM-DD. Set: the payment was made. Such a goal is only a record and is
   /// left out everywhere but in the list of paid ones; `savedAmount` is then
   /// what it had, and counts nowhere.

@@ -52,6 +52,20 @@ describe('CategoriesService', () => {
         data: { ...dto, profileId },
       });
     });
+
+    it('is as essential as the category it belongs to', async () => {
+      const dto = { name: 'Bakery', type: 'EXPENSE', parentId: 'food' };
+      prismaMock.category.create.mockResolvedValue(createMockCategory({}));
+      for (const isEssential of [true, false]) {
+        prismaMock.category.findFirst.mockResolvedValue({
+          isEssential,
+        } as never);
+        await service.create(dto as any, profileId);
+        expect(prismaMock.category.create).toHaveBeenLastCalledWith({
+          data: { ...dto, ...(isEssential && { isEssential }), profileId },
+        });
+      }
+    });
   });
 
   describe('findAll', () => {

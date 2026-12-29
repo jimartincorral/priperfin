@@ -48,6 +48,8 @@ describe('GoalPaymentsService', () => {
         categoryId: null,
         loanId: null,
         recurringId: null,
+        cushionMonths: null,
+        cushionEssential: false,
         paidOn: null,
         paidAmount: null,
         paidFromSavings: null,
@@ -95,10 +97,12 @@ describe('GoalPaymentsService', () => {
   };
   const loans = { lastPayments: jest.fn() };
   const bills = { getBills: jest.fn() };
+  const costs = { latest: jest.fn() };
   const service = new GoalPaymentsService(
     prisma,
     loans as never,
     bills as never,
+    costs as never,
   );
 
   const car = (over: object = {}) => ({
@@ -452,6 +456,139 @@ describe('GoalPaymentsService', () => {
       followed = 2;
       await service.markPaid('g1', { paymentId: 'new' }, 'p1', now);
       expect(typed!.value).toBe('5000');
+    });
+  });
+
+  describe('for the safety cushion', () => {
+    const cushion = (over: object = {}) =>
+      add({
+        name: 'Cushion',
+        targetAmount: 5000,
+        isEvergreen: true,
+        targetMonths: 24,
+        cushionMonths: 6,
+        ...over,
+      });
+    beforeEach(() => {
+      costs.latest.mockReset();
+      costs.latest.mockResolvedValue({ all: 120050, essential: 80000 });
+    });
+
+    it('needs what so many months cost now', async () => {
+      cushion();
+      add({ targetAmount: 900 });
+      const [all, other] = await service.active('p1', now);
+      expect(all.targetAmount.toNumber()).toBe(7203);
+      expect(all).toMatchObject({ follows: null, settled: false });
+      expect(other.targetAmount.toNumber()).toBe(900);
+
+      goals[0].cushionEssential = true;
+      const [essential] = await service.active('p1', now);
+      expect(essential.targetAmount.toNumber()).toBe(4800);
+    });
+
+    it('keeps the amount it had while that is not known', async () => {
+      cushion({ cushionEssential: true });
+      costs.latest.mockResolvedValue({ all: 120050, essential: null });
+      const [goal] = await service.active('p1', now);
+      expect(goal.targetAmount.toNumber()).toBe(5000);
+    });
+
+    it('does not ask what a month costs for other goals', async () => {
+      add({ targetAmount: 900 });
+      await service.active('p1', now);
+      expect(costs.latest).not.toHaveBeenCalled();
+    });
+
+    it('is made once, and then changed', async () => {
+      const { id } = await service.setCushion(
+        { months: 3, essential: false, name: 'Colchón' },
+        'p1',
+        now,
+      );
+      expect(goals).toHaveLength(1);
+      expect(goals[0]).toMatchObject({
+        id,
+        name: 'Colchón',
+        cushionMonths: 3,
+        cushionEssential: false,
+        isEvergreen: true,
+        targetMonths: 12,
+        targetDate: null,
+        startDate: date('2027-03-20'),
+      });
+      expect(goals[0].targetAmount.toNumber()).toBe(3602);
+
+      goals[0].targetMonths = 18;
+      await service.setCushion({ months: 6, essential: true }, 'p1', now);
+      expect(goals).toHaveLength(1);
+      expect(goals[0]).toMatchObject({
+        name: 'Colchón',
+        cushionMonths: 6,
+        cushionEssential: true,
+        targetMonths: 18,
+      });
+    });
+
+    it('can be a goal there already is', async () => {
+      const mine = add({
+        name: 'Rainy day',
+        targetAmount: 900,
+        savedAmount: 400,
+        targetDate: date('2027-12-01'),
+      });
+      await service.setCushion(
+        { months: 6, essential: false, goalId: mine.id },
+        'p1',
+        now,
+      );
+      expect(goals).toHaveLength(1);
+      expect(mine).toMatchObject({
+        name: 'Rainy day',
+        cushionMonths: 6,
+        isEvergreen: true,
+        targetDate: null,
+      });
+      expect(mine.savedAmount.toNumber()).toBe(400);
+    });
+
+    it('refuses what it cannot do', async () => {
+      const set = (over: object) =>
+        service.setCushion({ months: 6, essential: false, ...over }, 'p1', now);
+      const bill = add({ recurringId: 'b1', targetAmount: 1 });
+      await expect(set({ goalId: bill.id })).rejects.toThrow(
+        'already follows a payment',
+      );
+      await expect(set({ goalId: 'nobody' })).rejects.toThrow(
+        NotFoundException,
+      );
+      costs.latest.mockResolvedValue({ all: 100, essential: null });
+      await expect(set({ essential: true })).rejects.toThrow(
+        'Choose the essential categories first',
+      );
+      costs.latest.mockResolvedValue({ all: null, essential: null });
+      await expect(set({ essential: true })).rejects.toThrow('enough history');
+      await expect(set({})).rejects.toThrow('enough history');
+
+      costs.latest.mockResolvedValue({ all: 100, essential: 100 });
+      cushion();
+      const other = add({ targetAmount: 1 });
+      await expect(set({ goalId: other.id })).rejects.toThrow(
+        'already a goal for the safety cushion',
+      );
+      expect(goals).toHaveLength(3);
+    });
+
+    it('keeps the amount of the day it no longer follows', async () => {
+      const goal = cushion();
+      await service.unfollow(goal.id, 'p1', now);
+      expect(goal).toMatchObject({
+        cushionMonths: null,
+        cushionEssential: false,
+        isEvergreen: true,
+      });
+      expect(goal.targetAmount.toNumber()).toBe(7203);
+      expect(dismissed).toEqual([]);
     });
   });
 });

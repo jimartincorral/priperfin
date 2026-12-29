@@ -46,6 +46,10 @@ export class SavingsGoalsService {
       if (goal.loanId || goal.recurringId) {
         const { name, savedAmount, startDate, categoryId } = dto;
         dto = { name, savedAmount, startDate, categoryId };
+      } else if (goal.cushionMonths) {
+        // And the amount of the safety cushion from what is spent
+        const { name, savedAmount, startDate, categoryId, targetMonths } = dto;
+        dto = { name, savedAmount, startDate, categoryId, targetMonths };
       }
 
       return await this.prisma.savingsGoal.update({

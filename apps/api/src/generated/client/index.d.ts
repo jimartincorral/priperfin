@@ -3925,6 +3925,7 @@ export namespace Prisma {
     budgetPeriod: $Enums.BudgetPeriod | null
     budgetRolloverFrom: string | null
     type: $Enums.CategoryType | null
+    isEssential: boolean | null
     parentId: string | null
     profileId: string | null
     createdAt: Date | null
@@ -3940,6 +3941,7 @@ export namespace Prisma {
     budgetPeriod: $Enums.BudgetPeriod | null
     budgetRolloverFrom: string | null
     type: $Enums.CategoryType | null
+    isEssential: boolean | null
     parentId: string | null
     profileId: string | null
     createdAt: Date | null
@@ -3955,6 +3957,7 @@ export namespace Prisma {
     budgetPeriod: number
     budgetRolloverFrom: number
     type: number
+    isEssential: number
     parentId: number
     profileId: number
     createdAt: number
@@ -3980,6 +3983,7 @@ export namespace Prisma {
     budgetPeriod?: true
     budgetRolloverFrom?: true
     type?: true
+    isEssential?: true
     parentId?: true
     profileId?: true
     createdAt?: true
@@ -3995,6 +3999,7 @@ export namespace Prisma {
     budgetPeriod?: true
     budgetRolloverFrom?: true
     type?: true
+    isEssential?: true
     parentId?: true
     profileId?: true
     createdAt?: true
@@ -4010,6 +4015,7 @@ export namespace Prisma {
     budgetPeriod?: true
     budgetRolloverFrom?: true
     type?: true
+    isEssential?: true
     parentId?: true
     profileId?: true
     createdAt?: true
@@ -4112,6 +4118,7 @@ export namespace Prisma {
     budgetPeriod: $Enums.BudgetPeriod
     budgetRolloverFrom: string | null
     type: $Enums.CategoryType
+    isEssential: boolean
     parentId: string | null
     profileId: string
     createdAt: Date
@@ -4146,6 +4153,7 @@ export namespace Prisma {
     budgetPeriod?: boolean
     budgetRolloverFrom?: boolean
     type?: boolean
+    isEssential?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
@@ -4171,6 +4179,7 @@ export namespace Prisma {
     budgetPeriod?: boolean
     budgetRolloverFrom?: boolean
     type?: boolean
+    isEssential?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
@@ -4188,6 +4197,7 @@ export namespace Prisma {
     budgetPeriod?: boolean
     budgetRolloverFrom?: boolean
     type?: boolean
+    isEssential?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
@@ -4205,13 +4215,14 @@ export namespace Prisma {
     budgetPeriod?: boolean
     budgetRolloverFrom?: boolean
     type?: boolean
+    isEssential?: boolean
     parentId?: boolean
     profileId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type CategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "color" | "icon" | "budget" | "budgetPeriod" | "budgetRolloverFrom" | "type" | "parentId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["category"]>
+  export type CategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "color" | "icon" | "budget" | "budgetPeriod" | "budgetRolloverFrom" | "type" | "isEssential" | "parentId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["category"]>
   export type CategoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     budgetHistory?: boolean | Category$budgetHistoryArgs<ExtArgs>
     parent?: boolean | Category$parentArgs<ExtArgs>
@@ -4255,6 +4266,11 @@ export namespace Prisma {
       budgetPeriod: $Enums.BudgetPeriod
       budgetRolloverFrom: string | null
       type: $Enums.CategoryType
+      /**
+       * Could not be stopped, so the safety cushion has to cover it; a group's
+       * includes its subcategories. Only CushionService may write it.
+       */
+      isEssential: boolean
       parentId: string | null
       profileId: string
       createdAt: Date
@@ -4699,6 +4715,7 @@ export namespace Prisma {
     readonly budgetPeriod: FieldRef<"Category", 'BudgetPeriod'>
     readonly budgetRolloverFrom: FieldRef<"Category", 'String'>
     readonly type: FieldRef<"Category", 'CategoryType'>
+    readonly isEssential: FieldRef<"Category", 'Boolean'>
     readonly parentId: FieldRef<"Category", 'String'>
     readonly profileId: FieldRef<"Category", 'String'>
     readonly createdAt: FieldRef<"Category", 'DateTime'>
@@ -15341,6 +15358,7 @@ export namespace Prisma {
     targetAmount: Decimal | null
     savedAmount: Decimal | null
     targetMonths: number | null
+    cushionMonths: number | null
     paidAmount: Decimal | null
     paidFromSavings: Decimal | null
   }
@@ -15349,6 +15367,7 @@ export namespace Prisma {
     targetAmount: Decimal | null
     savedAmount: Decimal | null
     targetMonths: number | null
+    cushionMonths: number | null
     paidAmount: Decimal | null
     paidFromSavings: Decimal | null
   }
@@ -15366,6 +15385,8 @@ export namespace Prisma {
     profileId: string | null
     loanId: string | null
     recurringId: string | null
+    cushionMonths: number | null
+    cushionEssential: boolean | null
     paidOn: string | null
     paidAmount: Decimal | null
     paidFromSavings: Decimal | null
@@ -15386,6 +15407,8 @@ export namespace Prisma {
     profileId: string | null
     loanId: string | null
     recurringId: string | null
+    cushionMonths: number | null
+    cushionEssential: boolean | null
     paidOn: string | null
     paidAmount: Decimal | null
     paidFromSavings: Decimal | null
@@ -15406,6 +15429,8 @@ export namespace Prisma {
     profileId: number
     loanId: number
     recurringId: number
+    cushionMonths: number
+    cushionEssential: number
     paidOn: number
     paidAmount: number
     paidFromSavings: number
@@ -15419,6 +15444,7 @@ export namespace Prisma {
     targetAmount?: true
     savedAmount?: true
     targetMonths?: true
+    cushionMonths?: true
     paidAmount?: true
     paidFromSavings?: true
   }
@@ -15427,6 +15453,7 @@ export namespace Prisma {
     targetAmount?: true
     savedAmount?: true
     targetMonths?: true
+    cushionMonths?: true
     paidAmount?: true
     paidFromSavings?: true
   }
@@ -15444,6 +15471,8 @@ export namespace Prisma {
     profileId?: true
     loanId?: true
     recurringId?: true
+    cushionMonths?: true
+    cushionEssential?: true
     paidOn?: true
     paidAmount?: true
     paidFromSavings?: true
@@ -15464,6 +15493,8 @@ export namespace Prisma {
     profileId?: true
     loanId?: true
     recurringId?: true
+    cushionMonths?: true
+    cushionEssential?: true
     paidOn?: true
     paidAmount?: true
     paidFromSavings?: true
@@ -15484,6 +15515,8 @@ export namespace Prisma {
     profileId?: true
     loanId?: true
     recurringId?: true
+    cushionMonths?: true
+    cushionEssential?: true
     paidOn?: true
     paidAmount?: true
     paidFromSavings?: true
@@ -15591,6 +15624,8 @@ export namespace Prisma {
     profileId: string
     loanId: string | null
     recurringId: string | null
+    cushionMonths: number | null
+    cushionEssential: boolean
     paidOn: string | null
     paidAmount: Decimal | null
     paidFromSavings: Decimal | null
@@ -15630,6 +15665,8 @@ export namespace Prisma {
     profileId?: boolean
     loanId?: boolean
     recurringId?: boolean
+    cushionMonths?: boolean
+    cushionEssential?: boolean
     paidOn?: boolean
     paidAmount?: boolean
     paidFromSavings?: boolean
@@ -15654,6 +15691,8 @@ export namespace Prisma {
     profileId?: boolean
     loanId?: boolean
     recurringId?: boolean
+    cushionMonths?: boolean
+    cushionEssential?: boolean
     paidOn?: boolean
     paidAmount?: boolean
     paidFromSavings?: boolean
@@ -15678,6 +15717,8 @@ export namespace Prisma {
     profileId?: boolean
     loanId?: boolean
     recurringId?: boolean
+    cushionMonths?: boolean
+    cushionEssential?: boolean
     paidOn?: boolean
     paidAmount?: boolean
     paidFromSavings?: boolean
@@ -15702,6 +15743,8 @@ export namespace Prisma {
     profileId?: boolean
     loanId?: boolean
     recurringId?: boolean
+    cushionMonths?: boolean
+    cushionEssential?: boolean
     paidOn?: boolean
     paidAmount?: boolean
     paidFromSavings?: boolean
@@ -15709,7 +15752,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SavingsGoalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "targetAmount" | "startDate" | "targetDate" | "savedAmount" | "isEvergreen" | "targetMonths" | "categoryId" | "profileId" | "loanId" | "recurringId" | "paidOn" | "paidAmount" | "paidFromSavings" | "createdAt" | "updatedAt", ExtArgs["result"]["savingsGoal"]>
+  export type SavingsGoalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "targetAmount" | "startDate" | "targetDate" | "savedAmount" | "isEvergreen" | "targetMonths" | "categoryId" | "profileId" | "loanId" | "recurringId" | "cushionMonths" | "cushionEssential" | "paidOn" | "paidAmount" | "paidFromSavings" | "createdAt" | "updatedAt", ExtArgs["result"]["savingsGoal"]>
   export type SavingsGoalInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | SavingsGoal$categoryArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
@@ -15756,6 +15799,12 @@ export namespace Prisma {
        */
       loanId: string | null
       recurringId: string | null
+      /**
+       * Set: it is the safety cushion, this many months of spending (or of the
+       * essential part). The amount is then worked out on every read as well.
+       */
+      cushionMonths: number | null
+      cushionEssential: boolean
       /**
        * YYYY-MM-DD. Set: the payment was made. Such a goal is only a record and is
        * left out everywhere but in the list of paid ones; `savedAmount` is then
@@ -16208,6 +16257,8 @@ export namespace Prisma {
     readonly profileId: FieldRef<"SavingsGoal", 'String'>
     readonly loanId: FieldRef<"SavingsGoal", 'String'>
     readonly recurringId: FieldRef<"SavingsGoal", 'String'>
+    readonly cushionMonths: FieldRef<"SavingsGoal", 'Int'>
+    readonly cushionEssential: FieldRef<"SavingsGoal", 'Boolean'>
     readonly paidOn: FieldRef<"SavingsGoal", 'String'>
     readonly paidAmount: FieldRef<"SavingsGoal", 'Decimal'>
     readonly paidFromSavings: FieldRef<"SavingsGoal", 'Decimal'>
@@ -35359,6 +35410,7 @@ export namespace Prisma {
     budgetPeriod: 'budgetPeriod',
     budgetRolloverFrom: 'budgetRolloverFrom',
     type: 'type',
+    isEssential: 'isEssential',
     parentId: 'parentId',
     profileId: 'profileId',
     createdAt: 'createdAt',
@@ -35524,6 +35576,8 @@ export namespace Prisma {
     profileId: 'profileId',
     loanId: 'loanId',
     recurringId: 'recurringId',
+    cushionMonths: 'cushionMonths',
+    cushionEssential: 'cushionEssential',
     paidOn: 'paidOn',
     paidAmount: 'paidAmount',
     paidFromSavings: 'paidFromSavings',
@@ -35806,6 +35860,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -35816,13 +35877,6 @@ export namespace Prisma {
    * Reference to a field of type 'AccountType'
    */
   export type EnumAccountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountType'>
-    
-
-
-  /**
-   * Reference to a field of type 'Boolean'
-   */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -35904,6 +35958,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFilter<"Category"> | $Enums.BudgetPeriod
     budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
+    isEssential?: BoolFilter<"Category"> | boolean
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
     createdAt?: DateTimeFilter<"Category"> | Date | string
@@ -35928,6 +35983,7 @@ export namespace Prisma {
     budgetPeriod?: SortOrder
     budgetRolloverFrom?: SortOrderInput | SortOrder
     type?: SortOrder
+    isEssential?: SortOrder
     parentId?: SortOrderInput | SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -35955,6 +36011,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFilter<"Category"> | $Enums.BudgetPeriod
     budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
+    isEssential?: BoolFilter<"Category"> | boolean
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
     createdAt?: DateTimeFilter<"Category"> | Date | string
@@ -35979,6 +36036,7 @@ export namespace Prisma {
     budgetPeriod?: SortOrder
     budgetRolloverFrom?: SortOrderInput | SortOrder
     type?: SortOrder
+    isEssential?: SortOrder
     parentId?: SortOrderInput | SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -36002,6 +36060,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodWithAggregatesFilter<"Category"> | $Enums.BudgetPeriod
     budgetRolloverFrom?: StringNullableWithAggregatesFilter<"Category"> | string | null
     type?: EnumCategoryTypeWithAggregatesFilter<"Category"> | $Enums.CategoryType
+    isEssential?: BoolWithAggregatesFilter<"Category"> | boolean
     parentId?: StringNullableWithAggregatesFilter<"Category"> | string | null
     profileId?: StringWithAggregatesFilter<"Category"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Category"> | Date | string
@@ -36817,6 +36876,8 @@ export namespace Prisma {
     profileId?: StringFilter<"SavingsGoal"> | string
     loanId?: StringNullableFilter<"SavingsGoal"> | string | null
     recurringId?: StringNullableFilter<"SavingsGoal"> | string | null
+    cushionMonths?: IntNullableFilter<"SavingsGoal"> | number | null
+    cushionEssential?: BoolFilter<"SavingsGoal"> | boolean
     paidOn?: StringNullableFilter<"SavingsGoal"> | string | null
     paidAmount?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
@@ -36841,6 +36902,8 @@ export namespace Prisma {
     profileId?: SortOrder
     loanId?: SortOrderInput | SortOrder
     recurringId?: SortOrderInput | SortOrder
+    cushionMonths?: SortOrderInput | SortOrder
+    cushionEssential?: SortOrder
     paidOn?: SortOrderInput | SortOrder
     paidAmount?: SortOrderInput | SortOrder
     paidFromSavings?: SortOrderInput | SortOrder
@@ -36868,6 +36931,8 @@ export namespace Prisma {
     profileId?: StringFilter<"SavingsGoal"> | string
     loanId?: StringNullableFilter<"SavingsGoal"> | string | null
     recurringId?: StringNullableFilter<"SavingsGoal"> | string | null
+    cushionMonths?: IntNullableFilter<"SavingsGoal"> | number | null
+    cushionEssential?: BoolFilter<"SavingsGoal"> | boolean
     paidOn?: StringNullableFilter<"SavingsGoal"> | string | null
     paidAmount?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
@@ -36892,6 +36957,8 @@ export namespace Prisma {
     profileId?: SortOrder
     loanId?: SortOrderInput | SortOrder
     recurringId?: SortOrderInput | SortOrder
+    cushionMonths?: SortOrderInput | SortOrder
+    cushionEssential?: SortOrder
     paidOn?: SortOrderInput | SortOrder
     paidAmount?: SortOrderInput | SortOrder
     paidFromSavings?: SortOrderInput | SortOrder
@@ -36920,6 +36987,8 @@ export namespace Prisma {
     profileId?: StringWithAggregatesFilter<"SavingsGoal"> | string
     loanId?: StringNullableWithAggregatesFilter<"SavingsGoal"> | string | null
     recurringId?: StringNullableWithAggregatesFilter<"SavingsGoal"> | string | null
+    cushionMonths?: IntNullableWithAggregatesFilter<"SavingsGoal"> | number | null
+    cushionEssential?: BoolWithAggregatesFilter<"SavingsGoal"> | boolean
     paidOn?: StringNullableWithAggregatesFilter<"SavingsGoal"> | string | null
     paidAmount?: DecimalNullableWithAggregatesFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: DecimalNullableWithAggregatesFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
@@ -38144,6 +38213,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -38166,6 +38236,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -38188,6 +38259,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -38210,6 +38282,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38232,6 +38305,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -38247,6 +38321,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -38260,6 +38335,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39124,6 +39200,8 @@ export namespace Prisma {
     savedAmount?: Decimal | DecimalJsLike | number | string
     isEvergreen?: boolean
     targetMonths?: number | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -39148,6 +39226,8 @@ export namespace Prisma {
     profileId: string
     loanId?: string | null
     recurringId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -39164,6 +39244,8 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -39188,6 +39270,8 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -39208,6 +39292,8 @@ export namespace Prisma {
     profileId: string
     loanId?: string | null
     recurringId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -39224,6 +39310,8 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -39244,6 +39332,8 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -40607,6 +40697,11 @@ export namespace Prisma {
     not?: NestedEnumCategoryTypeFilter<$PrismaModel> | $Enums.CategoryType
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[]
@@ -40712,6 +40807,7 @@ export namespace Prisma {
     budgetPeriod?: SortOrder
     budgetRolloverFrom?: SortOrder
     type?: SortOrder
+    isEssential?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -40731,6 +40827,7 @@ export namespace Prisma {
     budgetPeriod?: SortOrder
     budgetRolloverFrom?: SortOrder
     type?: SortOrder
+    isEssential?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -40746,6 +40843,7 @@ export namespace Prisma {
     budgetPeriod?: SortOrder
     budgetRolloverFrom?: SortOrder
     type?: SortOrder
+    isEssential?: SortOrder
     parentId?: SortOrder
     profileId?: SortOrder
     createdAt?: SortOrder
@@ -40824,6 +40922,14 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCategoryTypeFilter<$PrismaModel>
     _max?: NestedEnumCategoryTypeFilter<$PrismaModel>
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -40912,11 +41018,6 @@ export namespace Prisma {
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type BankConnectionNullableScalarRelationFilter = {
@@ -41059,14 +41160,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type CostObjectCountOrderByAggregateInput = {
@@ -41527,6 +41620,8 @@ export namespace Prisma {
     profileId?: SortOrder
     loanId?: SortOrder
     recurringId?: SortOrder
+    cushionMonths?: SortOrder
+    cushionEssential?: SortOrder
     paidOn?: SortOrder
     paidAmount?: SortOrder
     paidFromSavings?: SortOrder
@@ -41538,6 +41633,7 @@ export namespace Prisma {
     targetAmount?: SortOrder
     savedAmount?: SortOrder
     targetMonths?: SortOrder
+    cushionMonths?: SortOrder
     paidAmount?: SortOrder
     paidFromSavings?: SortOrder
   }
@@ -41555,6 +41651,8 @@ export namespace Prisma {
     profileId?: SortOrder
     loanId?: SortOrder
     recurringId?: SortOrder
+    cushionMonths?: SortOrder
+    cushionEssential?: SortOrder
     paidOn?: SortOrder
     paidAmount?: SortOrder
     paidFromSavings?: SortOrder
@@ -41575,6 +41673,8 @@ export namespace Prisma {
     profileId?: SortOrder
     loanId?: SortOrder
     recurringId?: SortOrder
+    cushionMonths?: SortOrder
+    cushionEssential?: SortOrder
     paidOn?: SortOrder
     paidAmount?: SortOrder
     paidFromSavings?: SortOrder
@@ -41586,6 +41686,7 @@ export namespace Prisma {
     targetAmount?: SortOrder
     savedAmount?: SortOrder
     targetMonths?: SortOrder
+    cushionMonths?: SortOrder
     paidAmount?: SortOrder
     paidFromSavings?: SortOrder
   }
@@ -42618,6 +42719,10 @@ export namespace Prisma {
     set?: $Enums.CategoryType
   }
 
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
+  }
+
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
   }
@@ -42946,10 +43051,6 @@ export namespace Prisma {
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
     set?: Date | string | null
-  }
-
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
   }
 
   export type ProfileUpdateOneRequiredWithoutAccountsNestedInput = {
@@ -44963,6 +45064,11 @@ export namespace Prisma {
     not?: NestedEnumCategoryTypeFilter<$PrismaModel> | $Enums.CategoryType
   }
 
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type NestedDateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[]
@@ -45066,6 +45172,14 @@ export namespace Prisma {
     _max?: NestedEnumCategoryTypeFilter<$PrismaModel>
   }
 
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[]
@@ -45109,11 +45223,6 @@ export namespace Prisma {
     not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
   export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
     in?: Decimal[] | DecimalJsLike[] | number[] | string[]
@@ -45152,14 +45261,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type NestedEnumEarlyRepaymentNullableFilter<$PrismaModel = never> = {
@@ -45369,6 +45470,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -45390,6 +45492,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -45416,6 +45519,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -45437,6 +45541,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -45614,6 +45719,8 @@ export namespace Prisma {
     savedAmount?: Decimal | DecimalJsLike | number | string
     isEvergreen?: boolean
     targetMonths?: number | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -45636,6 +45743,8 @@ export namespace Prisma {
     profileId: string
     loanId?: string | null
     recurringId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -45782,6 +45891,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -45803,6 +45913,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45843,6 +45954,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFilter<"Category"> | $Enums.BudgetPeriod
     budgetRolloverFrom?: StringNullableFilter<"Category"> | string | null
     type?: EnumCategoryTypeFilter<"Category"> | $Enums.CategoryType
+    isEssential?: BoolFilter<"Category"> | boolean
     parentId?: StringNullableFilter<"Category"> | string | null
     profileId?: StringFilter<"Category"> | string
     createdAt?: DateTimeFilter<"Category"> | Date | string
@@ -46016,6 +46128,8 @@ export namespace Prisma {
     profileId?: StringFilter<"SavingsGoal"> | string
     loanId?: StringNullableFilter<"SavingsGoal"> | string | null
     recurringId?: StringNullableFilter<"SavingsGoal"> | string | null
+    cushionMonths?: IntNullableFilter<"SavingsGoal"> | number | null
+    cushionEssential?: BoolFilter<"SavingsGoal"> | boolean
     paidOn?: StringNullableFilter<"SavingsGoal"> | string | null
     paidAmount?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: DecimalNullableFilter<"SavingsGoal"> | Decimal | DecimalJsLike | number | string | null
@@ -46103,6 +46217,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     parent?: CategoryCreateNestedOneWithoutChildrenInput
@@ -46124,6 +46239,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -46161,6 +46277,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
@@ -46182,6 +46299,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46953,6 +47071,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -46974,6 +47093,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -47331,6 +47451,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -47352,6 +47473,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47722,6 +47844,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -47743,6 +47866,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -47898,6 +48022,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -47919,6 +48044,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48121,6 +48247,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -48142,6 +48269,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -48230,6 +48358,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -48251,6 +48380,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48392,6 +48522,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -48413,6 +48544,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -48546,6 +48678,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -48567,6 +48700,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48621,6 +48755,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -48642,6 +48777,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     profileId: string
     createdAt?: Date | string
@@ -48814,6 +48950,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -48835,6 +48972,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49038,6 +49176,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
@@ -49059,6 +49198,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49324,6 +49464,8 @@ export namespace Prisma {
     savedAmount?: Decimal | DecimalJsLike | number | string
     isEvergreen?: boolean
     targetMonths?: number | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -49346,6 +49488,8 @@ export namespace Prisma {
     categoryId?: string | null
     loanId?: string | null
     recurringId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -50281,6 +50425,8 @@ export namespace Prisma {
     savedAmount?: Decimal | DecimalJsLike | number | string
     isEvergreen?: boolean
     targetMonths?: number | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -50303,6 +50449,8 @@ export namespace Prisma {
     categoryId?: string | null
     profileId: string
     loanId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -51769,6 +51917,8 @@ export namespace Prisma {
     savedAmount?: Decimal | DecimalJsLike | number | string
     isEvergreen?: boolean
     targetMonths?: number | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -51791,6 +51941,8 @@ export namespace Prisma {
     categoryId?: string | null
     profileId: string
     recurringId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -52134,6 +52286,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     profileId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -52189,6 +52342,8 @@ export namespace Prisma {
     profileId: string
     loanId?: string | null
     recurringId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -52260,6 +52415,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -52281,6 +52437,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52302,6 +52459,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52432,6 +52590,8 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -52454,6 +52614,8 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -52473,6 +52635,8 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -53238,6 +53402,7 @@ export namespace Prisma {
     budgetPeriod?: $Enums.BudgetPeriod
     budgetRolloverFrom?: string | null
     type?: $Enums.CategoryType
+    isEssential?: boolean
     parentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -53341,6 +53506,8 @@ export namespace Prisma {
     categoryId?: string | null
     loanId?: string | null
     recurringId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -53476,6 +53643,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
@@ -53497,6 +53665,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -53518,6 +53687,7 @@ export namespace Prisma {
     budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
     budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
     parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -53808,6 +53978,8 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -53830,6 +54002,8 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -53849,6 +54023,8 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -54153,6 +54329,8 @@ export namespace Prisma {
     categoryId?: string | null
     profileId: string
     loanId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -54169,6 +54347,8 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -54191,6 +54371,8 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -54210,6 +54392,8 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -54599,6 +54783,8 @@ export namespace Prisma {
     categoryId?: string | null
     profileId: string
     recurringId?: string | null
+    cushionMonths?: number | null
+    cushionEssential?: boolean
     paidOn?: string | null
     paidAmount?: Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: Decimal | DecimalJsLike | number | string | null
@@ -54737,6 +54923,8 @@ export namespace Prisma {
     savedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isEvergreen?: BoolFieldUpdateOperationsInput | boolean
     targetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -54759,6 +54947,8 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -54778,6 +54968,8 @@ export namespace Prisma {
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     recurringId?: NullableStringFieldUpdateOperationsInput | string | null
+    cushionMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    cushionEssential?: BoolFieldUpdateOperationsInput | boolean
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
     paidAmount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     paidFromSavings?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null

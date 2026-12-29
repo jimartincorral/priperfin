@@ -33,7 +33,7 @@ import { i18n } from '../i18n/i18n';
 import { currencySymbol } from '../utils/currency';
 import { sourcesText } from '../utils/savings';
 import { forecastText } from '../utils/savings-pace';
-import { followsLink, followsText, tagText } from '../utils/goal-payments';
+import { goalSource } from '../utils/cushion';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 interface Filter {
@@ -1779,7 +1779,7 @@ export class ViewGoals extends LitElement {
 
                   <div class="g-card-meta">
                     <span>
-                      ${goal.follows ? html`${tagText(goal.follows)} · ` : nothing}${status.kind === 'completed'
+                      ${goalSource(goal) ? html`${goalSource(goal)!.tag} · ` : nothing}${status.kind === 'completed'
                         ? status.label
                         : `${this.timeLeftLabel(goal)} · ${i18n.t('mobile.per_month_needed', {
                             amount: this.money(monthly, 2),
@@ -1860,7 +1860,7 @@ export class ViewGoals extends LitElement {
         <div class="g-hero">
           <div class="g-hero-badges">
             <span class="m-pill ${status.kind === 'completed' ? 'ok' : status.kind}">${status.label}</span>
-            ${goal.follows ? html`<span class="m-tag">${tagText(goal.follows)}</span>` : nothing}
+            ${goalSource(goal) ? html`<span class="m-tag">${goalSource(goal)!.tag}</span>` : nothing}
             ${category ? html`<span class="m-tag">${category.icon ?? ''} ${category.name}</span>` : nothing}
           </div>
 
@@ -1957,18 +1957,19 @@ export class ViewGoals extends LitElement {
     `;
   }
 
-  /** On a goal that follows a payment: what sets its amount and date. */
+  /** On a goal that follows a payment or the spending: what sets its amount and date. */
   private renderFollows(goal: any) {
-    if (!goal.follows) return nothing;
+    const source = goalSource(goal);
+    if (!source) return nothing;
     return html`
       <div class="g-follows">
         ${icon('link', 20)}
-        <span>${followsText(goal.follows)}</span>
+        <span>${source.text}</span>
         <span class="g-follows-acts">
-          <a class="${this.isMobile ? 'm-link' : 'd-btn-text'}" href="${followsLink(goal.follows)}">
-            ${i18n.t(`goal_payments.open_${goal.follows.kind}`)}
+          <a class="${this.isMobile ? 'm-link' : 'd-btn-text'}" href="${source.link}">
+            ${source.open}
           </a>
-          <button class="${this.isMobile ? 'm-link' : 'd-btn-text'}" @click="${() => this.unfollow(goal.id)}">
+          <button class="${this.isMobile ? 'm-link' : 'd-btn-text'}" @click="${() => this.unfollow(goal.id, source.unfollowed)}">
             ${i18n.t('goal_payments.unfollow')}
           </button>
         </span>
@@ -1976,10 +1977,10 @@ export class ViewGoals extends LitElement {
     `;
   }
 
-  private async unfollow(id: string) {
+  private async unfollow(id: string, done: string) {
     try {
       await goalsApi.unfollow(id);
-      this.notify(i18n.t('goal_payments.unfollowed'));
+      this.notify(done);
     } catch (e: any) {
       this.notify(i18n.t('goals.errors.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
     }
@@ -2001,7 +2002,7 @@ export class ViewGoals extends LitElement {
       targetDate: goal.targetDate ? this.formatDateForInput(goal.targetDate) : '',
       isEvergreen: !!goal.isEvergreen,
       targetMonths: goal.targetMonths ?? 12,
-      follows: goal.follows,
+      source: goalSource(goal),
     };
     this.formErrors = {};
   }
@@ -2013,7 +2014,7 @@ export class ViewGoals extends LitElement {
    */
   private startGoalDuplicate(goal: any) {
     this.startGoalEdit(goal);
-    const { id: _id, follows: _follows, ...draft } = this.newGoal;
+    const { id: _id, source: _source, ...draft } = this.newGoal;
     this.newGoal = {
       ...draft,
       name: i18n.t('goals.copy_name', { name: goal.name || '' }),
@@ -2106,7 +2107,7 @@ export class ViewGoals extends LitElement {
                 type="number"
                 inputmode="decimal"
                 placeholder="0"
-                ?disabled="${!!this.newGoal.follows}"
+                ?disabled="${!!this.newGoal.source}"
                 .value="${this.newGoal.targetAmount || ''}"
                 @input="${(e: any) => {
                   this.newGoal = { ...this.newGoal, targetAmount: parseFloat(e.target.value) };
@@ -2129,7 +2130,7 @@ export class ViewGoals extends LitElement {
             </filterable-select>
           </div>
 
-          <div class="g-toggle-row" ?hidden="${!!this.newGoal.follows}">
+          <div class="g-toggle-row" ?hidden="${!!this.newGoal.source}">
             <div>
               <div class="g-toggle-label">${i18n.t('goals.evergreen_goal')}</div>
               <div class="g-toggle-caption">${i18n.t('mobile.evergreen_repeats')}</div>
@@ -2181,7 +2182,7 @@ export class ViewGoals extends LitElement {
                     type="text"
                     inputmode="numeric"
                     placeholder="${i18n.t('common.date_format')}"
-                    ?disabled="${!!this.newGoal.follows}"
+                    ?disabled="${!!this.newGoal.source}"
                     .value="${this.newGoal.targetDate || ''}"
                     @input="${(e: any) => {
                       this.newGoal = { ...this.newGoal, targetDate: e.target.value };
@@ -2213,8 +2214,8 @@ export class ViewGoals extends LitElement {
             </div>
           </div>
 
-          ${this.newGoal.follows ? html`
-            <div class="g-follows">${icon('link', 20)}<span>${followsText(this.newGoal.follows)}</span></div>
+          ${this.newGoal.source ? html`
+            <div class="g-follows">${icon('link', 20)}<span>${this.newGoal.source.text}</span></div>
           ` : nothing}
 
           <div class="g-hint" style="margin-top: 0" ?hidden="${this.goals.some((g) => g.id === this.newGoal.id && g.settled)}">
@@ -2845,8 +2846,8 @@ export class ViewGoals extends LitElement {
                 : status.kind === 'evergreen' ? 'tertiary' : 'positive'}">
                 ${status.label}
               </span>
-              ${goal.follows ? html`
-                <span class="d-tag square">${icon('link', 14)}${tagText(goal.follows)}</span>
+              ${goalSource(goal) ? html`
+                <span class="d-tag square">${icon('link', 14)}${goalSource(goal)!.tag}</span>
               ` : nothing}
               ${goal.categoryId ? html`
                 <span class="d-tag square">${this.getCategoryName(goal.categoryId)}</span>
@@ -3003,7 +3004,7 @@ export class ViewGoals extends LitElement {
                 type="text"
                 inputmode="numeric"
                 placeholder="${i18n.t('common.date_format')}"
-                ?disabled="${!!draft.follows}"
+                ?disabled="${!!draft.source}"
                 .value="${draft.targetDate}"
                 @input="${(e: any) => { this.newGoal = { ...draft, targetDate: e.target.value }; }}" />
             `)}
@@ -3013,7 +3014,7 @@ export class ViewGoals extends LitElement {
               class="d-input amount"
               type="number"
               step="0.01"
-              ?disabled="${!!draft.follows}"
+              ?disabled="${!!draft.source}"
               .value="${draft.targetAmount}"
               @input="${(e: any) => {
                 this.newGoal = { ...draft, targetAmount: parseFloat(e.target.value) };

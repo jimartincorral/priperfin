@@ -10,6 +10,9 @@ import { fromCents, toCents, type Day } from '../monthly-balances/ledger';
 import { PrismaService } from '../prisma/prisma.service';
 import { RecurringService } from '../recurring/recurring.service';
 import { profileSettingKey } from '../settings/setting-keys';
+import { cushionAmount } from './cushion';
+import { CushionCostsService, type MonthCost } from './cushion-costs.service';
+import { CushionGoalDto } from './cushion.dto';
 import { Payable, Payment, paymentFor, targetFor } from './goal-payments';
 import { FollowDto, PaidDto } from './goal-payments.dto';
 
@@ -43,13 +46,18 @@ interface Loaded {
 
 const dateOf = (day: Day) => new Date(`${day}T00:00:00.000Z`);
 
+/** Months a new safety cushion gets to fill, as other goals without a date. */
+const CUSHION_FILLS_IN = 12;
+
 /**
  * The goals that are still being saved for, and those that follow the larger
  * last payment of a loan or a bill. Such a goal takes its amount and day from
- * there on every read, so it can never be out of step.
+ * there on every read, so it can never be out of step. The goal for the safety
+ * cushion takes its amount from what a month costs in the same way.
  *
- * The only one that may write `loanId`, `recurringId` and the fields of a paid
- * goal. When the payment is made it asks, and only then lets the savings go.
+ * The only one that may write `loanId`, `recurringId`, `cushionMonths`,
+ * `cushionEssential` and the fields of a paid goal. When a payment is made it
+ * asks, and only then lets the savings go.
  */
 @Injectable()
 export class GoalPaymentsService {
@@ -57,6 +65,7 @@ export class GoalPaymentsService {
     private prisma: PrismaService,
     private loans: LoansService,
     private recurring: RecurringService,
+    private costs: CushionCostsService,
   ) {}
 
   /** Every goal but the paid ones, the nearest date first. */
@@ -99,9 +108,18 @@ export class GoalPaymentsService {
       include: { category: true },
       orderBy: { targetDate: 'asc' },
     });
+    const cost = goals.some((g) => g.cushionMonths)
+      ? await this.costs.latest(profileId, now)
+      : null;
     const plain = goals.map((row) => ({
       row,
-      goal: { ...row, follows: null, payment: null, settled: false },
+      goal: {
+        ...row,
+        targetAmount: this.cushionTarget(row, cost) ?? row.targetAmount,
+        follows: null,
+        payment: null,
+        settled: false,
+      },
       payable: null,
     }));
     if (!goals.some((g) => g.loanId || g.recurringId)) return plain;
@@ -186,8 +204,101 @@ export class GoalPaymentsService {
     return { id };
   }
 
+  /**
+   * Makes the safety cushion a goal, new or one there is, or changes how many
+   * months that goal is for. There is only one.
+   */
+  async setCushion(
+    { months, essential, goalId, name }: CushionGoalDto,
+    profileId: string,
+    now = new Date(),
+  ) {
+    const [cost, goals] = await Promise.all([
+      this.costs.latest(profileId, now),
+      this.prisma.savingsGoal.findMany({
+        where: {
+          profileId,
+          paidOn: null,
+          OR: [
+            { cushionMonths: { not: null } },
+            ...(goalId ? [{ id: goalId }] : []),
+          ],
+        },
+      }),
+    ]);
+    const current = goals.find((g) => g.cushionMonths);
+    const chosen = goalId ? goals.find((g) => g.id === goalId) : current;
+    if (goalId && !chosen) {
+      throw new NotFoundException('Savings goal not found or access denied');
+    }
+    if (current && chosen !== current) {
+      throw new BadRequestException(
+        'There is already a goal for the safety cushion',
+      );
+    }
+    if (chosen?.loanId || chosen?.recurringId) {
+      throw new BadRequestException('This goal already follows a payment');
+    }
+    const monthly = essential ? cost.essential : cost.all;
+    if (essential && cost.all !== null && monthly === null) {
+      throw new BadRequestException('Choose the essential categories first');
+    }
+    if (!monthly) {
+      throw new BadRequestException(
+        'There is not enough history yet to work out the amount',
+      );
+    }
+    const data = {
+      cushionMonths: months,
+      cushionEssential: essential,
+      targetAmount: cushionAmount(monthly, months),
+      isEvergreen: true,
+      targetDate: null,
+      targetMonths: chosen?.targetMonths || CUSHION_FILLS_IN,
+    };
+    const { id } = chosen
+      ? await this.prisma.savingsGoal.update({
+          where: { id: chosen.id },
+          data,
+        })
+      : await this.prisma.savingsGoal.create({
+          data: {
+            ...data,
+            profileId,
+            name: name ?? 'Safety cushion',
+            startDate: dateOf(dayOf(now)),
+          },
+        });
+    return { id };
+  }
+
+  /** What the safety cushion needs now; null: it is none, or not known. */
+  private cushionTarget(
+    { cushionMonths, cushionEssential }: GoalRow,
+    cost: MonthCost | null,
+  ) {
+    const monthly = cushionEssential ? cost?.essential : cost?.all;
+    return cushionMonths && monthly
+      ? new Prisma.Decimal(cushionAmount(monthly, cushionMonths))
+      : null;
+  }
+
   /** From now on it keeps the amount and the day it has. */
   async unfollow(id: string, profileId: string, now = new Date()) {
+    const cushion = (await this.active(profileId, now)).find(
+      (g) => g.id === id && g.cushionMonths,
+    );
+    if (cushion) {
+      await this.prisma.savingsGoal.update({
+        where: { id },
+        data: {
+          cushionMonths: null,
+          cushionEssential: false,
+          targetAmount: cushion.targetAmount,
+        },
+      });
+      return { id };
+    }
     const { goal } = await this.following(id, profileId, now);
     await this.prisma.savingsGoal.update({
       where: { id },

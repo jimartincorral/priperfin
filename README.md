@@ -12,6 +12,7 @@ A comprehensive personal finance management system for Home Assistant.
   - Category breakdown charts
   - Monthly and yearly summaries
   - Spending per category, net worth and investments over time, see [Over time](#reports-over-time)
+  - How long your savings would last without income, see [Safety cushion](#safety-cushion)
 - **Loans and property**: What you owe on a mortgage or another loan, what your home or car is worth, and what repaying early would save, see [Loans, home and valuables](#loans-home-and-valuables)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
@@ -307,6 +308,31 @@ The switch at the top of **Reports** goes from **This period** to **Over time**.
 
 Pointing at a month, tapping it or using the arrow keys shows its figures, and
 **Show as a table** lists them all.
+
+### Safety cushion
+
+Below net worth, PriPerFin says how many months your savings would last if no
+more money came in.
+
+- **Living as you do now** divides your savings by what you spent on average in
+  the last twelve complete months, so that yearly bills are in it. It needs three
+  complete months, and leaves out the first one PriPerFin knows, which is seldom
+  whole.
+- **With only the essentials** counts the categories you tick under **Choose the
+  essentials**. A subcategory you add later is as essential as the category it
+  belongs to.
+- **Your savings** are those of [Goals](#savings-goals), all of them, also what is
+  meant for other goals. When they follow your accounts, a chart shows how the
+  cushion changed. It uses the essentials you have ticked now for past months too.
+- **Loan payments** count whole, not only their interest, and are always
+  essential. Early repayments, the larger last payment of a loan, and money you
+  save or invest do not count: they are not what a normal month costs.
+
+**Make it a goal** adds it to Goals. Choose the months to cover, and whether of
+everything you spend or of the essentials. The amount follows your spending from
+then on. You can also use a goal you already have: it keeps its name and what is
+saved for it, and no longer has a date. **Stop following** on the goal keeps the
+amount it has, and lets you change it.
 
 ## Loans, home and valuables
 

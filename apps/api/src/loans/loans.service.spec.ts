@@ -479,6 +479,26 @@ describe('LoansService', () => {
       ]);
     });
 
+    it('and early repayments are the ones that do not come back', async () => {
+      prisma.loan.findMany.mockResolvedValue([
+        car({
+          transactions: [
+            tx('t1', '2026-02-01', -1000),
+            tx('t2', '2026-03-01', -1000),
+            tx('t3', '2026-04-01', -1000),
+            tx('t4', '2026-05-04', -3000, 'CUOTA FINAL'),
+          ],
+        }),
+        loan({
+          transactions: [
+            tx('m1', '2026-02-01', -672.93),
+            tx('m2', '2026-02-20', -20000, 'AMORTIZACION ANTICIPADA'),
+          ],
+        }),
+      ]);
+      expect([...(await service.oneOffPayments('p'))]).toEqual(['t4', 'm2']);
+    });
+
     it('come without one when none of the payments is known', async () => {
       prisma.loan.findMany.mockResolvedValue([car()]);
       const later = new Date('2026-05-10T10:00:00Z');

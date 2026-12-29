@@ -220,7 +220,7 @@ export class TimeChart extends LitElement {
               `}
 
           ${named.map((r, i) => svg`
-            <path class="reference-gap" d="${this.stepped(r.values, y)}"></path>
+            ${this.kind === 'bars' ? svg`<path class="reference-gap" d="${this.stepped(r.values, y)}"></path>` : nothing}
             <path class="reference ${i ? 'second' : ''}" d="${this.stepped(r.values, y)}"></path>
             <text class="reference-name" x="${right}" text-anchor="end"
               y="${y(r.last) + (i === 0 ? -6 : 15)}">${r.label} ${this.money(r.last)}</text>
