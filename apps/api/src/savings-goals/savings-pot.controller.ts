@@ -12,6 +12,7 @@ import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
 import { AssignSavingsDto, SavingsSourcesDto } from './savings-pot.dto';
+import { SavingsPaceService } from './savings-pace.service';
 import { SavingsPotService } from './savings-pot.service';
 
 /** What the savings goals are filled from. */
@@ -25,11 +26,20 @@ import { SavingsPotService } from './savings-pot.service';
   }),
 )
 export class SavingsPotController {
-  constructor(private readonly pot: SavingsPotService) {}
+  constructor(
+    private readonly pot: SavingsPotService,
+    private readonly pace: SavingsPaceService,
+  ) {}
 
   @Get()
   get(@CurrentProfile() profile: Profile) {
     return this.pot.get(profile.id);
+  }
+
+  /** What really reaches them, and when each goal is full at that pace. */
+  @Get('pace')
+  getPace(@CurrentProfile() profile: Profile) {
+    return this.pace.get(profile.id);
   }
 
   @Put('sources')

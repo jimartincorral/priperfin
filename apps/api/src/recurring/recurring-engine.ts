@@ -204,6 +204,9 @@ function nearestPeriod(anchor: Date, cadence: Cadence, date: Date): number {
 export const earlyDays = (cadence: Cadence) =>
   Math.round(periodDays(cadence) * 0.4);
 
+/** After how many months it comes again; more often counts as every month. */
+export const everyMonths = (cadence: Cadence) => SPECS[cadence].months ?? 1;
+
 export const monthlyCost = (amount: number, cadence: Cadence) =>
   (amount * SPECS[cadence].perYear) / 12;
 

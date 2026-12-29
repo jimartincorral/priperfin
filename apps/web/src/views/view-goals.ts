@@ -1,9 +1,10 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api, goalsApi, savingsApi, type PaidGoal, type SavingsPot } from '../api/client';
+import { api, goalsApi, savingsApi, type PaidGoal, type SavingsPace, type SavingsPot } from '../api/client';
 import '../components/filterable-select';
 import '../components/goal-questions';
 import '../components/paid-goals';
+import '../components/savings-pace';
 import '../components/savings-division';
 import '../components/savings-sources';
 import type { SelectOption } from '../components/filterable-select';
@@ -31,6 +32,7 @@ import {
 import { i18n } from '../i18n/i18n';
 import { currencySymbol } from '../utils/currency';
 import { sourcesText } from '../utils/savings';
+import { forecastText } from '../utils/savings-pace';
 import { followsLink, followsText, tagText } from '../utils/goal-payments';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
@@ -53,6 +55,8 @@ export class ViewGoals extends LitElement {
 
   /** What the goals are filled from; `totalSavings` is its total. */
   @state() private pot: SavingsPot | null = null;
+  /** What really reaches the followed savings; null when it cannot be told. */
+  @state() private pace: SavingsPace | null = null;
   @state() private choosingSources = false;
   @state() totalSavings: number = 0;
   @state() unassigned: number = 0;
@@ -815,6 +819,16 @@ export class ViewGoals extends LitElement {
     }
     /* A card that is behind the line carries it in its border too */
     .dg-card.behind { border-color: var(--pf-error-border); }
+    .g-forecast {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font: 400 13px/18px 'Roboto', sans-serif;
+      color: var(--md-sys-color-on-surface-variant);
+      text-align: start;
+    }
+    .g-forecast .m-icon { margin-top: 1px; }
+    .g-forecast.missed { color: var(--pf-status-behind-text); }
     .dg-row {
       display: grid;
       /* minmax(0, ...) on the meta columns, or they starve column one */
@@ -1016,11 +1030,39 @@ export class ViewGoals extends LitElement {
       this.goals = (Array.isArray(goals) ? goals : []) as any[];
       this.categories = allCats.filter((c: any) => c.type === 'GOAL');
       this.calculateUnassigned();
+      void this.loadPace();
     } catch (e) {
       console.error('loadData error:', e);
     } finally {
       this.loading = false;
     }
+  }
+
+  /** On its own: the goals are there without it, and it is only advice. */
+  private async loadPace() {
+    if (!this.followed) {
+      this.pace = null;
+      return;
+    }
+    const { pot } = this;
+    try {
+      const pace = await savingsApi.pace();
+      if (pot === this.pot) this.pace = pace;
+    } catch (e) {
+      console.error('[Goals] pace failed', e);
+      if (pot === this.pot) this.pace = null;
+    }
+  }
+
+  /** When a goal is full at that pace, as a line under it. */
+  private renderForecast(goal: any) {
+    const found = this.pace?.goals.find((g) => g.goalId === goal.id);
+    if (!found) return nothing;
+    return html`
+      <div class="g-forecast ${found.missed ? 'missed' : ''}">
+        ${icon(found.missed ? 'warning' : found.ready ? 'check_circle' : 'schedule', 16)}<span>${forecastText(found)}</span>
+      </div>
+    `;
   }
 
   getMonthlySaving(g: any) {
@@ -1683,6 +1725,7 @@ export class ViewGoals extends LitElement {
 
         <goal-questions .goals="${this.goals}" @changed="${() => this.loadData()}"></goal-questions>
         <savings-division .pot="${this.pot}" @changed="${() => this.loadData()}"></savings-division>
+        <savings-pace .pace="${this.pace}" .pot="${this.pot}"></savings-pace>
 
         ${this.loading ? html`
           <div class="g-cards">
@@ -1744,6 +1787,7 @@ export class ViewGoals extends LitElement {
                     </span>
                     ${icon('chevron_right', 20)}
                   </div>
+                  ${this.renderForecast(goal)}
                 </button>
               `;
             })}
@@ -1840,6 +1884,7 @@ export class ViewGoals extends LitElement {
               <span>${i18n.t('mobile.should_have_by_now', { amount: this.money(shouldHave) })}</span>
             ` : nothing}
           </div>
+          ${this.renderForecast(goal)}
         </div>
 
         <div>
@@ -2436,6 +2481,7 @@ export class ViewGoals extends LitElement {
               style="margin-bottom: 6px"
               .pot="${this.pot}"
               @changed="${() => this.loadData()}"></savings-division>
+            <savings-pace style="margin-bottom: 6px" .pace="${this.pace}" .pot="${this.pot}"></savings-pace>
             ${this.loading
               ? this.renderDesktopSkeletons()
               : this.sortedGoals.map(goal => this.renderGoalCard(goal))}
@@ -2820,6 +2866,7 @@ export class ViewGoals extends LitElement {
                   title="${i18n.t('desktop.should_be_here')}"></div>
               ` : nothing}
             </div>
+            ${this.renderForecast(goal)}
           </div>
 
           <div style="min-width: 0">

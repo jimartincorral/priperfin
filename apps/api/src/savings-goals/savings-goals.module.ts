@@ -6,12 +6,18 @@ import { GoalPaymentsController } from './goal-payments.controller';
 import { GoalPaymentsService } from './goal-payments.service';
 import { SavingsGoalsService } from './savings-goals.service';
 import { SavingsGoalsController } from './savings-goals.controller';
+import { SavingsPaceService } from './savings-pace.service';
 import { SavingsPotController } from './savings-pot.controller';
 import { SavingsPotService } from './savings-pot.service';
 
 @Module({
   imports: [LoansModule, RecurringModule, TrendsModule],
-  providers: [GoalPaymentsService, SavingsGoalsService, SavingsPotService],
+  providers: [
+    GoalPaymentsService,
+    SavingsGoalsService,
+    SavingsPaceService,
+    SavingsPotService,
+  ],
   exports: [GoalPaymentsService, SavingsGoalsService, SavingsPotService],
   controllers: [
     SavingsPotController,

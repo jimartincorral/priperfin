@@ -740,6 +740,37 @@ export interface SavingsPot {
     division: Pick<SavingsSuggestion, 'key' | 'shares' | 'left'> | null;
 }
 
+/** When a goal is full if saving goes on as it did. */
+export interface GoalForecast {
+    goalId: string;
+    /** What no goal has yet is enough for it: it only has to be divided. */
+    ready: boolean;
+    /** YYYY-MM; null: it never is, or its payment comes first. */
+    full: string | null;
+    /** Months after its date. */
+    late: number;
+    /** What is missing on the day its payment is due. */
+    short: number;
+    /** It is not there in time. */
+    missed: boolean;
+}
+
+/** What really reached the savings, and what that means for the goals. */
+export interface SavingsPace {
+    /** On average per month; null while too few months are known. */
+    monthly: number | null;
+    /** The complete months that comes from, oldest first. */
+    months: { month: string; amount: number }[];
+    /** The first month in which it is known; null when nothing ever moved. */
+    knownFrom: string | null;
+    /** Taken out for goals that were paid, which the months leave out. */
+    forGoals: number;
+    /** Per month, for every goal to be in time; null: no need, or no help. */
+    enough: number | null;
+    /** Only the goals that are not full yet. */
+    goals: GoalForecast[];
+}
+
 /** What a goal takes its amount and day from. */
 export interface GoalFollows {
     kind: 'loan' | 'bill';
@@ -808,6 +839,10 @@ export const goalsApi = {
 export const savingsApi = {
     async get(): Promise<SavingsPot> {
         return api.get('/savings-goals/savings');
+    },
+    /** Null when the savings are a typed total. */
+    async pace(): Promise<SavingsPace | null> {
+        return api.get('/savings-goals/savings/pace');
     },
     /** Everything that counts as savings from now on; nothing: a typed total. */
     async setSources(sources: { accountIds: string[]; investmentIds: string[] }): Promise<SavingsPot> {

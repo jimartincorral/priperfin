@@ -79,6 +79,8 @@ of each year.
 To keep your savings total up to date by itself, choose "Follow my savings
 accounts" and tick the accounts you save in. When new money arrives, PriPerFin
 suggests how to divide it between your goals; nothing changes until you accept.
+It also shows how much you really save per month, and whether each goal will be
+ready in time if you go on like that.
 
 A goal can also follow the larger last payment of a loan, or a yearly bill: press
 "Save for the last payment" on the loan or "Save for it" on the bill. When it is
