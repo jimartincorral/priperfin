@@ -30,6 +30,7 @@ export interface NetWorthFacts {
     type: string;
     initialBalance: number;
     monthly: MonthStart[];
+    isWallet?: boolean;
   }>;
   /** The all-accounts starting balances set on the Expenses screen. */
   allStarts: MonthStart[];
@@ -104,12 +105,15 @@ export function netWorthParts(
   );
 
   const money = (cents: number[]) => cents.map(fromCents);
-  const parts: NetWorthPart[] = accounts.map(({ account, cents }) => ({
-    kind: account.type === 'CREDIT' ? 'card' : 'account',
-    id: account.id,
-    name: account.name,
-    values: money(cents),
-  }));
+  const parts: NetWorthPart[] = accounts
+    // A wallet nobody counted holds nothing: all of its cash counts as spent
+    .filter(({ account, cents }) => !account.isWallet || cents.some(Boolean))
+    .map(({ account, cents }) => ({
+      kind: account.type === 'CREDIT' ? 'card' : 'account',
+      id: account.id,
+      name: account.name,
+      values: money(cents),
+    }));
   if (other.some((cents) => cents !== 0)) {
     parts.push({ kind: 'other', id: null, name: '', values: money(other) });
   }

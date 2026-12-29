@@ -140,6 +140,11 @@ export type Asset = $Result.DefaultSelection<Prisma.$AssetPayload>
  */
 export type AssetValue = $Result.DefaultSelection<Prisma.$AssetValuePayload>
 /**
+ * Model CashCount
+ * How much cash was in a wallet at the end of a day, as the user counted it.
+ */
+export type CashCount = $Result.DefaultSelection<Prisma.$CashCountPayload>
+/**
  * Model CarComparison
  * Keeping a car against replacing it: only what was typed in. The figures of
  * the car itself are worked out every time, so the comparison follows them.
@@ -652,6 +657,16 @@ export class PrismaClient<
   get assetValue(): Prisma.AssetValueDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.cashCount`: Exposes CRUD operations for the **CashCount** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CashCounts
+    * const cashCounts = await prisma.cashCount.findMany()
+    * ```
+    */
+  get cashCount(): Prisma.CashCountDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.carComparison`: Exposes CRUD operations for the **CarComparison** model.
     * Example usage:
     * ```ts
@@ -1157,6 +1172,7 @@ export namespace Prisma {
     Investment: 'Investment',
     Asset: 'Asset',
     AssetValue: 'AssetValue',
+    CashCount: 'CashCount',
     CarComparison: 'CarComparison',
     OdometerReading: 'OdometerReading',
     Loan: 'Loan',
@@ -1177,7 +1193,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "carComparison" | "odometerReading" | "loan" | "loanChange" | "investmentValue"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "cashCount" | "carComparison" | "odometerReading" | "loan" | "loanChange" | "investmentValue"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2883,6 +2899,80 @@ export namespace Prisma {
           }
         }
       }
+      CashCount: {
+        payload: Prisma.$CashCountPayload<ExtArgs>
+        fields: Prisma.CashCountFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CashCountFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CashCountFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>
+          }
+          findFirst: {
+            args: Prisma.CashCountFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CashCountFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>
+          }
+          findMany: {
+            args: Prisma.CashCountFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>[]
+          }
+          create: {
+            args: Prisma.CashCountCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>
+          }
+          createMany: {
+            args: Prisma.CashCountCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CashCountCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>[]
+          }
+          delete: {
+            args: Prisma.CashCountDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>
+          }
+          update: {
+            args: Prisma.CashCountUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>
+          }
+          deleteMany: {
+            args: Prisma.CashCountDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CashCountUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CashCountUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>[]
+          }
+          upsert: {
+            args: Prisma.CashCountUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CashCountPayload>
+          }
+          aggregate: {
+            args: Prisma.CashCountAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCashCount>
+          }
+          groupBy: {
+            args: Prisma.CashCountGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CashCountGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CashCountCountArgs<ExtArgs>
+            result: $Utils.Optional<CashCountCountAggregateOutputType> | number
+          }
+        }
+      }
       CarComparison: {
         payload: Prisma.$CarComparisonPayload<ExtArgs>
         fields: Prisma.CarComparisonFieldRefs
@@ -3384,6 +3474,7 @@ export namespace Prisma {
     investment?: InvestmentOmit
     asset?: AssetOmit
     assetValue?: AssetValueOmit
+    cashCount?: CashCountOmit
     carComparison?: CarComparisonOmit
     odometerReading?: OdometerReadingOmit
     loan?: LoanOmit
@@ -3472,6 +3563,7 @@ export namespace Prisma {
     budgetHistory: number
     children: number
     transactions: number
+    cashWallets: number
     transactionSplits: number
     savingsGoals: number
     categorizationRules: number
@@ -3482,6 +3574,7 @@ export namespace Prisma {
     budgetHistory?: boolean | CategoryCountOutputTypeCountBudgetHistoryArgs
     children?: boolean | CategoryCountOutputTypeCountChildrenArgs
     transactions?: boolean | CategoryCountOutputTypeCountTransactionsArgs
+    cashWallets?: boolean | CategoryCountOutputTypeCountCashWalletsArgs
     transactionSplits?: boolean | CategoryCountOutputTypeCountTransactionSplitsArgs
     savingsGoals?: boolean | CategoryCountOutputTypeCountSavingsGoalsArgs
     categorizationRules?: boolean | CategoryCountOutputTypeCountCategorizationRulesArgs
@@ -3523,6 +3616,13 @@ export namespace Prisma {
   /**
    * CategoryCountOutputType without action
    */
+  export type CategoryCountOutputTypeCountCashWalletsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AccountWhereInput
+  }
+
+  /**
+   * CategoryCountOutputType without action
+   */
   export type CategoryCountOutputTypeCountTransactionSplitsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TransactionSplitWhereInput
   }
@@ -3554,6 +3654,8 @@ export namespace Prisma {
    */
 
   export type AccountCountOutputType = {
+    feeds: number
+    cashCounts: number
     bankBalances: number
     transactions: number
     transferTransactions: number
@@ -3562,6 +3664,8 @@ export namespace Prisma {
   }
 
   export type AccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    feeds?: boolean | AccountCountOutputTypeCountFeedsArgs
+    cashCounts?: boolean | AccountCountOutputTypeCountCashCountsArgs
     bankBalances?: boolean | AccountCountOutputTypeCountBankBalancesArgs
     transactions?: boolean | AccountCountOutputTypeCountTransactionsArgs
     transferTransactions?: boolean | AccountCountOutputTypeCountTransferTransactionsArgs
@@ -3578,6 +3682,20 @@ export namespace Prisma {
      * Select specific fields to fetch from the AccountCountOutputType
      */
     select?: AccountCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountFeedsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AccountWhereInput
+  }
+
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountCashCountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CashCountWhereInput
   }
 
   /**
@@ -4399,6 +4517,7 @@ export namespace Prisma {
     children?: boolean | Category$childrenArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     transactions?: boolean | Category$transactionsArgs<ExtArgs>
+    cashWallets?: boolean | Category$cashWalletsArgs<ExtArgs>
     transactionSplits?: boolean | Category$transactionSplitsArgs<ExtArgs>
     savingsGoals?: boolean | Category$savingsGoalsArgs<ExtArgs>
     categorizationRules?: boolean | Category$categorizationRulesArgs<ExtArgs>
@@ -4474,6 +4593,7 @@ export namespace Prisma {
     children?: boolean | Category$childrenArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     transactions?: boolean | Category$transactionsArgs<ExtArgs>
+    cashWallets?: boolean | Category$cashWalletsArgs<ExtArgs>
     transactionSplits?: boolean | Category$transactionSplitsArgs<ExtArgs>
     savingsGoals?: boolean | Category$savingsGoalsArgs<ExtArgs>
     categorizationRules?: boolean | Category$categorizationRulesArgs<ExtArgs>
@@ -4500,6 +4620,7 @@ export namespace Prisma {
       children: Prisma.$CategoryPayload<ExtArgs>[]
       profile: Prisma.$ProfilePayload<ExtArgs>
       transactions: Prisma.$TransactionPayload<ExtArgs>[]
+      cashWallets: Prisma.$AccountPayload<ExtArgs>[]
       transactionSplits: Prisma.$TransactionSplitPayload<ExtArgs>[]
       savingsGoals: Prisma.$SavingsGoalPayload<ExtArgs>[]
       categorizationRules: Prisma.$CategorizationRulePayload<ExtArgs>[]
@@ -4933,6 +5054,7 @@ export namespace Prisma {
     children<T extends Category$childrenArgs<ExtArgs> = {}>(args?: Subset<T, Category$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     transactions<T extends Category$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, Category$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    cashWallets<T extends Category$cashWalletsArgs<ExtArgs> = {}>(args?: Subset<T, Category$cashWalletsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transactionSplits<T extends Category$transactionSplitsArgs<ExtArgs> = {}>(args?: Subset<T, Category$transactionSplitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionSplitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     savingsGoals<T extends Category$savingsGoalsArgs<ExtArgs> = {}>(args?: Subset<T, Category$savingsGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     categorizationRules<T extends Category$categorizationRulesArgs<ExtArgs> = {}>(args?: Subset<T, Category$categorizationRulesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5482,6 +5604,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: TransactionScalarFieldEnum | TransactionScalarFieldEnum[]
+  }
+
+  /**
+   * Category.cashWallets
+   */
+  export type Category$cashWalletsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Account
+     */
+    select?: AccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Account
+     */
+    omit?: AccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountInclude<ExtArgs> | null
+    where?: AccountWhereInput
+    orderBy?: AccountOrderByWithRelationInput | AccountOrderByWithRelationInput[]
+    cursor?: AccountWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AccountScalarFieldEnum | AccountScalarFieldEnum[]
   }
 
   /**
@@ -6739,6 +6885,10 @@ export namespace Prisma {
     syncProblemText: string | null
     ignoredBankDifference: Decimal | null
     isSavings: boolean | null
+    isWallet: boolean | null
+    walletFrom: string | null
+    cashCategoryId: string | null
+    walletId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -6758,6 +6908,10 @@ export namespace Prisma {
     syncProblemText: string | null
     ignoredBankDifference: Decimal | null
     isSavings: boolean | null
+    isWallet: boolean | null
+    walletFrom: string | null
+    cashCategoryId: string | null
+    walletId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -6777,6 +6931,10 @@ export namespace Prisma {
     syncProblemText: number
     ignoredBankDifference: number
     isSavings: number
+    isWallet: number
+    walletFrom: number
+    cashCategoryId: number
+    walletId: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -6808,6 +6966,10 @@ export namespace Prisma {
     syncProblemText?: true
     ignoredBankDifference?: true
     isSavings?: true
+    isWallet?: true
+    walletFrom?: true
+    cashCategoryId?: true
+    walletId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -6827,6 +6989,10 @@ export namespace Prisma {
     syncProblemText?: true
     ignoredBankDifference?: true
     isSavings?: true
+    isWallet?: true
+    walletFrom?: true
+    cashCategoryId?: true
+    walletId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -6846,6 +7012,10 @@ export namespace Prisma {
     syncProblemText?: true
     ignoredBankDifference?: true
     isSavings?: true
+    isWallet?: true
+    walletFrom?: true
+    cashCategoryId?: true
+    walletId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -6952,6 +7122,10 @@ export namespace Prisma {
     syncProblemText: string | null
     ignoredBankDifference: Decimal | null
     isSavings: boolean
+    isWallet: boolean
+    walletFrom: string | null
+    cashCategoryId: string | null
+    walletId: string | null
     createdAt: Date
     updatedAt: Date
     _count: AccountCountAggregateOutputType | null
@@ -6990,10 +7164,18 @@ export namespace Prisma {
     syncProblemText?: boolean
     ignoredBankDifference?: boolean
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: boolean
+    cashCategoryId?: boolean
+    walletId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
+    cashCategory?: boolean | Account$cashCategoryArgs<ExtArgs>
+    wallet?: boolean | Account$walletArgs<ExtArgs>
+    feeds?: boolean | Account$feedsArgs<ExtArgs>
+    cashCounts?: boolean | Account$cashCountsArgs<ExtArgs>
     bankBalances?: boolean | Account$bankBalancesArgs<ExtArgs>
     transactions?: boolean | Account$transactionsArgs<ExtArgs>
     transferTransactions?: boolean | Account$transferTransactionsArgs<ExtArgs>
@@ -7017,10 +7199,16 @@ export namespace Prisma {
     syncProblemText?: boolean
     ignoredBankDifference?: boolean
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: boolean
+    cashCategoryId?: boolean
+    walletId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
+    cashCategory?: boolean | Account$cashCategoryArgs<ExtArgs>
+    wallet?: boolean | Account$walletArgs<ExtArgs>
   }, ExtArgs["result"]["account"]>
 
   export type AccountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -7038,10 +7226,16 @@ export namespace Prisma {
     syncProblemText?: boolean
     ignoredBankDifference?: boolean
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: boolean
+    cashCategoryId?: boolean
+    walletId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
+    cashCategory?: boolean | Account$cashCategoryArgs<ExtArgs>
+    wallet?: boolean | Account$walletArgs<ExtArgs>
   }, ExtArgs["result"]["account"]>
 
   export type AccountSelectScalar = {
@@ -7059,14 +7253,22 @@ export namespace Prisma {
     syncProblemText?: boolean
     ignoredBankDifference?: boolean
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: boolean
+    cashCategoryId?: boolean
+    walletId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "initialBalance" | "type" | "profileId" | "bankConnectionId" | "bankAccountUid" | "lastSyncedAt" | "bankPendingFrom" | "syncProblem" | "syncProblemAt" | "syncProblemText" | "ignoredBankDifference" | "isSavings" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
+  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "initialBalance" | "type" | "profileId" | "bankConnectionId" | "bankAccountUid" | "lastSyncedAt" | "bankPendingFrom" | "syncProblem" | "syncProblemAt" | "syncProblemText" | "ignoredBankDifference" | "isSavings" | "isWallet" | "walletFrom" | "cashCategoryId" | "walletId" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
   export type AccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
+    cashCategory?: boolean | Account$cashCategoryArgs<ExtArgs>
+    wallet?: boolean | Account$walletArgs<ExtArgs>
+    feeds?: boolean | Account$feedsArgs<ExtArgs>
+    cashCounts?: boolean | Account$cashCountsArgs<ExtArgs>
     bankBalances?: boolean | Account$bankBalancesArgs<ExtArgs>
     transactions?: boolean | Account$transactionsArgs<ExtArgs>
     transferTransactions?: boolean | Account$transferTransactionsArgs<ExtArgs>
@@ -7077,10 +7279,14 @@ export namespace Prisma {
   export type AccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
+    cashCategory?: boolean | Account$cashCategoryArgs<ExtArgs>
+    wallet?: boolean | Account$walletArgs<ExtArgs>
   }
   export type AccountIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     bankConnection?: boolean | Account$bankConnectionArgs<ExtArgs>
+    cashCategory?: boolean | Account$cashCategoryArgs<ExtArgs>
+    wallet?: boolean | Account$walletArgs<ExtArgs>
   }
 
   export type $AccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7088,6 +7294,10 @@ export namespace Prisma {
     objects: {
       profile: Prisma.$ProfilePayload<ExtArgs>
       bankConnection: Prisma.$BankConnectionPayload<ExtArgs> | null
+      cashCategory: Prisma.$CategoryPayload<ExtArgs> | null
+      wallet: Prisma.$AccountPayload<ExtArgs> | null
+      feeds: Prisma.$AccountPayload<ExtArgs>[]
+      cashCounts: Prisma.$CashCountPayload<ExtArgs>[]
       bankBalances: Prisma.$BankBalancePayload<ExtArgs>[]
       transactions: Prisma.$TransactionPayload<ExtArgs>[]
       transferTransactions: Prisma.$TransactionPayload<ExtArgs>[]
@@ -7127,6 +7337,25 @@ export namespace Prisma {
        * Its balance is part of what the savings goals are filled from.
        */
       isSavings: boolean
+      /**
+       * The cash of one person, made and kept by CashService: what is taken out
+       * of the bank comes in, what it went on goes out. Only that service writes
+       * this and the three below.
+       */
+      isWallet: boolean
+      /**
+       * On a wallet: withdrawals from this day on go in by themselves, YYYY-MM-DD.
+       */
+      walletFrom: string | null
+      /**
+       * On a wallet: where what nobody explained is booked when the withdrawal
+       * itself has no category.
+       */
+      cashCategoryId: string | null
+      /**
+       * The wallet that withdrawals from this account go into.
+       */
+      walletId: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["account"]>
@@ -7525,6 +7754,10 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     bankConnection<T extends Account$bankConnectionArgs<ExtArgs> = {}>(args?: Subset<T, Account$bankConnectionArgs<ExtArgs>>): Prisma__BankConnectionClient<$Result.GetResult<Prisma.$BankConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    cashCategory<T extends Account$cashCategoryArgs<ExtArgs> = {}>(args?: Subset<T, Account$cashCategoryArgs<ExtArgs>>): Prisma__CategoryClient<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    wallet<T extends Account$walletArgs<ExtArgs> = {}>(args?: Subset<T, Account$walletArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    feeds<T extends Account$feedsArgs<ExtArgs> = {}>(args?: Subset<T, Account$feedsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    cashCounts<T extends Account$cashCountsArgs<ExtArgs> = {}>(args?: Subset<T, Account$cashCountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     bankBalances<T extends Account$bankBalancesArgs<ExtArgs> = {}>(args?: Subset<T, Account$bankBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BankBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transactions<T extends Account$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, Account$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transferTransactions<T extends Account$transferTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, Account$transferTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7573,6 +7806,10 @@ export namespace Prisma {
     readonly syncProblemText: FieldRef<"Account", 'String'>
     readonly ignoredBankDifference: FieldRef<"Account", 'Decimal'>
     readonly isSavings: FieldRef<"Account", 'Boolean'>
+    readonly isWallet: FieldRef<"Account", 'Boolean'>
+    readonly walletFrom: FieldRef<"Account", 'String'>
+    readonly cashCategoryId: FieldRef<"Account", 'String'>
+    readonly walletId: FieldRef<"Account", 'String'>
     readonly createdAt: FieldRef<"Account", 'DateTime'>
     readonly updatedAt: FieldRef<"Account", 'DateTime'>
   }
@@ -7985,6 +8222,92 @@ export namespace Prisma {
      */
     include?: BankConnectionInclude<ExtArgs> | null
     where?: BankConnectionWhereInput
+  }
+
+  /**
+   * Account.cashCategory
+   */
+  export type Account$cashCategoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Category
+     */
+    select?: CategorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Category
+     */
+    omit?: CategoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryInclude<ExtArgs> | null
+    where?: CategoryWhereInput
+  }
+
+  /**
+   * Account.wallet
+   */
+  export type Account$walletArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Account
+     */
+    select?: AccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Account
+     */
+    omit?: AccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountInclude<ExtArgs> | null
+    where?: AccountWhereInput
+  }
+
+  /**
+   * Account.feeds
+   */
+  export type Account$feedsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Account
+     */
+    select?: AccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Account
+     */
+    omit?: AccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountInclude<ExtArgs> | null
+    where?: AccountWhereInput
+    orderBy?: AccountOrderByWithRelationInput | AccountOrderByWithRelationInput[]
+    cursor?: AccountWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AccountScalarFieldEnum | AccountScalarFieldEnum[]
+  }
+
+  /**
+   * Account.cashCounts
+   */
+  export type Account$cashCountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    where?: CashCountWhereInput
+    orderBy?: CashCountOrderByWithRelationInput | CashCountOrderByWithRelationInput[]
+    cursor?: CashCountWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CashCountScalarFieldEnum | CashCountScalarFieldEnum[]
   }
 
   /**
@@ -9310,6 +9633,9 @@ export namespace Prisma {
     earlyRepayment: $Enums.EarlyRepayment | null
     assetId: string | null
     assetLeftOut: boolean | null
+    cashKey: string | null
+    cashLot: string | null
+    cashLeftOut: boolean | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -9341,6 +9667,9 @@ export namespace Prisma {
     earlyRepayment: $Enums.EarlyRepayment | null
     assetId: string | null
     assetLeftOut: boolean | null
+    cashKey: string | null
+    cashLot: string | null
+    cashLeftOut: boolean | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -9372,6 +9701,9 @@ export namespace Prisma {
     earlyRepayment: number
     assetId: number
     assetLeftOut: number
+    cashKey: number
+    cashLot: number
+    cashLeftOut: number
     externalId: number
     pending: number
     bankBookedOn: number
@@ -9415,6 +9747,9 @@ export namespace Prisma {
     earlyRepayment?: true
     assetId?: true
     assetLeftOut?: true
+    cashKey?: true
+    cashLot?: true
+    cashLeftOut?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9446,6 +9781,9 @@ export namespace Prisma {
     earlyRepayment?: true
     assetId?: true
     assetLeftOut?: true
+    cashKey?: true
+    cashLot?: true
+    cashLeftOut?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9477,6 +9815,9 @@ export namespace Prisma {
     earlyRepayment?: true
     assetId?: true
     assetLeftOut?: true
+    cashKey?: true
+    cashLot?: true
+    cashLeftOut?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9595,6 +9936,9 @@ export namespace Prisma {
     earlyRepayment: $Enums.EarlyRepayment | null
     assetId: string | null
     assetLeftOut: boolean
+    cashKey: string | null
+    cashLot: string | null
+    cashLeftOut: boolean
     externalId: string | null
     pending: boolean
     bankBookedOn: string | null
@@ -9645,6 +9989,9 @@ export namespace Prisma {
     earlyRepayment?: boolean
     assetId?: boolean
     assetLeftOut?: boolean
+    cashKey?: boolean
+    cashLot?: boolean
+    cashLeftOut?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9687,6 +10034,9 @@ export namespace Prisma {
     earlyRepayment?: boolean
     assetId?: boolean
     assetLeftOut?: boolean
+    cashKey?: boolean
+    cashLot?: boolean
+    cashLeftOut?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9727,6 +10077,9 @@ export namespace Prisma {
     earlyRepayment?: boolean
     assetId?: boolean
     assetLeftOut?: boolean
+    cashKey?: boolean
+    cashLot?: boolean
+    cashLeftOut?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9767,6 +10120,9 @@ export namespace Prisma {
     earlyRepayment?: boolean
     assetId?: boolean
     assetLeftOut?: boolean
+    cashKey?: boolean
+    cashLot?: boolean
+    cashLeftOut?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9776,7 +10132,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "assetId" | "assetLeftOut" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "assetId" | "assetLeftOut" | "cashKey" | "cashLot" | "cashLeftOut" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
   export type TransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
     account?: boolean | Transaction$accountArgs<ExtArgs>
@@ -9871,6 +10227,21 @@ export namespace Prisma {
        */
       assetId: string | null
       assetLeftOut: boolean
+      /**
+       * Set on what CashService keeps in a wallet by itself, so the user cannot
+       * change it: `left:<id>` is what of a withdrawal (or count) is not explained
+       * yet, `extra:<id>` is cash that never came in. CashService alone writes
+       * these three.
+       */
+      cashKey: string | null
+      /**
+       * In a wallet: the withdrawal (its leg there) or count this explains.
+       */
+      cashLot: string | null
+      /**
+       * Looks like a withdrawal, but the user said it goes in no wallet.
+       */
+      cashLeftOut: boolean
       externalId: string | null
       /**
        * Bank sync: the bank has not booked this yet, so amount and date may still
@@ -10349,6 +10720,9 @@ export namespace Prisma {
     readonly earlyRepayment: FieldRef<"Transaction", 'EarlyRepayment'>
     readonly assetId: FieldRef<"Transaction", 'String'>
     readonly assetLeftOut: FieldRef<"Transaction", 'Boolean'>
+    readonly cashKey: FieldRef<"Transaction", 'String'>
+    readonly cashLot: FieldRef<"Transaction", 'String'>
+    readonly cashLeftOut: FieldRef<"Transaction", 'Boolean'>
     readonly externalId: FieldRef<"Transaction", 'String'>
     readonly pending: FieldRef<"Transaction", 'Boolean'>
     readonly bankBookedOn: FieldRef<"Transaction", 'String'>
@@ -32279,6 +32653,1102 @@ export namespace Prisma {
 
 
   /**
+   * Model CashCount
+   */
+
+  export type AggregateCashCount = {
+    _count: CashCountCountAggregateOutputType | null
+    _avg: CashCountAvgAggregateOutputType | null
+    _sum: CashCountSumAggregateOutputType | null
+    _min: CashCountMinAggregateOutputType | null
+    _max: CashCountMaxAggregateOutputType | null
+  }
+
+  export type CashCountAvgAggregateOutputType = {
+    amount: Decimal | null
+  }
+
+  export type CashCountSumAggregateOutputType = {
+    amount: Decimal | null
+  }
+
+  export type CashCountMinAggregateOutputType = {
+    id: string | null
+    accountId: string | null
+    day: string | null
+    amount: Decimal | null
+    countedAt: Date | null
+  }
+
+  export type CashCountMaxAggregateOutputType = {
+    id: string | null
+    accountId: string | null
+    day: string | null
+    amount: Decimal | null
+    countedAt: Date | null
+  }
+
+  export type CashCountCountAggregateOutputType = {
+    id: number
+    accountId: number
+    day: number
+    amount: number
+    countedAt: number
+    _all: number
+  }
+
+
+  export type CashCountAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type CashCountSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type CashCountMinAggregateInputType = {
+    id?: true
+    accountId?: true
+    day?: true
+    amount?: true
+    countedAt?: true
+  }
+
+  export type CashCountMaxAggregateInputType = {
+    id?: true
+    accountId?: true
+    day?: true
+    amount?: true
+    countedAt?: true
+  }
+
+  export type CashCountCountAggregateInputType = {
+    id?: true
+    accountId?: true
+    day?: true
+    amount?: true
+    countedAt?: true
+    _all?: true
+  }
+
+  export type CashCountAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CashCount to aggregate.
+     */
+    where?: CashCountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CashCounts to fetch.
+     */
+    orderBy?: CashCountOrderByWithRelationInput | CashCountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CashCountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CashCounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CashCounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CashCounts
+    **/
+    _count?: true | CashCountCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CashCountAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CashCountSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CashCountMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CashCountMaxAggregateInputType
+  }
+
+  export type GetCashCountAggregateType<T extends CashCountAggregateArgs> = {
+        [P in keyof T & keyof AggregateCashCount]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCashCount[P]>
+      : GetScalarType<T[P], AggregateCashCount[P]>
+  }
+
+
+
+
+  export type CashCountGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CashCountWhereInput
+    orderBy?: CashCountOrderByWithAggregationInput | CashCountOrderByWithAggregationInput[]
+    by: CashCountScalarFieldEnum[] | CashCountScalarFieldEnum
+    having?: CashCountScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CashCountCountAggregateInputType | true
+    _avg?: CashCountAvgAggregateInputType
+    _sum?: CashCountSumAggregateInputType
+    _min?: CashCountMinAggregateInputType
+    _max?: CashCountMaxAggregateInputType
+  }
+
+  export type CashCountGroupByOutputType = {
+    id: string
+    accountId: string
+    day: string
+    amount: Decimal
+    countedAt: Date
+    _count: CashCountCountAggregateOutputType | null
+    _avg: CashCountAvgAggregateOutputType | null
+    _sum: CashCountSumAggregateOutputType | null
+    _min: CashCountMinAggregateOutputType | null
+    _max: CashCountMaxAggregateOutputType | null
+  }
+
+  type GetCashCountGroupByPayload<T extends CashCountGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CashCountGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CashCountGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CashCountGroupByOutputType[P]>
+            : GetScalarType<T[P], CashCountGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CashCountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    day?: boolean
+    amount?: boolean
+    countedAt?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["cashCount"]>
+
+  export type CashCountSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    day?: boolean
+    amount?: boolean
+    countedAt?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["cashCount"]>
+
+  export type CashCountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    day?: boolean
+    amount?: boolean
+    countedAt?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["cashCount"]>
+
+  export type CashCountSelectScalar = {
+    id?: boolean
+    accountId?: boolean
+    day?: boolean
+    amount?: boolean
+    countedAt?: boolean
+  }
+
+  export type CashCountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "accountId" | "day" | "amount" | "countedAt", ExtArgs["result"]["cashCount"]>
+  export type CashCountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+  export type CashCountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+  export type CashCountIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+
+  export type $CashCountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CashCount"
+    objects: {
+      account: Prisma.$AccountPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      accountId: string
+      /**
+       * YYYY-MM-DD
+       */
+      day: string
+      amount: Prisma.Decimal
+      /**
+       * When it was entered last: what is paid later that day is paid after it.
+       */
+      countedAt: Date
+    }, ExtArgs["result"]["cashCount"]>
+    composites: {}
+  }
+
+  type CashCountGetPayload<S extends boolean | null | undefined | CashCountDefaultArgs> = $Result.GetResult<Prisma.$CashCountPayload, S>
+
+  type CashCountCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CashCountFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CashCountCountAggregateInputType | true
+    }
+
+  export interface CashCountDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CashCount'], meta: { name: 'CashCount' } }
+    /**
+     * Find zero or one CashCount that matches the filter.
+     * @param {CashCountFindUniqueArgs} args - Arguments to find a CashCount
+     * @example
+     * // Get one CashCount
+     * const cashCount = await prisma.cashCount.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CashCountFindUniqueArgs>(args: SelectSubset<T, CashCountFindUniqueArgs<ExtArgs>>): Prisma__CashCountClient<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CashCount that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CashCountFindUniqueOrThrowArgs} args - Arguments to find a CashCount
+     * @example
+     * // Get one CashCount
+     * const cashCount = await prisma.cashCount.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CashCountFindUniqueOrThrowArgs>(args: SelectSubset<T, CashCountFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CashCountClient<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CashCount that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CashCountFindFirstArgs} args - Arguments to find a CashCount
+     * @example
+     * // Get one CashCount
+     * const cashCount = await prisma.cashCount.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CashCountFindFirstArgs>(args?: SelectSubset<T, CashCountFindFirstArgs<ExtArgs>>): Prisma__CashCountClient<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CashCount that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CashCountFindFirstOrThrowArgs} args - Arguments to find a CashCount
+     * @example
+     * // Get one CashCount
+     * const cashCount = await prisma.cashCount.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CashCountFindFirstOrThrowArgs>(args?: SelectSubset<T, CashCountFindFirstOrThrowArgs<ExtArgs>>): Prisma__CashCountClient<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CashCounts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CashCountFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CashCounts
+     * const cashCounts = await prisma.cashCount.findMany()
+     * 
+     * // Get first 10 CashCounts
+     * const cashCounts = await prisma.cashCount.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const cashCountWithIdOnly = await prisma.cashCount.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CashCountFindManyArgs>(args?: SelectSubset<T, CashCountFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CashCount.
+     * @param {CashCountCreateArgs} args - Arguments to create a CashCount.
+     * @example
+     * // Create one CashCount
+     * const CashCount = await prisma.cashCount.create({
+     *   data: {
+     *     // ... data to create a CashCount
+     *   }
+     * })
+     * 
+     */
+    create<T extends CashCountCreateArgs>(args: SelectSubset<T, CashCountCreateArgs<ExtArgs>>): Prisma__CashCountClient<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CashCounts.
+     * @param {CashCountCreateManyArgs} args - Arguments to create many CashCounts.
+     * @example
+     * // Create many CashCounts
+     * const cashCount = await prisma.cashCount.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CashCountCreateManyArgs>(args?: SelectSubset<T, CashCountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CashCounts and returns the data saved in the database.
+     * @param {CashCountCreateManyAndReturnArgs} args - Arguments to create many CashCounts.
+     * @example
+     * // Create many CashCounts
+     * const cashCount = await prisma.cashCount.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CashCounts and only return the `id`
+     * const cashCountWithIdOnly = await prisma.cashCount.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CashCountCreateManyAndReturnArgs>(args?: SelectSubset<T, CashCountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CashCount.
+     * @param {CashCountDeleteArgs} args - Arguments to delete one CashCount.
+     * @example
+     * // Delete one CashCount
+     * const CashCount = await prisma.cashCount.delete({
+     *   where: {
+     *     // ... filter to delete one CashCount
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CashCountDeleteArgs>(args: SelectSubset<T, CashCountDeleteArgs<ExtArgs>>): Prisma__CashCountClient<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CashCount.
+     * @param {CashCountUpdateArgs} args - Arguments to update one CashCount.
+     * @example
+     * // Update one CashCount
+     * const cashCount = await prisma.cashCount.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CashCountUpdateArgs>(args: SelectSubset<T, CashCountUpdateArgs<ExtArgs>>): Prisma__CashCountClient<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CashCounts.
+     * @param {CashCountDeleteManyArgs} args - Arguments to filter CashCounts to delete.
+     * @example
+     * // Delete a few CashCounts
+     * const { count } = await prisma.cashCount.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CashCountDeleteManyArgs>(args?: SelectSubset<T, CashCountDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CashCounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CashCountUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CashCounts
+     * const cashCount = await prisma.cashCount.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CashCountUpdateManyArgs>(args: SelectSubset<T, CashCountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CashCounts and returns the data updated in the database.
+     * @param {CashCountUpdateManyAndReturnArgs} args - Arguments to update many CashCounts.
+     * @example
+     * // Update many CashCounts
+     * const cashCount = await prisma.cashCount.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CashCounts and only return the `id`
+     * const cashCountWithIdOnly = await prisma.cashCount.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CashCountUpdateManyAndReturnArgs>(args: SelectSubset<T, CashCountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CashCount.
+     * @param {CashCountUpsertArgs} args - Arguments to update or create a CashCount.
+     * @example
+     * // Update or create a CashCount
+     * const cashCount = await prisma.cashCount.upsert({
+     *   create: {
+     *     // ... data to create a CashCount
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CashCount we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CashCountUpsertArgs>(args: SelectSubset<T, CashCountUpsertArgs<ExtArgs>>): Prisma__CashCountClient<$Result.GetResult<Prisma.$CashCountPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CashCounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CashCountCountArgs} args - Arguments to filter CashCounts to count.
+     * @example
+     * // Count the number of CashCounts
+     * const count = await prisma.cashCount.count({
+     *   where: {
+     *     // ... the filter for the CashCounts we want to count
+     *   }
+     * })
+    **/
+    count<T extends CashCountCountArgs>(
+      args?: Subset<T, CashCountCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CashCountCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CashCount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CashCountAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CashCountAggregateArgs>(args: Subset<T, CashCountAggregateArgs>): Prisma.PrismaPromise<GetCashCountAggregateType<T>>
+
+    /**
+     * Group by CashCount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CashCountGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CashCountGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CashCountGroupByArgs['orderBy'] }
+        : { orderBy?: CashCountGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CashCountGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCashCountGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CashCount model
+   */
+  readonly fields: CashCountFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CashCount.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CashCountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    account<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CashCount model
+   */
+  interface CashCountFieldRefs {
+    readonly id: FieldRef<"CashCount", 'String'>
+    readonly accountId: FieldRef<"CashCount", 'String'>
+    readonly day: FieldRef<"CashCount", 'String'>
+    readonly amount: FieldRef<"CashCount", 'Decimal'>
+    readonly countedAt: FieldRef<"CashCount", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CashCount findUnique
+   */
+  export type CashCountFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * Filter, which CashCount to fetch.
+     */
+    where: CashCountWhereUniqueInput
+  }
+
+  /**
+   * CashCount findUniqueOrThrow
+   */
+  export type CashCountFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * Filter, which CashCount to fetch.
+     */
+    where: CashCountWhereUniqueInput
+  }
+
+  /**
+   * CashCount findFirst
+   */
+  export type CashCountFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * Filter, which CashCount to fetch.
+     */
+    where?: CashCountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CashCounts to fetch.
+     */
+    orderBy?: CashCountOrderByWithRelationInput | CashCountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CashCounts.
+     */
+    cursor?: CashCountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CashCounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CashCounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CashCounts.
+     */
+    distinct?: CashCountScalarFieldEnum | CashCountScalarFieldEnum[]
+  }
+
+  /**
+   * CashCount findFirstOrThrow
+   */
+  export type CashCountFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * Filter, which CashCount to fetch.
+     */
+    where?: CashCountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CashCounts to fetch.
+     */
+    orderBy?: CashCountOrderByWithRelationInput | CashCountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CashCounts.
+     */
+    cursor?: CashCountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CashCounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CashCounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CashCounts.
+     */
+    distinct?: CashCountScalarFieldEnum | CashCountScalarFieldEnum[]
+  }
+
+  /**
+   * CashCount findMany
+   */
+  export type CashCountFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * Filter, which CashCounts to fetch.
+     */
+    where?: CashCountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CashCounts to fetch.
+     */
+    orderBy?: CashCountOrderByWithRelationInput | CashCountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CashCounts.
+     */
+    cursor?: CashCountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CashCounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CashCounts.
+     */
+    skip?: number
+    distinct?: CashCountScalarFieldEnum | CashCountScalarFieldEnum[]
+  }
+
+  /**
+   * CashCount create
+   */
+  export type CashCountCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CashCount.
+     */
+    data: XOR<CashCountCreateInput, CashCountUncheckedCreateInput>
+  }
+
+  /**
+   * CashCount createMany
+   */
+  export type CashCountCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CashCounts.
+     */
+    data: CashCountCreateManyInput | CashCountCreateManyInput[]
+  }
+
+  /**
+   * CashCount createManyAndReturn
+   */
+  export type CashCountCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * The data used to create many CashCounts.
+     */
+    data: CashCountCreateManyInput | CashCountCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CashCount update
+   */
+  export type CashCountUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CashCount.
+     */
+    data: XOR<CashCountUpdateInput, CashCountUncheckedUpdateInput>
+    /**
+     * Choose, which CashCount to update.
+     */
+    where: CashCountWhereUniqueInput
+  }
+
+  /**
+   * CashCount updateMany
+   */
+  export type CashCountUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CashCounts.
+     */
+    data: XOR<CashCountUpdateManyMutationInput, CashCountUncheckedUpdateManyInput>
+    /**
+     * Filter which CashCounts to update
+     */
+    where?: CashCountWhereInput
+    /**
+     * Limit how many CashCounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CashCount updateManyAndReturn
+   */
+  export type CashCountUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * The data used to update CashCounts.
+     */
+    data: XOR<CashCountUpdateManyMutationInput, CashCountUncheckedUpdateManyInput>
+    /**
+     * Filter which CashCounts to update
+     */
+    where?: CashCountWhereInput
+    /**
+     * Limit how many CashCounts to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CashCount upsert
+   */
+  export type CashCountUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CashCount to update in case it exists.
+     */
+    where: CashCountWhereUniqueInput
+    /**
+     * In case the CashCount found by the `where` argument doesn't exist, create a new CashCount with this data.
+     */
+    create: XOR<CashCountCreateInput, CashCountUncheckedCreateInput>
+    /**
+     * In case the CashCount was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CashCountUpdateInput, CashCountUncheckedUpdateInput>
+  }
+
+  /**
+   * CashCount delete
+   */
+  export type CashCountDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+    /**
+     * Filter which CashCount to delete.
+     */
+    where: CashCountWhereUniqueInput
+  }
+
+  /**
+   * CashCount deleteMany
+   */
+  export type CashCountDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CashCounts to delete
+     */
+    where?: CashCountWhereInput
+    /**
+     * Limit how many CashCounts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CashCount without action
+   */
+  export type CashCountDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CashCount
+     */
+    select?: CashCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CashCount
+     */
+    omit?: CashCountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CashCountInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model CarComparison
    */
 
@@ -38153,6 +39623,10 @@ export namespace Prisma {
     syncProblemText: 'syncProblemText',
     ignoredBankDifference: 'ignoredBankDifference',
     isSavings: 'isSavings',
+    isWallet: 'isWallet',
+    walletFrom: 'walletFrom',
+    cashCategoryId: 'cashCategoryId',
+    walletId: 'walletId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -38195,6 +39669,9 @@ export namespace Prisma {
     earlyRepayment: 'earlyRepayment',
     assetId: 'assetId',
     assetLeftOut: 'assetLeftOut',
+    cashKey: 'cashKey',
+    cashLot: 'cashLot',
+    cashLeftOut: 'cashLeftOut',
     externalId: 'externalId',
     pending: 'pending',
     bankBookedOn: 'bankBookedOn',
@@ -38472,6 +39949,17 @@ export namespace Prisma {
   export type AssetValueScalarFieldEnum = (typeof AssetValueScalarFieldEnum)[keyof typeof AssetValueScalarFieldEnum]
 
 
+  export const CashCountScalarFieldEnum: {
+    id: 'id',
+    accountId: 'accountId',
+    day: 'day',
+    amount: 'amount',
+    countedAt: 'countedAt'
+  };
+
+  export type CashCountScalarFieldEnum = (typeof CashCountScalarFieldEnum)[keyof typeof CashCountScalarFieldEnum]
+
+
   export const CarComparisonScalarFieldEnum: {
     id: 'id',
     assetId: 'assetId',
@@ -38704,6 +40192,7 @@ export namespace Prisma {
     children?: CategoryListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     transactions?: TransactionListRelationFilter
+    cashWallets?: AccountListRelationFilter
     transactionSplits?: TransactionSplitListRelationFilter
     savingsGoals?: SavingsGoalListRelationFilter
     categorizationRules?: CategorizationRuleListRelationFilter
@@ -38732,6 +40221,7 @@ export namespace Prisma {
     children?: CategoryOrderByRelationAggregateInput
     profile?: ProfileOrderByWithRelationInput
     transactions?: TransactionOrderByRelationAggregateInput
+    cashWallets?: AccountOrderByRelationAggregateInput
     transactionSplits?: TransactionSplitOrderByRelationAggregateInput
     savingsGoals?: SavingsGoalOrderByRelationAggregateInput
     categorizationRules?: CategorizationRuleOrderByRelationAggregateInput
@@ -38763,6 +40253,7 @@ export namespace Prisma {
     children?: CategoryListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     transactions?: TransactionListRelationFilter
+    cashWallets?: AccountListRelationFilter
     transactionSplits?: TransactionSplitListRelationFilter
     savingsGoals?: SavingsGoalListRelationFilter
     categorizationRules?: CategorizationRuleListRelationFilter
@@ -38894,10 +40385,18 @@ export namespace Prisma {
     syncProblemText?: StringNullableFilter<"Account"> | string | null
     ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFilter<"Account"> | boolean
+    isWallet?: BoolFilter<"Account"> | boolean
+    walletFrom?: StringNullableFilter<"Account"> | string | null
+    cashCategoryId?: StringNullableFilter<"Account"> | string | null
+    walletId?: StringNullableFilter<"Account"> | string | null
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     bankConnection?: XOR<BankConnectionNullableScalarRelationFilter, BankConnectionWhereInput> | null
+    cashCategory?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
+    wallet?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
+    feeds?: AccountListRelationFilter
+    cashCounts?: CashCountListRelationFilter
     bankBalances?: BankBalanceListRelationFilter
     transactions?: TransactionListRelationFilter
     transferTransactions?: TransactionListRelationFilter
@@ -38920,10 +40419,18 @@ export namespace Prisma {
     syncProblemText?: SortOrderInput | SortOrder
     ignoredBankDifference?: SortOrderInput | SortOrder
     isSavings?: SortOrder
+    isWallet?: SortOrder
+    walletFrom?: SortOrderInput | SortOrder
+    cashCategoryId?: SortOrderInput | SortOrder
+    walletId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     profile?: ProfileOrderByWithRelationInput
     bankConnection?: BankConnectionOrderByWithRelationInput
+    cashCategory?: CategoryOrderByWithRelationInput
+    wallet?: AccountOrderByWithRelationInput
+    feeds?: AccountOrderByRelationAggregateInput
+    cashCounts?: CashCountOrderByRelationAggregateInput
     bankBalances?: BankBalanceOrderByRelationAggregateInput
     transactions?: TransactionOrderByRelationAggregateInput
     transferTransactions?: TransactionOrderByRelationAggregateInput
@@ -38949,10 +40456,18 @@ export namespace Prisma {
     syncProblemText?: StringNullableFilter<"Account"> | string | null
     ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFilter<"Account"> | boolean
+    isWallet?: BoolFilter<"Account"> | boolean
+    walletFrom?: StringNullableFilter<"Account"> | string | null
+    cashCategoryId?: StringNullableFilter<"Account"> | string | null
+    walletId?: StringNullableFilter<"Account"> | string | null
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     bankConnection?: XOR<BankConnectionNullableScalarRelationFilter, BankConnectionWhereInput> | null
+    cashCategory?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
+    wallet?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
+    feeds?: AccountListRelationFilter
+    cashCounts?: CashCountListRelationFilter
     bankBalances?: BankBalanceListRelationFilter
     transactions?: TransactionListRelationFilter
     transferTransactions?: TransactionListRelationFilter
@@ -38975,6 +40490,10 @@ export namespace Prisma {
     syncProblemText?: SortOrderInput | SortOrder
     ignoredBankDifference?: SortOrderInput | SortOrder
     isSavings?: SortOrder
+    isWallet?: SortOrder
+    walletFrom?: SortOrderInput | SortOrder
+    cashCategoryId?: SortOrderInput | SortOrder
+    walletId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: AccountCountOrderByAggregateInput
@@ -39002,6 +40521,10 @@ export namespace Prisma {
     syncProblemText?: StringNullableWithAggregatesFilter<"Account"> | string | null
     ignoredBankDifference?: DecimalNullableWithAggregatesFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolWithAggregatesFilter<"Account"> | boolean
+    isWallet?: BoolWithAggregatesFilter<"Account"> | boolean
+    walletFrom?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    cashCategoryId?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    walletId?: StringNullableWithAggregatesFilter<"Account"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Account"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Account"> | Date | string
   }
@@ -39102,6 +40625,9 @@ export namespace Prisma {
     earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
     assetId?: StringNullableFilter<"Transaction"> | string | null
     assetLeftOut?: BoolFilter<"Transaction"> | boolean
+    cashKey?: StringNullableFilter<"Transaction"> | string | null
+    cashLot?: StringNullableFilter<"Transaction"> | string | null
+    cashLeftOut?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -39143,6 +40669,9 @@ export namespace Prisma {
     earlyRepayment?: SortOrderInput | SortOrder
     assetId?: SortOrderInput | SortOrder
     assetLeftOut?: SortOrder
+    cashKey?: SortOrderInput | SortOrder
+    cashLot?: SortOrderInput | SortOrder
+    cashLeftOut?: SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -39188,6 +40717,9 @@ export namespace Prisma {
     earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
     assetId?: StringNullableFilter<"Transaction"> | string | null
     assetLeftOut?: BoolFilter<"Transaction"> | boolean
+    cashKey?: StringNullableFilter<"Transaction"> | string | null
+    cashLot?: StringNullableFilter<"Transaction"> | string | null
+    cashLeftOut?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -39229,6 +40761,9 @@ export namespace Prisma {
     earlyRepayment?: SortOrderInput | SortOrder
     assetId?: SortOrderInput | SortOrder
     assetLeftOut?: SortOrder
+    cashKey?: SortOrderInput | SortOrder
+    cashLot?: SortOrderInput | SortOrder
+    cashLeftOut?: SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -39268,6 +40803,9 @@ export namespace Prisma {
     earlyRepayment?: EnumEarlyRepaymentNullableWithAggregatesFilter<"Transaction"> | $Enums.EarlyRepayment | null
     assetId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     assetLeftOut?: BoolWithAggregatesFilter<"Transaction"> | boolean
+    cashKey?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
+    cashLot?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
+    cashLeftOut?: BoolWithAggregatesFilter<"Transaction"> | boolean
     externalId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     pending?: BoolWithAggregatesFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
@@ -40731,6 +42269,64 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"AssetValue"> | Date | string
   }
 
+  export type CashCountWhereInput = {
+    AND?: CashCountWhereInput | CashCountWhereInput[]
+    OR?: CashCountWhereInput[]
+    NOT?: CashCountWhereInput | CashCountWhereInput[]
+    id?: StringFilter<"CashCount"> | string
+    accountId?: StringFilter<"CashCount"> | string
+    day?: StringFilter<"CashCount"> | string
+    amount?: DecimalFilter<"CashCount"> | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFilter<"CashCount"> | Date | string
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+  }
+
+  export type CashCountOrderByWithRelationInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    amount?: SortOrder
+    countedAt?: SortOrder
+    account?: AccountOrderByWithRelationInput
+  }
+
+  export type CashCountWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    accountId_day?: CashCountAccountIdDayCompoundUniqueInput
+    AND?: CashCountWhereInput | CashCountWhereInput[]
+    OR?: CashCountWhereInput[]
+    NOT?: CashCountWhereInput | CashCountWhereInput[]
+    accountId?: StringFilter<"CashCount"> | string
+    day?: StringFilter<"CashCount"> | string
+    amount?: DecimalFilter<"CashCount"> | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFilter<"CashCount"> | Date | string
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+  }, "id" | "accountId_day">
+
+  export type CashCountOrderByWithAggregationInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    amount?: SortOrder
+    countedAt?: SortOrder
+    _count?: CashCountCountOrderByAggregateInput
+    _avg?: CashCountAvgOrderByAggregateInput
+    _max?: CashCountMaxOrderByAggregateInput
+    _min?: CashCountMinOrderByAggregateInput
+    _sum?: CashCountSumOrderByAggregateInput
+  }
+
+  export type CashCountScalarWhereWithAggregatesInput = {
+    AND?: CashCountScalarWhereWithAggregatesInput | CashCountScalarWhereWithAggregatesInput[]
+    OR?: CashCountScalarWhereWithAggregatesInput[]
+    NOT?: CashCountScalarWhereWithAggregatesInput | CashCountScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CashCount"> | string
+    accountId?: StringWithAggregatesFilter<"CashCount"> | string
+    day?: StringWithAggregatesFilter<"CashCount"> | string
+    amount?: DecimalWithAggregatesFilter<"CashCount"> | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeWithAggregatesFilter<"CashCount"> | Date | string
+  }
+
   export type CarComparisonWhereInput = {
     AND?: CarComparisonWhereInput | CarComparisonWhereInput[]
     OR?: CarComparisonWhereInput[]
@@ -41128,6 +42724,7 @@ export namespace Prisma {
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
@@ -41153,6 +42750,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
@@ -41178,6 +42776,7 @@ export namespace Prisma {
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
@@ -41203,6 +42802,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
@@ -41335,10 +42935,16 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
@@ -41361,8 +42967,14 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
@@ -41383,10 +42995,16 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
@@ -41409,8 +43027,14 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
@@ -41433,6 +43057,10 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -41450,6 +43078,8 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -41469,6 +43099,10 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -41563,6 +43197,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -41604,6 +43241,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -41627,6 +43267,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -41668,6 +43311,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -41700,6 +43346,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -41722,6 +43371,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -41753,6 +43405,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -43327,6 +44982,61 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CashCountCreateInput = {
+    id?: string
+    day: string
+    amount: Decimal | DecimalJsLike | number | string
+    countedAt?: Date | string
+    account: AccountCreateNestedOneWithoutCashCountsInput
+  }
+
+  export type CashCountUncheckedCreateInput = {
+    id?: string
+    accountId: string
+    day: string
+    amount: Decimal | DecimalJsLike | number | string
+    countedAt?: Date | string
+  }
+
+  export type CashCountUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    account?: AccountUpdateOneRequiredWithoutCashCountsNestedInput
+  }
+
+  export type CashCountUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CashCountCreateManyInput = {
+    id?: string
+    accountId: string
+    day: string
+    amount: Decimal | DecimalJsLike | number | string
+    countedAt?: Date | string
+  }
+
+  export type CashCountUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CashCountUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type CarComparisonCreateInput = {
     id?: string
     choicesJson: string
@@ -43827,6 +45537,12 @@ export namespace Prisma {
     none?: TransactionWhereInput
   }
 
+  export type AccountListRelationFilter = {
+    every?: AccountWhereInput
+    some?: AccountWhereInput
+    none?: AccountWhereInput
+  }
+
   export type TransactionSplitListRelationFilter = {
     every?: TransactionSplitWhereInput
     some?: TransactionSplitWhereInput
@@ -43865,6 +45581,10 @@ export namespace Prisma {
   }
 
   export type TransactionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AccountOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -44117,6 +45837,17 @@ export namespace Prisma {
     isNot?: BankConnectionWhereInput | null
   }
 
+  export type AccountNullableScalarRelationFilter = {
+    is?: AccountWhereInput | null
+    isNot?: AccountWhereInput | null
+  }
+
+  export type CashCountListRelationFilter = {
+    every?: CashCountWhereInput
+    some?: CashCountWhereInput
+    none?: CashCountWhereInput
+  }
+
   export type BankBalanceListRelationFilter = {
     every?: BankBalanceWhereInput
     some?: BankBalanceWhereInput
@@ -44133,6 +45864,10 @@ export namespace Prisma {
     every?: AccountBalanceWhereInput
     some?: AccountBalanceWhereInput
     none?: AccountBalanceWhereInput
+  }
+
+  export type CashCountOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type BankBalanceOrderByRelationAggregateInput = {
@@ -44162,6 +45897,10 @@ export namespace Prisma {
     syncProblemText?: SortOrder
     ignoredBankDifference?: SortOrder
     isSavings?: SortOrder
+    isWallet?: SortOrder
+    walletFrom?: SortOrder
+    cashCategoryId?: SortOrder
+    walletId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -44186,6 +45925,10 @@ export namespace Prisma {
     syncProblemText?: SortOrder
     ignoredBankDifference?: SortOrder
     isSavings?: SortOrder
+    isWallet?: SortOrder
+    walletFrom?: SortOrder
+    cashCategoryId?: SortOrder
+    walletId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -44205,6 +45948,10 @@ export namespace Prisma {
     syncProblemText?: SortOrder
     ignoredBankDifference?: SortOrder
     isSavings?: SortOrder
+    isWallet?: SortOrder
+    walletFrom?: SortOrder
+    cashCategoryId?: SortOrder
+    walletId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -44291,11 +46038,6 @@ export namespace Prisma {
     not?: NestedEnumEarlyRepaymentNullableFilter<$PrismaModel> | $Enums.EarlyRepayment | null
   }
 
-  export type AccountNullableScalarRelationFilter = {
-    is?: AccountWhereInput | null
-    isNot?: AccountWhereInput | null
-  }
-
   export type CostObjectNullableScalarRelationFilter = {
     is?: CostObjectWhereInput | null
     isNot?: CostObjectWhereInput | null
@@ -44343,6 +46085,9 @@ export namespace Prisma {
     earlyRepayment?: SortOrder
     assetId?: SortOrder
     assetLeftOut?: SortOrder
+    cashKey?: SortOrder
+    cashLot?: SortOrder
+    cashLeftOut?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -44379,6 +46124,9 @@ export namespace Prisma {
     earlyRepayment?: SortOrder
     assetId?: SortOrder
     assetLeftOut?: SortOrder
+    cashKey?: SortOrder
+    cashLot?: SortOrder
+    cashLeftOut?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -44410,6 +46158,9 @@ export namespace Prisma {
     earlyRepayment?: SortOrder
     assetId?: SortOrder
     assetLeftOut?: SortOrder
+    cashKey?: SortOrder
+    cashLot?: SortOrder
+    cashLeftOut?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -44826,12 +46577,6 @@ export namespace Prisma {
     none?: SessionWhereInput
   }
 
-  export type AccountListRelationFilter = {
-    every?: AccountWhereInput
-    some?: AccountWhereInput
-    none?: AccountWhereInput
-  }
-
   export type CostObjectListRelationFilter = {
     every?: CostObjectWhereInput
     some?: CostObjectWhereInput
@@ -44887,10 +46632,6 @@ export namespace Prisma {
   }
 
   export type SessionOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type AccountOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -45498,6 +47239,43 @@ export namespace Prisma {
     value?: SortOrder
   }
 
+  export type CashCountAccountIdDayCompoundUniqueInput = {
+    accountId: string
+    day: string
+  }
+
+  export type CashCountCountOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    amount?: SortOrder
+    countedAt?: SortOrder
+  }
+
+  export type CashCountAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type CashCountMaxOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    amount?: SortOrder
+    countedAt?: SortOrder
+  }
+
+  export type CashCountMinOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    day?: SortOrder
+    amount?: SortOrder
+    countedAt?: SortOrder
+  }
+
+  export type CashCountSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
   export type CarComparisonCountOrderByAggregateInput = {
     id?: SortOrder
     assetId?: SortOrder
@@ -45802,6 +47580,13 @@ export namespace Prisma {
     connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
   }
 
+  export type AccountCreateNestedManyWithoutCashCategoryInput = {
+    create?: XOR<AccountCreateWithoutCashCategoryInput, AccountUncheckedCreateWithoutCashCategoryInput> | AccountCreateWithoutCashCategoryInput[] | AccountUncheckedCreateWithoutCashCategoryInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutCashCategoryInput | AccountCreateOrConnectWithoutCashCategoryInput[]
+    createMany?: AccountCreateManyCashCategoryInputEnvelope
+    connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+  }
+
   export type TransactionSplitCreateNestedManyWithoutCategoryInput = {
     create?: XOR<TransactionSplitCreateWithoutCategoryInput, TransactionSplitUncheckedCreateWithoutCategoryInput> | TransactionSplitCreateWithoutCategoryInput[] | TransactionSplitUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: TransactionSplitCreateOrConnectWithoutCategoryInput | TransactionSplitCreateOrConnectWithoutCategoryInput[]
@@ -45849,6 +47634,13 @@ export namespace Prisma {
     connectOrCreate?: TransactionCreateOrConnectWithoutCategoryInput | TransactionCreateOrConnectWithoutCategoryInput[]
     createMany?: TransactionCreateManyCategoryInputEnvelope
     connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+  }
+
+  export type AccountUncheckedCreateNestedManyWithoutCashCategoryInput = {
+    create?: XOR<AccountCreateWithoutCashCategoryInput, AccountUncheckedCreateWithoutCashCategoryInput> | AccountCreateWithoutCashCategoryInput[] | AccountUncheckedCreateWithoutCashCategoryInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutCashCategoryInput | AccountCreateOrConnectWithoutCashCategoryInput[]
+    createMany?: AccountCreateManyCashCategoryInputEnvelope
+    connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
   }
 
   export type TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput = {
@@ -45981,6 +47773,20 @@ export namespace Prisma {
     deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
   }
 
+  export type AccountUpdateManyWithoutCashCategoryNestedInput = {
+    create?: XOR<AccountCreateWithoutCashCategoryInput, AccountUncheckedCreateWithoutCashCategoryInput> | AccountCreateWithoutCashCategoryInput[] | AccountUncheckedCreateWithoutCashCategoryInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutCashCategoryInput | AccountCreateOrConnectWithoutCashCategoryInput[]
+    upsert?: AccountUpsertWithWhereUniqueWithoutCashCategoryInput | AccountUpsertWithWhereUniqueWithoutCashCategoryInput[]
+    createMany?: AccountCreateManyCashCategoryInputEnvelope
+    set?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    disconnect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    delete?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    update?: AccountUpdateWithWhereUniqueWithoutCashCategoryInput | AccountUpdateWithWhereUniqueWithoutCashCategoryInput[]
+    updateMany?: AccountUpdateManyWithWhereWithoutCashCategoryInput | AccountUpdateManyWithWhereWithoutCashCategoryInput[]
+    deleteMany?: AccountScalarWhereInput | AccountScalarWhereInput[]
+  }
+
   export type TransactionSplitUpdateManyWithoutCategoryNestedInput = {
     create?: XOR<TransactionSplitCreateWithoutCategoryInput, TransactionSplitUncheckedCreateWithoutCategoryInput> | TransactionSplitCreateWithoutCategoryInput[] | TransactionSplitUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: TransactionSplitCreateOrConnectWithoutCategoryInput | TransactionSplitCreateOrConnectWithoutCategoryInput[]
@@ -46079,6 +47885,20 @@ export namespace Prisma {
     deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
   }
 
+  export type AccountUncheckedUpdateManyWithoutCashCategoryNestedInput = {
+    create?: XOR<AccountCreateWithoutCashCategoryInput, AccountUncheckedCreateWithoutCashCategoryInput> | AccountCreateWithoutCashCategoryInput[] | AccountUncheckedCreateWithoutCashCategoryInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutCashCategoryInput | AccountCreateOrConnectWithoutCashCategoryInput[]
+    upsert?: AccountUpsertWithWhereUniqueWithoutCashCategoryInput | AccountUpsertWithWhereUniqueWithoutCashCategoryInput[]
+    createMany?: AccountCreateManyCashCategoryInputEnvelope
+    set?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    disconnect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    delete?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    update?: AccountUpdateWithWhereUniqueWithoutCashCategoryInput | AccountUpdateWithWhereUniqueWithoutCashCategoryInput[]
+    updateMany?: AccountUpdateManyWithWhereWithoutCashCategoryInput | AccountUpdateManyWithWhereWithoutCashCategoryInput[]
+    deleteMany?: AccountScalarWhereInput | AccountScalarWhereInput[]
+  }
+
   export type TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput = {
     create?: XOR<TransactionSplitCreateWithoutCategoryInput, TransactionSplitUncheckedCreateWithoutCategoryInput> | TransactionSplitCreateWithoutCategoryInput[] | TransactionSplitUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: TransactionSplitCreateOrConnectWithoutCategoryInput | TransactionSplitCreateOrConnectWithoutCategoryInput[]
@@ -46161,6 +47981,32 @@ export namespace Prisma {
     connect?: BankConnectionWhereUniqueInput
   }
 
+  export type CategoryCreateNestedOneWithoutCashWalletsInput = {
+    create?: XOR<CategoryCreateWithoutCashWalletsInput, CategoryUncheckedCreateWithoutCashWalletsInput>
+    connectOrCreate?: CategoryCreateOrConnectWithoutCashWalletsInput
+    connect?: CategoryWhereUniqueInput
+  }
+
+  export type AccountCreateNestedOneWithoutFeedsInput = {
+    create?: XOR<AccountCreateWithoutFeedsInput, AccountUncheckedCreateWithoutFeedsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutFeedsInput
+    connect?: AccountWhereUniqueInput
+  }
+
+  export type AccountCreateNestedManyWithoutWalletInput = {
+    create?: XOR<AccountCreateWithoutWalletInput, AccountUncheckedCreateWithoutWalletInput> | AccountCreateWithoutWalletInput[] | AccountUncheckedCreateWithoutWalletInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutWalletInput | AccountCreateOrConnectWithoutWalletInput[]
+    createMany?: AccountCreateManyWalletInputEnvelope
+    connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+  }
+
+  export type CashCountCreateNestedManyWithoutAccountInput = {
+    create?: XOR<CashCountCreateWithoutAccountInput, CashCountUncheckedCreateWithoutAccountInput> | CashCountCreateWithoutAccountInput[] | CashCountUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: CashCountCreateOrConnectWithoutAccountInput | CashCountCreateOrConnectWithoutAccountInput[]
+    createMany?: CashCountCreateManyAccountInputEnvelope
+    connect?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+  }
+
   export type BankBalanceCreateNestedManyWithoutAccountInput = {
     create?: XOR<BankBalanceCreateWithoutAccountInput, BankBalanceUncheckedCreateWithoutAccountInput> | BankBalanceCreateWithoutAccountInput[] | BankBalanceUncheckedCreateWithoutAccountInput[]
     connectOrCreate?: BankBalanceCreateOrConnectWithoutAccountInput | BankBalanceCreateOrConnectWithoutAccountInput[]
@@ -46194,6 +48040,20 @@ export namespace Prisma {
     connectOrCreate?: AccountBalanceCreateOrConnectWithoutAccountInput | AccountBalanceCreateOrConnectWithoutAccountInput[]
     createMany?: AccountBalanceCreateManyAccountInputEnvelope
     connect?: AccountBalanceWhereUniqueInput | AccountBalanceWhereUniqueInput[]
+  }
+
+  export type AccountUncheckedCreateNestedManyWithoutWalletInput = {
+    create?: XOR<AccountCreateWithoutWalletInput, AccountUncheckedCreateWithoutWalletInput> | AccountCreateWithoutWalletInput[] | AccountUncheckedCreateWithoutWalletInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutWalletInput | AccountCreateOrConnectWithoutWalletInput[]
+    createMany?: AccountCreateManyWalletInputEnvelope
+    connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+  }
+
+  export type CashCountUncheckedCreateNestedManyWithoutAccountInput = {
+    create?: XOR<CashCountCreateWithoutAccountInput, CashCountUncheckedCreateWithoutAccountInput> | CashCountCreateWithoutAccountInput[] | CashCountUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: CashCountCreateOrConnectWithoutAccountInput | CashCountCreateOrConnectWithoutAccountInput[]
+    createMany?: CashCountCreateManyAccountInputEnvelope
+    connect?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
   }
 
   export type BankBalanceUncheckedCreateNestedManyWithoutAccountInput = {
@@ -46265,6 +48125,54 @@ export namespace Prisma {
     update?: XOR<XOR<BankConnectionUpdateToOneWithWhereWithoutAccountsInput, BankConnectionUpdateWithoutAccountsInput>, BankConnectionUncheckedUpdateWithoutAccountsInput>
   }
 
+  export type CategoryUpdateOneWithoutCashWalletsNestedInput = {
+    create?: XOR<CategoryCreateWithoutCashWalletsInput, CategoryUncheckedCreateWithoutCashWalletsInput>
+    connectOrCreate?: CategoryCreateOrConnectWithoutCashWalletsInput
+    upsert?: CategoryUpsertWithoutCashWalletsInput
+    disconnect?: CategoryWhereInput | boolean
+    delete?: CategoryWhereInput | boolean
+    connect?: CategoryWhereUniqueInput
+    update?: XOR<XOR<CategoryUpdateToOneWithWhereWithoutCashWalletsInput, CategoryUpdateWithoutCashWalletsInput>, CategoryUncheckedUpdateWithoutCashWalletsInput>
+  }
+
+  export type AccountUpdateOneWithoutFeedsNestedInput = {
+    create?: XOR<AccountCreateWithoutFeedsInput, AccountUncheckedCreateWithoutFeedsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutFeedsInput
+    upsert?: AccountUpsertWithoutFeedsInput
+    disconnect?: AccountWhereInput | boolean
+    delete?: AccountWhereInput | boolean
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutFeedsInput, AccountUpdateWithoutFeedsInput>, AccountUncheckedUpdateWithoutFeedsInput>
+  }
+
+  export type AccountUpdateManyWithoutWalletNestedInput = {
+    create?: XOR<AccountCreateWithoutWalletInput, AccountUncheckedCreateWithoutWalletInput> | AccountCreateWithoutWalletInput[] | AccountUncheckedCreateWithoutWalletInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutWalletInput | AccountCreateOrConnectWithoutWalletInput[]
+    upsert?: AccountUpsertWithWhereUniqueWithoutWalletInput | AccountUpsertWithWhereUniqueWithoutWalletInput[]
+    createMany?: AccountCreateManyWalletInputEnvelope
+    set?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    disconnect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    delete?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    update?: AccountUpdateWithWhereUniqueWithoutWalletInput | AccountUpdateWithWhereUniqueWithoutWalletInput[]
+    updateMany?: AccountUpdateManyWithWhereWithoutWalletInput | AccountUpdateManyWithWhereWithoutWalletInput[]
+    deleteMany?: AccountScalarWhereInput | AccountScalarWhereInput[]
+  }
+
+  export type CashCountUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<CashCountCreateWithoutAccountInput, CashCountUncheckedCreateWithoutAccountInput> | CashCountCreateWithoutAccountInput[] | CashCountUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: CashCountCreateOrConnectWithoutAccountInput | CashCountCreateOrConnectWithoutAccountInput[]
+    upsert?: CashCountUpsertWithWhereUniqueWithoutAccountInput | CashCountUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: CashCountCreateManyAccountInputEnvelope
+    set?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+    disconnect?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+    delete?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+    connect?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+    update?: CashCountUpdateWithWhereUniqueWithoutAccountInput | CashCountUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: CashCountUpdateManyWithWhereWithoutAccountInput | CashCountUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: CashCountScalarWhereInput | CashCountScalarWhereInput[]
+  }
+
   export type BankBalanceUpdateManyWithoutAccountNestedInput = {
     create?: XOR<BankBalanceCreateWithoutAccountInput, BankBalanceUncheckedCreateWithoutAccountInput> | BankBalanceCreateWithoutAccountInput[] | BankBalanceUncheckedCreateWithoutAccountInput[]
     connectOrCreate?: BankBalanceCreateOrConnectWithoutAccountInput | BankBalanceCreateOrConnectWithoutAccountInput[]
@@ -46333,6 +48241,34 @@ export namespace Prisma {
     update?: AccountBalanceUpdateWithWhereUniqueWithoutAccountInput | AccountBalanceUpdateWithWhereUniqueWithoutAccountInput[]
     updateMany?: AccountBalanceUpdateManyWithWhereWithoutAccountInput | AccountBalanceUpdateManyWithWhereWithoutAccountInput[]
     deleteMany?: AccountBalanceScalarWhereInput | AccountBalanceScalarWhereInput[]
+  }
+
+  export type AccountUncheckedUpdateManyWithoutWalletNestedInput = {
+    create?: XOR<AccountCreateWithoutWalletInput, AccountUncheckedCreateWithoutWalletInput> | AccountCreateWithoutWalletInput[] | AccountUncheckedCreateWithoutWalletInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutWalletInput | AccountCreateOrConnectWithoutWalletInput[]
+    upsert?: AccountUpsertWithWhereUniqueWithoutWalletInput | AccountUpsertWithWhereUniqueWithoutWalletInput[]
+    createMany?: AccountCreateManyWalletInputEnvelope
+    set?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    disconnect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    delete?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
+    update?: AccountUpdateWithWhereUniqueWithoutWalletInput | AccountUpdateWithWhereUniqueWithoutWalletInput[]
+    updateMany?: AccountUpdateManyWithWhereWithoutWalletInput | AccountUpdateManyWithWhereWithoutWalletInput[]
+    deleteMany?: AccountScalarWhereInput | AccountScalarWhereInput[]
+  }
+
+  export type CashCountUncheckedUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<CashCountCreateWithoutAccountInput, CashCountUncheckedCreateWithoutAccountInput> | CashCountCreateWithoutAccountInput[] | CashCountUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: CashCountCreateOrConnectWithoutAccountInput | CashCountCreateOrConnectWithoutAccountInput[]
+    upsert?: CashCountUpsertWithWhereUniqueWithoutAccountInput | CashCountUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: CashCountCreateManyAccountInputEnvelope
+    set?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+    disconnect?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+    delete?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+    connect?: CashCountWhereUniqueInput | CashCountWhereUniqueInput[]
+    update?: CashCountUpdateWithWhereUniqueWithoutAccountInput | CashCountUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: CashCountUpdateManyWithWhereWithoutAccountInput | CashCountUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: CashCountScalarWhereInput | CashCountScalarWhereInput[]
   }
 
   export type BankBalanceUncheckedUpdateManyWithoutAccountNestedInput = {
@@ -48249,6 +50185,20 @@ export namespace Prisma {
     update?: XOR<XOR<AssetUpdateToOneWithWhereWithoutValuesInput, AssetUpdateWithoutValuesInput>, AssetUncheckedUpdateWithoutValuesInput>
   }
 
+  export type AccountCreateNestedOneWithoutCashCountsInput = {
+    create?: XOR<AccountCreateWithoutCashCountsInput, AccountUncheckedCreateWithoutCashCountsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutCashCountsInput
+    connect?: AccountWhereUniqueInput
+  }
+
+  export type AccountUpdateOneRequiredWithoutCashCountsNestedInput = {
+    create?: XOR<AccountCreateWithoutCashCountsInput, AccountUncheckedCreateWithoutCashCountsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutCashCountsInput
+    upsert?: AccountUpsertWithoutCashCountsInput
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutCashCountsInput, AccountUpdateWithoutCashCountsInput>, AccountUncheckedUpdateWithoutCashCountsInput>
+  }
+
   export type AssetCreateNestedOneWithoutComparisonInput = {
     create?: XOR<AssetCreateWithoutComparisonInput, AssetUncheckedCreateWithoutComparisonInput>
     connectOrCreate?: AssetCreateOrConnectWithoutComparisonInput
@@ -48970,6 +50920,7 @@ export namespace Prisma {
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
@@ -48994,6 +50945,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
@@ -49023,6 +50975,7 @@ export namespace Prisma {
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
@@ -49047,6 +51000,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
@@ -49126,6 +51080,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -49165,6 +51122,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -49182,6 +51142,73 @@ export namespace Prisma {
 
   export type TransactionCreateManyCategoryInputEnvelope = {
     data: TransactionCreateManyCategoryInput | TransactionCreateManyCategoryInput[]
+  }
+
+  export type AccountCreateWithoutCashCategoryInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAccountsInput
+    bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
+    transactions?: TransactionCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountUncheckedCreateWithoutCashCategoryInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    profileId: string
+    bankConnectionId?: string | null
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    walletId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceUncheckedCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountCreateOrConnectWithoutCashCategoryInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutCashCategoryInput, AccountUncheckedCreateWithoutCashCategoryInput>
+  }
+
+  export type AccountCreateManyCashCategoryInputEnvelope = {
+    data: AccountCreateManyCashCategoryInput | AccountCreateManyCashCategoryInput[]
   }
 
   export type TransactionSplitCreateWithoutCategoryInput = {
@@ -49446,6 +51473,7 @@ export namespace Prisma {
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
@@ -49470,6 +51498,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
@@ -49611,6 +51640,9 @@ export namespace Prisma {
     earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
     assetId?: StringNullableFilter<"Transaction"> | string | null
     assetLeftOut?: BoolFilter<"Transaction"> | boolean
+    cashKey?: StringNullableFilter<"Transaction"> | string | null
+    cashLot?: StringNullableFilter<"Transaction"> | string | null
+    cashLeftOut?: BoolFilter<"Transaction"> | boolean
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -49618,6 +51650,48 @@ export namespace Prisma {
     merchantCategoryCode?: StringNullableFilter<"Transaction"> | string | null
     createdAt?: DateTimeFilter<"Transaction"> | Date | string
     updatedAt?: DateTimeFilter<"Transaction"> | Date | string
+  }
+
+  export type AccountUpsertWithWhereUniqueWithoutCashCategoryInput = {
+    where: AccountWhereUniqueInput
+    update: XOR<AccountUpdateWithoutCashCategoryInput, AccountUncheckedUpdateWithoutCashCategoryInput>
+    create: XOR<AccountCreateWithoutCashCategoryInput, AccountUncheckedCreateWithoutCashCategoryInput>
+  }
+
+  export type AccountUpdateWithWhereUniqueWithoutCashCategoryInput = {
+    where: AccountWhereUniqueInput
+    data: XOR<AccountUpdateWithoutCashCategoryInput, AccountUncheckedUpdateWithoutCashCategoryInput>
+  }
+
+  export type AccountUpdateManyWithWhereWithoutCashCategoryInput = {
+    where: AccountScalarWhereInput
+    data: XOR<AccountUpdateManyMutationInput, AccountUncheckedUpdateManyWithoutCashCategoryInput>
+  }
+
+  export type AccountScalarWhereInput = {
+    AND?: AccountScalarWhereInput | AccountScalarWhereInput[]
+    OR?: AccountScalarWhereInput[]
+    NOT?: AccountScalarWhereInput | AccountScalarWhereInput[]
+    id?: StringFilter<"Account"> | string
+    name?: StringFilter<"Account"> | string
+    initialBalance?: DecimalFilter<"Account"> | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFilter<"Account"> | $Enums.AccountType
+    profileId?: StringFilter<"Account"> | string
+    bankConnectionId?: StringNullableFilter<"Account"> | string | null
+    bankAccountUid?: StringNullableFilter<"Account"> | string | null
+    lastSyncedAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    bankPendingFrom?: DateTimeNullableFilter<"Account"> | Date | string | null
+    syncProblem?: StringNullableFilter<"Account"> | string | null
+    syncProblemAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    syncProblemText?: StringNullableFilter<"Account"> | string | null
+    ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFilter<"Account"> | boolean
+    isWallet?: BoolFilter<"Account"> | boolean
+    walletFrom?: StringNullableFilter<"Account"> | string | null
+    cashCategoryId?: StringNullableFilter<"Account"> | string | null
+    walletId?: StringNullableFilter<"Account"> | string | null
+    createdAt?: DateTimeFilter<"Account"> | Date | string
+    updatedAt?: DateTimeFilter<"Account"> | Date | string
   }
 
   export type TransactionSplitUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -49780,6 +51854,7 @@ export namespace Prisma {
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
@@ -49804,6 +51879,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
@@ -49844,6 +51920,7 @@ export namespace Prisma {
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
@@ -49868,6 +51945,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
@@ -49960,6 +52038,214 @@ export namespace Prisma {
     create: XOR<BankConnectionCreateWithoutAccountsInput, BankConnectionUncheckedCreateWithoutAccountsInput>
   }
 
+  export type CategoryCreateWithoutCashWalletsInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    isFuel?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
+    parent?: CategoryCreateNestedOneWithoutChildrenInput
+    children?: CategoryCreateNestedManyWithoutParentInput
+    profile: ProfileCreateNestedOneWithoutCategoriesInput
+    transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryUncheckedCreateWithoutCashWalletsInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
+    parentId?: string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
+    children?: CategoryUncheckedCreateNestedManyWithoutParentInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryCreateOrConnectWithoutCashWalletsInput = {
+    where: CategoryWhereUniqueInput
+    create: XOR<CategoryCreateWithoutCashWalletsInput, CategoryUncheckedCreateWithoutCashWalletsInput>
+  }
+
+  export type AccountCreateWithoutFeedsInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAccountsInput
+    bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
+    transactions?: TransactionCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountUncheckedCreateWithoutFeedsInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    profileId: string
+    bankConnectionId?: string | null
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceUncheckedCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountCreateOrConnectWithoutFeedsInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutFeedsInput, AccountUncheckedCreateWithoutFeedsInput>
+  }
+
+  export type AccountCreateWithoutWalletInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAccountsInput
+    bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
+    transactions?: TransactionCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountUncheckedCreateWithoutWalletInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    profileId: string
+    bankConnectionId?: string | null
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceUncheckedCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountCreateOrConnectWithoutWalletInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutWalletInput, AccountUncheckedCreateWithoutWalletInput>
+  }
+
+  export type AccountCreateManyWalletInputEnvelope = {
+    data: AccountCreateManyWalletInput | AccountCreateManyWalletInput[]
+  }
+
+  export type CashCountCreateWithoutAccountInput = {
+    id?: string
+    day: string
+    amount: Decimal | DecimalJsLike | number | string
+    countedAt?: Date | string
+  }
+
+  export type CashCountUncheckedCreateWithoutAccountInput = {
+    id?: string
+    day: string
+    amount: Decimal | DecimalJsLike | number | string
+    countedAt?: Date | string
+  }
+
+  export type CashCountCreateOrConnectWithoutAccountInput = {
+    where: CashCountWhereUniqueInput
+    create: XOR<CashCountCreateWithoutAccountInput, CashCountUncheckedCreateWithoutAccountInput>
+  }
+
+  export type CashCountCreateManyAccountInputEnvelope = {
+    data: CashCountCreateManyAccountInput | CashCountCreateManyAccountInput[]
+  }
+
   export type BankBalanceCreateWithoutAccountInput = {
     id?: string
     day: string
@@ -50002,6 +52288,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50041,6 +52330,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50073,6 +52365,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50112,6 +52407,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50279,6 +52577,179 @@ export namespace Prisma {
     profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CategoryUpsertWithoutCashWalletsInput = {
+    update: XOR<CategoryUpdateWithoutCashWalletsInput, CategoryUncheckedUpdateWithoutCashWalletsInput>
+    create: XOR<CategoryCreateWithoutCashWalletsInput, CategoryUncheckedCreateWithoutCashWalletsInput>
+    where?: CategoryWhereInput
+  }
+
+  export type CategoryUpdateToOneWithWhereWithoutCashWalletsInput = {
+    where?: CategoryWhereInput
+    data: XOR<CategoryUpdateWithoutCashWalletsInput, CategoryUncheckedUpdateWithoutCashWalletsInput>
+  }
+
+  export type CategoryUpdateWithoutCashWalletsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
+    parent?: CategoryUpdateOneWithoutChildrenNestedInput
+    children?: CategoryUpdateManyWithoutParentNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
+    transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type CategoryUncheckedUpdateWithoutCashWalletsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
+    children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type AccountUpsertWithoutFeedsInput = {
+    update: XOR<AccountUpdateWithoutFeedsInput, AccountUncheckedUpdateWithoutFeedsInput>
+    create: XOR<AccountCreateWithoutFeedsInput, AccountUncheckedCreateWithoutFeedsInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutFeedsInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutFeedsInput, AccountUncheckedUpdateWithoutFeedsInput>
+  }
+
+  export type AccountUpdateWithoutFeedsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
+    bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
+    transactions?: TransactionUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUpdateManyWithoutAccountNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutFeedsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    profileId?: StringFieldUpdateOperationsInput | string
+    bankConnectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
+  }
+
+  export type AccountUpsertWithWhereUniqueWithoutWalletInput = {
+    where: AccountWhereUniqueInput
+    update: XOR<AccountUpdateWithoutWalletInput, AccountUncheckedUpdateWithoutWalletInput>
+    create: XOR<AccountCreateWithoutWalletInput, AccountUncheckedCreateWithoutWalletInput>
+  }
+
+  export type AccountUpdateWithWhereUniqueWithoutWalletInput = {
+    where: AccountWhereUniqueInput
+    data: XOR<AccountUpdateWithoutWalletInput, AccountUncheckedUpdateWithoutWalletInput>
+  }
+
+  export type AccountUpdateManyWithWhereWithoutWalletInput = {
+    where: AccountScalarWhereInput
+    data: XOR<AccountUpdateManyMutationInput, AccountUncheckedUpdateManyWithoutWalletInput>
+  }
+
+  export type CashCountUpsertWithWhereUniqueWithoutAccountInput = {
+    where: CashCountWhereUniqueInput
+    update: XOR<CashCountUpdateWithoutAccountInput, CashCountUncheckedUpdateWithoutAccountInput>
+    create: XOR<CashCountCreateWithoutAccountInput, CashCountUncheckedCreateWithoutAccountInput>
+  }
+
+  export type CashCountUpdateWithWhereUniqueWithoutAccountInput = {
+    where: CashCountWhereUniqueInput
+    data: XOR<CashCountUpdateWithoutAccountInput, CashCountUncheckedUpdateWithoutAccountInput>
+  }
+
+  export type CashCountUpdateManyWithWhereWithoutAccountInput = {
+    where: CashCountScalarWhereInput
+    data: XOR<CashCountUpdateManyMutationInput, CashCountUncheckedUpdateManyWithoutAccountInput>
+  }
+
+  export type CashCountScalarWhereInput = {
+    AND?: CashCountScalarWhereInput | CashCountScalarWhereInput[]
+    OR?: CashCountScalarWhereInput[]
+    NOT?: CashCountScalarWhereInput | CashCountScalarWhereInput[]
+    id?: StringFilter<"CashCount"> | string
+    accountId?: StringFilter<"CashCount"> | string
+    day?: StringFilter<"CashCount"> | string
+    amount?: DecimalFilter<"CashCount"> | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFilter<"CashCount"> | Date | string
   }
 
   export type BankBalanceUpsertWithWhereUniqueWithoutAccountInput = {
@@ -50464,6 +52935,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50503,6 +52977,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50658,6 +53135,7 @@ export namespace Prisma {
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
@@ -50682,6 +53160,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
@@ -50706,10 +53185,16 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
@@ -50731,8 +53216,14 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -50874,10 +53365,16 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
@@ -50899,8 +53396,14 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -51079,6 +53582,7 @@ export namespace Prisma {
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
@@ -51103,6 +53607,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
@@ -51133,10 +53638,16 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
@@ -51158,8 +53669,14 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -51325,10 +53842,16 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
@@ -51350,8 +53873,14 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -51520,6 +54049,7 @@ export namespace Prisma {
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
@@ -51544,6 +54074,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
@@ -51618,6 +54149,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51657,6 +54191,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51706,6 +54243,7 @@ export namespace Prisma {
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
@@ -51730,6 +54268,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
@@ -51935,6 +54474,7 @@ export namespace Prisma {
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
@@ -51959,6 +54499,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
@@ -52050,6 +54591,7 @@ export namespace Prisma {
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
@@ -52074,6 +54616,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
@@ -52149,6 +54692,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -52189,6 +54735,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -52222,6 +54771,7 @@ export namespace Prisma {
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
@@ -52246,6 +54796,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
@@ -52307,6 +54858,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52347,6 +54901,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52386,6 +54943,7 @@ export namespace Prisma {
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
@@ -52410,6 +54968,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
@@ -52467,6 +55026,7 @@ export namespace Prisma {
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
@@ -52491,6 +55051,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
@@ -52668,6 +55229,7 @@ export namespace Prisma {
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
@@ -52692,6 +55254,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
@@ -52899,6 +55462,7 @@ export namespace Prisma {
     parent?: CategoryCreateNestedOneWithoutChildrenInput
     children?: CategoryCreateNestedManyWithoutParentInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
@@ -52923,6 +55487,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
@@ -52951,9 +55516,15 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
@@ -52975,8 +55546,14 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
@@ -53037,6 +55614,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -53076,6 +55656,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -53570,28 +56153,6 @@ export namespace Prisma {
   export type AccountUpdateManyWithWhereWithoutProfileInput = {
     where: AccountScalarWhereInput
     data: XOR<AccountUpdateManyMutationInput, AccountUncheckedUpdateManyWithoutProfileInput>
-  }
-
-  export type AccountScalarWhereInput = {
-    AND?: AccountScalarWhereInput | AccountScalarWhereInput[]
-    OR?: AccountScalarWhereInput[]
-    NOT?: AccountScalarWhereInput | AccountScalarWhereInput[]
-    id?: StringFilter<"Account"> | string
-    name?: StringFilter<"Account"> | string
-    initialBalance?: DecimalFilter<"Account"> | Decimal | DecimalJsLike | number | string
-    type?: EnumAccountTypeFilter<"Account"> | $Enums.AccountType
-    profileId?: StringFilter<"Account"> | string
-    bankConnectionId?: StringNullableFilter<"Account"> | string | null
-    bankAccountUid?: StringNullableFilter<"Account"> | string | null
-    lastSyncedAt?: DateTimeNullableFilter<"Account"> | Date | string | null
-    bankPendingFrom?: DateTimeNullableFilter<"Account"> | Date | string | null
-    syncProblem?: StringNullableFilter<"Account"> | string | null
-    syncProblemAt?: DateTimeNullableFilter<"Account"> | Date | string | null
-    syncProblemText?: StringNullableFilter<"Account"> | string | null
-    ignoredBankDifference?: DecimalNullableFilter<"Account"> | Decimal | DecimalJsLike | number | string | null
-    isSavings?: BoolFilter<"Account"> | boolean
-    createdAt?: DateTimeFilter<"Account"> | Date | string
-    updatedAt?: DateTimeFilter<"Account"> | Date | string
   }
 
   export type CostObjectUpsertWithWhereUniqueWithoutProfileInput = {
@@ -54473,9 +57034,15 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
@@ -54497,8 +57064,14 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
@@ -54709,10 +57282,16 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
@@ -54734,8 +57313,14 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
     monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
@@ -54771,10 +57356,16 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
@@ -54796,8 +57387,14 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
     monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
@@ -54817,10 +57414,16 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
@@ -54842,8 +57445,14 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
@@ -54879,10 +57488,16 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
@@ -54904,8 +57519,14 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
@@ -54925,10 +57546,16 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAccountsInput
     bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
     transactions?: TransactionCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
@@ -54950,8 +57577,14 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    cashCounts?: CashCountUncheckedCreateNestedManyWithoutAccountInput
     bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
     transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
@@ -54987,10 +57620,16 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
@@ -55012,8 +57651,14 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
@@ -55109,6 +57754,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -55148,6 +57796,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -55453,6 +58104,7 @@ export namespace Prisma {
     children?: CategoryCreateNestedManyWithoutParentInput
     profile: ProfileCreateNestedOneWithoutCategoriesInput
     transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
@@ -55477,6 +58129,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
     children?: CategoryUncheckedCreateNestedManyWithoutParentInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
@@ -55552,6 +58205,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -55591,6 +58247,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -55892,6 +58551,138 @@ export namespace Prisma {
     transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
   }
 
+  export type AccountCreateWithoutCashCountsInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAccountsInput
+    bankConnection?: BankConnectionCreateNestedOneWithoutAccountsInput
+    cashCategory?: CategoryCreateNestedOneWithoutCashWalletsInput
+    wallet?: AccountCreateNestedOneWithoutFeedsInput
+    feeds?: AccountCreateNestedManyWithoutWalletInput
+    bankBalances?: BankBalanceCreateNestedManyWithoutAccountInput
+    transactions?: TransactionCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountUncheckedCreateWithoutCashCountsInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    profileId: string
+    bankConnectionId?: string | null
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    feeds?: AccountUncheckedCreateNestedManyWithoutWalletInput
+    bankBalances?: BankBalanceUncheckedCreateNestedManyWithoutAccountInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAccountInput
+    transferTransactions?: TransactionUncheckedCreateNestedManyWithoutTransferAccountInput
+    monthlyBalances?: MonthlyBalanceUncheckedCreateNestedManyWithoutAccountInput
+    accountBalances?: AccountBalanceUncheckedCreateNestedManyWithoutAccountInput
+  }
+
+  export type AccountCreateOrConnectWithoutCashCountsInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutCashCountsInput, AccountUncheckedCreateWithoutCashCountsInput>
+  }
+
+  export type AccountUpsertWithoutCashCountsInput = {
+    update: XOR<AccountUpdateWithoutCashCountsInput, AccountUncheckedUpdateWithoutCashCountsInput>
+    create: XOR<AccountCreateWithoutCashCountsInput, AccountUncheckedCreateWithoutCashCountsInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutCashCountsInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutCashCountsInput, AccountUncheckedUpdateWithoutCashCountsInput>
+  }
+
+  export type AccountUpdateWithoutCashCountsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
+    bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
+    transactions?: TransactionUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUpdateManyWithoutAccountNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutCashCountsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    profileId?: StringFieldUpdateOperationsInput | string
+    bankConnectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
+  }
+
   export type AssetCreateWithoutComparisonInput = {
     id?: string
     name: string
@@ -56186,6 +58977,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -56225,6 +59019,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -56661,11 +59458,36 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
     counterpartyIban?: string | null
     merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AccountCreateManyCashCategoryInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    profileId: string
+    bankConnectionId?: string | null
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -56774,6 +59596,7 @@ export namespace Prisma {
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
@@ -56798,6 +59621,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
@@ -56834,6 +59658,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56873,6 +59700,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56904,11 +59734,94 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
     counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
     merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AccountUpdateWithoutCashCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
+    bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
+    transactions?: TransactionUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUpdateManyWithoutAccountNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutCashCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    profileId?: StringFieldUpdateOperationsInput | string
+    bankConnectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
+  }
+
+  export type AccountUncheckedUpdateManyWithoutCashCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    profileId?: StringFieldUpdateOperationsInput | string
+    bankConnectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -57101,6 +60014,35 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AccountCreateManyWalletInput = {
+    id?: string
+    name: string
+    initialBalance?: Decimal | DecimalJsLike | number | string
+    type?: $Enums.AccountType
+    profileId: string
+    bankConnectionId?: string | null
+    bankAccountUid?: string | null
+    lastSyncedAt?: Date | string | null
+    bankPendingFrom?: Date | string | null
+    syncProblem?: string | null
+    syncProblemAt?: Date | string | null
+    syncProblemText?: string | null
+    ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
+    isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CashCountCreateManyAccountInput = {
+    id?: string
+    day: string
+    amount: Decimal | DecimalJsLike | number | string
+    countedAt?: Date | string
+  }
+
   export type BankBalanceCreateManyAccountInput = {
     id?: string
     day: string
@@ -57132,6 +60074,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -57162,6 +60107,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -57186,6 +60134,107 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type AccountUpdateWithoutWalletInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
+    bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
+    bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
+    transactions?: TransactionUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUpdateManyWithoutAccountNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutWalletInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    profileId?: StringFieldUpdateOperationsInput | string
+    bankConnectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
+    bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
+    transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
+    monthlyBalances?: MonthlyBalanceUncheckedUpdateManyWithoutAccountNestedInput
+    accountBalances?: AccountBalanceUncheckedUpdateManyWithoutAccountNestedInput
+  }
+
+  export type AccountUncheckedUpdateManyWithoutWalletInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    initialBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    profileId?: StringFieldUpdateOperationsInput | string
+    bankConnectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountUid?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bankPendingFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblem?: NullableStringFieldUpdateOperationsInput | string | null
+    syncProblemAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
+    ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CashCountUpdateWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CashCountUncheckedUpdateWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CashCountUncheckedUpdateManyWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    countedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type BankBalanceUpdateWithoutAccountInput = {
@@ -57231,6 +60280,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57270,6 +60322,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57301,6 +60356,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57323,6 +60381,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57362,6 +60423,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57393,6 +60457,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57474,6 +60541,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -57506,6 +60576,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57545,6 +60618,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57576,6 +60652,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57676,6 +60755,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -57698,6 +60780,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57737,6 +60822,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57768,6 +60856,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57818,6 +60909,10 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -57852,6 +60947,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -58052,6 +61150,7 @@ export namespace Prisma {
     parent?: CategoryUpdateOneWithoutChildrenNestedInput
     children?: CategoryUpdateManyWithoutParentNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
@@ -58076,6 +61175,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
@@ -58112,9 +61212,15 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bankConnection?: BankConnectionUpdateOneWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
@@ -58136,8 +61242,14 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
@@ -58159,6 +61271,10 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -58207,6 +61323,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -58246,6 +61365,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -58277,6 +61399,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -58843,6 +61968,10 @@ export namespace Prisma {
     syncProblemText?: string | null
     ignoredBankDifference?: Decimal | DecimalJsLike | number | string | null
     isSavings?: boolean
+    isWallet?: boolean
+    walletFrom?: string | null
+    cashCategoryId?: string | null
+    walletId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -58860,9 +61989,15 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAccountsNestedInput
+    cashCategory?: CategoryUpdateOneWithoutCashWalletsNestedInput
+    wallet?: AccountUpdateOneWithoutFeedsNestedInput
+    feeds?: AccountUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUpdateManyWithoutTransferAccountNestedInput
@@ -58884,8 +62019,14 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    feeds?: AccountUncheckedUpdateManyWithoutWalletNestedInput
+    cashCounts?: CashCountUncheckedUpdateManyWithoutAccountNestedInput
     bankBalances?: BankBalanceUncheckedUpdateManyWithoutAccountNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAccountNestedInput
     transferTransactions?: TransactionUncheckedUpdateManyWithoutTransferAccountNestedInput
@@ -58907,6 +62048,10 @@ export namespace Prisma {
     syncProblemText?: NullableStringFieldUpdateOperationsInput | string | null
     ignoredBankDifference?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isSavings?: BoolFieldUpdateOperationsInput | boolean
+    isWallet?: BoolFieldUpdateOperationsInput | boolean
+    walletFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    cashCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    walletId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -58940,6 +62085,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -58986,6 +62134,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59025,6 +62176,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59056,6 +62210,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59153,6 +62310,9 @@ export namespace Prisma {
     debtPart?: Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -59282,6 +62442,7 @@ export namespace Prisma {
     children?: CategoryUpdateManyWithoutParentNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
     transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
@@ -59306,6 +62467,7 @@ export namespace Prisma {
     budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
     children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
@@ -59398,6 +62560,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59437,6 +62602,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59468,6 +62636,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59510,6 +62681,9 @@ export namespace Prisma {
     earlyRepayment?: $Enums.EarlyRepayment | null
     assetId?: string | null
     assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -59589,6 +62763,9 @@ export namespace Prisma {
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59628,6 +62805,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59659,6 +62839,9 @@ export namespace Prisma {
     earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     assetId?: NullableStringFieldUpdateOperationsInput | string | null
     assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null

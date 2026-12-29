@@ -27,7 +27,7 @@ const split = {
   key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
   fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
 };
-const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], total: 0, ...over });
+const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], cash: [], total: 0, ...over });
 
 const settle = async (el: any) => {
   await new Promise((r) => setTimeout(r, 10));
@@ -170,6 +170,20 @@ describe('suggestion-list', () => {
     button(el, 'No, thanks').click();
     await settle(el);
     expect(suggestionsApi.dismiss).toHaveBeenCalledWith('asset-costs|car');
+  });
+
+  it('leads to a wallet for who takes out cash', async () => {
+    localStorage.setItem('priperfin_currency', 'EUR');
+    const cash = { key: 'cash-wallet', kind: 'cash-wallet', withdrawals: 9, amount: 620, since: '2026-01-01' };
+    suggestionsApi.getAll.mockResolvedValue(waiting({ cash: [cash], total: 1 }));
+    const el = await mount();
+    expect(text(el)).toContain('You took out €620.00 in cash, in 9 withdrawals');
+    expect(text(el)).toContain('Since January 2026.');
+    expect(el.renderRoot.querySelector('a').getAttribute('href')).toBe('cash?setup');
+    button(el, 'No, thanks').click();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenCalledWith('cash-wallet');
+    localStorage.removeItem('priperfin_currency');
   });
 
   it('asks what an early repayment changed', async () => {

@@ -727,6 +727,16 @@ export interface AssetCostsSuggestion {
     names: string[];
 }
 
+/** Cash is taken out, and no wallet says what it goes on. */
+export interface CashSuggestion {
+    key: string;
+    kind: 'cash-wallet';
+    withdrawals: number;
+    amount: number;
+    /** YYYY-MM-DD */
+    since: string;
+}
+
 /** What a goal would get of the savings no goal has yet. */
 export interface GoalShare {
     goalId: string;
@@ -974,7 +984,8 @@ export type Suggestion =
     | InvestmentSuggestion
     | LoanSuggestion
     | RepaymentSuggestion
-    | AssetCostsSuggestion;
+    | AssetCostsSuggestion
+    | CashSuggestion;
 
 export interface Suggestions {
     savings: (SavingsSuggestion | GoalSuggestion | GoalPaidSuggestion)[];
@@ -985,6 +996,7 @@ export interface Suggestions {
     investments: InvestmentSuggestion[];
     loans: (LoanSuggestion | RepaymentSuggestion)[];
     assets: AssetCostsSuggestion[];
+    cash: CashSuggestion[];
     total: number;
 }
 
@@ -1197,6 +1209,123 @@ export const trendsApi = {
     },
     async getNetWorth(): Promise<NetWorthHistory> {
         return api.get('/trends/net-worth');
+    },
+};
+
+// ---- Cash ----
+
+/** Cash taken out, or missing at a count, that is not explained yet. */
+export interface CashLot {
+    id: string;
+    kind: 'WITHDRAWAL' | 'RECEIVED' | 'COUNT';
+    day: string;
+    amount: number;
+    /** Not explained yet. */
+    left: number;
+    description: string | null;
+    /** The bank's side of a withdrawal. */
+    transactionId: string | null;
+    accountName: string | null;
+}
+
+/** Something paid in cash. */
+export interface CashHabit {
+    amount: number;
+    description: string;
+    categoryId: string | null;
+}
+
+export interface CashEntry extends CashHabit {
+    id: string;
+    day: string;
+    /** The withdrawal it was said about, if any. */
+    lot: string | null;
+    /** Split over several categories on Expenses. */
+    divided: boolean;
+}
+
+export interface CashWallet {
+    id: string;
+    name: string;
+    /** For what is not explained of a withdrawal without a category. */
+    categoryId: string | null;
+    from: string | null;
+    /** The accounts whose withdrawals go into it. */
+    accountIds: string[];
+    /** What the last count found, less what was paid from it since. */
+    held: number;
+    count: { day: string; amount: number } | null;
+    /** Newest first. */
+    lots: CashLot[];
+    /** What was entered, newest first. */
+    entries: CashEntry[];
+    /** How the last withdrawal was divided. */
+    lastTime: CashHabit[];
+    /** What is usually paid in cash. */
+    often: CashHabit[];
+    since: string;
+    /** Where it went since then. */
+    went: { categories: { categoryId: string | null; amount: number }[]; unexplained: number };
+}
+
+export interface CashFound {
+    accountId: string;
+    accountName: string;
+    withdrawals: { id: string; day: string; amount: number; description: string }[];
+}
+
+export interface CashOverview {
+    wallets: CashWallet[];
+    accounts: { id: string; name: string; walletId: string | null }[];
+    /** What looks like a withdrawal and is in no wallet, by account. */
+    found: CashFound[];
+}
+
+export interface WalletInput {
+    name: string;
+    accountIds: string[];
+    categoryId: string | null;
+}
+
+export type CashPart = Omit<CashHabit, 'description'> & { description?: string };
+
+export const cashApi = {
+    async get(): Promise<CashOverview> {
+        return api.get('/cash');
+    },
+    async create(wallet: WalletInput & { from: string }): Promise<{ id: string; added: number }> {
+        return api.post('/cash/wallets', wallet);
+    },
+    async update(id: string, wallet: WalletInput): Promise<{ id: string; added: number }> {
+        return api.put(`/cash/wallets/${id}`, wallet);
+    },
+    /** Its withdrawals count as before, and what was said about them goes. */
+    async remove(id: string) {
+        return api.delete(`/cash/wallets/${id}`);
+    },
+    async spend(id: string, part: CashPart & { day: string }) {
+        return api.post(`/cash/wallets/${id}/spent`, part);
+    },
+    async explain(id: string, lotId: string, parts: CashPart[]) {
+        return api.post(`/cash/wallets/${id}/lots/${lotId}`, { parts });
+    },
+    async count(id: string, day: string, amount: number) {
+        return api.put(`/cash/wallets/${id}/count`, { day, amount });
+    },
+    async removeCount(id: string, day: string) {
+        return api.delete(`/cash/wallets/${id}/count/${day}`);
+    },
+    /** Payments that can be put into a wallet, or paid from it into the bank. */
+    async search(search: string): Promise<InvestmentPayment[]> {
+        return api.get('/cash/withdrawals', { search });
+    },
+    /** Also from one wallet into another. */
+    async put(id: string, transactionIds: string[]) {
+        return api.post(`/cash/wallets/${id}/withdrawals`, { transactionIds });
+    },
+    /** They are no withdrawals: they count as before, and are not asked about. */
+    async leaveOut(transactionIds: string[]) {
+        return api.post('/cash/withdrawals/leave-out', { transactionIds });
     },
 };
 

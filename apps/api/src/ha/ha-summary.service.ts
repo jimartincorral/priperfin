@@ -96,7 +96,13 @@ export class HaSummaryService {
     ] = await Promise.all([
       this.prisma.setting.findUnique({ where: { key: 'currency' } }),
       this.prisma.transaction.count({
-        where: { profileId, categoryId: null, isTransfer: false },
+        // Cash nobody explained asks for that, not for a category.
+        where: {
+          profileId,
+          categoryId: null,
+          isTransfer: false,
+          cashKey: null,
+        },
       }),
       this.suggestions.countRules(profileId, now),
       this.reports.getCashFlowTotals(profileId, { gte, lt }),

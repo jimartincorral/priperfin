@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAccountDto } from './create-account.dto';
 import { UpdateAccountDto } from './update-account.dto';
@@ -48,13 +52,24 @@ export class AccountsService {
       throw new NotFoundException('Account not found or access denied');
     }
 
+    // What is in a wallet follows from what came in and went out of it.
+    const { name } = updateAccountDto;
     return this.prisma.account.update({
       where: { id },
-      data: updateAccountDto as any,
+      data: account.isWallet ? { name } : (updateAccountDto as any),
     });
   }
 
   async remove(id: string, profileId: string) {
+    const wallet = await this.prisma.account.findFirst({
+      where: { id, profileId, isWallet: true },
+    });
+    if (wallet) {
+      throw new BadRequestException(
+        'This account is a wallet. Remove it under Cash.',
+      );
+    }
+
     const result = await this.prisma.account.deleteMany({
       where: { id, profileId },
     });

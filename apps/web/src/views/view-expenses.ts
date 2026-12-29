@@ -6,6 +6,7 @@ import {
   assetsApi,
   bankSyncApi,
   budgetsApi,
+  cashApi,
   investmentsApi,
   loansApi,
   recurringApi,
@@ -15,6 +16,7 @@ import {
   type BankCheck,
   type BudgetItem,
   type BudgetReport,
+  type CashWallet,
   type Loan,
   type RecurringOverview,
 } from '../api/client';
@@ -25,6 +27,7 @@ import '../components/filterable-select';
 import '../components/recurring-editor';
 import '../components/suggestion-teaser';
 import '../components/bank-check-teaser';
+import '../components/cash-teaser';
 import '../components/loan-teaser';
 import '../components/upcoming-payments';
 import 'emoji-picker-element';
@@ -55,6 +58,7 @@ import { i18n } from '../i18n/i18n';
 import { translateServerError } from '../i18n/server-errors';
 import { calculateMonthlyStats, countedLines } from '../utils/expense-utils';
 import { getAppBasePath } from '../utils/router-paths';
+import { accountIcon, lotLink, lotOf, withoutWalletSide } from '../utils/cash';
 import { currencySymbol } from '../utils/currency';
 import { draftFromTransaction, type RecurringDraft } from '../utils/recurring';
 import { budgetBarPercent, budgetHint, usedPercent } from '../utils/budgets';
@@ -226,7 +230,7 @@ export class ViewExpenses extends LitElement {
       options.push({
         value: account.id,
         label: account.name,
-        icon: account.type === 'CREDIT' ? '💳' : '🏦'
+        icon: accountIcon(account)
       });
     });
     
@@ -349,8 +353,13 @@ export class ViewExpenses extends LitElement {
   private _preservedScrollY: number | null = null;
   /** Once the user picks a page size manually, stop defaulting it to the total row count. */
   private _userChosePageSize = false;
+  /** The rows there are to list; the balance is worked out from all of them. */
+  private get listed(): any[] {
+    return this.selectedAccountId ? this.transactions : withoutWalletSide(this.transactions, this.accounts);
+  }
+
   get filteredTransactions() {
-    let filtered = this.transactions;
+    let filtered = [...this.listed];
 
     if (this.filterText) {
       const lower = this.filterText.toLowerCase();
@@ -597,6 +606,17 @@ export class ViewExpenses extends LitElement {
       this.loans = await loansApi.getAll();
     } catch (e) {
       console.error('Failed to load the loans', e);
+    }
+  }
+
+  /** What is not explained of the cash that was taken out. */
+  @state() private wallets: CashWallet[] = [];
+
+  private async loadCash() {
+    try {
+      this.wallets = (await cashApi.get()).wallets;
+    } catch (e) {
+      console.error('Failed to load the cash', e);
     }
   }
 
@@ -1786,6 +1806,7 @@ export class ViewExpenses extends LitElement {
     void this.loadSuggestions();
     void this.loadBankChecks();
     void this.loadLoans();
+    void this.loadCash();
     void this.loadAssets();
     try {
       // Build query params based on filter mode
@@ -2274,7 +2295,7 @@ export class ViewExpenses extends LitElement {
 
   /** Rows needing attention: uncategorized, whether or not one is suggested. */
   private get needsReviewTransactions() {
-    return this.transactions.filter(t => (!t.categoryId || t.categoryId === 'uncategorized') && !t.isTransfer);
+    return this.transactions.filter(t => (!t.categoryId || t.categoryId === 'uncategorized') && !t.isTransfer && !t.cashKey);
   }
 
   /**
@@ -2284,7 +2305,7 @@ export class ViewExpenses extends LitElement {
   private get mobileTransactions() {
     let rows = this.filteredTransactions;
     if (this.quickFilter === 'review' || this.quickFilter === 'uncategorized') {
-      rows = rows.filter(t => (!t.categoryId || t.categoryId === 'uncategorized') && !t.isTransfer);
+      rows = rows.filter(t => (!t.categoryId || t.categoryId === 'uncategorized') && !t.isTransfer && !t.cashKey);
     }
     // Newest first regardless of the desktop sort, which the phone doesn't expose
     return [...rows].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -2373,13 +2394,30 @@ export class ViewExpenses extends LitElement {
     }
     const account = tx.transferAccount?.name || i18n.t('transfers.transfer');
     return {
-      icon: '🔄',
+      icon: this.accounts.find(a => a.id === tx.transferAccountId)?.isWallet ? '👛' : '🔄',
       name: i18n.t(out ? 'transfers.transfer_to' : 'transfers.transfer_from', { account }),
       notice: i18n.t('transfers.linked_notice', { account }),
     };
   }
 
+  /** What it means that cash is not explained, or was there already. */
+  private cashNote(tx: any): string {
+    if (!lotOf(tx)) return i18n.t('cash.row_extra_note', { name: tx.account?.name ?? '' });
+    const category = this.categories.find(c => c.id === tx.categoryId);
+    return category ? i18n.t('cash.row_note', { category: category.name }) : i18n.t('cash.row_note_none');
+  }
+
+  private cashLink(tx: any): string {
+    const lot = lotOf(tx);
+    return lot ? lotLink(lot) : this.walletLink(tx.accountId);
+  }
+
   private categoryLabel(tx: any): { icon: string; name: string } | null {
+    if (tx.cashKey) {
+      return lotOf(tx)
+        ? { icon: '❔', name: i18n.t('cash.row_left') }
+        : { icon: '👛', name: i18n.t('cash.row_extra') };
+    }
     if (tx.isTransfer) return this.transferText(tx);
     if (tx.splits && tx.splits.length > 0) {
       return { icon: '🔀', name: `${i18n.t('mobile.split')} (${tx.splits.length})` };
@@ -2428,15 +2466,23 @@ export class ViewExpenses extends LitElement {
     `;
   }
 
+  /** The wallet on screen: it is counted under Cash, not checked with a bank. */
+  private get selectedWallet(): any {
+    return this.selectedAccount?.isWallet ? this.selectedAccount : null;
+  }
+
+  private walletLink = (id: string) => `cash?${new URLSearchParams({ wallet: id })}`;
+
   private renderMobileSummary() {
     const net = this.monthlyStats.income - this.monthlyStats.expense;
     const totalBalance = Number.isFinite(this.totalBalance) ? this.totalBalance : null;
+    const wallet = this.selectedWallet;
     const verified = Number.isFinite(this.verifiedBalance) ? this.verifiedBalance : null;
     // A discrepancy only means something when the bank figure is one the user
     // asserted. For synced accounts it is the bank's own closing balance as of
     // the last sync, so it is shown as a fact rather than as an alert.
     const bankSynced = this.isBankSynced;
-    const difference = !bankSynced && totalBalance !== null && verified !== null ? verified - totalBalance : null;
+    const difference = !bankSynced && !wallet && totalBalance !== null && verified !== null ? verified - totalBalance : null;
     const balanced = difference !== null && Math.abs(difference) < 0.01;
 
     return html`
@@ -2449,6 +2495,15 @@ export class ViewExpenses extends LitElement {
             ${net >= 0 ? '+' : '−'}${this.money(net)}
           </div>
         </div>
+
+        ${wallet ? html`
+          <a class="x-summary-right" style="text-decoration: none" href="${this.walletLink(wallet.id)}">
+            <div class="x-summary-label">${i18n.t('cash.count_held')}</div>
+            <div class="x-summary-diff" style="color: var(--md-sys-color-on-surface)">
+              ${totalBalance === null ? '—' : this.money(totalBalance)}
+            </div>
+          </a>
+        ` : nothing}
 
         ${bankSynced && verified !== null ? html`
           <button class="x-summary-right" @click="${() => { this.showReconciliationSheet = true; }}">
@@ -2726,7 +2781,7 @@ export class ViewExpenses extends LitElement {
         ...this.accounts.map(account => ({
           value: account.id,
           label: account.name,
-          icon: account.type === 'CREDIT' ? '💳' : '🏦',
+          icon: accountIcon(account),
         })),
       ];
 
@@ -2770,6 +2825,38 @@ export class ViewExpenses extends LitElement {
     const account = this.accounts.find(a => a.id === tx.accountId);
     const amount = Number(tx.amount) || 0;
 
+    if (tx.cashKey) {
+      return bottomSheet({
+        open: true,
+        onDismiss: () => { this.sheetTx = null; },
+        content: html`
+          <div class="x-sheet-header">
+            <span class="m-avatar">${lotOf(tx) ? '❔' : '👛'}</span>
+            <div style="flex: 1; min-width: 0">
+              <div class="x-sheet-desc">${tx.description}</div>
+              <div class="x-sheet-meta">
+                ${new Date(tx.date).toLocaleDateString(i18n.getLocale(), {
+                  weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+                })}
+                ${account ? html` · ${accountIcon(account)} ${account.name}` : nothing}
+              </div>
+            </div>
+            <span class="m-amount ${amount >= 0 ? 'positive' : ''}" style="font-size: 18px">
+              ${amount < 0 ? '−' : '+'}${Math.abs(amount).toFixed(2)}
+            </span>
+          </div>
+          <div style="background: var(--md-sys-color-surface-container); border-radius: 12px; padding: 16px; margin: 12px 0;">
+            <div style="font-weight: 500; margin-bottom: 4px">${this.categoryLabel(tx)?.name}</div>
+            <div style="font-size: 13px; color: var(--md-sys-color-on-surface-variant)">${this.cashNote(tx)}</div>
+          </div>
+          <div style="display: flex; gap: 12px; margin-top: 16px">
+            <button class="m-btn outlined" style="flex: 1" @click="${() => { this.sheetTx = null; }}">${i18n.t('common.close')}</button>
+            <a class="m-btn" style="flex: 1; text-decoration: none" href="${this.cashLink(tx)}">${i18n.t(lotOf(tx) ? 'cash.lot_say' : 'cash.open')}</a>
+          </div>
+        `,
+      });
+    }
+
     if (tx.isTransfer) {
       const transfer = this.transferText(tx);
 
@@ -2785,7 +2872,7 @@ export class ViewExpenses extends LitElement {
                 ${new Date(tx.date).toLocaleDateString(i18n.getLocale(), {
                   weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
                 })}
-                ${account ? html` · ${account.type === 'CREDIT' ? '💳' : '🏦'} ${account.name}` : nothing}
+                ${account ? html` · ${accountIcon(account)} ${account.name}` : nothing}
               </div>
             </div>
             <span class="m-amount ${amount >= 0 ? 'positive' : ''}" style="font-size: 18px">
@@ -2848,7 +2935,7 @@ export class ViewExpenses extends LitElement {
               ${new Date(tx.date).toLocaleDateString(i18n.getLocale(), {
                 weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
               })}
-              ${account ? html` · ${account.type === 'CREDIT' ? '💳' : '🏦'} ${account.name}` : nothing}
+              ${account ? html` · ${accountIcon(account)} ${account.name}` : nothing}
               ${tx.pending ? html` · ${i18n.t('bank_sync.pending')}` : nothing}
             </div>
           </div>
@@ -3155,7 +3242,7 @@ export class ViewExpenses extends LitElement {
   private accountChipLabel(): string {
     const account = this.accounts.find(a => a.id === this.selectedAccountId);
     if (!account) return `🏦 ${i18n.t('reports.all_accounts')}`;
-    return `${account.type === 'CREDIT' ? '💳' : '🏦'} ${account.name}`;
+    return `${accountIcon(account)} ${account.name}`;
   }
 
   private renderMobileAccountSheet() {
@@ -3293,6 +3380,7 @@ export class ViewExpenses extends LitElement {
           <bank-check-teaser .checks="${this.bankChecks}"></bank-check-teaser>
           <upcoming-payments compact .overview="${this.recurring}"></upcoming-payments>
           <loan-teaser .loans="${this.loans}"></loan-teaser>
+          <cash-teaser .wallets="${this.wallets}" .categories="${this.categories}" @changed="${() => this.loadData(true)}"></cash-teaser>
           <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
           ${this.renderMobileChips()}
         `}
@@ -3399,7 +3487,7 @@ export class ViewExpenses extends LitElement {
 
       <csv-wizard
         ?open="${this.showWizard}"
-        .accounts="${this.accounts}"
+        .accounts="${this.accounts.filter(a => !a.isWallet)}"
         .categories="${this.categories}"
         @close="${() => this.showWizard = false}"
         @import="${this.handleWizardImport}">
@@ -3468,7 +3556,7 @@ export class ViewExpenses extends LitElement {
     const concreteAccountOptions = this.accounts.map(a => ({
       value: a.id,
       label: a.name,
-      icon: a.type === 'CREDIT' ? '💳' : '🏦',
+      icon: accountIcon(a),
     }));
 
     return bottomSheet({
@@ -4157,9 +4245,21 @@ export class ViewExpenses extends LitElement {
     const bankOff = bankSynced ? this.bankDifference : '';
     const net = this.monthlyStats.income - this.monthlyStats.expense;
     const reviewCount = this.needsReviewTransactions.length;
+    const wallet = this.selectedWallet;
 
     return html`
       <div class="d-strip">
+        ${wallet ? html`
+        <div class="d-strip-cell">
+          <span class="m-icon" style="font-size: 20px; color: var(--md-sys-color-on-surface-variant)">account_balance_wallet</span>
+          <div>
+            <div class="d-strip-label">${i18n.t('cash.account_type')}</div>
+            <div class="d-strip-value text">
+              <a href="${this.walletLink(wallet.id)}" style="color: var(--md-sys-color-primary)">${i18n.t('cash.open')}</a>
+            </div>
+          </div>
+        </div>
+        ` : html`
         <div class="d-strip-cell" title="${bankSynced ? this.bankBalanceCaption() : ''}">
           <span
             class="m-icon"
@@ -4215,14 +4315,15 @@ export class ViewExpenses extends LitElement {
             `}
           </div>
         </div>
+        `}
 
         <div class="d-strip-cell">
           <div>
             <div class="d-strip-label">
-              ${this.isCredit ? i18n.t('expenses.amount_owed') : i18n.t('desktop.system_balance')}
+              ${wallet ? i18n.t('cash.count_held') : this.isCredit ? i18n.t('expenses.amount_owed') : i18n.t('desktop.system_balance')}
             </div>
             <div class="d-strip-value ${totalBalance === null ? 'muted' : ''}">
-              ${totalBalance === null ? '—' : this.balanceText(totalBalance)}
+              ${totalBalance === null ? '—' : wallet ? this.money(totalBalance) : this.balanceText(totalBalance)}
             </div>
           </div>
         </div>
@@ -4312,7 +4413,7 @@ export class ViewExpenses extends LitElement {
         <span class="d-count">
           ${i18n.t('desktop.match_count', {
             shown: this.filteredTransactions.length,
-            total: this.transactions.length,
+            total: this.listed.length,
           })}
         </span>
       </div>
@@ -4443,7 +4544,7 @@ export class ViewExpenses extends LitElement {
               ...this.accounts.map(account => ({
                 value: account.id,
                 label: account.name,
-                icon: account.type === 'CREDIT' ? '💳' : '🏦',
+                icon: accountIcon(account),
               })),
             ]}"
             .placeholder="${i18n.t('bulk_actions.select_account')}"
@@ -4588,8 +4689,8 @@ export class ViewExpenses extends LitElement {
 
   /** Set / suggested / empty, and a one-click category picker on top of it. */
   private renderDesktopCategoryCell(tx: any) {
-    if (tx.isTransfer) {
-      const transfer = this.transferText(tx);
+    if (tx.isTransfer || tx.cashKey) {
+      const transfer = this.categoryLabel(tx)!;
       return html`
         <div class="dx-cat-cell" style="cursor: default;" title="${transfer.name}">
           <span class="d-emoji">${transfer.icon}</span>
@@ -4693,6 +4794,21 @@ export class ViewExpenses extends LitElement {
   private renderDesktopRowExpand(tx: any) {
     const draft = this.rowDraft;
     if (!draft) return nothing;
+
+    if (tx.cashKey) {
+      return html`
+        <div
+          class="d-expand"
+          style="padding: 16px 8px 18px ${this.tightTable ? 20 : 148}px"
+          @click="${(e: Event) => e.stopPropagation()}">
+          <p style="margin: 0; text-wrap: pretty">${this.cashNote(tx)}</p>
+          <div class="d-actions">
+            <a class="d-btn small plain" style="text-decoration: none" href="${this.cashLink(tx)}">${i18n.t(lotOf(tx) ? 'cash.lot_say' : 'cash.open')}</a>
+            <button class="d-btn-text" @click="${() => this.toggleRow(tx)}">${i18n.t('common.close')}</button>
+          </div>
+        </div>
+      `;
+    }
 
     if (tx.isTransfer) {
       const transfer = this.transferText(tx);
@@ -4971,6 +5087,7 @@ export class ViewExpenses extends LitElement {
         <bank-check-teaser .checks="${this.bankChecks}"></bank-check-teaser>
         <upcoming-payments .overview="${this.recurring}"></upcoming-payments>
         <loan-teaser .loans="${this.loans}"></loan-teaser>
+        <cash-teaser .wallets="${this.wallets}" .categories="${this.categories}" @changed="${() => this.loadData(true)}"></cash-teaser>
         <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
         <div class="d-panel pad grow">
           <div class="d-panel-head">
@@ -5127,7 +5244,7 @@ export class ViewExpenses extends LitElement {
     const concreteAccountOptions = this.accounts.map(a => ({
       value: a.id,
       label: a.name,
-      icon: a.type === 'CREDIT' ? '💳' : '🏦',
+      icon: accountIcon(a),
     }));
 
     return html`

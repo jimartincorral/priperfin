@@ -315,6 +315,7 @@ export class PriPerFinApp extends LitElement {
       main:has(> view-loans),
       main:has(> view-ownership),
       main:has(> view-car-choice),
+      main:has(> view-cash),
       main:has(> view-categories),
       main:has(> view-settings) {
         padding: 0;
@@ -619,6 +620,15 @@ export class PriPerFinApp extends LitElement {
         component: 'view-car-choice',
       },
       {
+        path: '/cash',
+        action: async (context, commands) => {
+          const auth = this.authGuard(context, commands);
+          if (auth) return auth;
+          await import('./views/view-cash');
+        },
+        component: 'view-cash',
+      },
+      {
         path: '/categories',
         action: async (context, commands) => {
           const auth = this.authGuard(context, commands);
@@ -664,7 +674,7 @@ export class PriPerFinApp extends LitElement {
     return html`
       ${showNav ? html`
         <nav>
-          <a href="./${this.getCurrentQueryParams()}" class="nav-item ${['/', '/search', '/suggestions', '/bank-check'].includes(this.currentPath) ? 'active' : ''} ${this.currentPath === '/recurring' ? 'active-on-phone' : ''}">
+          <a href="./${this.getCurrentQueryParams()}" class="nav-item ${['/', '/search', '/suggestions', '/bank-check', '/cash'].includes(this.currentPath) ? 'active' : ''} ${this.currentPath === '/recurring' ? 'active-on-phone' : ''}">
               <div class="icon-container"><span class="material-symbols-outlined">receipt_long</span></div>
               <span class="nav-label">${i18n.t('nav.expenses')}</span>
           </a>

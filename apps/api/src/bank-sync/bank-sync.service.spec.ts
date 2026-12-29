@@ -61,7 +61,7 @@ describe('BankSyncService', () => {
 
     mockTransactionsService = {
       createMany: jest.fn(),
-      followLoans: jest.fn(),
+      followPayments: jest.fn(),
       generateHash: jest.fn().mockReturnValue('mock-hash'),
       calculateDescriptionSimilarity: jest.fn().mockReturnValue(0),
       findTransferMatches: jest.fn().mockResolvedValue([]),
@@ -454,6 +454,19 @@ describe('BankSyncService', () => {
       expect(mockEnableBankingService.deleteSession).not.toHaveBeenCalled();
       expect(mockPrismaService.bankConnection.delete).not.toHaveBeenCalled();
     });
+  });
+
+  it('does not link a wallet, no bank keeps what is in it', async () => {
+    mockPrismaService.account.findFirst.mockResolvedValue({
+      id: 'w',
+      isWallet: true,
+    });
+    mockPrismaService.bankConnection.findFirst.mockResolvedValue({ id: 'c' });
+
+    await expect(
+      service.linkAccount('w', 'uid', 'c', 'profile-1'),
+    ).rejects.toThrow('This account is a wallet');
+    expect(mockPrismaService.account.update).not.toHaveBeenCalled();
   });
 
   describe('createLinkedAccount', () => {

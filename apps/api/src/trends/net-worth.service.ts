@@ -57,6 +57,7 @@ export class NetWorthService {
             name: true,
             type: true,
             initialBalance: true,
+            isWallet: true,
             monthlyBalances: { select: { month: true, balance: true } },
           },
         }),
@@ -75,6 +76,7 @@ export class NetWorthService {
         name: a.name,
         type: a.type,
         initialBalance: a.initialBalance.toNumber(),
+        isWallet: a.isWallet,
         monthly: a.monthlyBalances.map((m) => ({
           month: m.month,
           balance: m.balance.toNumber(),

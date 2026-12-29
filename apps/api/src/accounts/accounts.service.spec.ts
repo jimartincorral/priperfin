@@ -160,6 +160,23 @@ describe('AccountsService', () => {
       });
     });
 
+    it('only renames a wallet, whose balance follows from its cash', async () => {
+      prismaMock.account.findFirst.mockResolvedValue(
+        createMockAccount({ id: 'acc-1', isWallet: true }),
+      );
+
+      await service.update('acc-1', profileId, {
+        name: 'Pocket',
+        type: 'CREDIT',
+        initialBalance: 500,
+      } as any);
+
+      expect(prismaMock.account.update).toHaveBeenCalledWith({
+        where: { id: 'acc-1' },
+        data: { name: 'Pocket' },
+      });
+    });
+
     it('should throw NotFoundException when account does not belong to profile', async () => {
       prismaMock.account.findFirst.mockResolvedValue(null);
 
@@ -183,6 +200,17 @@ describe('AccountsService', () => {
       expect(prismaMock.account.deleteMany).toHaveBeenCalledWith({
         where: { id: 'acc-1', profileId },
       });
+    });
+
+    it('leaves removing a wallet to Cash, which puts its cash back', async () => {
+      prismaMock.account.findFirst.mockResolvedValue(
+        createMockAccount({ id: 'acc-1', isWallet: true }),
+      );
+
+      await expect(service.remove('acc-1', profileId)).rejects.toThrow(
+        'This account is a wallet. Remove it under Cash.',
+      );
+      expect(prismaMock.account.deleteMany).not.toHaveBeenCalled();
     });
 
     it('should throw NotFoundException when nothing was deleted', async () => {
