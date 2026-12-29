@@ -1242,7 +1242,7 @@ export const en = {
         find: 'Find a shop, company or person',
         find_none: 'Nothing found for “{q}”',
 
-        settings_caption: 'Give shops, companies and people a name you can read, and choose if the bank’s texts are tidied up',
+        settings_caption: 'Give shops, companies and people a name you can read, and choose if the bank’s texts are tidied up.',
         settings_open: 'Names',
 
         tidy: 'Tidy up what the bank writes',

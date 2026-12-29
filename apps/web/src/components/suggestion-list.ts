@@ -36,13 +36,14 @@ export class SuggestionList extends LitElement {
   @property({ attribute: false }) sections: SuggestionSection[] = SECTIONS;
   /** On another screen: one line that opens, and nothing at all when empty. */
   @property({ type: Boolean }) folded = false;
+  /** Whether that line is open. */
+  @property({ type: Boolean }) open = false;
 
   @state() isMobile = false;
   @state() private data: Suggestions | null = null;
   @state() private categories: NamedCategory[] = [];
   @state() private loadError = '';
   @state() private busy = false;
-  @state() private open = false;
   /** The group whose transactions are listed, and those left out of it. */
   @state() private openKey: string | null = null;
   @state() private skipped = new Set<string>();
@@ -202,7 +203,7 @@ export class SuggestionList extends LitElement {
   private nameInput(key: string, name: string, label: string, most: number) {
     return html`
       <input
-        class="${this.isMobile ? 'm-input' : 'd-input'} name-input"
+        class="${this.isMobile ? 'm-field' : 'd-input'} name-input"
         aria-label="${this.t(label)}"
         placeholder="${this.t(label)}"
         maxlength="${most}"

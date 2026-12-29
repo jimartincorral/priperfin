@@ -1242,7 +1242,7 @@ export const es = {
         find: 'Busca un comercio, una empresa o una persona',
         find_none: 'No se ha encontrado nada con «{q}»',
 
-        settings_caption: 'Pon un nombre legible a tiendas, empresas y personas, y elige si se arreglan los textos del banco',
+        settings_caption: 'Pon un nombre legible a tiendas, empresas y personas, y elige si se arreglan los textos del banco.',
         settings_open: 'Nombres',
 
         tidy: 'Limpiar lo que escribe el banco',

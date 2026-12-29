@@ -27,6 +27,14 @@ export interface NameSuggestion {
 export const nameKey = (s: Pick<NameSuggestion, 'words' | 'ibans'>) =>
   `payee-new|${s.words[0] ?? s.ibans[0]}`;
 
+/** Whether a payment is one of those a suggestion is about. */
+export const isOf = (
+  { words, ibans }: Pick<NameSuggestion, 'words' | 'ibans'>,
+  { description, iban }: { description: string; iban?: string | null },
+) =>
+  (!!iban && ibans.includes(iban)) ||
+  words.some((w) => containsPhrase(plainText(description), w));
+
 /** Fewer payments than this are not worth a question. */
 const FEW = 3;
 const AT_MOST = 8;
@@ -88,6 +96,7 @@ export function suggestNames(
   uses: TextUse[],
   book: PayeeBook,
   turnedDown: (key: string) => boolean = () => false,
+  most = AT_MOST,
 ): NameSuggestion[] {
   const rows: Row[] = uses.flatMap((u) => {
     if (book.named(u)) return [];
@@ -169,5 +178,5 @@ export function suggestNames(
       }
     }
   }
-  return found.sort((a, b) => b.payments - a.payments).slice(0, AT_MOST);
+  return found.sort((a, b) => b.payments - a.payments).slice(0, most);
 }

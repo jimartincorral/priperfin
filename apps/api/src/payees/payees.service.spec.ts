@@ -311,6 +311,32 @@ describe('PayeesService', () => {
       expect((await payees.propose(row.id, P)).ibans).toEqual([]);
     });
 
+    it('starts from what is suggested, unless that was turned down', async () => {
+      for (const text of [
+        'SUPER SOL MADRID',
+        'SUPER SOL MADRID',
+        'SUPER SOL TOLEDO',
+        'BAR LUNA MADRID',
+        'OPTICA CLARA TOLEDO',
+      ]) {
+        await pay(text, -10);
+      }
+      const [row] = await prisma.transaction.findMany({
+        where: { description: 'SUPER SOL TOLEDO' },
+      });
+      expect(await payees.propose(row.id, P)).toMatchObject({
+        name: 'Super Sol',
+        words: ['super sol'],
+      });
+      await prisma.dismissedSuggestion.create({
+        data: { key: 'payee-new|super sol', profileId: P },
+      });
+      expect(await payees.propose(row.id, P)).toMatchObject({
+        name: 'Super Sol Toledo',
+        words: ['super sol toledo'],
+      });
+    });
+
     it('is the name it has, and nothing for own transfers', async () => {
       const row = await pay('SUPER SOL', -10);
       const { payee } = await payees.create(

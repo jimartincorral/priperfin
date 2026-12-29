@@ -62,6 +62,15 @@ search box there and press Enter, or choose **Search all years**. It looks in al
 your years at once, by shop, category, amount, year or note, and shows the total
 of each year.
 
+### Giving a Shop or Person a Name
+
+PriPerFin leaves out the codes and card numbers your bank puts around a name. To
+choose the name yourself, open a payment on **Expenses** and press **Give it a name**.
+All its payments show it from then on, also new ones, and the bank's own text stays on
+each payment. All names are under **Settings → Shops and people**, where you can also
+switch the tidying off. In **Reports**, **Shops and people** shows where you paid most.
+Full guide in the [README](https://github.com/jimartincorral/priperfin#shops-and-people).
+
 ### Where Your Cash Went
 
 Press **Where does your cash go?** below your accounts in **Settings** and set up a

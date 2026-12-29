@@ -138,7 +138,7 @@ export class ViewPayees extends LitElement {
     const today = todayHere();
     return html`
       <p class="muted intro">${this.t('intro')}</p>
-      <suggestion-list folded .sections="${['names']}" @changed="${this.load}"></suggestion-list>
+      <suggestion-list folded open .sections="${['names']}" @changed="${this.load}"></suggestion-list>
       <label class="find">
         ${icon('search', 20)}
         <input type="search" autocomplete="off" aria-label="${this.t('find')}" placeholder="${this.t('find')}" .value="${this.find}"

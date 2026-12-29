@@ -19,6 +19,7 @@ import {
   sourceOf,
 } from './payee-names';
 import {
+  isOf,
   nameKey,
   NameSuggestion,
   suggestNames,
@@ -246,14 +247,31 @@ export class PayeesService {
         description: row.description,
       };
     }
-    const name = book.tidied(source);
+    // Probably more than what this one says: the same shop in another town
+    const wider = suggestNames(
+      texts,
+      book,
+      await this.turnedDown(profileId),
+      Infinity,
+    ).find((s) => isOf(s, source));
+    const name = wider?.name ?? book.tidied(source);
     return {
       payee: null,
       name,
-      words: once([plainText(name)]),
+      words: wider?.words ?? once([plainText(name)]),
       ibans: source.iban && this.isOne(source.iban, texts) ? [source.iban] : [],
       description: row.description,
     };
+  }
+
+  /** The suggested names the user did not want. */
+  private async turnedDown(profileId: string) {
+    const rows = await this.prisma.dismissedSuggestion.findMany({
+      where: { profileId, key: { startsWith: 'payee-new|' } },
+      select: { key: true },
+    });
+    const keys = new Set(rows.map((r) => r.key));
+    return (key: string) => keys.has(key);
   }
 
   /** A payment service has one account for many shops: no word is in all. */

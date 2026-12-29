@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.50.0 - 2026-12-29
+
+Names you can read. Banks write a shop in capitals, with codes and towns. PriPerFin now shows its name.
+
+- **Tidier from the start.** Codes, card numbers and the words your bank puts on most payments are left out: “COMPRA TARJ. 4821XXXX SUPER SOL 0231” reads **Super Sol**. It is only how it looks. The bank's own text stays on every payment, search finds both, and you can switch it off under **Settings → Shops and people**.
+- **Give it a name once.** Press **Give it a name** on any payment in **Expenses**. You see that name everywhere, also for new payments. It works for shops, companies and people. When your bank sends the other party's account number, they are recognised by it, whatever the text says.
+- **PriPerFin suggests names** when the same shop is written in several ways, for example in two towns. Nothing changes until you accept.
+- **A category with the name**, if you like. New payments there get it by themselves, and it is offered for the ones that have none. Your own rules still come first.
+- **A page for each.** Press a shop, or **All from …** on a payment: what you paid per month and year, how often you go, what you usually pay, and every payment.
+- **Where you paid most.** In **Reports**, switch from **Categories** to **Shops and people** to see it for any period.
+- **Corrected on phones:** the field for the name of a suggested category was too small to read.
+
 ## v1.48.0 - 2026-12-29
 
 Where does your cash go? What you take out of a cash machine is no longer one expense that nobody can explain.

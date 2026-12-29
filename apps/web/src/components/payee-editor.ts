@@ -316,7 +316,7 @@ export class PayeeEditor extends LitElement {
 
   static styles = [mobileUI, dialogStyles, css`
     .word, .account { display: flex; align-items: center; gap: 4px; min-width: 0; }
-    .account span { flex: 1; min-width: 0; font: 400 14px/20px 'Roboto Mono', ui-monospace, monospace; overflow-wrap: anywhere; }
+    .account > span { flex: 1; min-width: 0; font: 400 14px/20px 'Roboto Mono', ui-monospace, monospace; overflow-wrap: anywhere; }
     .icon, .add { border: none; background: none; cursor: pointer; }
     .icon {
       display: inline-flex;

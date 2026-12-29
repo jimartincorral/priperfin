@@ -186,6 +186,7 @@ function cased(words: string[]): string[] {
     const letters = lettersOnly(word).replace(/[^\p{L}]/gu, '');
     // Initials: BP, KFC, SL
     if (letters.length <= 4 && !/[aeiouy]/.test(letters)) return word;
+    if (/^(\p{L}\.)+\p{L}?$/u.test(word)) return word;
     if (word.length <= 2) {
       if (inside) return word.toLowerCase();
       if (i > 0) return word;
