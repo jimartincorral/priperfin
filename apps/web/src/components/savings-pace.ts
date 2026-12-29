@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import type { SavingsPace, SavingsPot } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { icon, mobileUI } from '../styles/mobile-ui';
+import { leftOutNote, leftOutText } from '../utils/exceptional';
 import { monthName, paceBasis, paceTitle, paceVerdict, whole } from '../utils/savings-pace';
 
 /**
@@ -77,6 +78,7 @@ export class SavingsPaceCard extends LitElement {
           </p>
         ` : nothing}
         <p class="muted">${paceBasis(pace, this.pot!)}</p>
+        ${leftOutNote(leftOutText(pace.exceptional, (n) => whole(Math.round(n))))}
         <button aria-expanded="${this.open}" @click="${() => { this.open = !this.open; }}">
           <span>${this.t('by_month')}</span>${icon(this.open ? 'expand_less' : 'expand_more', 20)}
         </button>
@@ -100,6 +102,7 @@ export class SavingsPaceCard extends LitElement {
     h2, p, ul { margin: 0; padding: 0; }
     h2 { font: 500 16px/24px 'Roboto', sans-serif; text-wrap: pretty; }
     p { text-wrap: pretty; }
+    a { color: var(--md-sys-color-primary); font-weight: 500; }
     .muted { font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .verdict, .waiting { display: flex; gap: 8px; }
     .verdict .m-icon { color: var(--pf-positive); }

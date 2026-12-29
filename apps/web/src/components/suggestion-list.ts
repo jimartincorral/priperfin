@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import {
   api,
   divisionsApi,
+  exceptionalApi,
   suggestionsApi,
   type AcceptSuggestion,
   type CategoriseSuggestion,
@@ -29,8 +30,8 @@ import './divide-earlier';
 import './rule-editor';
 import './split-transaction-modal';
 
-export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'cash' | 'names' | 'categorise' | 'divide' | 'rules' | 'budgets' | 'categories';
-const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'cash', 'names', 'categorise', 'divide', 'rules', 'budgets', 'categories'];
+export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'cash' | 'names' | 'categorise' | 'divide' | 'exceptional' | 'rules' | 'budgets' | 'categories';
+const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'cash', 'names', 'categorise', 'divide', 'exceptional', 'rules', 'budgets', 'categories'];
 
 type Group = CategoriseSuggestion | LoanSuggestion | DivideSuggestion;
 /** One about several payments, which the user can pick from. */
@@ -132,18 +133,19 @@ export class SuggestionList extends LitElement {
 
   private accept(list: Suggestion[], options: Omit<AcceptSuggestion, 'key'> = {}) {
     return this.change(async () => {
-      const { categorised, divided = [], rules = [] } = await suggestionsApi.accept(list.map((s) => ({ key: s.key, ...options })));
+      const { categorised, divided = [], rules = [], exceptional = [] } = await suggestionsApi.accept(list.map((s) => ({ key: s.key, ...options })));
       const count = categorised.reduce((n, c) => n + c.transactionIds.length, 0) + divided.length;
       this.earlier = rules[0] ?? null;
       return {
         message: doneText(list[0], count),
-        ...(count
+        ...(count || exceptional.length
           ? {
               action: {
                 label: this.t('undo'),
                 run: () => void this.change(async () => {
                   if (categorised.length) await suggestionsApi.undoCategories(categorised);
                   if (divided.length) await divisionsApi.undo(divided);
+                  for (const id of exceptional) await exceptionalApi.set(id, false);
                 }),
               },
             }
@@ -337,6 +339,8 @@ export class SuggestionList extends LitElement {
           ? html`${answer('yes', true, true)}${answer('no', false, false)}`
           : answer('keep', false, true);
       }
+      case 'exceptional':
+        return html`${this.button(this.t('exceptional_do'), () => this.accept([s]), true)}${no}`;
       case 'investment-payment':
         return html`${this.button(this.t('accept'), () => this.accept([s]), true)}${no}`;
       case 'asset-costs':

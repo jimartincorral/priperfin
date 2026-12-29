@@ -96,6 +96,10 @@ export interface SpendingRow {
   name: string;
   icon: string;
   spent: number[];
+  /** `spent` without what was exceptional: what averages are made of. */
+  usual: number[];
+  /** What of `spent` was exceptional; below zero for a refund. */
+  exceptional: number[];
   budgets: CategoryTrend['budgets'];
   /** Below the group it belongs to. */
   child: boolean;
@@ -107,12 +111,19 @@ export interface SpendingRow {
  * of a group are listed while it, or one of them, is selected.
  */
 export function spendingRows(data: SpendingTrends, range: TrendRange, selected: string): SpendingRow[] {
-  const row = (id: string, name: string, icon: string, all: number[], budgets: CategoryTrend['budgets'], child = false) => {
+  const row = (
+    id: string, name: string, icon: string, all: number[], apart: number[], budgets: CategoryTrend['budgets'], child = false,
+  ): SpendingRow => {
     const spent = inRange(all, range);
-    return { id, name, icon, spent, budgets: inRange(budgets, range), child, average: monthlyAverage(spent) ?? spent[spent.length - 1] ?? 0 };
+    const exceptional = inRange(apart, range);
+    const usual = spent.map((n, i) => Math.round((n - (exceptional[i] ?? 0)) * 100) / 100);
+    return {
+      id, name, icon, spent, usual, exceptional, budgets: inRange(budgets, range), child,
+      average: monthlyAverage(usual) ?? usual[usual.length - 1] ?? 0,
+    };
   };
   const byAverage = (a: SpendingRow, b: SpendingRow) => b.average - a.average || a.name.localeCompare(b.name);
-  const of = (c: CategoryTrend, child = false) => row(c.id, c.name, c.icon, c.spent, c.budgets, child);
+  const of = (c: CategoryTrend, child = false) => row(c.id, c.name, c.icon, c.spent, c.exceptional, c.budgets, child);
   const spentIn = (r: SpendingRow) => r.spent.some((n) => n !== 0);
 
   const known = new Set(data.categories.map((c) => c.id));
@@ -122,10 +133,10 @@ export function spendingRows(data: SpendingTrends, range: TrendRange, selected: 
 
   const top = data.categories.filter(isTop).map((c) => of(c));
   if (data.uncategorized.some((n) => n !== 0)) {
-    top.push(row(NO_CATEGORY, i18n.t('common.uncategorized'), '❔', data.uncategorized, []));
+    top.push(row(NO_CATEGORY, i18n.t('common.uncategorized'), '❔', data.uncategorized, data.uncategorizedExceptional, []));
   }
   return [
-    row(ALL_SPENDING, i18n.t('trends.all_spending'), '', data.total, []),
+    row(ALL_SPENDING, i18n.t('trends.all_spending'), '', data.total, data.totalExceptional, []),
     ...top
       .filter((r) => spentIn(r) || r.id === openGroup)
       .sort(byAverage)
@@ -135,6 +146,10 @@ export function spendingRows(data: SpendingTrends, range: TrendRange, selected: 
         : [r]),
   ];
 }
+
+/** What the average of a row leaves out, over its complete months. */
+export const leftOutOf = (row: Pick<SpendingRow, 'exceptional'>): number =>
+  Math.round(row.exceptional.slice(0, -1).reduce((sum, n) => sum + Math.abs(n), 0) * 100) / 100;
 
 /** Everything, or without what cannot be spent soon: home, valuables and loans. */
 export type NetWorthScope = 'all' | 'money';

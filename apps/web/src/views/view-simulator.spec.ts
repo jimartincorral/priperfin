@@ -92,6 +92,24 @@ describe('view-simulator accounts', () => {
     expect(el.draft.basis.accounts).toEqual([]);
   });
 
+  it('says what was exceptional in the months it averages, and only in those', async () => {
+    const month = (name: string, expenses: number) => ({
+      month: name, income: 2000, expenses: 1000, categories: {}, exceptional: { income: 0, expenses },
+    });
+    simulatorApi.getBaseline.mockResolvedValue({
+      ...baselineFor(), months: [month('2026-08', 0), month('2026-09', 900), month('2026-10', 100)],
+    });
+    const el = await mount();
+    const text = () => el.renderRoot.textContent.replace(/\s+/g, ' ');
+    expect(text()).toContain('Without €1,000 of exceptional payments. Show them');
+    el.toggleMonth('2026-09');
+    await el.updateComplete;
+    expect(text()).toContain('Without €100 of exceptional payments.');
+    el.toggleMonth('2026-10');
+    await el.updateComplete;
+    expect(text()).not.toContain('of exceptional');
+  });
+
   it('shows the part with no account like an account, by name', async () => {
     simulatorApi.getBaseline.mockResolvedValue({
       ...baselineFor(),

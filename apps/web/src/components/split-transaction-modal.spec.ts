@@ -14,7 +14,7 @@ const categories = [
 const payment = {
   id: 't1', date: '2026-12-05T00:00:00.000Z', amount: '-65', description: 'RECIBO TELCO 0231', title: 'Telco', categoryId: 'internet',
 };
-const split = (amount: number | string, categoryId: string) => ({ amount, categoryId, costObjectId: null, description: null });
+const split = (amount: number | string, categoryId: string, exceptional = false) => ({ amount, categoryId, costObjectId: null, description: null, exceptional });
 const rule = {
   id: 'r1', name: 'Telco',
   parts: [
@@ -217,6 +217,29 @@ describe('split-transaction-modal', () => {
     expect(changed).toHaveBeenCalledTimes(1);
   });
 
+  it('marks a part as exceptional, and shows the mark that is there', async () => {
+    const el = await mount();
+    await type(el, 'amount', 1, '30');
+    expect(all(el, 'exceptional')).toHaveLength(0);
+    button(el, 'Notes and exceptional parts').click();
+    await settle(el);
+    all(el, 'exceptional')[1].click();
+    await settle(el);
+    button(el, 'Save').click();
+    await settle(el);
+    expect(api.post).toHaveBeenCalledWith('/transactions/t1/splits', {
+      splits: [split(-35, 'internet'), { ...split(-30, 'x', true), categoryId: null }],
+    });
+    const divided = { ...payment, splits: [split('-20', 'mobile', true), split('-45', 'internet')] };
+    const again = await mount(divided);
+    expect(all(again, 'exceptional').map((x) => x.checked)).toEqual([true, false]);
+    button(again, 'Make it whole again').click();
+    await settle(again);
+    toasts.at(-1).action.run();
+    await settle(again);
+    expect(api.post).toHaveBeenLastCalledWith('/transactions/t1/splits', { splits: [split(-20, 'mobile', true), split(-45, 'internet')] });
+  });
+
   it('adds and takes away parts, with a note and a cost object when wanted', async () => {
     const el = await mount(payment, { costObjects: [{ id: 'c', name: 'Card', icon: '💳' }] });
     expect(all(el, 'note')).toHaveLength(0);
@@ -228,13 +251,13 @@ describe('split-transaction-modal', () => {
     (el.renderRoot.querySelectorAll('.icon')[1] as HTMLButtonElement).click();
     await settle(el);
     expect(all(el, 'amount').map((x) => x.value)).toEqual(['60', '5']);
-    button(el, 'Notes and cost objects').click();
+    button(el, 'Notes, cost objects and exceptional parts').click();
     await settle(el);
     await type(el, 'note', 1, 'Tip');
     await type(el, 'cost-object', 1, 'c', 'change');
     button(el, 'Save').click();
     await settle(el);
-    expect(api.post.mock.calls[0][1].splits[1]).toEqual({ amount: -5, categoryId: null, costObjectId: 'c', description: 'Tip' });
+    expect(api.post.mock.calls[0][1].splits[1]).toEqual({ amount: -5, categoryId: null, costObjectId: 'c', description: 'Tip', exceptional: false });
   });
 
   it('works by hand when the rules cannot be read', async () => {

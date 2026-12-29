@@ -203,6 +203,7 @@ exports.Prisma.TransactionScalarFieldEnum = {
   cashKey: 'cashKey',
   cashLot: 'cashLot',
   cashLeftOut: 'cashLeftOut',
+  exceptional: 'exceptional',
   externalId: 'externalId',
   pending: 'pending',
   bankBookedOn: 'bankBookedOn',
@@ -272,6 +273,7 @@ exports.Prisma.TransactionSplitScalarFieldEnum = {
   categoryId: 'categoryId',
   costObjectId: 'costObjectId',
   description: 'description',
+  exceptional: 'exceptional',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

@@ -46,6 +46,7 @@ const LEG = {
   costObjectId: true,
   assetId: true,
   assetLeftOut: true,
+  exceptional: true,
   account: { select: { id: true, name: true } },
 } satisfies Prisma.TransactionSelect;
 

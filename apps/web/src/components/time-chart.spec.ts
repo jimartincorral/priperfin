@@ -57,6 +57,24 @@ describe('time-chart', () => {
     expect(root.querySelectorAll('.reference')[0].getAttribute('d')!.match(/M/g)).toHaveLength(2);
   });
 
+  it('names the average where no bar stands behind its name', async () => {
+    const months = Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, title: `Month ${i + 1}`, value: 50 }));
+    const nameAt = async (high: number[]) => {
+      const root = await chart({
+        points: months.map((p, i) => ({ ...p, value: high.includes(i) ? 200 : 50 })),
+        references: [{ label: 'Average', values: months.map(() => 60) }],
+      });
+      const x = Number(root.querySelector('.reference-name')!.getAttribute('x'));
+      el.remove();
+      return x;
+    };
+    const right = await nameAt([]);
+    expect(await nameAt([2])).toBe(right);
+    expect(await nameAt([11])).toBeLessThan(right);
+    // Nowhere free: where it always is
+    expect(await nameAt(months.map((_, i) => i))).toBe(right);
+  });
+
   it('can compare two ways to go on, with one point a year', async () => {
     const root = await chart({
       kind: 'line',
@@ -67,6 +85,28 @@ describe('time-chart', () => {
     expect(root.querySelector('.line.compared')!.getAttribute('d')).toMatch(/^M/);
     // The table for those who cannot see it speaks of years
     expect(text(root.querySelector('table th'))).toBe('Year');
+  });
+
+  it('draws what is apart on top of the rest, and names the two', async () => {
+    const parts = { own: 'Usual', apart: 'Exceptional' };
+    expect((await chart({ points, parts })).querySelector('.legend')).toBeNull();
+    el.remove();
+    const root = await chart({
+      parts,
+      points: [
+        { month: '2026-01', title: 'January 2026', value: 1000, apart: 900 },
+        { month: '2026-02', title: 'February 2026', value: 900, apart: 900 },
+        // Money that came back is no part of a bar
+        { month: '2026-03', title: 'March 2026', value: 100, apart: -50 },
+      ],
+    });
+    expect(text(root.querySelector('.legend'))).toBe('Usual Exceptional');
+    const bars = [...root.querySelectorAll('.bar')].map((b) => [b.classList.contains('apart'), !!b.getAttribute('d')]);
+    expect(bars).toEqual([[false, true], [true, true], [false, false], [true, true], [false, true]]);
+    // From the baseline up: where the usual part ends, where the other starts and where it ends
+    const [usual, apart] = [...root.querySelectorAll('.bar')].slice(0, 2).map((b) => b.getAttribute('d')!.match(/^M[\d.]+,([\d.]+)V([\d.]+)/)!.slice(1).map(Number));
+    expect(apart[0]).toBeLessThan(usual[1]);
+    expect(apart[1]).toBeLessThan(apart[0]);
   });
 
   it('reads each month with the arrow keys', async () => {

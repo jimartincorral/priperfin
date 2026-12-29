@@ -147,7 +147,7 @@ describe('at the pace money really arrives', () => {
   const followed = { source: 'followed', total: 2000, assigned: 0, unassigned: 2000, division: null,
     options: [{ kind: 'account', id: 's', name: 'Savings', amount: 2000, counted: true }] };
   const pace = {
-    monthly: 100, months: [{ month: `${year - 1}-10`, amount: 100 }], knownFrom: `${year}-01`, forGoals: 0, enough: 180,
+    monthly: 100, months: [{ month: `${year - 1}-10`, amount: 100 }], knownFrom: `${year}-01`, forGoals: 0, exceptional: { out: 0, in: 0 }, enough: 180,
     goals: [{ goalId: 'Trip', ready: false, full: `${year + 2}-03`, late: 3, short: 0, missed: true }],
   };
   const row = (root: ShadowRoot, name: string) => [...root.querySelectorAll('.dg-row')].find((r) => text(r).includes(name));

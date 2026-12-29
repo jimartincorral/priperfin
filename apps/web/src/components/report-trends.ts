@@ -12,11 +12,13 @@ import { i18n } from '../i18n/i18n';
 import { desktopUI, segmented } from '../styles/desktop-ui';
 import { icon, mobileUI } from '../styles/mobile-ui';
 import { budgetLabel, monthName } from '../utils/budgets';
+import { leftOutNote, leftOutText } from '../utils/exceptional';
 import { formatDay, money } from '../utils/recurring';
 import {
   ALL_SPENDING,
   difference,
   inRange,
+  leftOutOf,
   monthlyAverage,
   netWorthInRange,
   recentChange,
@@ -166,8 +168,9 @@ export class ReportTrends extends LitElement {
 
   private renderSpendingChart(data: SpendingTrends, row: SpendingRow) {
     const months = inRange(data.months, this.range);
-    const average = monthlyAverage(row.spent);
-    const change = recentChange(row.spent);
+    const average = monthlyAverage(row.usual);
+    const change = recentChange(row.usual);
+    const exceptional = row.exceptional.some((n) => n !== 0);
     const budgets = row.budgets.map((b) => (b?.period === 'MONTHLY' ? b.amount : null));
     const hasBudgets = budgets.some((b) => b !== null);
     const now = row.budgets[row.budgets.length - 1];
@@ -176,8 +179,12 @@ export class ReportTrends extends LitElement {
       month,
       title: i === months.length - 1 ? this.t('so_far', { month: capital(monthName(month)) }) : capital(monthName(month)),
       value: row.spent[i],
+      apart: row.exceptional[i],
       open: i === months.length - 1,
-      details: hasBudgets ? [{ label: this.t('budget'), value: budgets[i] }] : undefined,
+      details: [
+        ...(exceptional ? [{ label: i18n.t('exceptional.mark'), value: row.exceptional[i] || null }] : []),
+        ...(hasBudgets ? [{ label: this.t('budget'), value: budgets[i] }] : []),
+      ],
     }));
     const references: ChartReference[] = [];
     if (average !== null) references.push({ label: this.t('average'), values: months.map(() => average) });
@@ -200,6 +207,7 @@ export class ReportTrends extends LitElement {
           ? html`<strong>${signedMoney(row.spent[row.spent.length - 1] ?? 0)}</strong> <span>${this.t('this_month')}</span>`
           : html`<strong>${signedMoney(average)}</strong> <span>${this.t('a_month')}</span>`}</p>
         <p class="muted">${average === null ? this.t('first_month') : about}</p>
+        ${average === null ? nothing : leftOutNote(leftOutText({ out: leftOutOf(row) }))}
         ${now?.period === 'YEARLY' ? html`<p class="muted">${this.t('yearly_budget', { budget: budgetLabel(now.amount, 'YEARLY', money) })}</p>` : nothing}
       </div>
       ${this.spendingError ? html`<p class="error" role="alert">${this.spendingError}</p>` : nothing}
@@ -207,6 +215,7 @@ export class ReportTrends extends LitElement {
         kind="bars"
         .points="${points}"
         .references="${references}"
+        .parts="${{ own: i18n.t('exceptional.usual'), apart: i18n.t('exceptional.mark') }}"
         .money="${signedMoney}"
         label="${this.t('spending_chart', { name: row.name })}"
         valueLabel="${this.t('spent')}"></time-chart>
@@ -246,7 +255,7 @@ export class ReportTrends extends LitElement {
 
   /** How it has gone, next to its name; the figures are in the chart. */
   private renderShape(row: SpendingRow) {
-    const complete = row.spent.slice(0, -1);
+    const complete = row.usual.slice(0, -1);
     if (complete.length < 3) return html`<span></span>`;
     const max = Math.max(...complete, 1);
     const points = complete
@@ -368,6 +377,7 @@ export class ReportTrends extends LitElement {
     h2 { display: flex; align-items: center; gap: 8px; font: 500 16px/22px 'Roboto', sans-serif; overflow-wrap: anywhere; }
     .emoji { width: 22px; flex-shrink: 0; font-size: 18px; line-height: 1; text-align: center; }
     .muted { font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); text-wrap: pretty; }
+    .muted a { color: var(--md-sys-color-primary); font-weight: 500; }
     .headline { font: 400 14px/32px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .headline strong { font: 400 28px/34px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface); }
     .error { padding: 10px 14px; border-radius: 12px; background: var(--pf-status-behind-bg); color: var(--pf-status-behind-text); }

@@ -17,6 +17,7 @@ export interface SearchPart {
   amount: number;
   description: string | null;
   category: SearchCategory | null;
+  exceptional: boolean;
 }
 
 export interface SearchRow {
@@ -37,6 +38,7 @@ export interface SearchRow {
   kind: 'transfer' | 'investment' | 'loan' | null;
   /** What of a loan payment paid off the debt. */
   debtPart: number | null;
+  exceptional: boolean;
   parts: SearchPart[];
 }
 
@@ -55,6 +57,8 @@ export interface FoundTransaction {
   accountName: string | null;
   pending: boolean;
   kind: SearchRow['kind'];
+  /** What was found of it is, or a part of that. */
+  exceptional: boolean;
 }
 
 export interface YearFound {
@@ -156,7 +160,14 @@ export function matchedParts(row: SearchRow, words: Word[]): SearchPart[] {
   const left = words.filter((w) => !inWhole(w));
   const parts = row.parts.length
     ? row.parts
-    : [{ amount: row.amount, description: null, category: row.category }];
+    : [
+        {
+          amount: row.amount,
+          description: null,
+          category: row.category,
+          exceptional: row.exceptional,
+        },
+      ];
   if (!left.length) return parts;
   return parts.filter((p) => {
     const own = plain(`${p.description ?? ''}\n${categoryText(p.category)}`);
@@ -171,11 +182,21 @@ const sum = (amounts: number[]) =>
 export function search(
   rows: SearchRow[],
   query: string,
-  { year, limit }: { year?: number; limit: number },
+  {
+    year,
+    limit,
+    exceptional = false,
+  }: { year?: number; limit: number; exceptional?: boolean },
 ): SearchResult {
   const words = wordsOf(query);
-  const found = (words.length ? rows : [])
-    .map((row) => ({ row, parts: matchedParts(row, words) }))
+  const found = (words.length || exceptional ? rows : [])
+    .map((row) => ({
+      row,
+      // One that became a transfer says nothing about spending any more
+      parts: matchedParts(row, words).filter(
+        (p) => !exceptional || (p.exceptional && row.kind !== 'transfer'),
+      ),
+    }))
     .filter(({ parts }) => parts.length)
     .map(({ row, parts }) => ({
       row,
@@ -235,6 +256,8 @@ export function search(
         accountName: row.accountName,
         pending: row.pending,
         kind: row.kind,
+        exceptional:
+          row.kind !== 'transfer' && parts.some((p) => p.exceptional),
       })),
   };
 }

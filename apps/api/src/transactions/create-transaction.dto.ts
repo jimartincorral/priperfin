@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsString,
   IsNumber,
   IsOptional,
@@ -50,4 +51,9 @@ export class CreateTransactionDto {
   @IsOptional()
   @IsUUID()
   transferAccountId?: string | null;
+
+  /** Says nothing about a usual month. For all parts of a split payment. */
+  @IsOptional()
+  @IsBoolean()
+  exceptional?: boolean;
 }

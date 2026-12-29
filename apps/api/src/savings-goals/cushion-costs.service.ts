@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { addMonths, monthOf, type Month } from '../budgets/budget-engine';
 import { LoansService } from '../loans/loans.service';
+import { toCents } from '../monthly-balances/ledger';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   averageUntil,
@@ -27,6 +28,8 @@ export interface CushionCosts extends MonthlyCosts {
   chosen: boolean;
   /** The first month in which a cost is known; null: nothing is recorded. */
   knownFrom: Month | null;
+  /** Per month, in cents: what was spent and left out as exceptional. */
+  exceptional: number[];
 }
 
 /** What a month costs, on average and in cents; null: it cannot be told. */
@@ -100,10 +103,12 @@ export class CushionCostsService {
             date: true,
             amount: true,
             loanId: true,
+            exceptional: true,
             category: { select: { id: true, type: true } },
             splits: {
               select: {
                 amount: true,
+                exceptional: true,
                 category: { select: { id: true, type: true } },
               },
             },
@@ -111,6 +116,7 @@ export class CushionCostsService {
         })
       : [];
 
+    const exceptional = months.map(() => 0);
     const lines = rows.flatMap((row): CostLine[] => {
       if (oneOff.has(row.id)) return [];
       const month = monthOf(row.date);
@@ -124,6 +130,10 @@ export class CushionCostsService {
         // As in the reports: income and money for goals are no spending, and
         // money in without a category is income waiting for one
         if (category ? category.type !== 'EXPENSE' : amount > 0) return [];
+        if (line.exceptional) {
+          exceptional[months.indexOf(month)] -= toCents(amount);
+          return [];
+        }
         const categoryId = category?.id ?? null;
         return [{ month, categoryId, amount, loan: false }];
       });
@@ -137,6 +147,7 @@ export class CushionCostsService {
       categoryList,
       chosen: essential.size > 0,
       knownFrom: recorded && addMonths(recorded, COST_LEAST + 1),
+      exceptional,
     };
   }
 }

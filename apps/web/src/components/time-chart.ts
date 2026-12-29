@@ -9,6 +9,8 @@ export interface ChartPoint {
   /** The point's name in the tooltip and the table. */
   title: string;
   value: number;
+  /** What of `value` is drawn apart, on top; only in bars. */
+  apart?: number;
   /** The figure can still change, as in a month that is not over, or has yet to come. */
   open?: boolean;
   /** More figures for the tooltip and the table; the same ones on every point. */
@@ -47,6 +49,8 @@ export class TimeChart extends LitElement {
   @property({ attribute: false }) references: ChartReference[] = [];
   /** Only in a line chart. */
   @property({ attribute: false }) comparison: ChartComparison | null = null;
+  /** What the two parts of a bar are called, when `apart` is used. */
+  @property({ attribute: false }) parts: { own: string; apart: string } | null = null;
   @property({ attribute: false }) money: (value: number) => string = String;
   /** What the chart shows, for screen readers and the table. */
   @property() label = '';
@@ -109,14 +113,46 @@ export class TimeChart extends LitElement {
   }
 
   /** A bar from the baseline, rounded at the end that says how much. */
-  private bar(x: number, zero: number, end: number, width: number) {
+  private bar(x: number, zero: number, end: number, width: number, round = 4) {
     const height = Math.abs(end - zero);
     if (height < 0.5) return nothing;
-    const r = Math.min(4, width / 2, height);
+    const r = Math.min(round, width / 2, height);
     const left = x - width / 2;
     const right = x + width / 2;
     const s = end < zero ? 1 : -1;
     return `M${left},${zero}V${end + s * r}Q${left},${end} ${left + r},${end}H${right - r}Q${right},${end} ${right},${end + s * r}V${zero}Z`;
+  }
+
+  /** The part drawn apart: an outline on the rest of the bar, with a gap between them. */
+  private renderBar(p: ChartPoint, i: number, zero: number, y: (v: number) => number, width: number) {
+    const cls = `bar ${p.open ? 'open' : ''} ${this.at !== null && this.at !== i ? 'back' : ''}`;
+    const apart = Math.min(p.value, Math.max(0, p.apart ?? 0));
+    if (!apart) return svg`<path class="${cls}" d="${this.bar(this.x(i), zero, y(p.value), width)}"></path>`;
+    const rest = p.value - apart;
+    const line = width < 6 ? 1 : 1.5;
+    const from = y(rest) - (rest > 0 ? 2 : 0) - line / 2;
+    const to = Math.min(from - 1, y(p.value) + line / 2);
+    return svg`
+      <path class="${cls}" d="${this.bar(this.x(i), zero, y(rest), width, 0)}"></path>
+      <path class="${cls} apart" style="stroke-width: ${line}" d="${this.bar(this.x(i), from, to, Math.max(1, width - line))}"></path>
+    `;
+  }
+
+  /**
+   * Where the name of a level ends: at the right, or further to the left when
+   * bars would stand behind it there. A level that changes is named where it
+   * ends, because elsewhere it is another figure.
+   */
+  private nameEnd(reference: ChartReference, name: string, y: (v: number) => number): number {
+    const right = AXIS_WIDTH + this.plotWidth;
+    if (this.kind !== 'bars' || new Set(reference.values).size > 1) return right;
+    const level = y(reference.values[0]!);
+    const half = this.plotWidth / this.points.length / 2;
+    const width = name.length * 6.8 + 4;
+    const behind = (end: number) => this.points.filter((p, i) =>
+      y(p.value) < level - 4 && this.x(i) + half > end - width && this.x(i) - half < end).length;
+    const ends = [right, ...this.points.map((_, i) => this.x(i) + half).reverse()].filter((end) => end - width >= AXIS_WIDTH);
+    return ends.reduce((best, end) => (behind(end) < behind(best) ? end : best), right);
   }
 
   private stepped(values: (number | null)[], y: (v: number) => number): string {
@@ -187,6 +223,12 @@ export class TimeChart extends LitElement {
           <span><i class="compared"></i>${comparison.label}</span>
         </div>
       ` : nothing}
+      ${this.parts && points.some((p) => (p.apart ?? 0) > 0) ? html`
+        <div class="legend" aria-hidden="true">
+          <span><i class="full"></i>${this.parts.own}</span>
+          <span><i class="apart"></i>${this.parts.apart}</span>
+        </div>
+      ` : nothing}
       <div
         class="plot"
         role="group"
@@ -208,10 +250,7 @@ export class TimeChart extends LitElement {
           `)}
 
           ${this.kind === 'bars'
-            ? points.map((p, i) => svg`
-                <path class="bar ${p.open ? 'open' : ''} ${this.at !== null && this.at !== i ? 'back' : ''}"
-                  d="${this.bar(this.x(i), zero, y(p.value), barWidth)}"></path>
-              `)
+            ? points.map((p, i) => this.renderBar(p, i, zero, y, barWidth))
             : svg`
                 ${axis.lo <= 0 ? svg`<path class="area" d="${line}V${zero}H${this.x(0)}Z"></path>` : nothing}
                 <path class="line" d="${past}"></path>
@@ -219,11 +258,11 @@ export class TimeChart extends LitElement {
                 ${comparison ? svg`<path class="line compared" d="${this.through(comparison.values, y)}"></path>` : nothing}
               `}
 
-          ${named.map((r, i) => svg`
+          ${named.map((r) => ({ ...r, name: `${r.label} ${this.money(r.last)}` })).map((r, i) => svg`
             ${this.kind === 'bars' ? svg`<path class="reference-gap" d="${this.stepped(r.values, y)}"></path>` : nothing}
             <path class="reference ${i ? 'second' : ''}" d="${this.stepped(r.values, y)}"></path>
-            <text class="reference-name" x="${right}" text-anchor="end"
-              y="${y(r.last) + (i === 0 ? -6 : 15)}">${r.label} ${this.money(r.last)}</text>
+            <text class="reference-name" x="${i === 0 ? this.nameEnd(r, r.name, y) : right}" text-anchor="end"
+              y="${y(r.last) + (i === 0 ? -6 : 15)}">${r.name}</text>
           `)}
 
           ${this.kind === 'line' ? svg`
@@ -286,6 +325,7 @@ export class TimeChart extends LitElement {
     .tick { fill: var(--md-sys-color-on-surface-variant); font: 400 12px/16px 'Roboto', sans-serif; font-variant-numeric: tabular-nums; }
     .tick.year { font-weight: 600; fill: var(--md-sys-color-on-surface); }
     .bar { fill: var(--md-sys-color-primary); transition: opacity 120ms; }
+    .bar.apart { fill: none; stroke: var(--md-sys-color-primary); }
     .bar.open { opacity: 0.45; }
     .bar.back { opacity: 0.35; }
     .line { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -294,6 +334,8 @@ export class TimeChart extends LitElement {
     .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 4px; color: var(--md-sys-color-on-surface); font: 400 13px/18px 'Roboto', sans-serif; }
     .legend span { display: inline-flex; align-items: center; gap: 8px; }
     .legend i { width: 18px; height: 0; border-top: 2px solid var(--md-sys-color-primary); }
+    .legend i.full, .legend i.apart { box-sizing: border-box; width: 12px; height: 12px; border: 1.5px solid var(--md-sys-color-primary); border-radius: 3px; }
+    .legend i.full { background: var(--md-sys-color-primary); }
     .legend i.compared { border-color: var(--pf-compared); }
     .area { fill: var(--md-sys-color-primary); opacity: 0.1; }
     .dot { fill: var(--md-sys-color-primary); stroke: var(--md-sys-color-surface-container-lowest); stroke-width: 2; }

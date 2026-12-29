@@ -5,6 +5,7 @@ import { i18n } from '../i18n/i18n';
 import { desktopUI } from '../styles/desktop-ui';
 import { icon, mobileUI } from '../styles/mobile-ui';
 import { basisText, goalText, monthsText } from '../utils/cushion';
+import { leftOutNote, leftOutText } from '../utils/exceptional';
 import { monthName, whole } from '../utils/savings-pace';
 import { inRange, type TrendRange } from '../utils/trends';
 import type { ChartPoint, ChartReference } from './time-chart';
@@ -114,6 +115,7 @@ export class SavingsCushion extends LitElement {
       ${this.renderChart(cushion)}
       ${source === 'typed' ? html`<p class="muted">${this.t('typed')} <a href="goals">${this.t('open_goals')}</a></p>` : nothing}
       <p class="muted">${basisText(cushion)}</p>
+      ${leftOutNote(leftOutText({ out: cushion.exceptional }, (n) => whole(Math.round(n))))}
       <div class="acts">
         <button class="d-btn-text" @click="${() => { this.dialog = 'essentials'; }}">
           ${this.t(monthly.essential === null ? 'choose_essentials' : 'change_essentials')}

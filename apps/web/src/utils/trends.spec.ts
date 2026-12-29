@@ -5,6 +5,7 @@ import {
   axisFor,
   inRange,
   investmentResult,
+  leftOutOf,
   monthlyAverage,
   monthTicks,
   netWorthInRange,
@@ -99,12 +100,14 @@ describe('averages', () => {
 });
 
 describe('spendingRows', () => {
-  const category = (id: string, spent: number[], parentId: string | null = null) =>
-    ({ id, name: id, icon: '', color: null, parentId, spent, budgets: [] });
+  const category = (id: string, spent: number[], parentId: string | null = null, exceptional = [0, 0, 0]) =>
+    ({ id, name: id, icon: '', color: null, parentId, spent, exceptional, budgets: [] });
   const data = (extra: Partial<SpendingTrends> = {}): SpendingTrends => ({
     months: ['2026-01', '2026-02', '2026-03'],
     total: [60, 80, 10],
+    totalExceptional: [0, 0, 0],
     uncategorized: [0, 0, 0],
+    uncategorizedExceptional: [0, 0, 0],
     categories: [
       category('fun', [10, 10, 0]),
       category('food', [50, 70, 10]),
@@ -131,6 +134,19 @@ describe('spendingRows', () => {
 
   it('gives the average of the complete months', () => {
     expect(spendingRows(data(), '12', 'all')[1].average).toBe(60);
+  });
+
+  it('leaves what was exceptional out of the average and the order, not out of the months', () => {
+    const d = data({ totalExceptional: [0, 900, 50] });
+    d.total = [60, 980, 60];
+    d.categories[0] = category('fun', [10, 910, 50], null, [0, 900, 50]);
+    const [all, food, fun] = spendingRows(d, '12', 'all');
+    expect([all.average, food.id, fun.average]).toEqual([70, 'food', 10]);
+    expect(fun.spent).toEqual([10, 910, 50]);
+    expect(fun.usual).toEqual([10, 10, 0]);
+    // The current month is not in the average, so nothing was left out of it there
+    expect(leftOutOf(fun)).toBe(900);
+    expect(leftOutOf(food)).toBe(0);
   });
 
   it('keeps a subcategory whose group is not there', () => {

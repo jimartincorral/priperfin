@@ -24,10 +24,10 @@ export class TransactionSearchService {
   ) {}
 
   async find(
-    { q, year, limit = LISTED }: SearchTransactionsDto,
+    { q, year, limit = LISTED, exceptional }: SearchTransactionsDto,
     profileId: string,
   ): Promise<SearchResult> {
-    if (!q.trim()) return search([], q, { limit });
+    if (!q.trim() && !exceptional) return search([], q, { limit });
     const [book, rows, parts, categories, accounts] = await Promise.all([
       this.payees.book(profileId),
       this.prisma.transaction.findMany({
@@ -46,6 +46,7 @@ export class TransactionSearchService {
           investmentId: true,
           loanId: true,
           debtPart: true,
+          exceptional: true,
         },
       }),
       this.prisma.transactionSplit.findMany({
@@ -55,6 +56,7 @@ export class TransactionSearchService {
           amount: true,
           description: true,
           categoryId: true,
+          exceptional: true,
         },
       }),
       this.prisma.category.findMany({
@@ -109,14 +111,16 @@ export class TransactionSearchService {
               ? 'transfer'
               : null,
         debtPart: t.debtPart?.toNumber() ?? null,
+        exceptional: t.exceptional,
         parts: (partsOf.get(t.id) ?? []).map((p) => ({
           amount: p.amount.toNumber(),
           description: p.description,
           category: categoryFor(p.categoryId),
+          exceptional: p.exceptional,
         })),
       })),
       q,
-      { year, limit },
+      { year, limit, exceptional },
     );
   }
 }

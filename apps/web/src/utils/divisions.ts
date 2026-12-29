@@ -26,6 +26,7 @@ export interface Row {
   categoryId: string;
   costObjectId: string;
   description: string;
+  exceptional: boolean;
   /** What a rule would do with it; null to follow from the rest. */
   kind: RulePartKind | null;
 }
@@ -36,7 +37,7 @@ const keyOf = (p: { categoryId?: string | null; costObjectId?: string | null }) 
   `${p.categoryId || ''}|${p.costObjectId || ''}`;
 
 export const emptyRow = (): Row => ({
-  amount: '', typed: false, categoryId: '', costObjectId: '', description: '', kind: null,
+  amount: '', typed: false, categoryId: '', costObjectId: '', description: '', exceptional: false, kind: null,
 });
 
 /** The one that takes what is left; -1 when the user said all of them. */
@@ -56,17 +57,20 @@ interface Payment {
   amount: number | string;
   categoryId?: string | null;
   costObjectId?: string | null;
+  exceptional?: boolean;
   /** Amounts come as text from the server. */
   splits?: (Omit<SplitPart, 'amount'> & { amount: number | string })[] | null;
 }
 
 /**
  * What the window starts with: how it is divided now, else what a rule says,
- * else its own category for what is left, and one part to fill in.
+ * else its own category for what is left, and one part to fill in. A mark of
+ * the whole payment goes to each part.
  */
 export function startRows(payment: Payment, said: { parts: RulePart[]; splits: SplitPart[] | null } | null): Row[] {
   const total = Number(payment.amount);
   const sign = total < 0 ? -1 : 1;
+  const exceptional = !payment.splits?.length && !!payment.exceptional;
   const splits = payment.splits?.length ? payment.splits : said?.splits;
   if (splits?.length) {
     const cents = splits.map((s) => sign * toCents(s.amount));
@@ -79,6 +83,7 @@ export function startRows(payment: Payment, said: { parts: RulePart[]; splits: S
       categoryId: s.categoryId ?? '',
       costObjectId: s.costObjectId ?? '',
       description: s.description ?? '',
+      exceptional: exceptional || !!s.exceptional,
       kind: null,
     }));
   }
@@ -89,11 +94,12 @@ export function startRows(payment: Payment, said: { parts: RulePart[]; splits: S
       categoryId: p.categoryId ?? '',
       costObjectId: p.costObjectId ?? '',
       description: p.description ?? '',
+      exceptional,
     })), total);
   }
   return fill([
-    { ...emptyRow(), categoryId: payment.categoryId ?? '', costObjectId: payment.costObjectId ?? '' },
-    emptyRow(),
+    { ...emptyRow(), categoryId: payment.categoryId ?? '', costObjectId: payment.costObjectId ?? '', exceptional },
+    { ...emptyRow(), exceptional },
   ], total);
 }
 
@@ -112,6 +118,7 @@ export function splitsOf(rows: Row[], total: number): SplitPart[] {
     categoryId: r.categoryId || null,
     costObjectId: r.costObjectId || null,
     description: r.description.trim() || null,
+    exceptional: r.exceptional,
   }));
 }
 

@@ -24,6 +24,12 @@ describe('SavingsPaceService', () => {
     ...over,
   });
   const months = ['08', '09', '10', '11'];
+  /** The money that moved, and what was marked as exceptional. */
+  const recorded = (moves: object[], exceptional: object[] = []) =>
+    prisma.transaction.findMany.mockImplementation(
+      ({ where }: { where: { isTransfer?: boolean } }) =>
+        Promise.resolve(where.isTransfer === false ? exceptional : moves),
+    );
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -36,9 +42,7 @@ describe('SavingsPaceService', () => {
         { kind: 'investment', id: 'fund', counted: true },
       ],
     });
-    prisma.transaction.findMany.mockResolvedValue(
-      months.map((m) => tx(`2026-${m}-01`, 200)),
-    );
+    recorded(months.map((m) => tx(`2026-${m}-01`, 200)));
     prisma.savingsGoal.findMany.mockResolvedValue([]);
     payments.active.mockResolvedValue([
       {
@@ -73,6 +77,7 @@ describe('SavingsPaceService', () => {
       })),
       knownFrom: '2026-12',
       forGoals: 0,
+      exceptional: { out: 0, in: 0 },
       enough: 266.67,
       goals: [
         {
@@ -95,7 +100,7 @@ describe('SavingsPaceService', () => {
   });
 
   it('counts a payment into a followed investment once, wherever it came from', async () => {
-    prisma.transaction.findMany.mockResolvedValue([
+    recorded([
       ...months.map((m) => tx(`2026-${m}-01`, 200)),
       tx('2026-10-05', -500, { investmentId: 'fund' }),
       tx('2026-11-05', -300, { accountId: 'everyday', investmentId: 'fund' }),
@@ -104,12 +109,12 @@ describe('SavingsPaceService', () => {
   });
 
   it('leaves out what paid for a goal', async () => {
-    prisma.transaction.findMany.mockResolvedValue([
+    recorded([
       ...months.map((m) => tx(`2026-${m}-01`, 200)),
       tx('2026-10-05', -450),
     ]);
     prisma.savingsGoal.findMany.mockResolvedValue([
-      { paidOn: '2026-10-06', paidFromSavings: D(450) },
+      { paidOn: '2026-10-06', paidAmount: D(450), paidFromSavings: D(450) },
     ]);
     expect(await service.get('p1', now)).toMatchObject({
       monthly: 200,
@@ -117,13 +122,44 @@ describe('SavingsPaceService', () => {
     });
   });
 
+  it('leaves out what was exceptional, and that once when a goal paid it', async () => {
+    const sofa = tx('2026-10-05', -900, { splits: [] });
+    const trip = tx('2026-09-20', -450, { splits: [], accountId: 'everyday' });
+    recorded(
+      [
+        ...months.map((m) => tx(`2026-${m}-01`, 200)),
+        tx('2026-10-05', -900),
+        tx('2026-09-19', -450),
+      ],
+      [
+        sofa,
+        trip,
+        // Only a part of this one was
+        tx('2026-11-20', -80, {
+          splits: [{ amount: D(-30) }],
+          accountId: 'savings',
+        }),
+      ],
+    );
+    prisma.savingsGoal.findMany.mockResolvedValue([
+      { paidOn: '2026-09-20', paidAmount: D(450), paidFromSavings: D(450) },
+    ]);
+    // The 80 was not among the moves here, so there is nothing to take off
+    expect(await service.get('p1', now)).toMatchObject({
+      monthly: 200,
+      forGoals: 450,
+      exceptional: { out: 900, in: 0 },
+    });
+  });
+
   it('waits until it knows enough', async () => {
-    prisma.transaction.findMany.mockResolvedValue([tx('2026-11-01', 200)]);
+    recorded([tx('2026-11-01', 200)]);
     expect(await service.get('p1', now)).toEqual({
       monthly: null,
       months: [],
       knownFrom: '2027-03',
       forGoals: 0,
+      exceptional: { out: 0, in: 0 },
       enough: null,
       goals: [],
     });

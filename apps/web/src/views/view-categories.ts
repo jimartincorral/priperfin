@@ -48,6 +48,7 @@ import {
   plannedPerMonth,
   toMonth,
 } from '../utils/budgets';
+import { spentNote } from '../utils/exceptional';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 /** A question with a few answers, each saying what it will do. */
@@ -451,7 +452,8 @@ export class ViewCategories extends LitElement {
     }
 
     /* Tree rows: parents on white, children on the tinted surface */
-    .dc-row { min-height: 48px; height: auto; padding: 6px 16px; }
+    .dc-row { min-height: 48px; height: auto; }
+    .d-row.dc-row { padding-block: 4px; }
     .dc-row.child { background: var(--md-sys-color-surface); }
     .dc-row.child:hover { background: var(--md-sys-color-surface-container-low); }
     .dc-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -483,10 +485,8 @@ export class ViewCategories extends LitElement {
     .dc-note {
       font: 400 12px/16px 'Roboto', sans-serif;
       color: var(--md-sys-color-outline);
-      white-space: nowrap;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      text-wrap: pretty;
     }
     .dc-budget {
       font: 500 14px/20px 'Roboto Mono', ui-monospace, monospace;
@@ -1804,6 +1804,7 @@ export class ViewCategories extends LitElement {
         amount: this.money(item.remaining),
       }),
       budgetNote(item, this.budgetReport!, v => this.money(v)),
+      spentNote(item, v => this.money(v)),
     ].filter(Boolean).join(' · ');
   }
 

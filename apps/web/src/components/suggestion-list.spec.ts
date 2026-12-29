@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../i18n/i18n';
 
-const { api, divisionsApi, suggestionsApi } = vi.hoisted(() => ({
+const { api, divisionsApi, exceptionalApi, suggestionsApi } = vi.hoisted(() => ({
   api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
   divisionsApi: { forPayment: vi.fn(), payments: vi.fn(), divide: vi.fn(), undo: vi.fn() },
+  exceptionalApi: { set: vi.fn() },
   suggestionsApi: { getAll: vi.fn(), accept: vi.fn(), dismiss: vi.fn(), undoCategories: vi.fn() },
 }));
-vi.mock('../api/client', () => ({ api, divisionsApi, suggestionsApi }));
+vi.mock('../api/client', () => ({ api, divisionsApi, exceptionalApi, suggestionsApi }));
 
 const group = {
   key: 'categorise|bar|food',
@@ -28,7 +29,7 @@ const split = {
   key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
   fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
 };
-const waiting = (over: object = {}) => ({ savings: [], categorise: [], divide: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], cash: [], names: [], total: 0, ...over });
+const waiting = (over: object = {}) => ({ savings: [], categorise: [], divide: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], cash: [], names: [], exceptional: [], total: 0, ...over });
 
 const toFood = (amount: number) => [
   { amount: amount * 0.8, categoryId: 'food', costObjectId: null, description: null },
@@ -411,6 +412,29 @@ describe('suggestion-list', () => {
     button(el, 'Create it').click();
     await settle(el);
     expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: split.key, name: 'Fuel' }]);
+  });
+
+  it('asks whether a large payment was an exception, and can take the mark back', async () => {
+    const sofa = {
+      key: 'exceptional|t', kind: 'exceptional', monthly: 75, usual: 1200.4, unsure: true,
+      transaction: { id: 't', date: '2026-12-01', amount: -900, description: 'SOFAS SL 0231', title: 'Sofas' },
+    };
+    suggestionsApi.getAll.mockResolvedValue(waiting({ exceptional: [sofa], total: 1 }));
+    suggestionsApi.accept.mockResolvedValue({ accepted: 1, categorised: [], divided: [], rules: [], exceptional: ['t'] });
+    const el = await mount();
+    expect(text(el)).toContain('Exceptional payments');
+    expect(text(el)).toContain('Mark $900.00 as exceptional?');
+    expect(text(el)).toMatch(/“Sofas”, .*You usually spend about \$1,200 a month, and this alone adds \$75 to the average of a year\. If it comes back every year, say no\./);
+    button(el, 'Mark it').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: sofa.key }]);
+    expect(toasts[0].message).toBe('Averages and forecasts now leave it out.');
+    toasts[0].action.run();
+    await settle(el);
+    expect(exceptionalApi.set).toHaveBeenCalledWith('t', false);
+    button(el, 'No, thanks').click();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenCalledWith(sofa.key);
   });
 
   it('shows what is left after an answer that came too late', async () => {

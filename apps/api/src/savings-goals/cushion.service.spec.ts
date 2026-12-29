@@ -158,6 +158,27 @@ describe('CushionService', () => {
     });
   });
 
+  it('leaves out what was exceptional, and says how much that was', async () => {
+    const usual = await service.get('p1', now);
+    expect(usual.exceptional).toBe(0);
+    const rows = await prisma.transaction.findMany();
+    prisma.transaction.findMany.mockResolvedValue([
+      ...rows,
+      tx('2026-10-08', -900, { exceptional: true }),
+      tx('2026-11-08', -120, {
+        splits: [
+          { amount: new Decimal(-100), category: food, exceptional: true },
+          { amount: new Decimal(-20), category: food, exceptional: false },
+        ],
+      }),
+      // This month is not complete, so it is in neither
+      tx('2026-12-08', -500, { exceptional: true }),
+    ]);
+    const marked = await service.get('p1', now);
+    expect(marked.exceptional).toBe(1000);
+    expect(marked.monthly.all).toBeCloseTo(usual.monthly.all! + 20 / 4, 2);
+  });
+
   it('has no second figure until something is essential', async () => {
     prisma.category.findMany.mockResolvedValue([category('food')]);
     const { monthly, points } = await service.get('p1', now);

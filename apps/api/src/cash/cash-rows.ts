@@ -23,6 +23,7 @@ export interface Source {
   costObjectId: string | null;
   assetId: string | null;
   assetLeftOut: boolean;
+  exceptional: boolean;
 }
 
 export interface KeptRow {
@@ -68,6 +69,7 @@ export function keepRows(
       costObjectId: from?.source?.costObjectId ?? null,
       assetId: from?.source?.assetId ?? null,
       assetLeftOut: from?.source?.assetLeftOut ?? false,
+      exceptional: from?.source?.exceptional ?? false,
       isTransfer: false,
     });
   }
@@ -81,6 +83,7 @@ export function keepRows(
       costObjectId: null,
       assetId: null,
       assetLeftOut: false,
+      exceptional: false,
       isTransfer: true,
     });
   }

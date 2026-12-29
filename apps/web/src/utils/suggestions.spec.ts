@@ -41,6 +41,10 @@ describe('how suggestions read', () => {
       category({}),
       category({ kind: 'category-new', name: null, basis: { kind: 'mcc', text: '5995' }, fromId: null, intoId: null }),
       category({ kind: 'category-merge', basis: null, name: null, fromId: 'fun' }),
+      ...[-900, 900].map((amount) => ({
+        key: 'k', kind: 'exceptional' as const, monthly: 75, usual: 1200, unsure: amount < 0,
+        transaction: { id: 't', date: '2026-12-01', amount, description: 'SOFAS' },
+      })),
       ...[-500, 500].map((amount) => ({
         key: 'k', kind: 'investment-payment' as const, investmentId: 'i', investment: 'Fund',
         transaction: { id: 'a', date: '2026-12-08', amount, description: 'SUBSCRIPTION' },

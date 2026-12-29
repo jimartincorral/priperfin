@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js';
 import {
   api,
   assetCostsApi,
+  exceptionalApi,
   assetsApi,
   bankSyncApi,
   budgetsApi,
@@ -63,7 +64,8 @@ import { calculateMonthlyStats, categoryFilter, countedLines, inCategory, lacksC
 import { getAppBasePath } from '../utils/router-paths';
 import { accountIcon, lotLink, lotOf, withoutWalletSide } from '../utils/cash';
 import { currencySymbol } from '../utils/currency';
-import { draftFromTransaction, type RecurringDraft } from '../utils/recurring';
+import { markOf, markText, withMark } from '../utils/exceptional';
+import { draftFromTransaction, money, type RecurringDraft } from '../utils/recurring';
 import { budgetBarPercent, budgetHint, usedPercent } from '../utils/budgets';
 import { byTransaction, countText } from '../utils/suggestions';
 import { payeeLink } from '../utils/payees';
@@ -264,7 +266,7 @@ export class ViewExpenses extends LitElement {
   @state() currency = 'USD';
 
   @state() showAddForm = false;
-  @state() newTransaction = { date: new Date().toISOString().split('T')[0], description: '', amount: 0, categoryId: '', costObjectId: '', notes: '' };
+  @state() newTransaction = { date: new Date().toISOString().split('T')[0], description: '', amount: 0, categoryId: '', costObjectId: '', notes: '', exceptional: false };
   @state() transactionMode: 'expense' | 'income' | 'transfer' = 'expense';
   @state() transferForm = {
     date: new Date().toISOString().split('T')[0],
@@ -1319,11 +1321,15 @@ export class ViewExpenses extends LitElement {
       font: 500 11px/16px 'Roboto', sans-serif;
       letter-spacing: 0.02em;
     }
+    .pending-chip.mark { border-style: solid; }
     .amount-pending { opacity: 0.7; font-style: italic; }
     .x-asset { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .x-asset > span { white-space: nowrap; }
     .x-asset > select { width: auto; min-width: 0; max-width: 320px; }
     .x-asset > select.m-field { flex: 1 1 220px; max-width: none; }
+    .x-mark { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font: 400 14px/20px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface); cursor: pointer; }
+    .x-mark input { flex-shrink: 0; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--md-sys-color-primary); }
+    .x-mark .hint { display: block; font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); text-wrap: pretty; }
     .x-payee { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 12px; font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .x-payee .bank { flex-basis: 100%; overflow-wrap: anywhere; }
     .x-payee a, .x-payee button {
@@ -2120,7 +2126,7 @@ export class ViewExpenses extends LitElement {
         accountId: this.selectedAccountId || null
       });
       this.showAddForm = false;
-      this.newTransaction = { date: new Date().toISOString().split('T')[0], description: '', amount: 0, categoryId: '', costObjectId: '', notes: '' };
+      this.newTransaction = { date: new Date().toISOString().split('T')[0], description: '', amount: 0, categoryId: '', costObjectId: '', notes: '', exceptional: false };
       await this.loadData(true);
     } catch (e: any) {
       console.error('Failed to create transaction', e);
@@ -2620,7 +2626,7 @@ export class ViewExpenses extends LitElement {
             </span>`}
 
         <div class="x-row-main">
-          <div class="x-row-desc">${this.pendingChip(tx)}${titleOf(tx)}</div>
+          <div class="x-row-desc">${this.pendingChip(tx)}${this.exceptionalChip(tx)}${titleOf(tx)}</div>
           ${suggestion && !this.bulkMode ? html`
             <div class="x-suggestion">
               <span class="x-suggestion-name">${suggestion.category.name}?</span>
@@ -2652,6 +2658,12 @@ export class ViewExpenses extends LitElement {
   private pendingChip(tx: any) {
     if (!tx.pending) return nothing;
     return html`<span class="pending-chip" title="${i18n.t('bank_sync.pending_hint')}">${i18n.t('bank_sync.pending')}</span>`;
+  }
+
+  /** Tag for one the user marked, or a part of it. */
+  private exceptionalChip(tx: any) {
+    const text = tx.isTransfer ? null : markText(tx);
+    return text ? html`<span class="pending-chip mark" title="${text}">${i18n.t('exceptional.mark')}</span>` : nothing;
   }
 
   /** Long-press is the primary way in; the chip row offers a discoverable one. */
@@ -3023,6 +3035,7 @@ export class ViewExpenses extends LitElement {
             ${icon('link_off', 20)} ${this.unlinkLabel(tx)}
           </button>
         ` : nothing}
+        ${this.renderExceptionalField(tx)}
         ${this.renderAssetField(tx, 'm-field filled')}
         ${this.renderRecurringAction(tx, 'm-btn outlined block', 20)}
       `,
@@ -3500,6 +3513,54 @@ export class ViewExpenses extends LitElement {
     `;
   }
 
+  /** Whether it says nothing about a usual month. Saves at once, for all of its parts. */
+  private renderExceptionalField(tx: any) {
+    if (tx.isTransfer || tx.loan || tx.cashKey || !Number(tx.amount)) return nothing;
+    const { state, amount } = markOf(tx);
+    return html`
+      <label class="x-mark">
+        <input
+          type="checkbox"
+          .checked="${state === 'all'}"
+          .indeterminate="${state === 'some'}"
+          @change="${(e: Event) => this.setExceptional(tx, (e.target as HTMLInputElement).checked)}" />
+        <span>
+          ${i18n.t('exceptional.mark')}
+          <span class="hint">${state === 'some' ? i18n.t('exceptional.some', { amount: money(amount) }) : i18n.t('exceptional.hint')}</span>
+        </span>
+      </label>
+    `;
+  }
+
+  private async setExceptional(tx: any, exceptional: boolean) {
+    try {
+      await exceptionalApi.set(tx.id, exceptional);
+      this.transactions = this.transactions.map((t) => (t.id === tx.id ? withMark(t, exceptional) : t));
+      if (this.sheetTx?.id === tx.id) this.sheetTx = withMark(this.sheetTx, exceptional);
+      this.notify(i18n.t(exceptional ? 'exceptional.saved' : 'exceptional.saved_off'));
+      // What a budget was used for says how much of it was exceptional
+      void this.loadBudgets();
+      void this.loadSuggestions();
+    } catch (e: any) {
+      this.notify(`${i18n.t('exceptional.save_failed')}: ${e?.message ?? e}`);
+      // Back to what is saved
+      this.requestUpdate();
+    }
+  }
+
+  /** The same, for a payment that is being typed in. */
+  private renderExceptionalDraft() {
+    return html`
+      <label class="x-mark">
+        <input
+          type="checkbox"
+          .checked="${this.newTransaction.exceptional}"
+          @change="${(e: Event) => { this.newTransaction = { ...this.newTransaction, exceptional: (e.target as HTMLInputElement).checked }; }}" />
+        <span>${i18n.t('exceptional.mark')}<span class="hint">${i18n.t('exceptional.hint')}</span></span>
+      </label>
+    `;
+  }
+
   private async setAsset(tx: any, value: string) {
     const leftOut = value === 'none';
     const assetId = leftOut || !value ? null : value;
@@ -3813,6 +3874,7 @@ export class ViewExpenses extends LitElement {
                 this.newTransaction = { ...this.newTransaction, notes: e.target.value };
               }}" />
           </div>
+          ${this.renderExceptionalDraft()}
         `}
 
         <div style="display: flex; gap: 12px; margin-top: 16px;">
@@ -4745,7 +4807,7 @@ export class ViewExpenses extends LitElement {
           <div class="d-row-date">${new Date(tx.date).toISOString().split('T')[0]}</div>
 
           <div style="min-width: 0; padding-right: 16px">
-            <div class="d-row-desc" title="${tx.description}">${this.pendingChip(tx)}${titleOf(tx)}</div>
+            <div class="d-row-desc" title="${tx.description}">${this.pendingChip(tx)}${this.exceptionalChip(tx)}${titleOf(tx)}</div>
           </div>
 
           ${this.renderDesktopCategoryCell(tx)}
@@ -5076,6 +5138,7 @@ export class ViewExpenses extends LitElement {
 
         ${this.renderPayee(tx, false)}
         ${this.renderAssetField(tx, 'd-input')}
+        ${this.renderExceptionalField(tx)}
         ${footnote(tx.externalId ? 'lock' : 'info', provenance)}
         ${tx.loan ? footnote('percent', this.loanNote(tx)) : nothing}
         ${tx.splits?.length ? footnote('call_split', this.partsNote(tx)) : nothing}
@@ -5485,6 +5548,7 @@ export class ViewExpenses extends LitElement {
                     @input="${(e: any) => { this.newTransaction = { ...draft, notes: e.target.value }; }}" />
                 `, true)}
               </div>
+              ${this.renderExceptionalDraft()}
             `}
 
             <div class="d-actions">

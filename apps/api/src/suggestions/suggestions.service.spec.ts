@@ -5,6 +5,7 @@ import { Prisma } from '../generated/client';
 import { payeesMock } from '../test/payees-mock';
 import { PayeesService } from '../payees/payees.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { RecurringService } from '../recurring/recurring.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { InvestmentsService } from '../investments/investments.service';
 import { CashService } from '../cash/cash.service';
@@ -64,6 +65,7 @@ describe('SuggestionsService', () => {
     follow: jest.fn(),
     markPaid: jest.fn(),
   };
+  const recurring = { paymentsOf: jest.fn() };
   const assetCosts = { overview: jest.fn(), setCosts: jest.fn() };
   let service: SuggestionsService;
 
@@ -126,6 +128,7 @@ describe('SuggestionsService', () => {
     ]) {
       table.findMany.mockResolvedValue([]);
     }
+    recurring.paymentsOf.mockResolvedValue(new Map());
     prisma.transaction.groupBy.mockResolvedValue([]);
     prisma.transaction.updateMany.mockResolvedValue({ count: 1 });
     prisma.$transaction.mockImplementation((run) => run(prisma));
@@ -156,11 +159,70 @@ describe('SuggestionsService', () => {
         { provide: SavingsPotService, useValue: savingsPot },
         { provide: GoalPaymentsService, useValue: goalPayments },
         { provide: AssetCostsService, useValue: assetCosts },
+        { provide: RecurringService, useValue: recurring },
       ],
     }).compile();
     service = module.get(SuggestionsService);
   });
   afterEach(() => jest.useRealTimers());
+
+  describe('something exceptional', () => {
+    const usual = Array.from({ length: 11 }, (_, i) =>
+      transaction(11 - i, 'Market', 'food', {
+        amount: new Prisma.Decimal(-600),
+      }),
+    );
+    const sofa = (over = {}) => ({
+      ...transaction(10, 'Sofas Example', 'home', {
+        amount: new Prisma.Decimal(-900),
+      }),
+      id: 'sofa',
+      ...over,
+    });
+    const found = async (over = {}) => {
+      prisma.transaction.findMany.mockResolvedValue([...usual, sofa(over)]);
+      return (await service.getAll('p1', now)).exceptional;
+    };
+
+    it('is marked only once accepted', async () => {
+      const key = 'exceptional|sofa';
+      expect(await found()).toMatchObject([
+        {
+          key,
+          kind: 'exceptional',
+          transaction: { id: 'sofa', amount: -900 },
+          monthly: 75,
+          usual: 600,
+        },
+      ]);
+      expect(prisma.transaction.updateMany).not.toHaveBeenCalled();
+      const done = await service.accept([{ key }], 'p1');
+      expect(prisma.transaction.updateMany).toHaveBeenCalledWith({
+        where: { id: 'sofa', profileId: 'p1' },
+        data: { exceptional: true },
+      });
+      expect(done.exceptional).toEqual(['sofa']);
+
+      prisma.dismissedSuggestion.findMany.mockResolvedValue([{ key }]);
+      expect(await found()).toEqual([]);
+    });
+
+    it('is not a bill, a loan’s, divided or said already', async () => {
+      const splits = [
+        { amount: new Prisma.Decimal(-900), categoryId: 'home' },
+      ].map((s) => ({ ...s, exceptional: false }));
+      for (const over of [
+        { exceptional: true },
+        { loanId: 'l' },
+        { splits },
+        { cashKey: 'left:a' },
+      ]) {
+        expect(await found(over)).toEqual([]);
+      }
+      recurring.paymentsOf.mockResolvedValue(new Map([['sofa', 'bill']]));
+      expect(await found()).toEqual([]);
+    });
+  });
 
   describe('what a home or car costs', () => {
     const costs = {

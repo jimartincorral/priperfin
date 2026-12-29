@@ -18,6 +18,8 @@ export interface BaselineMonth {
   categories: Record<string, number>;
   /** Parent category → subcategory → spend (part of the parent's figure). */
   subcategories?: Record<string, Record<string, number>>;
+  /** What the figures leave out, because the user marked it as exceptional. */
+  exceptional?: { income: number; expenses: number };
 }
 
 export interface BaselineGoal {

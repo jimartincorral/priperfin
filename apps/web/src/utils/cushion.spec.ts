@@ -18,7 +18,7 @@ const categories = [
 ];
 const cushion = (over: Partial<Cushion> = {}): Cushion => ({
   source: 'followed', savings: 9000.75, monthly: { all: 1500.5, essential: 1000 }, from: '2026-01', to: '2026-12',
-  knownFrom: '2026-02', points: [], categories, loans: 300, goal: null, ...over,
+  knownFrom: '2026-02', points: [], categories, loans: 300, exceptional: 0, goal: null, ...over,
 });
 
 beforeEach(() => {

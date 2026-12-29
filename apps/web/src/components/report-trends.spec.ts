@@ -15,10 +15,12 @@ vi.mock('../api/client', () => ({ trendsApi, investmentsApi, bankCheckApi, cushi
 const spending = {
   months: ['2026-09', '2026-10', '2026-11', '2026-12'],
   total: [900, 1000, 1100, 200],
+  totalExceptional: [0, 0, 0, 0],
   uncategorized: [0, 0, 0, 0],
+  uncategorizedExceptional: [0, 0, 0, 0],
   categories: [
-    { id: 'food', name: 'Food', icon: '🛒', color: null, parentId: null, spent: [400, 500, 600, 100], budgets: [null, { amount: 420, period: 'MONTHLY' }, { amount: 420, period: 'MONTHLY' }, { amount: 420, period: 'MONTHLY' }] },
-    { id: 'insurance', name: 'Insurance', icon: '🛡️', color: null, parentId: null, spent: [500, 500, 500, 100], budgets: [1, 2, 3, 4].map(() => ({ amount: 600, period: 'YEARLY' })) },
+    { id: 'food', name: 'Food', icon: '🛒', color: null, parentId: null, spent: [400, 500, 600, 100], exceptional: [0, 0, 0, 0], budgets: [null, { amount: 420, period: 'MONTHLY' }, { amount: 420, period: 'MONTHLY' }, { amount: 420, period: 'MONTHLY' }] },
+    { id: 'insurance', name: 'Insurance', icon: '🛡️', color: null, parentId: null, spent: [500, 500, 500, 100], exceptional: [0, 0, 0, 0], budgets: [1, 2, 3, 4].map(() => ({ amount: 600, period: 'YEARLY' })) },
   ],
 };
 const point = (day: string, accounts: number, cards: number, investments: number) =>
@@ -97,6 +99,26 @@ describe('spending over time', () => {
     expect(chart.points[3]).toMatchObject({ title: 'December 2026, so far', value: 100, open: true });
   });
 
+  it('leaves an exceptional payment out of the average, and says so', async () => {
+    const [food, insurance] = spending.categories;
+    trendsApi.getSpending.mockResolvedValue({
+      ...spending,
+      totalExceptional: [0, 300, 0, 50],
+      categories: [{ ...food, exceptional: [0, 300, 0, 50] }, insurance],
+    });
+    const root = await mount();
+    await press(root, 'Food');
+    expect(text(root.querySelector('.spending .headline'))).toBe('€400.00 a month on average');
+    expect(text(root.querySelector('.spending'))).toContain('Without €300.00 of exceptional payments. Show them');
+    expect(root.querySelector('.spending a')!.getAttribute('href')).toBe('search?exceptional=1');
+    const chart: any = root.querySelector('time-chart');
+    expect(chart.points.map((p: any) => [p.value, p.apart])).toEqual([[400, 0], [500, 300], [600, 0], [100, 50]]);
+    expect(chart.points[1].details).toEqual([{ label: 'Exceptional', value: 300 }, { label: 'Budget', value: 420 }]);
+    // Nothing of it is in the other
+    await press(root, 'Insurance');
+    expect(text(root.querySelector('.spending'))).not.toContain('xceptional');
+  });
+
   it('puts a yearly budget in words: no month can be held against it', async () => {
     const root = await mount();
     await press(root, 'Insurance');
@@ -121,7 +143,7 @@ describe('spending over time', () => {
 });
 
 it('has something to say to someone who has just started', async () => {
-  trendsApi.getSpending.mockResolvedValue({ months: ['2026-12'], total: [0], uncategorized: [0], categories: [] });
+  trendsApi.getSpending.mockResolvedValue({ months: ['2026-12'], total: [0], totalExceptional: [0], uncategorized: [0], uncategorizedExceptional: [0], categories: [] });
   trendsApi.getNetWorth.mockResolvedValue({ points: [point('2026-12-28', 0, 0, 0)], parts: [] });
   investmentsApi.getAll.mockResolvedValue([]);
   const root = await mount();

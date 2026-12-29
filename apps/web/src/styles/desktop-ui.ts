@@ -941,12 +941,7 @@ export const desktopUI = css`
     justify-content: space-between;
     gap: 8px;
   }
-  .d-ranked-caption .d-panel-hint {
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .d-ranked-caption .d-panel-hint { min-width: 0; text-wrap: pretty; }
   .d-ranked-status {
     flex-shrink: 0;
     font: 500 12px/16px 'Roboto', sans-serif;

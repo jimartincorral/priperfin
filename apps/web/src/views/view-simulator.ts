@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { recurringApi, simulatorApi, type RecurringPayment, type SavedScenario } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { currencySymbol, getStoredCurrency } from '../utils/currency';
+import { leftOutNote, leftOutText } from '../utils/exceptional';
 import { cadenceLabel, simulatorCategory } from '../utils/recurring';
 import { icon } from '../styles/mobile-ui';
 import { NOTIFY_EVENT } from '../components/app-toast';
@@ -671,6 +672,11 @@ export class ViewSimulator extends LitElement {
     const excluded = new Set(this.draft.basis.excluded);
     const leftOut = avg.window.filter((m) => excluded.has(m.month)).map((m) => this.month(m.month));
     const empty = baseline.months.every((m) => m.income === 0 && m.expenses === 0);
+    const used = avg.window.filter((m) => avg.used.includes(m.month));
+    const exceptional = {
+      out: used.reduce((sum, m) => sum + (m.exceptional?.expenses ?? 0), 0),
+      in: used.reduce((sum, m) => sum + (m.exceptional?.income ?? 0), 0),
+    };
     return html`
       <div class="card tonal">
         <h2>${i18n.t('simulator.starting_point')}</h2>
@@ -713,6 +719,7 @@ export class ViewSimulator extends LitElement {
           ${i18n.t('simulator.basis_note', { used: avg.used.length, total: avg.window.length })}
           ${leftOut.length ? html`<br />${i18n.t('simulator.left_out', { months: leftOut.join(', ') })}` : nothing}
         </p>
+        ${leftOutNote(leftOutText(exceptional, (value) => this.money(value)), 'hint')}
       </div>
     `;
   }
@@ -1235,6 +1242,7 @@ export class ViewSimulator extends LitElement {
     .small { font-size: 11px; }
     .label { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
     .hint { margin: 0; font-size: 13px; line-height: 18px; color: var(--md-sys-color-on-surface-variant); }
+    .hint a { color: var(--md-sys-color-primary); font-weight: 500; }
     .footnote { margin: 0; font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
     .pos { color: var(--md-sys-color-primary); }
     .neg { color: var(--md-sys-color-error); }

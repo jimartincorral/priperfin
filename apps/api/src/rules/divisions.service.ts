@@ -223,9 +223,16 @@ export class DivisionsService {
             d.splits!.map((s) => ({ ...s, parentId: d.id })),
           ),
         }),
+        // What was exceptional as a whole is so in its parts
+        this.prisma.transactionSplit.updateMany({
+          where: {
+            parent: { id: { in: part.map((d) => d.id) }, exceptional: true },
+          },
+          data: { exceptional: true },
+        }),
         this.prisma.transaction.updateMany({
           where: { id: { in: part.map((d) => d.id) } },
-          data: { dividedByRuleId: ruleId },
+          data: { dividedByRuleId: ruleId, exceptional: false },
         }),
       ]);
     }
@@ -303,7 +310,14 @@ export class DivisionsService {
         profileId,
         dividedByRuleId: { not: null },
       };
-      const [, { count: some }] = await this.prisma.$transaction([
+      const [, , { count: some }] = await this.prisma.$transaction([
+        this.prisma.transaction.updateMany({
+          where: {
+            ...theirs,
+            splits: { some: {}, every: { exceptional: true } },
+          },
+          data: { exceptional: true },
+        }),
         this.prisma.transactionSplit.deleteMany({ where: { parent: theirs } }),
         this.prisma.transaction.updateMany({
           where: theirs,
@@ -481,6 +495,7 @@ export class DivisionsService {
       categoryId: s.categoryId,
       costObjectId: s.costObjectId,
       description: s.description,
+      exceptional: s.exceptional,
     }));
     const parts = row.dividedByRule?.parts ?? [];
     const now = refit(
@@ -489,6 +504,12 @@ export class DivisionsService {
       parts.length ? factsOf(parts) : null,
     );
     if (now === splits) return;
+    // Divided again by the rule: the same parts, which know nothing of this
+    const sameAs = (s: SplitFacts) =>
+      splits.find(
+        (old) =>
+          old.categoryId === s.categoryId && old.description === s.description,
+      )?.exceptional ?? false;
     await this.prisma.$transaction([
       this.prisma.transactionSplit.deleteMany({
         where: { parentId: transactionId },
@@ -496,13 +517,20 @@ export class DivisionsService {
       ...(now
         ? [
             this.prisma.transactionSplit.createMany({
-              data: now.map((s) => ({ ...s, parentId: transactionId })),
+              data: now.map((s) => ({
+                exceptional: sameAs(s),
+                ...s,
+                parentId: transactionId,
+              })),
             }),
           ]
         : [
             this.prisma.transaction.updateMany({
               where: { id: transactionId },
-              data: { dividedByRuleId: null },
+              data: {
+                dividedByRuleId: null,
+                exceptional: splits.every((s) => s.exceptional),
+              },
             }),
           ]),
     ]);
