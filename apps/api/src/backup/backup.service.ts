@@ -160,6 +160,7 @@ export class BackupService {
     });
     const rules = await this.prisma.categorizationRule.findMany({
       where: { profileId },
+      include: { parts: true },
     });
     const payees = await this.prisma.payee.findMany({ where: { profileId } });
     const ruleSuggestions = await this.prisma.ruleSuggestion.findMany({
@@ -385,11 +386,16 @@ export class BackupService {
         // Rules
         if (data.rules?.length) {
           await tx.categorizationRule.createMany({
-            data: data.rules.map((r: any) => ({
+            data: data.rules.map(({ parts: _parts, ...r }: any) => ({
               ...r,
               profileId: targetProfileId,
             })),
           });
+          // What they divide into (absent from backups made before v1.51)
+          const ruleParts = data.rules.flatMap((r: any) => r.parts ?? []);
+          if (ruleParts.length) {
+            await tx.rulePart.createMany({ data: ruleParts });
+          }
         }
 
         // Names for shops and people (absent from backups made before v1.50)

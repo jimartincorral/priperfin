@@ -45,6 +45,11 @@ export type Transaction = $Result.DefaultSelection<Prisma.$TransactionPayload>
  */
 export type CategorizationRule = $Result.DefaultSelection<Prisma.$CategorizationRulePayload>
 /**
+ * Model RulePart
+ * One part of the payments a rule divides.
+ */
+export type RulePart = $Result.DefaultSelection<Prisma.$RulePartPayload>
+/**
  * Model DismissedSuggestion
  * A suggestion the user turned down. What is suggested is worked out from the
  * transactions each time and never stored; see src/suggestions.
@@ -218,6 +223,15 @@ export const RuleMode: {
 export type RuleMode = (typeof RuleMode)[keyof typeof RuleMode]
 
 
+export const RulePartKind: {
+  AMOUNT: 'AMOUNT',
+  PERCENT: 'PERCENT',
+  REST: 'REST'
+};
+
+export type RulePartKind = (typeof RulePartKind)[keyof typeof RulePartKind]
+
+
 export const SuggestionStatus: {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',
@@ -292,6 +306,10 @@ export const EarlyRepayment: typeof $Enums.EarlyRepayment
 export type RuleMode = $Enums.RuleMode
 
 export const RuleMode: typeof $Enums.RuleMode
+
+export type RulePartKind = $Enums.RulePartKind
+
+export const RulePartKind: typeof $Enums.RulePartKind
 
 export type SuggestionStatus = $Enums.SuggestionStatus
 
@@ -493,6 +511,16 @@ export class PrismaClient<
     * ```
     */
   get categorizationRule(): Prisma.CategorizationRuleDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.rulePart`: Exposes CRUD operations for the **RulePart** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RuleParts
+    * const ruleParts = await prisma.rulePart.findMany()
+    * ```
+    */
+  get rulePart(): Prisma.RulePartDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.dismissedSuggestion`: Exposes CRUD operations for the **DismissedSuggestion** model.
@@ -1173,6 +1201,7 @@ export namespace Prisma {
     CostObject: 'CostObject',
     Transaction: 'Transaction',
     CategorizationRule: 'CategorizationRule',
+    RulePart: 'RulePart',
     DismissedSuggestion: 'DismissedSuggestion',
     RuleSuggestion: 'RuleSuggestion',
     TransactionSplit: 'TransactionSplit',
@@ -1212,7 +1241,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "cashCount" | "carComparison" | "odometerReading" | "loan" | "loanChange" | "investmentValue" | "payee"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "rulePart" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "cashCount" | "carComparison" | "odometerReading" | "loan" | "loanChange" | "investmentValue" | "payee"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1657,6 +1686,80 @@ export namespace Prisma {
           count: {
             args: Prisma.CategorizationRuleCountArgs<ExtArgs>
             result: $Utils.Optional<CategorizationRuleCountAggregateOutputType> | number
+          }
+        }
+      }
+      RulePart: {
+        payload: Prisma.$RulePartPayload<ExtArgs>
+        fields: Prisma.RulePartFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RulePartFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RulePartFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>
+          }
+          findFirst: {
+            args: Prisma.RulePartFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RulePartFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>
+          }
+          findMany: {
+            args: Prisma.RulePartFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>[]
+          }
+          create: {
+            args: Prisma.RulePartCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>
+          }
+          createMany: {
+            args: Prisma.RulePartCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RulePartCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>[]
+          }
+          delete: {
+            args: Prisma.RulePartDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>
+          }
+          update: {
+            args: Prisma.RulePartUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>
+          }
+          deleteMany: {
+            args: Prisma.RulePartDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RulePartUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RulePartUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>[]
+          }
+          upsert: {
+            args: Prisma.RulePartUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RulePartPayload>
+          }
+          aggregate: {
+            args: Prisma.RulePartAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRulePart>
+          }
+          groupBy: {
+            args: Prisma.RulePartGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RulePartGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RulePartCountArgs<ExtArgs>
+            result: $Utils.Optional<RulePartCountAggregateOutputType> | number
           }
         }
       }
@@ -3550,6 +3653,7 @@ export namespace Prisma {
     costObject?: CostObjectOmit
     transaction?: TransactionOmit
     categorizationRule?: CategorizationRuleOmit
+    rulePart?: RulePartOmit
     dismissedSuggestion?: DismissedSuggestionOmit
     ruleSuggestion?: RuleSuggestionOmit
     transactionSplit?: TransactionSplitOmit
@@ -3661,6 +3765,7 @@ export namespace Prisma {
     transactionSplits: number
     savingsGoals: number
     categorizationRules: number
+    ruleParts: number
     ruleSuggestions: number
     payees: number
   }
@@ -3673,6 +3778,7 @@ export namespace Prisma {
     transactionSplits?: boolean | CategoryCountOutputTypeCountTransactionSplitsArgs
     savingsGoals?: boolean | CategoryCountOutputTypeCountSavingsGoalsArgs
     categorizationRules?: boolean | CategoryCountOutputTypeCountCategorizationRulesArgs
+    ruleParts?: boolean | CategoryCountOutputTypeCountRulePartsArgs
     ruleSuggestions?: boolean | CategoryCountOutputTypeCountRuleSuggestionsArgs
     payees?: boolean | CategoryCountOutputTypeCountPayeesArgs
   }
@@ -3735,6 +3841,13 @@ export namespace Prisma {
    */
   export type CategoryCountOutputTypeCountCategorizationRulesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CategorizationRuleWhereInput
+  }
+
+  /**
+   * CategoryCountOutputType without action
+   */
+  export type CategoryCountOutputTypeCountRulePartsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RulePartWhereInput
   }
 
   /**
@@ -3844,11 +3957,13 @@ export namespace Prisma {
   export type CostObjectCountOutputType = {
     transactions: number
     transactionSplits: number
+    ruleParts: number
   }
 
   export type CostObjectCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     transactions?: boolean | CostObjectCountOutputTypeCountTransactionsArgs
     transactionSplits?: boolean | CostObjectCountOutputTypeCountTransactionSplitsArgs
+    ruleParts?: boolean | CostObjectCountOutputTypeCountRulePartsArgs
   }
 
   // Custom InputTypes
@@ -3874,6 +3989,13 @@ export namespace Prisma {
    */
   export type CostObjectCountOutputTypeCountTransactionSplitsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TransactionSplitWhereInput
+  }
+
+  /**
+   * CostObjectCountOutputType without action
+   */
+  export type CostObjectCountOutputTypeCountRulePartsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RulePartWhereInput
   }
 
 
@@ -3913,11 +4035,15 @@ export namespace Prisma {
    */
 
   export type CategorizationRuleCountOutputType = {
+    parts: number
     suggestedTransactions: number
+    dividedTransactions: number
   }
 
   export type CategorizationRuleCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    parts?: boolean | CategorizationRuleCountOutputTypeCountPartsArgs
     suggestedTransactions?: boolean | CategorizationRuleCountOutputTypeCountSuggestedTransactionsArgs
+    dividedTransactions?: boolean | CategorizationRuleCountOutputTypeCountDividedTransactionsArgs
   }
 
   // Custom InputTypes
@@ -3934,7 +4060,21 @@ export namespace Prisma {
   /**
    * CategorizationRuleCountOutputType without action
    */
+  export type CategorizationRuleCountOutputTypeCountPartsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RulePartWhereInput
+  }
+
+  /**
+   * CategorizationRuleCountOutputType without action
+   */
   export type CategorizationRuleCountOutputTypeCountSuggestedTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TransactionWhereInput
+  }
+
+  /**
+   * CategorizationRuleCountOutputType without action
+   */
+  export type CategorizationRuleCountOutputTypeCountDividedTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TransactionWhereInput
   }
 
@@ -4633,6 +4773,7 @@ export namespace Prisma {
     transactionSplits?: boolean | Category$transactionSplitsArgs<ExtArgs>
     savingsGoals?: boolean | Category$savingsGoalsArgs<ExtArgs>
     categorizationRules?: boolean | Category$categorizationRulesArgs<ExtArgs>
+    ruleParts?: boolean | Category$rulePartsArgs<ExtArgs>
     ruleSuggestions?: boolean | Category$ruleSuggestionsArgs<ExtArgs>
     payees?: boolean | Category$payeesArgs<ExtArgs>
     _count?: boolean | CategoryCountOutputTypeDefaultArgs<ExtArgs>
@@ -4710,6 +4851,7 @@ export namespace Prisma {
     transactionSplits?: boolean | Category$transactionSplitsArgs<ExtArgs>
     savingsGoals?: boolean | Category$savingsGoalsArgs<ExtArgs>
     categorizationRules?: boolean | Category$categorizationRulesArgs<ExtArgs>
+    ruleParts?: boolean | Category$rulePartsArgs<ExtArgs>
     ruleSuggestions?: boolean | Category$ruleSuggestionsArgs<ExtArgs>
     payees?: boolean | Category$payeesArgs<ExtArgs>
     _count?: boolean | CategoryCountOutputTypeDefaultArgs<ExtArgs>
@@ -4738,6 +4880,7 @@ export namespace Prisma {
       transactionSplits: Prisma.$TransactionSplitPayload<ExtArgs>[]
       savingsGoals: Prisma.$SavingsGoalPayload<ExtArgs>[]
       categorizationRules: Prisma.$CategorizationRulePayload<ExtArgs>[]
+      ruleParts: Prisma.$RulePartPayload<ExtArgs>[]
       ruleSuggestions: Prisma.$RuleSuggestionPayload<ExtArgs>[]
       payees: Prisma.$PayeePayload<ExtArgs>[]
     }
@@ -5173,6 +5316,7 @@ export namespace Prisma {
     transactionSplits<T extends Category$transactionSplitsArgs<ExtArgs> = {}>(args?: Subset<T, Category$transactionSplitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionSplitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     savingsGoals<T extends Category$savingsGoalsArgs<ExtArgs> = {}>(args?: Subset<T, Category$savingsGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     categorizationRules<T extends Category$categorizationRulesArgs<ExtArgs> = {}>(args?: Subset<T, Category$categorizationRulesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ruleParts<T extends Category$rulePartsArgs<ExtArgs> = {}>(args?: Subset<T, Category$rulePartsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ruleSuggestions<T extends Category$ruleSuggestionsArgs<ExtArgs> = {}>(args?: Subset<T, Category$ruleSuggestionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RuleSuggestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     payees<T extends Category$payeesArgs<ExtArgs> = {}>(args?: Subset<T, Category$payeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -5816,6 +5960,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CategorizationRuleScalarFieldEnum | CategorizationRuleScalarFieldEnum[]
+  }
+
+  /**
+   * Category.ruleParts
+   */
+  export type Category$rulePartsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    where?: RulePartWhereInput
+    orderBy?: RulePartOrderByWithRelationInput | RulePartOrderByWithRelationInput[]
+    cursor?: RulePartWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RulePartScalarFieldEnum | RulePartScalarFieldEnum[]
   }
 
   /**
@@ -8772,6 +8940,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     transactions?: boolean | CostObject$transactionsArgs<ExtArgs>
     transactionSplits?: boolean | CostObject$transactionSplitsArgs<ExtArgs>
+    ruleParts?: boolean | CostObject$rulePartsArgs<ExtArgs>
     _count?: boolean | CostObjectCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["costObject"]>
 
@@ -8812,6 +8981,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     transactions?: boolean | CostObject$transactionsArgs<ExtArgs>
     transactionSplits?: boolean | CostObject$transactionSplitsArgs<ExtArgs>
+    ruleParts?: boolean | CostObject$rulePartsArgs<ExtArgs>
     _count?: boolean | CostObjectCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CostObjectIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8827,6 +8997,7 @@ export namespace Prisma {
       profile: Prisma.$ProfilePayload<ExtArgs>
       transactions: Prisma.$TransactionPayload<ExtArgs>[]
       transactionSplits: Prisma.$TransactionSplitPayload<ExtArgs>[]
+      ruleParts: Prisma.$RulePartPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -9233,6 +9404,7 @@ export namespace Prisma {
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     transactions<T extends CostObject$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, CostObject$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transactionSplits<T extends CostObject$transactionSplitsArgs<ExtArgs> = {}>(args?: Subset<T, CostObject$transactionSplitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionSplitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ruleParts<T extends CostObject$rulePartsArgs<ExtArgs> = {}>(args?: Subset<T, CostObject$rulePartsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -9711,6 +9883,30 @@ export namespace Prisma {
   }
 
   /**
+   * CostObject.ruleParts
+   */
+  export type CostObject$rulePartsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    where?: RulePartWhereInput
+    orderBy?: RulePartOrderByWithRelationInput | RulePartOrderByWithRelationInput[]
+    cursor?: RulePartWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RulePartScalarFieldEnum | RulePartScalarFieldEnum[]
+  }
+
+  /**
    * CostObject without action
    */
   export type CostObjectDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9764,6 +9960,7 @@ export namespace Prisma {
     suggestedCategoryId: string | null
     merchant: string | null
     suggestedByRuleId: string | null
+    dividedByRuleId: string | null
     isTransfer: boolean | null
     transferId: string | null
     transferAccountId: string | null
@@ -9798,6 +9995,7 @@ export namespace Prisma {
     suggestedCategoryId: string | null
     merchant: string | null
     suggestedByRuleId: string | null
+    dividedByRuleId: string | null
     isTransfer: boolean | null
     transferId: string | null
     transferAccountId: string | null
@@ -9832,6 +10030,7 @@ export namespace Prisma {
     suggestedCategoryId: number
     merchant: number
     suggestedByRuleId: number
+    dividedByRuleId: number
     isTransfer: number
     transferId: number
     transferAccountId: number
@@ -9878,6 +10077,7 @@ export namespace Prisma {
     suggestedCategoryId?: true
     merchant?: true
     suggestedByRuleId?: true
+    dividedByRuleId?: true
     isTransfer?: true
     transferId?: true
     transferAccountId?: true
@@ -9912,6 +10112,7 @@ export namespace Prisma {
     suggestedCategoryId?: true
     merchant?: true
     suggestedByRuleId?: true
+    dividedByRuleId?: true
     isTransfer?: true
     transferId?: true
     transferAccountId?: true
@@ -9946,6 +10147,7 @@ export namespace Prisma {
     suggestedCategoryId?: true
     merchant?: true
     suggestedByRuleId?: true
+    dividedByRuleId?: true
     isTransfer?: true
     transferId?: true
     transferAccountId?: true
@@ -10067,6 +10269,7 @@ export namespace Prisma {
     suggestedCategoryId: string | null
     merchant: string | null
     suggestedByRuleId: string | null
+    dividedByRuleId: string | null
     isTransfer: boolean
     transferId: string | null
     transferAccountId: string | null
@@ -10120,6 +10323,7 @@ export namespace Prisma {
     suggestedCategoryId?: boolean
     merchant?: boolean
     suggestedByRuleId?: boolean
+    dividedByRuleId?: boolean
     isTransfer?: boolean
     transferId?: boolean
     transferAccountId?: boolean
@@ -10144,6 +10348,7 @@ export namespace Prisma {
     costObject?: boolean | Transaction$costObjectArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
+    dividedByRule?: boolean | Transaction$dividedByRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
@@ -10165,6 +10370,7 @@ export namespace Prisma {
     suggestedCategoryId?: boolean
     merchant?: boolean
     suggestedByRuleId?: boolean
+    dividedByRuleId?: boolean
     isTransfer?: boolean
     transferId?: boolean
     transferAccountId?: boolean
@@ -10189,6 +10395,7 @@ export namespace Prisma {
     costObject?: boolean | Transaction$costObjectArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
+    dividedByRule?: boolean | Transaction$dividedByRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
@@ -10208,6 +10415,7 @@ export namespace Prisma {
     suggestedCategoryId?: boolean
     merchant?: boolean
     suggestedByRuleId?: boolean
+    dividedByRuleId?: boolean
     isTransfer?: boolean
     transferId?: boolean
     transferAccountId?: boolean
@@ -10232,6 +10440,7 @@ export namespace Prisma {
     costObject?: boolean | Transaction$costObjectArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
+    dividedByRule?: boolean | Transaction$dividedByRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
@@ -10251,6 +10460,7 @@ export namespace Prisma {
     suggestedCategoryId?: boolean
     merchant?: boolean
     suggestedByRuleId?: boolean
+    dividedByRuleId?: boolean
     isTransfer?: boolean
     transferId?: boolean
     transferAccountId?: boolean
@@ -10272,13 +10482,14 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "assetId" | "assetLeftOut" | "cashKey" | "cashLot" | "cashLeftOut" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "dividedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "assetId" | "assetLeftOut" | "cashKey" | "cashLot" | "cashLeftOut" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
   export type TransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
     account?: boolean | Transaction$accountArgs<ExtArgs>
     costObject?: boolean | Transaction$costObjectArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
+    dividedByRule?: boolean | Transaction$dividedByRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
@@ -10292,6 +10503,7 @@ export namespace Prisma {
     costObject?: boolean | Transaction$costObjectArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
+    dividedByRule?: boolean | Transaction$dividedByRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
@@ -10303,6 +10515,7 @@ export namespace Prisma {
     costObject?: boolean | Transaction$costObjectArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedRule?: boolean | Transaction$suggestedRuleArgs<ExtArgs>
+    dividedByRule?: boolean | Transaction$dividedByRuleArgs<ExtArgs>
     transferAccount?: boolean | Transaction$transferAccountArgs<ExtArgs>
     investment?: boolean | Transaction$investmentArgs<ExtArgs>
     loan?: boolean | Transaction$loanArgs<ExtArgs>
@@ -10317,6 +10530,7 @@ export namespace Prisma {
       costObject: Prisma.$CostObjectPayload<ExtArgs> | null
       profile: Prisma.$ProfilePayload<ExtArgs>
       suggestedRule: Prisma.$CategorizationRulePayload<ExtArgs> | null
+      dividedByRule: Prisma.$CategorizationRulePayload<ExtArgs> | null
       transferAccount: Prisma.$AccountPayload<ExtArgs> | null
       investment: Prisma.$InvestmentPayload<ExtArgs> | null
       loan: Prisma.$LoanPayload<ExtArgs> | null
@@ -10336,6 +10550,10 @@ export namespace Prisma {
       suggestedCategoryId: string | null
       merchant: string | null
       suggestedByRuleId: string | null
+      /**
+       * The rule its splits come from, until the user changes them
+       */
+      dividedByRuleId: string | null
       isTransfer: boolean
       transferId: string | null
       transferAccountId: string | null
@@ -10805,6 +11023,7 @@ export namespace Prisma {
     costObject<T extends Transaction$costObjectArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$costObjectArgs<ExtArgs>>): Prisma__CostObjectClient<$Result.GetResult<Prisma.$CostObjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     suggestedRule<T extends Transaction$suggestedRuleArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$suggestedRuleArgs<ExtArgs>>): Prisma__CategorizationRuleClient<$Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    dividedByRule<T extends Transaction$dividedByRuleArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$dividedByRuleArgs<ExtArgs>>): Prisma__CategorizationRuleClient<$Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     transferAccount<T extends Transaction$transferAccountArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$transferAccountArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     investment<T extends Transaction$investmentArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$investmentArgs<ExtArgs>>): Prisma__InvestmentClient<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     loan<T extends Transaction$loanArgs<ExtArgs> = {}>(args?: Subset<T, Transaction$loanArgs<ExtArgs>>): Prisma__LoanClient<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -10851,6 +11070,7 @@ export namespace Prisma {
     readonly suggestedCategoryId: FieldRef<"Transaction", 'String'>
     readonly merchant: FieldRef<"Transaction", 'String'>
     readonly suggestedByRuleId: FieldRef<"Transaction", 'String'>
+    readonly dividedByRuleId: FieldRef<"Transaction", 'String'>
     readonly isTransfer: FieldRef<"Transaction", 'Boolean'>
     readonly transferId: FieldRef<"Transaction", 'String'>
     readonly transferAccountId: FieldRef<"Transaction", 'String'>
@@ -11340,6 +11560,25 @@ export namespace Prisma {
   }
 
   /**
+   * Transaction.dividedByRule
+   */
+  export type Transaction$dividedByRuleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CategorizationRule
+     */
+    select?: CategorizationRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CategorizationRule
+     */
+    omit?: CategorizationRuleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategorizationRuleInclude<ExtArgs> | null
+    where?: CategorizationRuleWhereInput
+  }
+
+  /**
    * Transaction.transferAccount
    */
   export type Transaction$transferAccountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11488,6 +11727,7 @@ export namespace Prisma {
     priority: number | null
     categoryId: string | null
     mode: $Enums.RuleMode | null
+    dividesSince: Date | null
     profileId: string | null
     conditionsJson: string | null
     matchCount: number | null
@@ -11505,6 +11745,7 @@ export namespace Prisma {
     priority: number | null
     categoryId: string | null
     mode: $Enums.RuleMode | null
+    dividesSince: Date | null
     profileId: string | null
     conditionsJson: string | null
     matchCount: number | null
@@ -11522,6 +11763,7 @@ export namespace Prisma {
     priority: number
     categoryId: number
     mode: number
+    dividesSince: number
     profileId: number
     conditionsJson: number
     matchCount: number
@@ -11551,6 +11793,7 @@ export namespace Prisma {
     priority?: true
     categoryId?: true
     mode?: true
+    dividesSince?: true
     profileId?: true
     conditionsJson?: true
     matchCount?: true
@@ -11568,6 +11811,7 @@ export namespace Prisma {
     priority?: true
     categoryId?: true
     mode?: true
+    dividesSince?: true
     profileId?: true
     conditionsJson?: true
     matchCount?: true
@@ -11585,6 +11829,7 @@ export namespace Prisma {
     priority?: true
     categoryId?: true
     mode?: true
+    dividesSince?: true
     profileId?: true
     conditionsJson?: true
     matchCount?: true
@@ -11689,6 +11934,7 @@ export namespace Prisma {
     priority: number
     categoryId: string | null
     mode: $Enums.RuleMode
+    dividesSince: Date | null
     profileId: string
     conditionsJson: string
     matchCount: number
@@ -11725,6 +11971,7 @@ export namespace Prisma {
     priority?: boolean
     categoryId?: boolean
     mode?: boolean
+    dividesSince?: boolean
     profileId?: boolean
     conditionsJson?: boolean
     matchCount?: boolean
@@ -11733,8 +11980,10 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     category?: boolean | CategorizationRule$categoryArgs<ExtArgs>
+    parts?: boolean | CategorizationRule$partsArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedTransactions?: boolean | CategorizationRule$suggestedTransactionsArgs<ExtArgs>
+    dividedTransactions?: boolean | CategorizationRule$dividedTransactionsArgs<ExtArgs>
     _count?: boolean | CategorizationRuleCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["categorizationRule"]>
 
@@ -11746,6 +11995,7 @@ export namespace Prisma {
     priority?: boolean
     categoryId?: boolean
     mode?: boolean
+    dividesSince?: boolean
     profileId?: boolean
     conditionsJson?: boolean
     matchCount?: boolean
@@ -11765,6 +12015,7 @@ export namespace Prisma {
     priority?: boolean
     categoryId?: boolean
     mode?: boolean
+    dividesSince?: boolean
     profileId?: boolean
     conditionsJson?: boolean
     matchCount?: boolean
@@ -11784,6 +12035,7 @@ export namespace Prisma {
     priority?: boolean
     categoryId?: boolean
     mode?: boolean
+    dividesSince?: boolean
     profileId?: boolean
     conditionsJson?: boolean
     matchCount?: boolean
@@ -11793,11 +12045,13 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type CategorizationRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "enabled" | "priority" | "categoryId" | "mode" | "profileId" | "conditionsJson" | "matchCount" | "lastMatched" | "changedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["categorizationRule"]>
+  export type CategorizationRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "enabled" | "priority" | "categoryId" | "mode" | "dividesSince" | "profileId" | "conditionsJson" | "matchCount" | "lastMatched" | "changedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["categorizationRule"]>
   export type CategorizationRuleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | CategorizationRule$categoryArgs<ExtArgs>
+    parts?: boolean | CategorizationRule$partsArgs<ExtArgs>
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     suggestedTransactions?: boolean | CategorizationRule$suggestedTransactionsArgs<ExtArgs>
+    dividedTransactions?: boolean | CategorizationRule$dividedTransactionsArgs<ExtArgs>
     _count?: boolean | CategorizationRuleCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CategorizationRuleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11813,8 +12067,14 @@ export namespace Prisma {
     name: "CategorizationRule"
     objects: {
       category: Prisma.$CategoryPayload<ExtArgs> | null
+      /**
+       * With parts it divides payments instead of giving them a category, and
+       * `categoryId` is null.
+       */
+      parts: Prisma.$RulePartPayload<ExtArgs>[]
       profile: Prisma.$ProfilePayload<ExtArgs>
       suggestedTransactions: Prisma.$TransactionPayload<ExtArgs>[]
+      dividedTransactions: Prisma.$TransactionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -11824,6 +12084,11 @@ export namespace Prisma {
       priority: number
       categoryId: string | null
       mode: $Enums.RuleMode
+      /**
+       * Since when it divides: only what arrived later is divided or suggested by
+       * itself, earlier payments when the user picks them.
+       */
+      dividesSince: Date | null
       profileId: string
       conditionsJson: string
       matchCount: number
@@ -12230,8 +12495,10 @@ export namespace Prisma {
   export interface Prisma__CategorizationRuleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     category<T extends CategorizationRule$categoryArgs<ExtArgs> = {}>(args?: Subset<T, CategorizationRule$categoryArgs<ExtArgs>>): Prisma__CategoryClient<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    parts<T extends CategorizationRule$partsArgs<ExtArgs> = {}>(args?: Subset<T, CategorizationRule$partsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     suggestedTransactions<T extends CategorizationRule$suggestedTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, CategorizationRule$suggestedTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    dividedTransactions<T extends CategorizationRule$dividedTransactionsArgs<ExtArgs> = {}>(args?: Subset<T, CategorizationRule$dividedTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -12268,6 +12535,7 @@ export namespace Prisma {
     readonly priority: FieldRef<"CategorizationRule", 'Int'>
     readonly categoryId: FieldRef<"CategorizationRule", 'String'>
     readonly mode: FieldRef<"CategorizationRule", 'RuleMode'>
+    readonly dividesSince: FieldRef<"CategorizationRule", 'DateTime'>
     readonly profileId: FieldRef<"CategorizationRule", 'String'>
     readonly conditionsJson: FieldRef<"CategorizationRule", 'String'>
     readonly matchCount: FieldRef<"CategorizationRule", 'Int'>
@@ -12688,9 +12956,57 @@ export namespace Prisma {
   }
 
   /**
+   * CategorizationRule.parts
+   */
+  export type CategorizationRule$partsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    where?: RulePartWhereInput
+    orderBy?: RulePartOrderByWithRelationInput | RulePartOrderByWithRelationInput[]
+    cursor?: RulePartWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RulePartScalarFieldEnum | RulePartScalarFieldEnum[]
+  }
+
+  /**
    * CategorizationRule.suggestedTransactions
    */
   export type CategorizationRule$suggestedTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transaction
+     */
+    select?: TransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transaction
+     */
+    omit?: TransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransactionInclude<ExtArgs> | null
+    where?: TransactionWhereInput
+    orderBy?: TransactionOrderByWithRelationInput | TransactionOrderByWithRelationInput[]
+    cursor?: TransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TransactionScalarFieldEnum | TransactionScalarFieldEnum[]
+  }
+
+  /**
+   * CategorizationRule.dividedTransactions
+   */
+  export type CategorizationRule$dividedTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Transaction
      */
@@ -12727,6 +13043,1196 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: CategorizationRuleInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model RulePart
+   */
+
+  export type AggregateRulePart = {
+    _count: RulePartCountAggregateOutputType | null
+    _avg: RulePartAvgAggregateOutputType | null
+    _sum: RulePartSumAggregateOutputType | null
+    _min: RulePartMinAggregateOutputType | null
+    _max: RulePartMaxAggregateOutputType | null
+  }
+
+  export type RulePartAvgAggregateOutputType = {
+    position: number | null
+    value: Decimal | null
+  }
+
+  export type RulePartSumAggregateOutputType = {
+    position: number | null
+    value: Decimal | null
+  }
+
+  export type RulePartMinAggregateOutputType = {
+    id: string | null
+    ruleId: string | null
+    position: number | null
+    kind: $Enums.RulePartKind | null
+    value: Decimal | null
+    categoryId: string | null
+    costObjectId: string | null
+    description: string | null
+  }
+
+  export type RulePartMaxAggregateOutputType = {
+    id: string | null
+    ruleId: string | null
+    position: number | null
+    kind: $Enums.RulePartKind | null
+    value: Decimal | null
+    categoryId: string | null
+    costObjectId: string | null
+    description: string | null
+  }
+
+  export type RulePartCountAggregateOutputType = {
+    id: number
+    ruleId: number
+    position: number
+    kind: number
+    value: number
+    categoryId: number
+    costObjectId: number
+    description: number
+    _all: number
+  }
+
+
+  export type RulePartAvgAggregateInputType = {
+    position?: true
+    value?: true
+  }
+
+  export type RulePartSumAggregateInputType = {
+    position?: true
+    value?: true
+  }
+
+  export type RulePartMinAggregateInputType = {
+    id?: true
+    ruleId?: true
+    position?: true
+    kind?: true
+    value?: true
+    categoryId?: true
+    costObjectId?: true
+    description?: true
+  }
+
+  export type RulePartMaxAggregateInputType = {
+    id?: true
+    ruleId?: true
+    position?: true
+    kind?: true
+    value?: true
+    categoryId?: true
+    costObjectId?: true
+    description?: true
+  }
+
+  export type RulePartCountAggregateInputType = {
+    id?: true
+    ruleId?: true
+    position?: true
+    kind?: true
+    value?: true
+    categoryId?: true
+    costObjectId?: true
+    description?: true
+    _all?: true
+  }
+
+  export type RulePartAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RulePart to aggregate.
+     */
+    where?: RulePartWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RuleParts to fetch.
+     */
+    orderBy?: RulePartOrderByWithRelationInput | RulePartOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RulePartWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RuleParts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RuleParts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RuleParts
+    **/
+    _count?: true | RulePartCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: RulePartAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: RulePartSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RulePartMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RulePartMaxAggregateInputType
+  }
+
+  export type GetRulePartAggregateType<T extends RulePartAggregateArgs> = {
+        [P in keyof T & keyof AggregateRulePart]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRulePart[P]>
+      : GetScalarType<T[P], AggregateRulePart[P]>
+  }
+
+
+
+
+  export type RulePartGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RulePartWhereInput
+    orderBy?: RulePartOrderByWithAggregationInput | RulePartOrderByWithAggregationInput[]
+    by: RulePartScalarFieldEnum[] | RulePartScalarFieldEnum
+    having?: RulePartScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RulePartCountAggregateInputType | true
+    _avg?: RulePartAvgAggregateInputType
+    _sum?: RulePartSumAggregateInputType
+    _min?: RulePartMinAggregateInputType
+    _max?: RulePartMaxAggregateInputType
+  }
+
+  export type RulePartGroupByOutputType = {
+    id: string
+    ruleId: string
+    position: number
+    kind: $Enums.RulePartKind
+    value: Decimal | null
+    categoryId: string | null
+    costObjectId: string | null
+    description: string | null
+    _count: RulePartCountAggregateOutputType | null
+    _avg: RulePartAvgAggregateOutputType | null
+    _sum: RulePartSumAggregateOutputType | null
+    _min: RulePartMinAggregateOutputType | null
+    _max: RulePartMaxAggregateOutputType | null
+  }
+
+  type GetRulePartGroupByPayload<T extends RulePartGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RulePartGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RulePartGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RulePartGroupByOutputType[P]>
+            : GetScalarType<T[P], RulePartGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RulePartSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    position?: boolean
+    kind?: boolean
+    value?: boolean
+    categoryId?: boolean
+    costObjectId?: boolean
+    description?: boolean
+    rule?: boolean | CategorizationRuleDefaultArgs<ExtArgs>
+    category?: boolean | RulePart$categoryArgs<ExtArgs>
+    costObject?: boolean | RulePart$costObjectArgs<ExtArgs>
+  }, ExtArgs["result"]["rulePart"]>
+
+  export type RulePartSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    position?: boolean
+    kind?: boolean
+    value?: boolean
+    categoryId?: boolean
+    costObjectId?: boolean
+    description?: boolean
+    rule?: boolean | CategorizationRuleDefaultArgs<ExtArgs>
+    category?: boolean | RulePart$categoryArgs<ExtArgs>
+    costObject?: boolean | RulePart$costObjectArgs<ExtArgs>
+  }, ExtArgs["result"]["rulePart"]>
+
+  export type RulePartSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    position?: boolean
+    kind?: boolean
+    value?: boolean
+    categoryId?: boolean
+    costObjectId?: boolean
+    description?: boolean
+    rule?: boolean | CategorizationRuleDefaultArgs<ExtArgs>
+    category?: boolean | RulePart$categoryArgs<ExtArgs>
+    costObject?: boolean | RulePart$costObjectArgs<ExtArgs>
+  }, ExtArgs["result"]["rulePart"]>
+
+  export type RulePartSelectScalar = {
+    id?: boolean
+    ruleId?: boolean
+    position?: boolean
+    kind?: boolean
+    value?: boolean
+    categoryId?: boolean
+    costObjectId?: boolean
+    description?: boolean
+  }
+
+  export type RulePartOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ruleId" | "position" | "kind" | "value" | "categoryId" | "costObjectId" | "description", ExtArgs["result"]["rulePart"]>
+  export type RulePartInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    rule?: boolean | CategorizationRuleDefaultArgs<ExtArgs>
+    category?: boolean | RulePart$categoryArgs<ExtArgs>
+    costObject?: boolean | RulePart$costObjectArgs<ExtArgs>
+  }
+  export type RulePartIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    rule?: boolean | CategorizationRuleDefaultArgs<ExtArgs>
+    category?: boolean | RulePart$categoryArgs<ExtArgs>
+    costObject?: boolean | RulePart$costObjectArgs<ExtArgs>
+  }
+  export type RulePartIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    rule?: boolean | CategorizationRuleDefaultArgs<ExtArgs>
+    category?: boolean | RulePart$categoryArgs<ExtArgs>
+    costObject?: boolean | RulePart$costObjectArgs<ExtArgs>
+  }
+
+  export type $RulePartPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RulePart"
+    objects: {
+      rule: Prisma.$CategorizationRulePayload<ExtArgs>
+      category: Prisma.$CategoryPayload<ExtArgs> | null
+      costObject: Prisma.$CostObjectPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      ruleId: string
+      position: number
+      kind: $Enums.RulePartKind
+      /**
+       * Money for AMOUNT and per cent of the payment for PERCENT, both positive
+       */
+      value: Prisma.Decimal | null
+      categoryId: string | null
+      costObjectId: string | null
+      description: string | null
+    }, ExtArgs["result"]["rulePart"]>
+    composites: {}
+  }
+
+  type RulePartGetPayload<S extends boolean | null | undefined | RulePartDefaultArgs> = $Result.GetResult<Prisma.$RulePartPayload, S>
+
+  type RulePartCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RulePartFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RulePartCountAggregateInputType | true
+    }
+
+  export interface RulePartDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RulePart'], meta: { name: 'RulePart' } }
+    /**
+     * Find zero or one RulePart that matches the filter.
+     * @param {RulePartFindUniqueArgs} args - Arguments to find a RulePart
+     * @example
+     * // Get one RulePart
+     * const rulePart = await prisma.rulePart.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RulePartFindUniqueArgs>(args: SelectSubset<T, RulePartFindUniqueArgs<ExtArgs>>): Prisma__RulePartClient<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RulePart that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RulePartFindUniqueOrThrowArgs} args - Arguments to find a RulePart
+     * @example
+     * // Get one RulePart
+     * const rulePart = await prisma.rulePart.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RulePartFindUniqueOrThrowArgs>(args: SelectSubset<T, RulePartFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RulePartClient<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RulePart that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RulePartFindFirstArgs} args - Arguments to find a RulePart
+     * @example
+     * // Get one RulePart
+     * const rulePart = await prisma.rulePart.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RulePartFindFirstArgs>(args?: SelectSubset<T, RulePartFindFirstArgs<ExtArgs>>): Prisma__RulePartClient<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RulePart that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RulePartFindFirstOrThrowArgs} args - Arguments to find a RulePart
+     * @example
+     * // Get one RulePart
+     * const rulePart = await prisma.rulePart.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RulePartFindFirstOrThrowArgs>(args?: SelectSubset<T, RulePartFindFirstOrThrowArgs<ExtArgs>>): Prisma__RulePartClient<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RuleParts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RulePartFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RuleParts
+     * const ruleParts = await prisma.rulePart.findMany()
+     * 
+     * // Get first 10 RuleParts
+     * const ruleParts = await prisma.rulePart.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const rulePartWithIdOnly = await prisma.rulePart.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RulePartFindManyArgs>(args?: SelectSubset<T, RulePartFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RulePart.
+     * @param {RulePartCreateArgs} args - Arguments to create a RulePart.
+     * @example
+     * // Create one RulePart
+     * const RulePart = await prisma.rulePart.create({
+     *   data: {
+     *     // ... data to create a RulePart
+     *   }
+     * })
+     * 
+     */
+    create<T extends RulePartCreateArgs>(args: SelectSubset<T, RulePartCreateArgs<ExtArgs>>): Prisma__RulePartClient<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RuleParts.
+     * @param {RulePartCreateManyArgs} args - Arguments to create many RuleParts.
+     * @example
+     * // Create many RuleParts
+     * const rulePart = await prisma.rulePart.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RulePartCreateManyArgs>(args?: SelectSubset<T, RulePartCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RuleParts and returns the data saved in the database.
+     * @param {RulePartCreateManyAndReturnArgs} args - Arguments to create many RuleParts.
+     * @example
+     * // Create many RuleParts
+     * const rulePart = await prisma.rulePart.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RuleParts and only return the `id`
+     * const rulePartWithIdOnly = await prisma.rulePart.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RulePartCreateManyAndReturnArgs>(args?: SelectSubset<T, RulePartCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RulePart.
+     * @param {RulePartDeleteArgs} args - Arguments to delete one RulePart.
+     * @example
+     * // Delete one RulePart
+     * const RulePart = await prisma.rulePart.delete({
+     *   where: {
+     *     // ... filter to delete one RulePart
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RulePartDeleteArgs>(args: SelectSubset<T, RulePartDeleteArgs<ExtArgs>>): Prisma__RulePartClient<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RulePart.
+     * @param {RulePartUpdateArgs} args - Arguments to update one RulePart.
+     * @example
+     * // Update one RulePart
+     * const rulePart = await prisma.rulePart.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RulePartUpdateArgs>(args: SelectSubset<T, RulePartUpdateArgs<ExtArgs>>): Prisma__RulePartClient<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RuleParts.
+     * @param {RulePartDeleteManyArgs} args - Arguments to filter RuleParts to delete.
+     * @example
+     * // Delete a few RuleParts
+     * const { count } = await prisma.rulePart.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RulePartDeleteManyArgs>(args?: SelectSubset<T, RulePartDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RuleParts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RulePartUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RuleParts
+     * const rulePart = await prisma.rulePart.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RulePartUpdateManyArgs>(args: SelectSubset<T, RulePartUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RuleParts and returns the data updated in the database.
+     * @param {RulePartUpdateManyAndReturnArgs} args - Arguments to update many RuleParts.
+     * @example
+     * // Update many RuleParts
+     * const rulePart = await prisma.rulePart.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RuleParts and only return the `id`
+     * const rulePartWithIdOnly = await prisma.rulePart.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RulePartUpdateManyAndReturnArgs>(args: SelectSubset<T, RulePartUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RulePart.
+     * @param {RulePartUpsertArgs} args - Arguments to update or create a RulePart.
+     * @example
+     * // Update or create a RulePart
+     * const rulePart = await prisma.rulePart.upsert({
+     *   create: {
+     *     // ... data to create a RulePart
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RulePart we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RulePartUpsertArgs>(args: SelectSubset<T, RulePartUpsertArgs<ExtArgs>>): Prisma__RulePartClient<$Result.GetResult<Prisma.$RulePartPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RuleParts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RulePartCountArgs} args - Arguments to filter RuleParts to count.
+     * @example
+     * // Count the number of RuleParts
+     * const count = await prisma.rulePart.count({
+     *   where: {
+     *     // ... the filter for the RuleParts we want to count
+     *   }
+     * })
+    **/
+    count<T extends RulePartCountArgs>(
+      args?: Subset<T, RulePartCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RulePartCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RulePart.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RulePartAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RulePartAggregateArgs>(args: Subset<T, RulePartAggregateArgs>): Prisma.PrismaPromise<GetRulePartAggregateType<T>>
+
+    /**
+     * Group by RulePart.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RulePartGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RulePartGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RulePartGroupByArgs['orderBy'] }
+        : { orderBy?: RulePartGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RulePartGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRulePartGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RulePart model
+   */
+  readonly fields: RulePartFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RulePart.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RulePartClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    rule<T extends CategorizationRuleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CategorizationRuleDefaultArgs<ExtArgs>>): Prisma__CategorizationRuleClient<$Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    category<T extends RulePart$categoryArgs<ExtArgs> = {}>(args?: Subset<T, RulePart$categoryArgs<ExtArgs>>): Prisma__CategoryClient<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    costObject<T extends RulePart$costObjectArgs<ExtArgs> = {}>(args?: Subset<T, RulePart$costObjectArgs<ExtArgs>>): Prisma__CostObjectClient<$Result.GetResult<Prisma.$CostObjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RulePart model
+   */
+  interface RulePartFieldRefs {
+    readonly id: FieldRef<"RulePart", 'String'>
+    readonly ruleId: FieldRef<"RulePart", 'String'>
+    readonly position: FieldRef<"RulePart", 'Int'>
+    readonly kind: FieldRef<"RulePart", 'RulePartKind'>
+    readonly value: FieldRef<"RulePart", 'Decimal'>
+    readonly categoryId: FieldRef<"RulePart", 'String'>
+    readonly costObjectId: FieldRef<"RulePart", 'String'>
+    readonly description: FieldRef<"RulePart", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RulePart findUnique
+   */
+  export type RulePartFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * Filter, which RulePart to fetch.
+     */
+    where: RulePartWhereUniqueInput
+  }
+
+  /**
+   * RulePart findUniqueOrThrow
+   */
+  export type RulePartFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * Filter, which RulePart to fetch.
+     */
+    where: RulePartWhereUniqueInput
+  }
+
+  /**
+   * RulePart findFirst
+   */
+  export type RulePartFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * Filter, which RulePart to fetch.
+     */
+    where?: RulePartWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RuleParts to fetch.
+     */
+    orderBy?: RulePartOrderByWithRelationInput | RulePartOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RuleParts.
+     */
+    cursor?: RulePartWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RuleParts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RuleParts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RuleParts.
+     */
+    distinct?: RulePartScalarFieldEnum | RulePartScalarFieldEnum[]
+  }
+
+  /**
+   * RulePart findFirstOrThrow
+   */
+  export type RulePartFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * Filter, which RulePart to fetch.
+     */
+    where?: RulePartWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RuleParts to fetch.
+     */
+    orderBy?: RulePartOrderByWithRelationInput | RulePartOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RuleParts.
+     */
+    cursor?: RulePartWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RuleParts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RuleParts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RuleParts.
+     */
+    distinct?: RulePartScalarFieldEnum | RulePartScalarFieldEnum[]
+  }
+
+  /**
+   * RulePart findMany
+   */
+  export type RulePartFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * Filter, which RuleParts to fetch.
+     */
+    where?: RulePartWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RuleParts to fetch.
+     */
+    orderBy?: RulePartOrderByWithRelationInput | RulePartOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RuleParts.
+     */
+    cursor?: RulePartWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RuleParts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RuleParts.
+     */
+    skip?: number
+    distinct?: RulePartScalarFieldEnum | RulePartScalarFieldEnum[]
+  }
+
+  /**
+   * RulePart create
+   */
+  export type RulePartCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RulePart.
+     */
+    data: XOR<RulePartCreateInput, RulePartUncheckedCreateInput>
+  }
+
+  /**
+   * RulePart createMany
+   */
+  export type RulePartCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RuleParts.
+     */
+    data: RulePartCreateManyInput | RulePartCreateManyInput[]
+  }
+
+  /**
+   * RulePart createManyAndReturn
+   */
+  export type RulePartCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * The data used to create many RuleParts.
+     */
+    data: RulePartCreateManyInput | RulePartCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RulePart update
+   */
+  export type RulePartUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RulePart.
+     */
+    data: XOR<RulePartUpdateInput, RulePartUncheckedUpdateInput>
+    /**
+     * Choose, which RulePart to update.
+     */
+    where: RulePartWhereUniqueInput
+  }
+
+  /**
+   * RulePart updateMany
+   */
+  export type RulePartUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RuleParts.
+     */
+    data: XOR<RulePartUpdateManyMutationInput, RulePartUncheckedUpdateManyInput>
+    /**
+     * Filter which RuleParts to update
+     */
+    where?: RulePartWhereInput
+    /**
+     * Limit how many RuleParts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RulePart updateManyAndReturn
+   */
+  export type RulePartUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * The data used to update RuleParts.
+     */
+    data: XOR<RulePartUpdateManyMutationInput, RulePartUncheckedUpdateManyInput>
+    /**
+     * Filter which RuleParts to update
+     */
+    where?: RulePartWhereInput
+    /**
+     * Limit how many RuleParts to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RulePart upsert
+   */
+  export type RulePartUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RulePart to update in case it exists.
+     */
+    where: RulePartWhereUniqueInput
+    /**
+     * In case the RulePart found by the `where` argument doesn't exist, create a new RulePart with this data.
+     */
+    create: XOR<RulePartCreateInput, RulePartUncheckedCreateInput>
+    /**
+     * In case the RulePart was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RulePartUpdateInput, RulePartUncheckedUpdateInput>
+  }
+
+  /**
+   * RulePart delete
+   */
+  export type RulePartDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
+    /**
+     * Filter which RulePart to delete.
+     */
+    where: RulePartWhereUniqueInput
+  }
+
+  /**
+   * RulePart deleteMany
+   */
+  export type RulePartDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RuleParts to delete
+     */
+    where?: RulePartWhereInput
+    /**
+     * Limit how many RuleParts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RulePart.category
+   */
+  export type RulePart$categoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Category
+     */
+    select?: CategorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Category
+     */
+    omit?: CategoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryInclude<ExtArgs> | null
+    where?: CategoryWhereInput
+  }
+
+  /**
+   * RulePart.costObject
+   */
+  export type RulePart$costObjectArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CostObject
+     */
+    select?: CostObjectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CostObject
+     */
+    omit?: CostObjectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CostObjectInclude<ExtArgs> | null
+    where?: CostObjectWhereInput
+  }
+
+  /**
+   * RulePart without action
+   */
+  export type RulePartDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RulePart
+     */
+    select?: RulePartSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RulePart
+     */
+    omit?: RulePartOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RulePartInclude<ExtArgs> | null
   }
 
 
@@ -40959,6 +42465,7 @@ export namespace Prisma {
     suggestedCategoryId: 'suggestedCategoryId',
     merchant: 'merchant',
     suggestedByRuleId: 'suggestedByRuleId',
+    dividedByRuleId: 'dividedByRuleId',
     isTransfer: 'isTransfer',
     transferId: 'transferId',
     transferAccountId: 'transferAccountId',
@@ -40991,6 +42498,7 @@ export namespace Prisma {
     priority: 'priority',
     categoryId: 'categoryId',
     mode: 'mode',
+    dividesSince: 'dividesSince',
     profileId: 'profileId',
     conditionsJson: 'conditionsJson',
     matchCount: 'matchCount',
@@ -41001,6 +42509,20 @@ export namespace Prisma {
   };
 
   export type CategorizationRuleScalarFieldEnum = (typeof CategorizationRuleScalarFieldEnum)[keyof typeof CategorizationRuleScalarFieldEnum]
+
+
+  export const RulePartScalarFieldEnum: {
+    id: 'id',
+    ruleId: 'ruleId',
+    position: 'position',
+    kind: 'kind',
+    value: 'value',
+    categoryId: 'categoryId',
+    costObjectId: 'costObjectId',
+    description: 'description'
+  };
+
+  export type RulePartScalarFieldEnum = (typeof RulePartScalarFieldEnum)[keyof typeof RulePartScalarFieldEnum]
 
 
   export const DismissedSuggestionScalarFieldEnum: {
@@ -41436,6 +42958,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'RulePartKind'
+   */
+  export type EnumRulePartKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RulePartKind'>
+    
+
+
+  /**
    * Reference to a field of type 'SuggestionStatus'
    */
   export type EnumSuggestionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SuggestionStatus'>
@@ -41509,6 +43038,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitListRelationFilter
     savingsGoals?: SavingsGoalListRelationFilter
     categorizationRules?: CategorizationRuleListRelationFilter
+    ruleParts?: RulePartListRelationFilter
     ruleSuggestions?: RuleSuggestionListRelationFilter
     payees?: PayeeListRelationFilter
   }
@@ -41539,6 +43069,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitOrderByRelationAggregateInput
     savingsGoals?: SavingsGoalOrderByRelationAggregateInput
     categorizationRules?: CategorizationRuleOrderByRelationAggregateInput
+    ruleParts?: RulePartOrderByRelationAggregateInput
     ruleSuggestions?: RuleSuggestionOrderByRelationAggregateInput
     payees?: PayeeOrderByRelationAggregateInput
   }
@@ -41572,6 +43103,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitListRelationFilter
     savingsGoals?: SavingsGoalListRelationFilter
     categorizationRules?: CategorizationRuleListRelationFilter
+    ruleParts?: RulePartListRelationFilter
     ruleSuggestions?: RuleSuggestionListRelationFilter
     payees?: PayeeListRelationFilter
   }, "id">
@@ -41859,6 +43391,7 @@ export namespace Prisma {
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     transactions?: TransactionListRelationFilter
     transactionSplits?: TransactionSplitListRelationFilter
+    ruleParts?: RulePartListRelationFilter
   }
 
   export type CostObjectOrderByWithRelationInput = {
@@ -41872,6 +43405,7 @@ export namespace Prisma {
     profile?: ProfileOrderByWithRelationInput
     transactions?: TransactionOrderByRelationAggregateInput
     transactionSplits?: TransactionSplitOrderByRelationAggregateInput
+    ruleParts?: RulePartOrderByRelationAggregateInput
   }
 
   export type CostObjectWhereUniqueInput = Prisma.AtLeast<{
@@ -41888,6 +43422,7 @@ export namespace Prisma {
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     transactions?: TransactionListRelationFilter
     transactionSplits?: TransactionSplitListRelationFilter
+    ruleParts?: RulePartListRelationFilter
   }, "id">
 
   export type CostObjectOrderByWithAggregationInput = {
@@ -41932,6 +43467,7 @@ export namespace Prisma {
     suggestedCategoryId?: StringNullableFilter<"Transaction"> | string | null
     merchant?: StringNullableFilter<"Transaction"> | string | null
     suggestedByRuleId?: StringNullableFilter<"Transaction"> | string | null
+    dividedByRuleId?: StringNullableFilter<"Transaction"> | string | null
     isTransfer?: BoolFilter<"Transaction"> | boolean
     transferId?: StringNullableFilter<"Transaction"> | string | null
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
@@ -41956,6 +43492,7 @@ export namespace Prisma {
     costObject?: XOR<CostObjectNullableScalarRelationFilter, CostObjectWhereInput> | null
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     suggestedRule?: XOR<CategorizationRuleNullableScalarRelationFilter, CategorizationRuleWhereInput> | null
+    dividedByRule?: XOR<CategorizationRuleNullableScalarRelationFilter, CategorizationRuleWhereInput> | null
     transferAccount?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
     investment?: XOR<InvestmentNullableScalarRelationFilter, InvestmentWhereInput> | null
     loan?: XOR<LoanNullableScalarRelationFilter, LoanWhereInput> | null
@@ -41976,6 +43513,7 @@ export namespace Prisma {
     suggestedCategoryId?: SortOrderInput | SortOrder
     merchant?: SortOrderInput | SortOrder
     suggestedByRuleId?: SortOrderInput | SortOrder
+    dividedByRuleId?: SortOrderInput | SortOrder
     isTransfer?: SortOrder
     transferId?: SortOrderInput | SortOrder
     transferAccountId?: SortOrderInput | SortOrder
@@ -42000,6 +43538,7 @@ export namespace Prisma {
     costObject?: CostObjectOrderByWithRelationInput
     profile?: ProfileOrderByWithRelationInput
     suggestedRule?: CategorizationRuleOrderByWithRelationInput
+    dividedByRule?: CategorizationRuleOrderByWithRelationInput
     transferAccount?: AccountOrderByWithRelationInput
     investment?: InvestmentOrderByWithRelationInput
     loan?: LoanOrderByWithRelationInput
@@ -42024,6 +43563,7 @@ export namespace Prisma {
     suggestedCategoryId?: StringNullableFilter<"Transaction"> | string | null
     merchant?: StringNullableFilter<"Transaction"> | string | null
     suggestedByRuleId?: StringNullableFilter<"Transaction"> | string | null
+    dividedByRuleId?: StringNullableFilter<"Transaction"> | string | null
     isTransfer?: BoolFilter<"Transaction"> | boolean
     transferId?: StringNullableFilter<"Transaction"> | string | null
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
@@ -42048,6 +43588,7 @@ export namespace Prisma {
     costObject?: XOR<CostObjectNullableScalarRelationFilter, CostObjectWhereInput> | null
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     suggestedRule?: XOR<CategorizationRuleNullableScalarRelationFilter, CategorizationRuleWhereInput> | null
+    dividedByRule?: XOR<CategorizationRuleNullableScalarRelationFilter, CategorizationRuleWhereInput> | null
     transferAccount?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
     investment?: XOR<InvestmentNullableScalarRelationFilter, InvestmentWhereInput> | null
     loan?: XOR<LoanNullableScalarRelationFilter, LoanWhereInput> | null
@@ -42068,6 +43609,7 @@ export namespace Prisma {
     suggestedCategoryId?: SortOrderInput | SortOrder
     merchant?: SortOrderInput | SortOrder
     suggestedByRuleId?: SortOrderInput | SortOrder
+    dividedByRuleId?: SortOrderInput | SortOrder
     isTransfer?: SortOrder
     transferId?: SortOrderInput | SortOrder
     transferAccountId?: SortOrderInput | SortOrder
@@ -42110,6 +43652,7 @@ export namespace Prisma {
     suggestedCategoryId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     merchant?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     suggestedByRuleId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
+    dividedByRuleId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     isTransfer?: BoolWithAggregatesFilter<"Transaction"> | boolean
     transferId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     transferAccountId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
@@ -42142,6 +43685,7 @@ export namespace Prisma {
     priority?: IntFilter<"CategorizationRule"> | number
     categoryId?: StringNullableFilter<"CategorizationRule"> | string | null
     mode?: EnumRuleModeFilter<"CategorizationRule"> | $Enums.RuleMode
+    dividesSince?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
     profileId?: StringFilter<"CategorizationRule"> | string
     conditionsJson?: StringFilter<"CategorizationRule"> | string
     matchCount?: IntFilter<"CategorizationRule"> | number
@@ -42150,8 +43694,10 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     updatedAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
+    parts?: RulePartListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     suggestedTransactions?: TransactionListRelationFilter
+    dividedTransactions?: TransactionListRelationFilter
   }
 
   export type CategorizationRuleOrderByWithRelationInput = {
@@ -42162,6 +43708,7 @@ export namespace Prisma {
     priority?: SortOrder
     categoryId?: SortOrderInput | SortOrder
     mode?: SortOrder
+    dividesSince?: SortOrderInput | SortOrder
     profileId?: SortOrder
     conditionsJson?: SortOrder
     matchCount?: SortOrder
@@ -42170,8 +43717,10 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     category?: CategoryOrderByWithRelationInput
+    parts?: RulePartOrderByRelationAggregateInput
     profile?: ProfileOrderByWithRelationInput
     suggestedTransactions?: TransactionOrderByRelationAggregateInput
+    dividedTransactions?: TransactionOrderByRelationAggregateInput
   }
 
   export type CategorizationRuleWhereUniqueInput = Prisma.AtLeast<{
@@ -42185,6 +43734,7 @@ export namespace Prisma {
     priority?: IntFilter<"CategorizationRule"> | number
     categoryId?: StringNullableFilter<"CategorizationRule"> | string | null
     mode?: EnumRuleModeFilter<"CategorizationRule"> | $Enums.RuleMode
+    dividesSince?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
     profileId?: StringFilter<"CategorizationRule"> | string
     conditionsJson?: StringFilter<"CategorizationRule"> | string
     matchCount?: IntFilter<"CategorizationRule"> | number
@@ -42193,8 +43743,10 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     updatedAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
+    parts?: RulePartListRelationFilter
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     suggestedTransactions?: TransactionListRelationFilter
+    dividedTransactions?: TransactionListRelationFilter
   }, "id">
 
   export type CategorizationRuleOrderByWithAggregationInput = {
@@ -42205,6 +43757,7 @@ export namespace Prisma {
     priority?: SortOrder
     categoryId?: SortOrderInput | SortOrder
     mode?: SortOrder
+    dividesSince?: SortOrderInput | SortOrder
     profileId?: SortOrder
     conditionsJson?: SortOrder
     matchCount?: SortOrder
@@ -42230,6 +43783,7 @@ export namespace Prisma {
     priority?: IntWithAggregatesFilter<"CategorizationRule"> | number
     categoryId?: StringNullableWithAggregatesFilter<"CategorizationRule"> | string | null
     mode?: EnumRuleModeWithAggregatesFilter<"CategorizationRule"> | $Enums.RuleMode
+    dividesSince?: DateTimeNullableWithAggregatesFilter<"CategorizationRule"> | Date | string | null
     profileId?: StringWithAggregatesFilter<"CategorizationRule"> | string
     conditionsJson?: StringWithAggregatesFilter<"CategorizationRule"> | string
     matchCount?: IntWithAggregatesFilter<"CategorizationRule"> | number
@@ -42237,6 +43791,84 @@ export namespace Prisma {
     changedAt?: DateTimeNullableWithAggregatesFilter<"CategorizationRule"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"CategorizationRule"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"CategorizationRule"> | Date | string
+  }
+
+  export type RulePartWhereInput = {
+    AND?: RulePartWhereInput | RulePartWhereInput[]
+    OR?: RulePartWhereInput[]
+    NOT?: RulePartWhereInput | RulePartWhereInput[]
+    id?: StringFilter<"RulePart"> | string
+    ruleId?: StringFilter<"RulePart"> | string
+    position?: IntFilter<"RulePart"> | number
+    kind?: EnumRulePartKindFilter<"RulePart"> | $Enums.RulePartKind
+    value?: DecimalNullableFilter<"RulePart"> | Decimal | DecimalJsLike | number | string | null
+    categoryId?: StringNullableFilter<"RulePart"> | string | null
+    costObjectId?: StringNullableFilter<"RulePart"> | string | null
+    description?: StringNullableFilter<"RulePart"> | string | null
+    rule?: XOR<CategorizationRuleScalarRelationFilter, CategorizationRuleWhereInput>
+    category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
+    costObject?: XOR<CostObjectNullableScalarRelationFilter, CostObjectWhereInput> | null
+  }
+
+  export type RulePartOrderByWithRelationInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    position?: SortOrder
+    kind?: SortOrder
+    value?: SortOrderInput | SortOrder
+    categoryId?: SortOrderInput | SortOrder
+    costObjectId?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
+    rule?: CategorizationRuleOrderByWithRelationInput
+    category?: CategoryOrderByWithRelationInput
+    costObject?: CostObjectOrderByWithRelationInput
+  }
+
+  export type RulePartWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: RulePartWhereInput | RulePartWhereInput[]
+    OR?: RulePartWhereInput[]
+    NOT?: RulePartWhereInput | RulePartWhereInput[]
+    ruleId?: StringFilter<"RulePart"> | string
+    position?: IntFilter<"RulePart"> | number
+    kind?: EnumRulePartKindFilter<"RulePart"> | $Enums.RulePartKind
+    value?: DecimalNullableFilter<"RulePart"> | Decimal | DecimalJsLike | number | string | null
+    categoryId?: StringNullableFilter<"RulePart"> | string | null
+    costObjectId?: StringNullableFilter<"RulePart"> | string | null
+    description?: StringNullableFilter<"RulePart"> | string | null
+    rule?: XOR<CategorizationRuleScalarRelationFilter, CategorizationRuleWhereInput>
+    category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
+    costObject?: XOR<CostObjectNullableScalarRelationFilter, CostObjectWhereInput> | null
+  }, "id">
+
+  export type RulePartOrderByWithAggregationInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    position?: SortOrder
+    kind?: SortOrder
+    value?: SortOrderInput | SortOrder
+    categoryId?: SortOrderInput | SortOrder
+    costObjectId?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
+    _count?: RulePartCountOrderByAggregateInput
+    _avg?: RulePartAvgOrderByAggregateInput
+    _max?: RulePartMaxOrderByAggregateInput
+    _min?: RulePartMinOrderByAggregateInput
+    _sum?: RulePartSumOrderByAggregateInput
+  }
+
+  export type RulePartScalarWhereWithAggregatesInput = {
+    AND?: RulePartScalarWhereWithAggregatesInput | RulePartScalarWhereWithAggregatesInput[]
+    OR?: RulePartScalarWhereWithAggregatesInput[]
+    NOT?: RulePartScalarWhereWithAggregatesInput | RulePartScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"RulePart"> | string
+    ruleId?: StringWithAggregatesFilter<"RulePart"> | string
+    position?: IntWithAggregatesFilter<"RulePart"> | number
+    kind?: EnumRulePartKindWithAggregatesFilter<"RulePart"> | $Enums.RulePartKind
+    value?: DecimalNullableWithAggregatesFilter<"RulePart"> | Decimal | DecimalJsLike | number | string | null
+    categoryId?: StringNullableWithAggregatesFilter<"RulePart"> | string | null
+    costObjectId?: StringNullableWithAggregatesFilter<"RulePart"> | string | null
+    description?: StringNullableWithAggregatesFilter<"RulePart"> | string | null
   }
 
   export type DismissedSuggestionWhereInput = {
@@ -44120,6 +45752,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -44147,6 +45780,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -44174,6 +45808,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -44201,6 +45836,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -44513,6 +46149,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutCostObjectsInput
     transactions?: TransactionCreateNestedManyWithoutCostObjectInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCostObjectInput
+    ruleParts?: RulePartCreateNestedManyWithoutCostObjectInput
   }
 
   export type CostObjectUncheckedCreateInput = {
@@ -44525,6 +46162,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     transactions?: TransactionUncheckedCreateNestedManyWithoutCostObjectInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCostObjectInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCostObjectInput
   }
 
   export type CostObjectUpdateInput = {
@@ -44537,6 +46175,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutCostObjectsNestedInput
     transactions?: TransactionUpdateManyWithoutCostObjectNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCostObjectNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCostObjectNestedInput
   }
 
   export type CostObjectUncheckedUpdateInput = {
@@ -44549,6 +46188,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUncheckedUpdateManyWithoutCostObjectNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCostObjectNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCostObjectNestedInput
   }
 
   export type CostObjectCreateManyInput = {
@@ -44608,6 +46248,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
@@ -44628,6 +46269,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -44678,6 +46320,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
@@ -44698,6 +46341,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44733,6 +46377,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -44792,6 +46437,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44820,6 +46466,7 @@ export namespace Prisma {
     enabled?: boolean
     priority?: number
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
@@ -44827,8 +46474,10 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutCategorizationRulesInput
+    parts?: RulePartCreateNestedManyWithoutRuleInput
     profile: ProfileCreateNestedOneWithoutCategorizationRulesInput
     suggestedTransactions?: TransactionCreateNestedManyWithoutSuggestedRuleInput
+    dividedTransactions?: TransactionCreateNestedManyWithoutDividedByRuleInput
   }
 
   export type CategorizationRuleUncheckedCreateInput = {
@@ -44839,6 +46488,7 @@ export namespace Prisma {
     priority?: number
     categoryId?: string | null
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     profileId: string
     conditionsJson: string
     matchCount?: number
@@ -44846,7 +46496,9 @@ export namespace Prisma {
     changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    parts?: RulePartUncheckedCreateNestedManyWithoutRuleInput
     suggestedTransactions?: TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput
+    dividedTransactions?: TransactionUncheckedCreateNestedManyWithoutDividedByRuleInput
   }
 
   export type CategorizationRuleUpdateInput = {
@@ -44856,6 +46508,7 @@ export namespace Prisma {
     enabled?: BoolFieldUpdateOperationsInput | boolean
     priority?: IntFieldUpdateOperationsInput | number
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -44863,8 +46516,10 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutCategorizationRulesNestedInput
+    parts?: RulePartUpdateManyWithoutRuleNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategorizationRulesNestedInput
     suggestedTransactions?: TransactionUpdateManyWithoutSuggestedRuleNestedInput
+    dividedTransactions?: TransactionUpdateManyWithoutDividedByRuleNestedInput
   }
 
   export type CategorizationRuleUncheckedUpdateInput = {
@@ -44875,6 +46530,7 @@ export namespace Prisma {
     priority?: IntFieldUpdateOperationsInput | number
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
@@ -44882,7 +46538,9 @@ export namespace Prisma {
     changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parts?: RulePartUncheckedUpdateManyWithoutRuleNestedInput
     suggestedTransactions?: TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput
+    dividedTransactions?: TransactionUncheckedUpdateManyWithoutDividedByRuleNestedInput
   }
 
   export type CategorizationRuleCreateManyInput = {
@@ -44893,6 +46551,7 @@ export namespace Prisma {
     priority?: number
     categoryId?: string | null
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     profileId: string
     conditionsJson: string
     matchCount?: number
@@ -44909,6 +46568,7 @@ export namespace Prisma {
     enabled?: BoolFieldUpdateOperationsInput | boolean
     priority?: IntFieldUpdateOperationsInput | number
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -44925,6 +46585,7 @@ export namespace Prisma {
     priority?: IntFieldUpdateOperationsInput | number
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
@@ -44932,6 +46593,80 @@ export namespace Prisma {
     changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RulePartCreateInput = {
+    id?: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    description?: string | null
+    rule: CategorizationRuleCreateNestedOneWithoutPartsInput
+    category?: CategoryCreateNestedOneWithoutRulePartsInput
+    costObject?: CostObjectCreateNestedOneWithoutRulePartsInput
+  }
+
+  export type RulePartUncheckedCreateInput = {
+    id?: string
+    ruleId: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    categoryId?: string | null
+    costObjectId?: string | null
+    description?: string | null
+  }
+
+  export type RulePartUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    rule?: CategorizationRuleUpdateOneRequiredWithoutPartsNestedInput
+    category?: CategoryUpdateOneWithoutRulePartsNestedInput
+    costObject?: CostObjectUpdateOneWithoutRulePartsNestedInput
+  }
+
+  export type RulePartUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type RulePartCreateManyInput = {
+    id?: string
+    ruleId: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    categoryId?: string | null
+    costObjectId?: string | null
+    description?: string | null
+  }
+
+  export type RulePartUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type RulePartUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DismissedSuggestionCreateInput = {
@@ -47036,6 +48771,12 @@ export namespace Prisma {
     none?: CategorizationRuleWhereInput
   }
 
+  export type RulePartListRelationFilter = {
+    every?: RulePartWhereInput
+    some?: RulePartWhereInput
+    none?: RulePartWhereInput
+  }
+
   export type RuleSuggestionListRelationFilter = {
     every?: RuleSuggestionWhereInput
     some?: RuleSuggestionWhereInput
@@ -47078,6 +48819,10 @@ export namespace Prisma {
   }
 
   export type CategorizationRuleOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type RulePartOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -47561,6 +49306,7 @@ export namespace Prisma {
     suggestedCategoryId?: SortOrder
     merchant?: SortOrder
     suggestedByRuleId?: SortOrder
+    dividedByRuleId?: SortOrder
     isTransfer?: SortOrder
     transferId?: SortOrder
     transferAccountId?: SortOrder
@@ -47600,6 +49346,7 @@ export namespace Prisma {
     suggestedCategoryId?: SortOrder
     merchant?: SortOrder
     suggestedByRuleId?: SortOrder
+    dividedByRuleId?: SortOrder
     isTransfer?: SortOrder
     transferId?: SortOrder
     transferAccountId?: SortOrder
@@ -47634,6 +49381,7 @@ export namespace Prisma {
     suggestedCategoryId?: SortOrder
     merchant?: SortOrder
     suggestedByRuleId?: SortOrder
+    dividedByRuleId?: SortOrder
     isTransfer?: SortOrder
     transferId?: SortOrder
     transferAccountId?: SortOrder
@@ -47696,6 +49444,7 @@ export namespace Prisma {
     priority?: SortOrder
     categoryId?: SortOrder
     mode?: SortOrder
+    dividesSince?: SortOrder
     profileId?: SortOrder
     conditionsJson?: SortOrder
     matchCount?: SortOrder
@@ -47718,6 +49467,7 @@ export namespace Prisma {
     priority?: SortOrder
     categoryId?: SortOrder
     mode?: SortOrder
+    dividesSince?: SortOrder
     profileId?: SortOrder
     conditionsJson?: SortOrder
     matchCount?: SortOrder
@@ -47735,6 +49485,7 @@ export namespace Prisma {
     priority?: SortOrder
     categoryId?: SortOrder
     mode?: SortOrder
+    dividesSince?: SortOrder
     profileId?: SortOrder
     conditionsJson?: SortOrder
     matchCount?: SortOrder
@@ -47773,6 +49524,71 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumRuleModeFilter<$PrismaModel>
     _max?: NestedEnumRuleModeFilter<$PrismaModel>
+  }
+
+  export type EnumRulePartKindFilter<$PrismaModel = never> = {
+    equals?: $Enums.RulePartKind | EnumRulePartKindFieldRefInput<$PrismaModel>
+    in?: $Enums.RulePartKind[]
+    notIn?: $Enums.RulePartKind[]
+    not?: NestedEnumRulePartKindFilter<$PrismaModel> | $Enums.RulePartKind
+  }
+
+  export type CategorizationRuleScalarRelationFilter = {
+    is?: CategorizationRuleWhereInput
+    isNot?: CategorizationRuleWhereInput
+  }
+
+  export type RulePartCountOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    position?: SortOrder
+    kind?: SortOrder
+    value?: SortOrder
+    categoryId?: SortOrder
+    costObjectId?: SortOrder
+    description?: SortOrder
+  }
+
+  export type RulePartAvgOrderByAggregateInput = {
+    position?: SortOrder
+    value?: SortOrder
+  }
+
+  export type RulePartMaxOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    position?: SortOrder
+    kind?: SortOrder
+    value?: SortOrder
+    categoryId?: SortOrder
+    costObjectId?: SortOrder
+    description?: SortOrder
+  }
+
+  export type RulePartMinOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    position?: SortOrder
+    kind?: SortOrder
+    value?: SortOrder
+    categoryId?: SortOrder
+    costObjectId?: SortOrder
+    description?: SortOrder
+  }
+
+  export type RulePartSumOrderByAggregateInput = {
+    position?: SortOrder
+    value?: SortOrder
+  }
+
+  export type EnumRulePartKindWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RulePartKind | EnumRulePartKindFieldRefInput<$PrismaModel>
+    in?: $Enums.RulePartKind[]
+    notIn?: $Enums.RulePartKind[]
+    not?: NestedEnumRulePartKindWithAggregatesFilter<$PrismaModel> | $Enums.RulePartKind
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumRulePartKindFilter<$PrismaModel>
+    _max?: NestedEnumRulePartKindFilter<$PrismaModel>
   }
 
   export type DismissedSuggestionProfileIdKeyCompoundUniqueInput = {
@@ -49126,6 +50942,13 @@ export namespace Prisma {
     connect?: CategorizationRuleWhereUniqueInput | CategorizationRuleWhereUniqueInput[]
   }
 
+  export type RulePartCreateNestedManyWithoutCategoryInput = {
+    create?: XOR<RulePartCreateWithoutCategoryInput, RulePartUncheckedCreateWithoutCategoryInput> | RulePartCreateWithoutCategoryInput[] | RulePartUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutCategoryInput | RulePartCreateOrConnectWithoutCategoryInput[]
+    createMany?: RulePartCreateManyCategoryInputEnvelope
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+  }
+
   export type RuleSuggestionCreateNestedManyWithoutCategoryInput = {
     create?: XOR<RuleSuggestionCreateWithoutCategoryInput, RuleSuggestionUncheckedCreateWithoutCategoryInput> | RuleSuggestionCreateWithoutCategoryInput[] | RuleSuggestionUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: RuleSuggestionCreateOrConnectWithoutCategoryInput | RuleSuggestionCreateOrConnectWithoutCategoryInput[]
@@ -49187,6 +51010,13 @@ export namespace Prisma {
     connectOrCreate?: CategorizationRuleCreateOrConnectWithoutCategoryInput | CategorizationRuleCreateOrConnectWithoutCategoryInput[]
     createMany?: CategorizationRuleCreateManyCategoryInputEnvelope
     connect?: CategorizationRuleWhereUniqueInput | CategorizationRuleWhereUniqueInput[]
+  }
+
+  export type RulePartUncheckedCreateNestedManyWithoutCategoryInput = {
+    create?: XOR<RulePartCreateWithoutCategoryInput, RulePartUncheckedCreateWithoutCategoryInput> | RulePartCreateWithoutCategoryInput[] | RulePartUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutCategoryInput | RulePartCreateOrConnectWithoutCategoryInput[]
+    createMany?: RulePartCreateManyCategoryInputEnvelope
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
   }
 
   export type RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput = {
@@ -49361,6 +51191,20 @@ export namespace Prisma {
     deleteMany?: CategorizationRuleScalarWhereInput | CategorizationRuleScalarWhereInput[]
   }
 
+  export type RulePartUpdateManyWithoutCategoryNestedInput = {
+    create?: XOR<RulePartCreateWithoutCategoryInput, RulePartUncheckedCreateWithoutCategoryInput> | RulePartCreateWithoutCategoryInput[] | RulePartUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutCategoryInput | RulePartCreateOrConnectWithoutCategoryInput[]
+    upsert?: RulePartUpsertWithWhereUniqueWithoutCategoryInput | RulePartUpsertWithWhereUniqueWithoutCategoryInput[]
+    createMany?: RulePartCreateManyCategoryInputEnvelope
+    set?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    disconnect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    delete?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    update?: RulePartUpdateWithWhereUniqueWithoutCategoryInput | RulePartUpdateWithWhereUniqueWithoutCategoryInput[]
+    updateMany?: RulePartUpdateManyWithWhereWithoutCategoryInput | RulePartUpdateManyWithWhereWithoutCategoryInput[]
+    deleteMany?: RulePartScalarWhereInput | RulePartScalarWhereInput[]
+  }
+
   export type RuleSuggestionUpdateManyWithoutCategoryNestedInput = {
     create?: XOR<RuleSuggestionCreateWithoutCategoryInput, RuleSuggestionUncheckedCreateWithoutCategoryInput> | RuleSuggestionCreateWithoutCategoryInput[] | RuleSuggestionUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: RuleSuggestionCreateOrConnectWithoutCategoryInput | RuleSuggestionCreateOrConnectWithoutCategoryInput[]
@@ -49485,6 +51329,20 @@ export namespace Prisma {
     update?: CategorizationRuleUpdateWithWhereUniqueWithoutCategoryInput | CategorizationRuleUpdateWithWhereUniqueWithoutCategoryInput[]
     updateMany?: CategorizationRuleUpdateManyWithWhereWithoutCategoryInput | CategorizationRuleUpdateManyWithWhereWithoutCategoryInput[]
     deleteMany?: CategorizationRuleScalarWhereInput | CategorizationRuleScalarWhereInput[]
+  }
+
+  export type RulePartUncheckedUpdateManyWithoutCategoryNestedInput = {
+    create?: XOR<RulePartCreateWithoutCategoryInput, RulePartUncheckedCreateWithoutCategoryInput> | RulePartCreateWithoutCategoryInput[] | RulePartUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutCategoryInput | RulePartCreateOrConnectWithoutCategoryInput[]
+    upsert?: RulePartUpsertWithWhereUniqueWithoutCategoryInput | RulePartUpsertWithWhereUniqueWithoutCategoryInput[]
+    createMany?: RulePartCreateManyCategoryInputEnvelope
+    set?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    disconnect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    delete?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    update?: RulePartUpdateWithWhereUniqueWithoutCategoryInput | RulePartUpdateWithWhereUniqueWithoutCategoryInput[]
+    updateMany?: RulePartUpdateManyWithWhereWithoutCategoryInput | RulePartUpdateManyWithWhereWithoutCategoryInput[]
+    deleteMany?: RulePartScalarWhereInput | RulePartScalarWhereInput[]
   }
 
   export type RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput = {
@@ -49921,6 +51779,13 @@ export namespace Prisma {
     connect?: TransactionSplitWhereUniqueInput | TransactionSplitWhereUniqueInput[]
   }
 
+  export type RulePartCreateNestedManyWithoutCostObjectInput = {
+    create?: XOR<RulePartCreateWithoutCostObjectInput, RulePartUncheckedCreateWithoutCostObjectInput> | RulePartCreateWithoutCostObjectInput[] | RulePartUncheckedCreateWithoutCostObjectInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutCostObjectInput | RulePartCreateOrConnectWithoutCostObjectInput[]
+    createMany?: RulePartCreateManyCostObjectInputEnvelope
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+  }
+
   export type TransactionUncheckedCreateNestedManyWithoutCostObjectInput = {
     create?: XOR<TransactionCreateWithoutCostObjectInput, TransactionUncheckedCreateWithoutCostObjectInput> | TransactionCreateWithoutCostObjectInput[] | TransactionUncheckedCreateWithoutCostObjectInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutCostObjectInput | TransactionCreateOrConnectWithoutCostObjectInput[]
@@ -49933,6 +51798,13 @@ export namespace Prisma {
     connectOrCreate?: TransactionSplitCreateOrConnectWithoutCostObjectInput | TransactionSplitCreateOrConnectWithoutCostObjectInput[]
     createMany?: TransactionSplitCreateManyCostObjectInputEnvelope
     connect?: TransactionSplitWhereUniqueInput | TransactionSplitWhereUniqueInput[]
+  }
+
+  export type RulePartUncheckedCreateNestedManyWithoutCostObjectInput = {
+    create?: XOR<RulePartCreateWithoutCostObjectInput, RulePartUncheckedCreateWithoutCostObjectInput> | RulePartCreateWithoutCostObjectInput[] | RulePartUncheckedCreateWithoutCostObjectInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutCostObjectInput | RulePartCreateOrConnectWithoutCostObjectInput[]
+    createMany?: RulePartCreateManyCostObjectInputEnvelope
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
   }
 
   export type ProfileUpdateOneRequiredWithoutCostObjectsNestedInput = {
@@ -49971,6 +51843,20 @@ export namespace Prisma {
     deleteMany?: TransactionSplitScalarWhereInput | TransactionSplitScalarWhereInput[]
   }
 
+  export type RulePartUpdateManyWithoutCostObjectNestedInput = {
+    create?: XOR<RulePartCreateWithoutCostObjectInput, RulePartUncheckedCreateWithoutCostObjectInput> | RulePartCreateWithoutCostObjectInput[] | RulePartUncheckedCreateWithoutCostObjectInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutCostObjectInput | RulePartCreateOrConnectWithoutCostObjectInput[]
+    upsert?: RulePartUpsertWithWhereUniqueWithoutCostObjectInput | RulePartUpsertWithWhereUniqueWithoutCostObjectInput[]
+    createMany?: RulePartCreateManyCostObjectInputEnvelope
+    set?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    disconnect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    delete?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    update?: RulePartUpdateWithWhereUniqueWithoutCostObjectInput | RulePartUpdateWithWhereUniqueWithoutCostObjectInput[]
+    updateMany?: RulePartUpdateManyWithWhereWithoutCostObjectInput | RulePartUpdateManyWithWhereWithoutCostObjectInput[]
+    deleteMany?: RulePartScalarWhereInput | RulePartScalarWhereInput[]
+  }
+
   export type TransactionUncheckedUpdateManyWithoutCostObjectNestedInput = {
     create?: XOR<TransactionCreateWithoutCostObjectInput, TransactionUncheckedCreateWithoutCostObjectInput> | TransactionCreateWithoutCostObjectInput[] | TransactionUncheckedCreateWithoutCostObjectInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutCostObjectInput | TransactionCreateOrConnectWithoutCostObjectInput[]
@@ -49997,6 +51883,20 @@ export namespace Prisma {
     update?: TransactionSplitUpdateWithWhereUniqueWithoutCostObjectInput | TransactionSplitUpdateWithWhereUniqueWithoutCostObjectInput[]
     updateMany?: TransactionSplitUpdateManyWithWhereWithoutCostObjectInput | TransactionSplitUpdateManyWithWhereWithoutCostObjectInput[]
     deleteMany?: TransactionSplitScalarWhereInput | TransactionSplitScalarWhereInput[]
+  }
+
+  export type RulePartUncheckedUpdateManyWithoutCostObjectNestedInput = {
+    create?: XOR<RulePartCreateWithoutCostObjectInput, RulePartUncheckedCreateWithoutCostObjectInput> | RulePartCreateWithoutCostObjectInput[] | RulePartUncheckedCreateWithoutCostObjectInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutCostObjectInput | RulePartCreateOrConnectWithoutCostObjectInput[]
+    upsert?: RulePartUpsertWithWhereUniqueWithoutCostObjectInput | RulePartUpsertWithWhereUniqueWithoutCostObjectInput[]
+    createMany?: RulePartCreateManyCostObjectInputEnvelope
+    set?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    disconnect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    delete?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    update?: RulePartUpdateWithWhereUniqueWithoutCostObjectInput | RulePartUpdateWithWhereUniqueWithoutCostObjectInput[]
+    updateMany?: RulePartUpdateManyWithWhereWithoutCostObjectInput | RulePartUpdateManyWithWhereWithoutCostObjectInput[]
+    deleteMany?: RulePartScalarWhereInput | RulePartScalarWhereInput[]
   }
 
   export type CategoryCreateNestedOneWithoutTransactionsInput = {
@@ -50026,6 +51926,12 @@ export namespace Prisma {
   export type CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput = {
     create?: XOR<CategorizationRuleCreateWithoutSuggestedTransactionsInput, CategorizationRuleUncheckedCreateWithoutSuggestedTransactionsInput>
     connectOrCreate?: CategorizationRuleCreateOrConnectWithoutSuggestedTransactionsInput
+    connect?: CategorizationRuleWhereUniqueInput
+  }
+
+  export type CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput = {
+    create?: XOR<CategorizationRuleCreateWithoutDividedTransactionsInput, CategorizationRuleUncheckedCreateWithoutDividedTransactionsInput>
+    connectOrCreate?: CategorizationRuleCreateOrConnectWithoutDividedTransactionsInput
     connect?: CategorizationRuleWhereUniqueInput
   }
 
@@ -50119,6 +52025,16 @@ export namespace Prisma {
     update?: XOR<XOR<CategorizationRuleUpdateToOneWithWhereWithoutSuggestedTransactionsInput, CategorizationRuleUpdateWithoutSuggestedTransactionsInput>, CategorizationRuleUncheckedUpdateWithoutSuggestedTransactionsInput>
   }
 
+  export type CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput = {
+    create?: XOR<CategorizationRuleCreateWithoutDividedTransactionsInput, CategorizationRuleUncheckedCreateWithoutDividedTransactionsInput>
+    connectOrCreate?: CategorizationRuleCreateOrConnectWithoutDividedTransactionsInput
+    upsert?: CategorizationRuleUpsertWithoutDividedTransactionsInput
+    disconnect?: CategorizationRuleWhereInput | boolean
+    delete?: CategorizationRuleWhereInput | boolean
+    connect?: CategorizationRuleWhereUniqueInput
+    update?: XOR<XOR<CategorizationRuleUpdateToOneWithWhereWithoutDividedTransactionsInput, CategorizationRuleUpdateWithoutDividedTransactionsInput>, CategorizationRuleUncheckedUpdateWithoutDividedTransactionsInput>
+  }
+
   export type AccountUpdateOneWithoutTransferTransactionsNestedInput = {
     create?: XOR<AccountCreateWithoutTransferTransactionsInput, AccountUncheckedCreateWithoutTransferTransactionsInput>
     connectOrCreate?: AccountCreateOrConnectWithoutTransferTransactionsInput
@@ -50193,6 +52109,13 @@ export namespace Prisma {
     connect?: CategoryWhereUniqueInput
   }
 
+  export type RulePartCreateNestedManyWithoutRuleInput = {
+    create?: XOR<RulePartCreateWithoutRuleInput, RulePartUncheckedCreateWithoutRuleInput> | RulePartCreateWithoutRuleInput[] | RulePartUncheckedCreateWithoutRuleInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutRuleInput | RulePartCreateOrConnectWithoutRuleInput[]
+    createMany?: RulePartCreateManyRuleInputEnvelope
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+  }
+
   export type ProfileCreateNestedOneWithoutCategorizationRulesInput = {
     create?: XOR<ProfileCreateWithoutCategorizationRulesInput, ProfileUncheckedCreateWithoutCategorizationRulesInput>
     connectOrCreate?: ProfileCreateOrConnectWithoutCategorizationRulesInput
@@ -50206,10 +52129,31 @@ export namespace Prisma {
     connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
   }
 
+  export type TransactionCreateNestedManyWithoutDividedByRuleInput = {
+    create?: XOR<TransactionCreateWithoutDividedByRuleInput, TransactionUncheckedCreateWithoutDividedByRuleInput> | TransactionCreateWithoutDividedByRuleInput[] | TransactionUncheckedCreateWithoutDividedByRuleInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutDividedByRuleInput | TransactionCreateOrConnectWithoutDividedByRuleInput[]
+    createMany?: TransactionCreateManyDividedByRuleInputEnvelope
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+  }
+
+  export type RulePartUncheckedCreateNestedManyWithoutRuleInput = {
+    create?: XOR<RulePartCreateWithoutRuleInput, RulePartUncheckedCreateWithoutRuleInput> | RulePartCreateWithoutRuleInput[] | RulePartUncheckedCreateWithoutRuleInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutRuleInput | RulePartCreateOrConnectWithoutRuleInput[]
+    createMany?: RulePartCreateManyRuleInputEnvelope
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+  }
+
   export type TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput = {
     create?: XOR<TransactionCreateWithoutSuggestedRuleInput, TransactionUncheckedCreateWithoutSuggestedRuleInput> | TransactionCreateWithoutSuggestedRuleInput[] | TransactionUncheckedCreateWithoutSuggestedRuleInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutSuggestedRuleInput | TransactionCreateOrConnectWithoutSuggestedRuleInput[]
     createMany?: TransactionCreateManySuggestedRuleInputEnvelope
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+  }
+
+  export type TransactionUncheckedCreateNestedManyWithoutDividedByRuleInput = {
+    create?: XOR<TransactionCreateWithoutDividedByRuleInput, TransactionUncheckedCreateWithoutDividedByRuleInput> | TransactionCreateWithoutDividedByRuleInput[] | TransactionUncheckedCreateWithoutDividedByRuleInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutDividedByRuleInput | TransactionCreateOrConnectWithoutDividedByRuleInput[]
+    createMany?: TransactionCreateManyDividedByRuleInputEnvelope
     connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
   }
 
@@ -50235,6 +52179,20 @@ export namespace Prisma {
     update?: XOR<XOR<CategoryUpdateToOneWithWhereWithoutCategorizationRulesInput, CategoryUpdateWithoutCategorizationRulesInput>, CategoryUncheckedUpdateWithoutCategorizationRulesInput>
   }
 
+  export type RulePartUpdateManyWithoutRuleNestedInput = {
+    create?: XOR<RulePartCreateWithoutRuleInput, RulePartUncheckedCreateWithoutRuleInput> | RulePartCreateWithoutRuleInput[] | RulePartUncheckedCreateWithoutRuleInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutRuleInput | RulePartCreateOrConnectWithoutRuleInput[]
+    upsert?: RulePartUpsertWithWhereUniqueWithoutRuleInput | RulePartUpsertWithWhereUniqueWithoutRuleInput[]
+    createMany?: RulePartCreateManyRuleInputEnvelope
+    set?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    disconnect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    delete?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    update?: RulePartUpdateWithWhereUniqueWithoutRuleInput | RulePartUpdateWithWhereUniqueWithoutRuleInput[]
+    updateMany?: RulePartUpdateManyWithWhereWithoutRuleInput | RulePartUpdateManyWithWhereWithoutRuleInput[]
+    deleteMany?: RulePartScalarWhereInput | RulePartScalarWhereInput[]
+  }
+
   export type ProfileUpdateOneRequiredWithoutCategorizationRulesNestedInput = {
     create?: XOR<ProfileCreateWithoutCategorizationRulesInput, ProfileUncheckedCreateWithoutCategorizationRulesInput>
     connectOrCreate?: ProfileCreateOrConnectWithoutCategorizationRulesInput
@@ -50257,6 +52215,34 @@ export namespace Prisma {
     deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
   }
 
+  export type TransactionUpdateManyWithoutDividedByRuleNestedInput = {
+    create?: XOR<TransactionCreateWithoutDividedByRuleInput, TransactionUncheckedCreateWithoutDividedByRuleInput> | TransactionCreateWithoutDividedByRuleInput[] | TransactionUncheckedCreateWithoutDividedByRuleInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutDividedByRuleInput | TransactionCreateOrConnectWithoutDividedByRuleInput[]
+    upsert?: TransactionUpsertWithWhereUniqueWithoutDividedByRuleInput | TransactionUpsertWithWhereUniqueWithoutDividedByRuleInput[]
+    createMany?: TransactionCreateManyDividedByRuleInputEnvelope
+    set?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    disconnect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    delete?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    update?: TransactionUpdateWithWhereUniqueWithoutDividedByRuleInput | TransactionUpdateWithWhereUniqueWithoutDividedByRuleInput[]
+    updateMany?: TransactionUpdateManyWithWhereWithoutDividedByRuleInput | TransactionUpdateManyWithWhereWithoutDividedByRuleInput[]
+    deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
+  }
+
+  export type RulePartUncheckedUpdateManyWithoutRuleNestedInput = {
+    create?: XOR<RulePartCreateWithoutRuleInput, RulePartUncheckedCreateWithoutRuleInput> | RulePartCreateWithoutRuleInput[] | RulePartUncheckedCreateWithoutRuleInput[]
+    connectOrCreate?: RulePartCreateOrConnectWithoutRuleInput | RulePartCreateOrConnectWithoutRuleInput[]
+    upsert?: RulePartUpsertWithWhereUniqueWithoutRuleInput | RulePartUpsertWithWhereUniqueWithoutRuleInput[]
+    createMany?: RulePartCreateManyRuleInputEnvelope
+    set?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    disconnect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    delete?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    connect?: RulePartWhereUniqueInput | RulePartWhereUniqueInput[]
+    update?: RulePartUpdateWithWhereUniqueWithoutRuleInput | RulePartUpdateWithWhereUniqueWithoutRuleInput[]
+    updateMany?: RulePartUpdateManyWithWhereWithoutRuleInput | RulePartUpdateManyWithWhereWithoutRuleInput[]
+    deleteMany?: RulePartScalarWhereInput | RulePartScalarWhereInput[]
+  }
+
   export type TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput = {
     create?: XOR<TransactionCreateWithoutSuggestedRuleInput, TransactionUncheckedCreateWithoutSuggestedRuleInput> | TransactionCreateWithoutSuggestedRuleInput[] | TransactionUncheckedCreateWithoutSuggestedRuleInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutSuggestedRuleInput | TransactionCreateOrConnectWithoutSuggestedRuleInput[]
@@ -50269,6 +52255,70 @@ export namespace Prisma {
     update?: TransactionUpdateWithWhereUniqueWithoutSuggestedRuleInput | TransactionUpdateWithWhereUniqueWithoutSuggestedRuleInput[]
     updateMany?: TransactionUpdateManyWithWhereWithoutSuggestedRuleInput | TransactionUpdateManyWithWhereWithoutSuggestedRuleInput[]
     deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
+  }
+
+  export type TransactionUncheckedUpdateManyWithoutDividedByRuleNestedInput = {
+    create?: XOR<TransactionCreateWithoutDividedByRuleInput, TransactionUncheckedCreateWithoutDividedByRuleInput> | TransactionCreateWithoutDividedByRuleInput[] | TransactionUncheckedCreateWithoutDividedByRuleInput[]
+    connectOrCreate?: TransactionCreateOrConnectWithoutDividedByRuleInput | TransactionCreateOrConnectWithoutDividedByRuleInput[]
+    upsert?: TransactionUpsertWithWhereUniqueWithoutDividedByRuleInput | TransactionUpsertWithWhereUniqueWithoutDividedByRuleInput[]
+    createMany?: TransactionCreateManyDividedByRuleInputEnvelope
+    set?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    disconnect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    delete?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    connect?: TransactionWhereUniqueInput | TransactionWhereUniqueInput[]
+    update?: TransactionUpdateWithWhereUniqueWithoutDividedByRuleInput | TransactionUpdateWithWhereUniqueWithoutDividedByRuleInput[]
+    updateMany?: TransactionUpdateManyWithWhereWithoutDividedByRuleInput | TransactionUpdateManyWithWhereWithoutDividedByRuleInput[]
+    deleteMany?: TransactionScalarWhereInput | TransactionScalarWhereInput[]
+  }
+
+  export type CategorizationRuleCreateNestedOneWithoutPartsInput = {
+    create?: XOR<CategorizationRuleCreateWithoutPartsInput, CategorizationRuleUncheckedCreateWithoutPartsInput>
+    connectOrCreate?: CategorizationRuleCreateOrConnectWithoutPartsInput
+    connect?: CategorizationRuleWhereUniqueInput
+  }
+
+  export type CategoryCreateNestedOneWithoutRulePartsInput = {
+    create?: XOR<CategoryCreateWithoutRulePartsInput, CategoryUncheckedCreateWithoutRulePartsInput>
+    connectOrCreate?: CategoryCreateOrConnectWithoutRulePartsInput
+    connect?: CategoryWhereUniqueInput
+  }
+
+  export type CostObjectCreateNestedOneWithoutRulePartsInput = {
+    create?: XOR<CostObjectCreateWithoutRulePartsInput, CostObjectUncheckedCreateWithoutRulePartsInput>
+    connectOrCreate?: CostObjectCreateOrConnectWithoutRulePartsInput
+    connect?: CostObjectWhereUniqueInput
+  }
+
+  export type EnumRulePartKindFieldUpdateOperationsInput = {
+    set?: $Enums.RulePartKind
+  }
+
+  export type CategorizationRuleUpdateOneRequiredWithoutPartsNestedInput = {
+    create?: XOR<CategorizationRuleCreateWithoutPartsInput, CategorizationRuleUncheckedCreateWithoutPartsInput>
+    connectOrCreate?: CategorizationRuleCreateOrConnectWithoutPartsInput
+    upsert?: CategorizationRuleUpsertWithoutPartsInput
+    connect?: CategorizationRuleWhereUniqueInput
+    update?: XOR<XOR<CategorizationRuleUpdateToOneWithWhereWithoutPartsInput, CategorizationRuleUpdateWithoutPartsInput>, CategorizationRuleUncheckedUpdateWithoutPartsInput>
+  }
+
+  export type CategoryUpdateOneWithoutRulePartsNestedInput = {
+    create?: XOR<CategoryCreateWithoutRulePartsInput, CategoryUncheckedCreateWithoutRulePartsInput>
+    connectOrCreate?: CategoryCreateOrConnectWithoutRulePartsInput
+    upsert?: CategoryUpsertWithoutRulePartsInput
+    disconnect?: CategoryWhereInput | boolean
+    delete?: CategoryWhereInput | boolean
+    connect?: CategoryWhereUniqueInput
+    update?: XOR<XOR<CategoryUpdateToOneWithWhereWithoutRulePartsInput, CategoryUpdateWithoutRulePartsInput>, CategoryUncheckedUpdateWithoutRulePartsInput>
+  }
+
+  export type CostObjectUpdateOneWithoutRulePartsNestedInput = {
+    create?: XOR<CostObjectCreateWithoutRulePartsInput, CostObjectUncheckedCreateWithoutRulePartsInput>
+    connectOrCreate?: CostObjectCreateOrConnectWithoutRulePartsInput
+    upsert?: CostObjectUpsertWithoutRulePartsInput
+    disconnect?: CostObjectWhereInput | boolean
+    delete?: CostObjectWhereInput | boolean
+    connect?: CostObjectWhereUniqueInput
+    update?: XOR<XOR<CostObjectUpdateToOneWithWhereWithoutRulePartsInput, CostObjectUpdateWithoutRulePartsInput>, CostObjectUncheckedUpdateWithoutRulePartsInput>
   }
 
   export type ProfileCreateNestedOneWithoutDismissedSuggestionsInput = {
@@ -52360,6 +54410,23 @@ export namespace Prisma {
     _max?: NestedEnumRuleModeFilter<$PrismaModel>
   }
 
+  export type NestedEnumRulePartKindFilter<$PrismaModel = never> = {
+    equals?: $Enums.RulePartKind | EnumRulePartKindFieldRefInput<$PrismaModel>
+    in?: $Enums.RulePartKind[]
+    notIn?: $Enums.RulePartKind[]
+    not?: NestedEnumRulePartKindFilter<$PrismaModel> | $Enums.RulePartKind
+  }
+
+  export type NestedEnumRulePartKindWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.RulePartKind | EnumRulePartKindFieldRefInput<$PrismaModel>
+    in?: $Enums.RulePartKind[]
+    notIn?: $Enums.RulePartKind[]
+    not?: NestedEnumRulePartKindWithAggregatesFilter<$PrismaModel> | $Enums.RulePartKind
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumRulePartKindFilter<$PrismaModel>
+    _max?: NestedEnumRulePartKindFilter<$PrismaModel>
+  }
+
   export type NestedEnumSuggestionStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.SuggestionStatus | EnumSuggestionStatusFieldRefInput<$PrismaModel>
     in?: $Enums.SuggestionStatus[]
@@ -52556,6 +54623,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -52582,6 +54650,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -52613,6 +54682,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -52639,6 +54709,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -52732,6 +54803,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
@@ -52751,6 +54823,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -52936,14 +55009,17 @@ export namespace Prisma {
     enabled?: boolean
     priority?: number
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
     changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    parts?: RulePartCreateNestedManyWithoutRuleInput
     profile: ProfileCreateNestedOneWithoutCategorizationRulesInput
     suggestedTransactions?: TransactionCreateNestedManyWithoutSuggestedRuleInput
+    dividedTransactions?: TransactionCreateNestedManyWithoutDividedByRuleInput
   }
 
   export type CategorizationRuleUncheckedCreateWithoutCategoryInput = {
@@ -52953,6 +55029,7 @@ export namespace Prisma {
     enabled?: boolean
     priority?: number
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     profileId: string
     conditionsJson: string
     matchCount?: number
@@ -52960,7 +55037,9 @@ export namespace Prisma {
     changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    parts?: RulePartUncheckedCreateNestedManyWithoutRuleInput
     suggestedTransactions?: TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput
+    dividedTransactions?: TransactionUncheckedCreateNestedManyWithoutDividedByRuleInput
   }
 
   export type CategorizationRuleCreateOrConnectWithoutCategoryInput = {
@@ -52970,6 +55049,35 @@ export namespace Prisma {
 
   export type CategorizationRuleCreateManyCategoryInputEnvelope = {
     data: CategorizationRuleCreateManyCategoryInput | CategorizationRuleCreateManyCategoryInput[]
+  }
+
+  export type RulePartCreateWithoutCategoryInput = {
+    id?: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    description?: string | null
+    rule: CategorizationRuleCreateNestedOneWithoutPartsInput
+    costObject?: CostObjectCreateNestedOneWithoutRulePartsInput
+  }
+
+  export type RulePartUncheckedCreateWithoutCategoryInput = {
+    id?: string
+    ruleId: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    costObjectId?: string | null
+    description?: string | null
+  }
+
+  export type RulePartCreateOrConnectWithoutCategoryInput = {
+    where: RulePartWhereUniqueInput
+    create: XOR<RulePartCreateWithoutCategoryInput, RulePartUncheckedCreateWithoutCategoryInput>
+  }
+
+  export type RulePartCreateManyCategoryInputEnvelope = {
+    data: RulePartCreateManyCategoryInput | RulePartCreateManyCategoryInput[]
   }
 
   export type RuleSuggestionCreateWithoutCategoryInput = {
@@ -53144,6 +55252,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -53170,6 +55279,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -53302,6 +55412,7 @@ export namespace Prisma {
     suggestedCategoryId?: StringNullableFilter<"Transaction"> | string | null
     merchant?: StringNullableFilter<"Transaction"> | string | null
     suggestedByRuleId?: StringNullableFilter<"Transaction"> | string | null
+    dividedByRuleId?: StringNullableFilter<"Transaction"> | string | null
     isTransfer?: BoolFilter<"Transaction"> | boolean
     transferId?: StringNullableFilter<"Transaction"> | string | null
     transferAccountId?: StringNullableFilter<"Transaction"> | string | null
@@ -53463,6 +55574,7 @@ export namespace Prisma {
     priority?: IntFilter<"CategorizationRule"> | number
     categoryId?: StringNullableFilter<"CategorizationRule"> | string | null
     mode?: EnumRuleModeFilter<"CategorizationRule"> | $Enums.RuleMode
+    dividesSince?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
     profileId?: StringFilter<"CategorizationRule"> | string
     conditionsJson?: StringFilter<"CategorizationRule"> | string
     matchCount?: IntFilter<"CategorizationRule"> | number
@@ -53470,6 +55582,36 @@ export namespace Prisma {
     changedAt?: DateTimeNullableFilter<"CategorizationRule"> | Date | string | null
     createdAt?: DateTimeFilter<"CategorizationRule"> | Date | string
     updatedAt?: DateTimeFilter<"CategorizationRule"> | Date | string
+  }
+
+  export type RulePartUpsertWithWhereUniqueWithoutCategoryInput = {
+    where: RulePartWhereUniqueInput
+    update: XOR<RulePartUpdateWithoutCategoryInput, RulePartUncheckedUpdateWithoutCategoryInput>
+    create: XOR<RulePartCreateWithoutCategoryInput, RulePartUncheckedCreateWithoutCategoryInput>
+  }
+
+  export type RulePartUpdateWithWhereUniqueWithoutCategoryInput = {
+    where: RulePartWhereUniqueInput
+    data: XOR<RulePartUpdateWithoutCategoryInput, RulePartUncheckedUpdateWithoutCategoryInput>
+  }
+
+  export type RulePartUpdateManyWithWhereWithoutCategoryInput = {
+    where: RulePartScalarWhereInput
+    data: XOR<RulePartUpdateManyMutationInput, RulePartUncheckedUpdateManyWithoutCategoryInput>
+  }
+
+  export type RulePartScalarWhereInput = {
+    AND?: RulePartScalarWhereInput | RulePartScalarWhereInput[]
+    OR?: RulePartScalarWhereInput[]
+    NOT?: RulePartScalarWhereInput | RulePartScalarWhereInput[]
+    id?: StringFilter<"RulePart"> | string
+    ruleId?: StringFilter<"RulePart"> | string
+    position?: IntFilter<"RulePart"> | number
+    kind?: EnumRulePartKindFilter<"RulePart"> | $Enums.RulePartKind
+    value?: DecimalNullableFilter<"RulePart"> | Decimal | DecimalJsLike | number | string | null
+    categoryId?: StringNullableFilter<"RulePart"> | string | null
+    costObjectId?: StringNullableFilter<"RulePart"> | string | null
+    description?: StringNullableFilter<"RulePart"> | string | null
   }
 
   export type RuleSuggestionUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -53559,6 +55701,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -53585,6 +55728,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -53627,6 +55771,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -53653,6 +55798,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -53767,6 +55913,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -53793,6 +55940,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -54011,6 +56159,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
@@ -54030,6 +56179,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -54089,6 +56239,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
     asset?: AssetCreateNestedOneWithoutTransactionsInput
@@ -54108,6 +56259,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     investmentId?: string | null
@@ -54323,6 +56475,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -54349,6 +56502,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -54664,6 +56818,7 @@ export namespace Prisma {
     account?: AccountCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
@@ -54683,6 +56838,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -54741,6 +56897,35 @@ export namespace Prisma {
 
   export type TransactionSplitCreateManyCostObjectInputEnvelope = {
     data: TransactionSplitCreateManyCostObjectInput | TransactionSplitCreateManyCostObjectInput[]
+  }
+
+  export type RulePartCreateWithoutCostObjectInput = {
+    id?: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    description?: string | null
+    rule: CategorizationRuleCreateNestedOneWithoutPartsInput
+    category?: CategoryCreateNestedOneWithoutRulePartsInput
+  }
+
+  export type RulePartUncheckedCreateWithoutCostObjectInput = {
+    id?: string
+    ruleId: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    categoryId?: string | null
+    description?: string | null
+  }
+
+  export type RulePartCreateOrConnectWithoutCostObjectInput = {
+    where: RulePartWhereUniqueInput
+    create: XOR<RulePartCreateWithoutCostObjectInput, RulePartUncheckedCreateWithoutCostObjectInput>
+  }
+
+  export type RulePartCreateManyCostObjectInputEnvelope = {
+    data: RulePartCreateManyCostObjectInput | RulePartCreateManyCostObjectInput[]
   }
 
   export type ProfileUpsertWithoutCostObjectsInput = {
@@ -54834,6 +57019,22 @@ export namespace Prisma {
     data: XOR<TransactionSplitUpdateManyMutationInput, TransactionSplitUncheckedUpdateManyWithoutCostObjectInput>
   }
 
+  export type RulePartUpsertWithWhereUniqueWithoutCostObjectInput = {
+    where: RulePartWhereUniqueInput
+    update: XOR<RulePartUpdateWithoutCostObjectInput, RulePartUncheckedUpdateWithoutCostObjectInput>
+    create: XOR<RulePartCreateWithoutCostObjectInput, RulePartUncheckedCreateWithoutCostObjectInput>
+  }
+
+  export type RulePartUpdateWithWhereUniqueWithoutCostObjectInput = {
+    where: RulePartWhereUniqueInput
+    data: XOR<RulePartUpdateWithoutCostObjectInput, RulePartUncheckedUpdateWithoutCostObjectInput>
+  }
+
+  export type RulePartUpdateManyWithWhereWithoutCostObjectInput = {
+    where: RulePartScalarWhereInput
+    data: XOR<RulePartUpdateManyMutationInput, RulePartUncheckedUpdateManyWithoutCostObjectInput>
+  }
+
   export type CategoryCreateWithoutTransactionsInput = {
     id?: string
     name: string
@@ -54856,6 +57057,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -54882,6 +57084,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -54963,6 +57166,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutCostObjectsInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCostObjectInput
+    ruleParts?: RulePartCreateNestedManyWithoutCostObjectInput
   }
 
   export type CostObjectUncheckedCreateWithoutTransactionsInput = {
@@ -54974,6 +57178,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCostObjectInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCostObjectInput
   }
 
   export type CostObjectCreateOrConnectWithoutTransactionsInput = {
@@ -55041,6 +57246,7 @@ export namespace Prisma {
     enabled?: boolean
     priority?: number
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
@@ -55048,7 +57254,9 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutCategorizationRulesInput
+    parts?: RulePartCreateNestedManyWithoutRuleInput
     profile: ProfileCreateNestedOneWithoutCategorizationRulesInput
+    dividedTransactions?: TransactionCreateNestedManyWithoutDividedByRuleInput
   }
 
   export type CategorizationRuleUncheckedCreateWithoutSuggestedTransactionsInput = {
@@ -55059,6 +57267,7 @@ export namespace Prisma {
     priority?: number
     categoryId?: string | null
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     profileId: string
     conditionsJson: string
     matchCount?: number
@@ -55066,11 +57275,58 @@ export namespace Prisma {
     changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    parts?: RulePartUncheckedCreateNestedManyWithoutRuleInput
+    dividedTransactions?: TransactionUncheckedCreateNestedManyWithoutDividedByRuleInput
   }
 
   export type CategorizationRuleCreateOrConnectWithoutSuggestedTransactionsInput = {
     where: CategorizationRuleWhereUniqueInput
     create: XOR<CategorizationRuleCreateWithoutSuggestedTransactionsInput, CategorizationRuleUncheckedCreateWithoutSuggestedTransactionsInput>
+  }
+
+  export type CategorizationRuleCreateWithoutDividedTransactionsInput = {
+    id?: string
+    name: string
+    description?: string | null
+    enabled?: boolean
+    priority?: number
+    mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
+    conditionsJson: string
+    matchCount?: number
+    lastMatched?: Date | string | null
+    changedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutCategorizationRulesInput
+    parts?: RulePartCreateNestedManyWithoutRuleInput
+    profile: ProfileCreateNestedOneWithoutCategorizationRulesInput
+    suggestedTransactions?: TransactionCreateNestedManyWithoutSuggestedRuleInput
+  }
+
+  export type CategorizationRuleUncheckedCreateWithoutDividedTransactionsInput = {
+    id?: string
+    name: string
+    description?: string | null
+    enabled?: boolean
+    priority?: number
+    categoryId?: string | null
+    mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
+    profileId: string
+    conditionsJson: string
+    matchCount?: number
+    lastMatched?: Date | string | null
+    changedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    parts?: RulePartUncheckedCreateNestedManyWithoutRuleInput
+    suggestedTransactions?: TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput
+  }
+
+  export type CategorizationRuleCreateOrConnectWithoutDividedTransactionsInput = {
+    where: CategorizationRuleWhereUniqueInput
+    create: XOR<CategorizationRuleCreateWithoutDividedTransactionsInput, CategorizationRuleUncheckedCreateWithoutDividedTransactionsInput>
   }
 
   export type AccountCreateWithoutTransferTransactionsInput = {
@@ -55307,6 +57563,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -55333,6 +57590,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -55426,6 +57684,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutCostObjectsNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCostObjectNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCostObjectNestedInput
   }
 
   export type CostObjectUncheckedUpdateWithoutTransactionsInput = {
@@ -55437,6 +57696,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCostObjectNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCostObjectNestedInput
   }
 
   export type ProfileUpsertWithoutTransactionsInput = {
@@ -55516,6 +57776,7 @@ export namespace Prisma {
     enabled?: BoolFieldUpdateOperationsInput | boolean
     priority?: IntFieldUpdateOperationsInput | number
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -55523,7 +57784,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutCategorizationRulesNestedInput
+    parts?: RulePartUpdateManyWithoutRuleNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategorizationRulesNestedInput
+    dividedTransactions?: TransactionUpdateManyWithoutDividedByRuleNestedInput
   }
 
   export type CategorizationRuleUncheckedUpdateWithoutSuggestedTransactionsInput = {
@@ -55534,6 +57797,7 @@ export namespace Prisma {
     priority?: IntFieldUpdateOperationsInput | number
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
@@ -55541,6 +57805,59 @@ export namespace Prisma {
     changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parts?: RulePartUncheckedUpdateManyWithoutRuleNestedInput
+    dividedTransactions?: TransactionUncheckedUpdateManyWithoutDividedByRuleNestedInput
+  }
+
+  export type CategorizationRuleUpsertWithoutDividedTransactionsInput = {
+    update: XOR<CategorizationRuleUpdateWithoutDividedTransactionsInput, CategorizationRuleUncheckedUpdateWithoutDividedTransactionsInput>
+    create: XOR<CategorizationRuleCreateWithoutDividedTransactionsInput, CategorizationRuleUncheckedCreateWithoutDividedTransactionsInput>
+    where?: CategorizationRuleWhereInput
+  }
+
+  export type CategorizationRuleUpdateToOneWithWhereWithoutDividedTransactionsInput = {
+    where?: CategorizationRuleWhereInput
+    data: XOR<CategorizationRuleUpdateWithoutDividedTransactionsInput, CategorizationRuleUncheckedUpdateWithoutDividedTransactionsInput>
+  }
+
+  export type CategorizationRuleUpdateWithoutDividedTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    priority?: IntFieldUpdateOperationsInput | number
+    mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    conditionsJson?: StringFieldUpdateOperationsInput | string
+    matchCount?: IntFieldUpdateOperationsInput | number
+    lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutCategorizationRulesNestedInput
+    parts?: RulePartUpdateManyWithoutRuleNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutCategorizationRulesNestedInput
+    suggestedTransactions?: TransactionUpdateManyWithoutSuggestedRuleNestedInput
+  }
+
+  export type CategorizationRuleUncheckedUpdateWithoutDividedTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    priority?: IntFieldUpdateOperationsInput | number
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    conditionsJson?: StringFieldUpdateOperationsInput | string
+    matchCount?: IntFieldUpdateOperationsInput | number
+    lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parts?: RulePartUncheckedUpdateManyWithoutRuleNestedInput
+    suggestedTransactions?: TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput
   }
 
   export type AccountUpsertWithoutTransferTransactionsInput = {
@@ -55777,6 +58094,7 @@ export namespace Prisma {
     cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -55803,6 +58121,7 @@ export namespace Prisma {
     cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -55810,6 +58129,35 @@ export namespace Prisma {
   export type CategoryCreateOrConnectWithoutCategorizationRulesInput = {
     where: CategoryWhereUniqueInput
     create: XOR<CategoryCreateWithoutCategorizationRulesInput, CategoryUncheckedCreateWithoutCategorizationRulesInput>
+  }
+
+  export type RulePartCreateWithoutRuleInput = {
+    id?: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    description?: string | null
+    category?: CategoryCreateNestedOneWithoutRulePartsInput
+    costObject?: CostObjectCreateNestedOneWithoutRulePartsInput
+  }
+
+  export type RulePartUncheckedCreateWithoutRuleInput = {
+    id?: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    categoryId?: string | null
+    costObjectId?: string | null
+    description?: string | null
+  }
+
+  export type RulePartCreateOrConnectWithoutRuleInput = {
+    where: RulePartWhereUniqueInput
+    create: XOR<RulePartCreateWithoutRuleInput, RulePartUncheckedCreateWithoutRuleInput>
+  }
+
+  export type RulePartCreateManyRuleInputEnvelope = {
+    data: RulePartCreateManyRuleInput | RulePartCreateManyRuleInput[]
   }
 
   export type ProfileCreateWithoutCategorizationRulesInput = {
@@ -55892,6 +58240,7 @@ export namespace Prisma {
     account?: AccountCreateNestedOneWithoutTransactionsInput
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
@@ -55911,6 +58260,7 @@ export namespace Prisma {
     notes?: string | null
     suggestedCategoryId?: string | null
     merchant?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -55940,6 +58290,85 @@ export namespace Prisma {
 
   export type TransactionCreateManySuggestedRuleInputEnvelope = {
     data: TransactionCreateManySuggestedRuleInput | TransactionCreateManySuggestedRuleInput[]
+  }
+
+  export type TransactionCreateWithoutDividedByRuleInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
+    assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutTransactionsInput
+    account?: AccountCreateNestedOneWithoutTransactionsInput
+    costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
+    profile: ProfileCreateNestedOneWithoutTransactionsInput
+    suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
+    investment?: InvestmentCreateNestedOneWithoutTransactionsInput
+    loan?: LoanCreateNestedOneWithoutTransactionsInput
+    asset?: AssetCreateNestedOneWithoutTransactionsInput
+    splits?: TransactionSplitCreateNestedManyWithoutParentInput
+  }
+
+  export type TransactionUncheckedCreateWithoutDividedByRuleInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    categoryId?: string | null
+    accountId?: string | null
+    costObjectId?: string | null
+    profileId: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    suggestedByRuleId?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    transferAccountId?: string | null
+    investmentId?: string | null
+    loanId?: string | null
+    debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    splits?: TransactionSplitUncheckedCreateNestedManyWithoutParentInput
+  }
+
+  export type TransactionCreateOrConnectWithoutDividedByRuleInput = {
+    where: TransactionWhereUniqueInput
+    create: XOR<TransactionCreateWithoutDividedByRuleInput, TransactionUncheckedCreateWithoutDividedByRuleInput>
+  }
+
+  export type TransactionCreateManyDividedByRuleInputEnvelope = {
+    data: TransactionCreateManyDividedByRuleInput | TransactionCreateManyDividedByRuleInput[]
   }
 
   export type CategoryUpsertWithoutCategorizationRulesInput = {
@@ -55975,6 +58404,7 @@ export namespace Prisma {
     cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -56001,8 +58431,25 @@ export namespace Prisma {
     cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type RulePartUpsertWithWhereUniqueWithoutRuleInput = {
+    where: RulePartWhereUniqueInput
+    update: XOR<RulePartUpdateWithoutRuleInput, RulePartUncheckedUpdateWithoutRuleInput>
+    create: XOR<RulePartCreateWithoutRuleInput, RulePartUncheckedCreateWithoutRuleInput>
+  }
+
+  export type RulePartUpdateWithWhereUniqueWithoutRuleInput = {
+    where: RulePartWhereUniqueInput
+    data: XOR<RulePartUpdateWithoutRuleInput, RulePartUncheckedUpdateWithoutRuleInput>
+  }
+
+  export type RulePartUpdateManyWithWhereWithoutRuleInput = {
+    where: RulePartScalarWhereInput
+    data: XOR<RulePartUpdateManyMutationInput, RulePartUncheckedUpdateManyWithoutRuleInput>
   }
 
   export type ProfileUpsertWithoutCategorizationRulesInput = {
@@ -56078,6 +58525,306 @@ export namespace Prisma {
   export type TransactionUpdateManyWithWhereWithoutSuggestedRuleInput = {
     where: TransactionScalarWhereInput
     data: XOR<TransactionUpdateManyMutationInput, TransactionUncheckedUpdateManyWithoutSuggestedRuleInput>
+  }
+
+  export type TransactionUpsertWithWhereUniqueWithoutDividedByRuleInput = {
+    where: TransactionWhereUniqueInput
+    update: XOR<TransactionUpdateWithoutDividedByRuleInput, TransactionUncheckedUpdateWithoutDividedByRuleInput>
+    create: XOR<TransactionCreateWithoutDividedByRuleInput, TransactionUncheckedCreateWithoutDividedByRuleInput>
+  }
+
+  export type TransactionUpdateWithWhereUniqueWithoutDividedByRuleInput = {
+    where: TransactionWhereUniqueInput
+    data: XOR<TransactionUpdateWithoutDividedByRuleInput, TransactionUncheckedUpdateWithoutDividedByRuleInput>
+  }
+
+  export type TransactionUpdateManyWithWhereWithoutDividedByRuleInput = {
+    where: TransactionScalarWhereInput
+    data: XOR<TransactionUpdateManyMutationInput, TransactionUncheckedUpdateManyWithoutDividedByRuleInput>
+  }
+
+  export type CategorizationRuleCreateWithoutPartsInput = {
+    id?: string
+    name: string
+    description?: string | null
+    enabled?: boolean
+    priority?: number
+    mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
+    conditionsJson: string
+    matchCount?: number
+    lastMatched?: Date | string | null
+    changedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutCategorizationRulesInput
+    profile: ProfileCreateNestedOneWithoutCategorizationRulesInput
+    suggestedTransactions?: TransactionCreateNestedManyWithoutSuggestedRuleInput
+    dividedTransactions?: TransactionCreateNestedManyWithoutDividedByRuleInput
+  }
+
+  export type CategorizationRuleUncheckedCreateWithoutPartsInput = {
+    id?: string
+    name: string
+    description?: string | null
+    enabled?: boolean
+    priority?: number
+    categoryId?: string | null
+    mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
+    profileId: string
+    conditionsJson: string
+    matchCount?: number
+    lastMatched?: Date | string | null
+    changedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    suggestedTransactions?: TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput
+    dividedTransactions?: TransactionUncheckedCreateNestedManyWithoutDividedByRuleInput
+  }
+
+  export type CategorizationRuleCreateOrConnectWithoutPartsInput = {
+    where: CategorizationRuleWhereUniqueInput
+    create: XOR<CategorizationRuleCreateWithoutPartsInput, CategorizationRuleUncheckedCreateWithoutPartsInput>
+  }
+
+  export type CategoryCreateWithoutRulePartsInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    isFuel?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
+    parent?: CategoryCreateNestedOneWithoutChildrenInput
+    children?: CategoryCreateNestedManyWithoutParentInput
+    profile: ProfileCreateNestedOneWithoutCategoriesInput
+    transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
+    transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryUncheckedCreateWithoutRulePartsInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
+    parentId?: string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
+    children?: CategoryUncheckedCreateNestedManyWithoutParentInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
+    transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryCreateOrConnectWithoutRulePartsInput = {
+    where: CategoryWhereUniqueInput
+    create: XOR<CategoryCreateWithoutRulePartsInput, CategoryUncheckedCreateWithoutRulePartsInput>
+  }
+
+  export type CostObjectCreateWithoutRulePartsInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutCostObjectsInput
+    transactions?: TransactionCreateNestedManyWithoutCostObjectInput
+    transactionSplits?: TransactionSplitCreateNestedManyWithoutCostObjectInput
+  }
+
+  export type CostObjectUncheckedCreateWithoutRulePartsInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    transactions?: TransactionUncheckedCreateNestedManyWithoutCostObjectInput
+    transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCostObjectInput
+  }
+
+  export type CostObjectCreateOrConnectWithoutRulePartsInput = {
+    where: CostObjectWhereUniqueInput
+    create: XOR<CostObjectCreateWithoutRulePartsInput, CostObjectUncheckedCreateWithoutRulePartsInput>
+  }
+
+  export type CategorizationRuleUpsertWithoutPartsInput = {
+    update: XOR<CategorizationRuleUpdateWithoutPartsInput, CategorizationRuleUncheckedUpdateWithoutPartsInput>
+    create: XOR<CategorizationRuleCreateWithoutPartsInput, CategorizationRuleUncheckedCreateWithoutPartsInput>
+    where?: CategorizationRuleWhereInput
+  }
+
+  export type CategorizationRuleUpdateToOneWithWhereWithoutPartsInput = {
+    where?: CategorizationRuleWhereInput
+    data: XOR<CategorizationRuleUpdateWithoutPartsInput, CategorizationRuleUncheckedUpdateWithoutPartsInput>
+  }
+
+  export type CategorizationRuleUpdateWithoutPartsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    priority?: IntFieldUpdateOperationsInput | number
+    mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    conditionsJson?: StringFieldUpdateOperationsInput | string
+    matchCount?: IntFieldUpdateOperationsInput | number
+    lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutCategorizationRulesNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutCategorizationRulesNestedInput
+    suggestedTransactions?: TransactionUpdateManyWithoutSuggestedRuleNestedInput
+    dividedTransactions?: TransactionUpdateManyWithoutDividedByRuleNestedInput
+  }
+
+  export type CategorizationRuleUncheckedUpdateWithoutPartsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    priority?: IntFieldUpdateOperationsInput | number
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    conditionsJson?: StringFieldUpdateOperationsInput | string
+    matchCount?: IntFieldUpdateOperationsInput | number
+    lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    suggestedTransactions?: TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput
+    dividedTransactions?: TransactionUncheckedUpdateManyWithoutDividedByRuleNestedInput
+  }
+
+  export type CategoryUpsertWithoutRulePartsInput = {
+    update: XOR<CategoryUpdateWithoutRulePartsInput, CategoryUncheckedUpdateWithoutRulePartsInput>
+    create: XOR<CategoryCreateWithoutRulePartsInput, CategoryUncheckedCreateWithoutRulePartsInput>
+    where?: CategoryWhereInput
+  }
+
+  export type CategoryUpdateToOneWithWhereWithoutRulePartsInput = {
+    where?: CategoryWhereInput
+    data: XOR<CategoryUpdateWithoutRulePartsInput, CategoryUncheckedUpdateWithoutRulePartsInput>
+  }
+
+  export type CategoryUpdateWithoutRulePartsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
+    parent?: CategoryUpdateOneWithoutChildrenNestedInput
+    children?: CategoryUpdateManyWithoutParentNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
+    transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
+    transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type CategoryUncheckedUpdateWithoutRulePartsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
+    children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
+    transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type CostObjectUpsertWithoutRulePartsInput = {
+    update: XOR<CostObjectUpdateWithoutRulePartsInput, CostObjectUncheckedUpdateWithoutRulePartsInput>
+    create: XOR<CostObjectCreateWithoutRulePartsInput, CostObjectUncheckedCreateWithoutRulePartsInput>
+    where?: CostObjectWhereInput
+  }
+
+  export type CostObjectUpdateToOneWithWhereWithoutRulePartsInput = {
+    where?: CostObjectWhereInput
+    data: XOR<CostObjectUpdateWithoutRulePartsInput, CostObjectUncheckedUpdateWithoutRulePartsInput>
+  }
+
+  export type CostObjectUpdateWithoutRulePartsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutCostObjectsNestedInput
+    transactions?: TransactionUpdateManyWithoutCostObjectNestedInput
+    transactionSplits?: TransactionSplitUpdateManyWithoutCostObjectNestedInput
+  }
+
+  export type CostObjectUncheckedUpdateWithoutRulePartsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: TransactionUncheckedUpdateManyWithoutCostObjectNestedInput
+    transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCostObjectNestedInput
   }
 
   export type ProfileCreateWithoutDismissedSuggestionsInput = {
@@ -56215,6 +58962,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
@@ -56241,6 +58989,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
@@ -56336,6 +59085,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
@@ -56362,6 +59112,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
@@ -56452,6 +59203,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
@@ -56471,6 +59223,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -56519,6 +59272,7 @@ export namespace Prisma {
     cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -56545,6 +59299,7 @@ export namespace Prisma {
     cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -56563,6 +59318,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutCostObjectsInput
     transactions?: TransactionCreateNestedManyWithoutCostObjectInput
+    ruleParts?: RulePartCreateNestedManyWithoutCostObjectInput
   }
 
   export type CostObjectUncheckedCreateWithoutTransactionSplitsInput = {
@@ -56574,6 +59330,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     transactions?: TransactionUncheckedCreateNestedManyWithoutCostObjectInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCostObjectInput
   }
 
   export type CostObjectCreateOrConnectWithoutTransactionSplitsInput = {
@@ -56620,6 +59377,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
@@ -56639,6 +59397,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56693,6 +59452,7 @@ export namespace Prisma {
     cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -56719,6 +59479,7 @@ export namespace Prisma {
     cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -56743,6 +59504,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutCostObjectsNestedInput
     transactions?: TransactionUpdateManyWithoutCostObjectNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCostObjectNestedInput
   }
 
   export type CostObjectUncheckedUpdateWithoutTransactionSplitsInput = {
@@ -56754,6 +59516,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUncheckedUpdateManyWithoutCostObjectNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCostObjectNestedInput
   }
 
   export type CategoryCreateWithoutSavingsGoalsInput = {
@@ -56778,6 +59541,7 @@ export namespace Prisma {
     cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -56804,6 +59568,7 @@ export namespace Prisma {
     cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -56985,6 +59750,7 @@ export namespace Prisma {
     cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -57011,6 +59777,7 @@ export namespace Prisma {
     cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -57223,6 +59990,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -57249,6 +60017,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -57338,6 +60107,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     transactions?: TransactionCreateNestedManyWithoutCostObjectInput
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCostObjectInput
+    ruleParts?: RulePartCreateNestedManyWithoutCostObjectInput
   }
 
   export type CostObjectUncheckedCreateWithoutProfileInput = {
@@ -57349,6 +60119,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     transactions?: TransactionUncheckedCreateNestedManyWithoutCostObjectInput
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCostObjectInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCostObjectInput
   }
 
   export type CostObjectCreateOrConnectWithoutProfileInput = {
@@ -57387,6 +60158,7 @@ export namespace Prisma {
     account?: AccountCreateNestedOneWithoutTransactionsInput
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
@@ -57406,6 +60178,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -57444,6 +60217,7 @@ export namespace Prisma {
     enabled?: boolean
     priority?: number
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
@@ -57451,7 +60225,9 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     category?: CategoryCreateNestedOneWithoutCategorizationRulesInput
+    parts?: RulePartCreateNestedManyWithoutRuleInput
     suggestedTransactions?: TransactionCreateNestedManyWithoutSuggestedRuleInput
+    dividedTransactions?: TransactionCreateNestedManyWithoutDividedByRuleInput
   }
 
   export type CategorizationRuleUncheckedCreateWithoutProfileInput = {
@@ -57462,13 +60238,16 @@ export namespace Prisma {
     priority?: number
     categoryId?: string | null
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
     changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    parts?: RulePartUncheckedCreateNestedManyWithoutRuleInput
     suggestedTransactions?: TransactionUncheckedCreateNestedManyWithoutSuggestedRuleInput
+    dividedTransactions?: TransactionUncheckedCreateNestedManyWithoutDividedByRuleInput
   }
 
   export type CategorizationRuleCreateOrConnectWithoutProfileInput = {
@@ -59595,6 +62374,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
     asset?: AssetCreateNestedOneWithoutTransactionsInput
@@ -59614,6 +62394,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -59938,6 +62719,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
     payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
@@ -59964,6 +62746,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
     payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
@@ -60052,6 +62835,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     loan?: LoanCreateNestedOneWithoutTransactionsInput
@@ -60071,6 +62855,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -60828,6 +63613,7 @@ export namespace Prisma {
     costObject?: CostObjectCreateNestedOneWithoutTransactionsInput
     profile: ProfileCreateNestedOneWithoutTransactionsInput
     suggestedRule?: CategorizationRuleCreateNestedOneWithoutSuggestedTransactionsInput
+    dividedByRule?: CategorizationRuleCreateNestedOneWithoutDividedTransactionsInput
     transferAccount?: AccountCreateNestedOneWithoutTransferTransactionsInput
     investment?: InvestmentCreateNestedOneWithoutTransactionsInput
     asset?: AssetCreateNestedOneWithoutTransactionsInput
@@ -60847,6 +63633,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -61273,6 +64060,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
   }
 
@@ -61299,6 +64087,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleParts?: RulePartUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
   }
 
@@ -61394,6 +64183,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
   }
 
@@ -61420,6 +64210,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
@@ -61519,6 +64310,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -61600,6 +64392,7 @@ export namespace Prisma {
     enabled?: boolean
     priority?: number
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     profileId: string
     conditionsJson: string
     matchCount?: number
@@ -61607,6 +64400,16 @@ export namespace Prisma {
     changedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type RulePartCreateManyCategoryInput = {
+    id?: string
+    ruleId: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    costObjectId?: string | null
+    description?: string | null
   }
 
   export type RuleSuggestionCreateManyCategoryInput = {
@@ -61680,6 +64483,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -61706,6 +64510,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -61754,6 +64559,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
@@ -61773,6 +64579,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -61807,6 +64614,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62008,14 +64816,17 @@ export namespace Prisma {
     enabled?: BoolFieldUpdateOperationsInput | boolean
     priority?: IntFieldUpdateOperationsInput | number
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parts?: RulePartUpdateManyWithoutRuleNestedInput
     profile?: ProfileUpdateOneRequiredWithoutCategorizationRulesNestedInput
     suggestedTransactions?: TransactionUpdateManyWithoutSuggestedRuleNestedInput
+    dividedTransactions?: TransactionUpdateManyWithoutDividedByRuleNestedInput
   }
 
   export type CategorizationRuleUncheckedUpdateWithoutCategoryInput = {
@@ -62025,6 +64836,7 @@ export namespace Prisma {
     enabled?: BoolFieldUpdateOperationsInput | boolean
     priority?: IntFieldUpdateOperationsInput | number
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
@@ -62032,7 +64844,9 @@ export namespace Prisma {
     changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parts?: RulePartUncheckedUpdateManyWithoutRuleNestedInput
     suggestedTransactions?: TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput
+    dividedTransactions?: TransactionUncheckedUpdateManyWithoutDividedByRuleNestedInput
   }
 
   export type CategorizationRuleUncheckedUpdateManyWithoutCategoryInput = {
@@ -62042,6 +64856,7 @@ export namespace Prisma {
     enabled?: BoolFieldUpdateOperationsInput | boolean
     priority?: IntFieldUpdateOperationsInput | number
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileId?: StringFieldUpdateOperationsInput | string
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
@@ -62049,6 +64864,36 @@ export namespace Prisma {
     changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RulePartUpdateWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    rule?: CategorizationRuleUpdateOneRequiredWithoutPartsNestedInput
+    costObject?: CostObjectUpdateOneWithoutRulePartsNestedInput
+  }
+
+  export type RulePartUncheckedUpdateWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type RulePartUncheckedUpdateManyWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type RuleSuggestionUpdateWithoutCategoryInput = {
@@ -62177,6 +65022,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -62211,6 +65057,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     investmentId?: string | null
@@ -62406,6 +65253,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
@@ -62425,6 +65273,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62459,6 +65308,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62508,6 +65358,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
     asset?: AssetUpdateOneWithoutTransactionsNestedInput
@@ -62527,6 +65378,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62561,6 +65413,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62644,6 +65497,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -62675,6 +65529,16 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type RulePartCreateManyCostObjectInput = {
+    id?: string
+    ruleId: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    categoryId?: string | null
+    description?: string | null
+  }
+
   export type TransactionUpdateWithoutCostObjectInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -62702,6 +65566,7 @@ export namespace Prisma {
     account?: AccountUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
@@ -62721,6 +65586,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62755,6 +65621,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62806,6 +65673,36 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type RulePartUpdateWithoutCostObjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    rule?: CategorizationRuleUpdateOneRequiredWithoutPartsNestedInput
+    category?: CategoryUpdateOneWithoutRulePartsNestedInput
+  }
+
+  export type RulePartUncheckedUpdateWithoutCostObjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type RulePartUncheckedUpdateManyWithoutCostObjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type TransactionSplitCreateManyParentInput = {
     id?: string
     amount: Decimal | DecimalJsLike | number | string
@@ -62846,6 +65743,16 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type RulePartCreateManyRuleInput = {
+    id?: string
+    position: number
+    kind: $Enums.RulePartKind
+    value?: Decimal | DecimalJsLike | number | string | null
+    categoryId?: string | null
+    costObjectId?: string | null
+    description?: string | null
+  }
+
   export type TransactionCreateManySuggestedRuleInput = {
     id?: string
     date: Date | string
@@ -62858,6 +65765,7 @@ export namespace Prisma {
     notes?: string | null
     suggestedCategoryId?: string | null
     merchant?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -62877,6 +65785,70 @@ export namespace Prisma {
     merchantCategoryCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type TransactionCreateManyDividedByRuleInput = {
+    id?: string
+    date: Date | string
+    amount: Decimal | DecimalJsLike | number | string
+    description: string
+    categoryId?: string | null
+    accountId?: string | null
+    costObjectId?: string | null
+    profileId: string
+    notes?: string | null
+    suggestedCategoryId?: string | null
+    merchant?: string | null
+    suggestedByRuleId?: string | null
+    isTransfer?: boolean
+    transferId?: string | null
+    transferAccountId?: string | null
+    investmentId?: string | null
+    loanId?: string | null
+    debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
+    assetId?: string | null
+    assetLeftOut?: boolean
+    cashKey?: string | null
+    cashLot?: string | null
+    cashLeftOut?: boolean
+    externalId?: string | null
+    pending?: boolean
+    bankBookedOn?: string | null
+    counterpartyIban?: string | null
+    merchantCategoryCode?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RulePartUpdateWithoutRuleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: CategoryUpdateOneWithoutRulePartsNestedInput
+    costObject?: CostObjectUpdateOneWithoutRulePartsNestedInput
+  }
+
+  export type RulePartUncheckedUpdateWithoutRuleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type RulePartUncheckedUpdateManyWithoutRuleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    kind?: EnumRulePartKindFieldUpdateOperationsInput | $Enums.RulePartKind
+    value?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type TransactionUpdateWithoutSuggestedRuleInput = {
@@ -62906,6 +65878,7 @@ export namespace Prisma {
     account?: AccountUpdateOneWithoutTransactionsNestedInput
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
@@ -62925,6 +65898,7 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62959,6 +65933,111 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TransactionUpdateWithoutDividedByRuleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutTransactionsNestedInput
+    account?: AccountUpdateOneWithoutTransactionsNestedInput
+    costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
+    suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
+    investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
+    loan?: LoanUpdateOneWithoutTransactionsNestedInput
+    asset?: AssetUpdateOneWithoutTransactionsNestedInput
+    splits?: TransactionSplitUpdateManyWithoutParentNestedInput
+  }
+
+  export type TransactionUncheckedUpdateWithoutDividedByRuleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    isTransfer?: BoolFieldUpdateOperationsInput | boolean
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    investmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    loanId?: NullableStringFieldUpdateOperationsInput | string | null
+    debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    assetLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    cashKey?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLot?: NullableStringFieldUpdateOperationsInput | string | null
+    cashLeftOut?: BoolFieldUpdateOperationsInput | boolean
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
+    pending?: BoolFieldUpdateOperationsInput | boolean
+    bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
+    counterpartyIban?: NullableStringFieldUpdateOperationsInput | string | null
+    merchantCategoryCode?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    splits?: TransactionSplitUncheckedUpdateManyWithoutParentNestedInput
+  }
+
+  export type TransactionUncheckedUpdateManyWithoutDividedByRuleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    description?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountId?: NullableStringFieldUpdateOperationsInput | string | null
+    costObjectId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    merchant?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63050,6 +66129,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -63079,6 +66159,7 @@ export namespace Prisma {
     priority?: number
     categoryId?: string | null
     mode?: $Enums.RuleMode
+    dividesSince?: Date | string | null
     conditionsJson: string
     matchCount?: number
     lastMatched?: Date | string | null
@@ -63276,6 +66357,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -63302,6 +66384,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -63412,6 +66495,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUpdateManyWithoutCostObjectNestedInput
     transactionSplits?: TransactionSplitUpdateManyWithoutCostObjectNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCostObjectNestedInput
   }
 
   export type CostObjectUncheckedUpdateWithoutProfileInput = {
@@ -63423,6 +66507,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUncheckedUpdateManyWithoutCostObjectNestedInput
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCostObjectNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCostObjectNestedInput
   }
 
   export type CostObjectUncheckedUpdateManyWithoutProfileInput = {
@@ -63461,6 +66546,7 @@ export namespace Prisma {
     account?: AccountUpdateOneWithoutTransactionsNestedInput
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
@@ -63480,6 +66566,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63514,6 +66601,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63542,6 +66630,7 @@ export namespace Prisma {
     enabled?: BoolFieldUpdateOperationsInput | boolean
     priority?: IntFieldUpdateOperationsInput | number
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63549,7 +66638,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     category?: CategoryUpdateOneWithoutCategorizationRulesNestedInput
+    parts?: RulePartUpdateManyWithoutRuleNestedInput
     suggestedTransactions?: TransactionUpdateManyWithoutSuggestedRuleNestedInput
+    dividedTransactions?: TransactionUpdateManyWithoutDividedByRuleNestedInput
   }
 
   export type CategorizationRuleUncheckedUpdateWithoutProfileInput = {
@@ -63560,13 +66651,16 @@ export namespace Prisma {
     priority?: IntFieldUpdateOperationsInput | number
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     changedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parts?: RulePartUncheckedUpdateManyWithoutRuleNestedInput
     suggestedTransactions?: TransactionUncheckedUpdateManyWithoutSuggestedRuleNestedInput
+    dividedTransactions?: TransactionUncheckedUpdateManyWithoutDividedByRuleNestedInput
   }
 
   export type CategorizationRuleUncheckedUpdateManyWithoutProfileInput = {
@@ -63577,6 +66671,7 @@ export namespace Prisma {
     priority?: IntFieldUpdateOperationsInput | number
     categoryId?: NullableStringFieldUpdateOperationsInput | string | null
     mode?: EnumRuleModeFieldUpdateOperationsInput | $Enums.RuleMode
+    dividesSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     conditionsJson?: StringFieldUpdateOperationsInput | string
     matchCount?: IntFieldUpdateOperationsInput | number
     lastMatched?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64231,6 +67326,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -64303,6 +67399,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
     asset?: AssetUpdateOneWithoutTransactionsNestedInput
@@ -64322,6 +67419,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64356,6 +67454,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64456,6 +67555,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -64600,6 +67700,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
@@ -64626,6 +67727,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleParts?: RulePartUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
     payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
@@ -64731,6 +67833,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     loan?: LoanUpdateOneWithoutTransactionsNestedInput
@@ -64750,6 +67853,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64784,6 +67888,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64829,6 +67934,7 @@ export namespace Prisma {
     suggestedCategoryId?: string | null
     merchant?: string | null
     suggestedByRuleId?: string | null
+    dividedByRuleId?: string | null
     isTransfer?: boolean
     transferId?: string | null
     transferAccountId?: string | null
@@ -64934,6 +68040,7 @@ export namespace Prisma {
     costObject?: CostObjectUpdateOneWithoutTransactionsNestedInput
     profile?: ProfileUpdateOneRequiredWithoutTransactionsNestedInput
     suggestedRule?: CategorizationRuleUpdateOneWithoutSuggestedTransactionsNestedInput
+    dividedByRule?: CategorizationRuleUpdateOneWithoutDividedTransactionsNestedInput
     transferAccount?: AccountUpdateOneWithoutTransferTransactionsNestedInput
     investment?: InvestmentUpdateOneWithoutTransactionsNestedInput
     asset?: AssetUpdateOneWithoutTransactionsNestedInput
@@ -64953,6 +68060,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64987,6 +68095,7 @@ export namespace Prisma {
     suggestedCategoryId?: NullableStringFieldUpdateOperationsInput | string | null
     merchant?: NullableStringFieldUpdateOperationsInput | string | null
     suggestedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    dividedByRuleId?: NullableStringFieldUpdateOperationsInput | string | null
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null

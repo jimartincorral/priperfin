@@ -62,6 +62,7 @@ describe('BankSyncService', () => {
     mockTransactionsService = {
       createMany: jest.fn(),
       followPayments: jest.fn(),
+      amountChanged: jest.fn(),
       generateHash: jest.fn().mockReturnValue('mock-hash'),
       calculateDescriptionSimilarity: jest.fn().mockReturnValue(0),
       findTransferMatches: jest.fn().mockResolvedValue([]),
@@ -685,6 +686,10 @@ describe('BankSyncService', () => {
       expect(mockTransactionsService.createMany).not.toHaveBeenCalled();
       expect(mockPrismaService.transaction.delete).not.toHaveBeenCalled();
       expect(result.accountsSynced[0]).toMatchObject({ bookedCount: 1 });
+      // What it was divided into has to add up to the final charge
+      expect(mockTransactionsService.amountChanged.mock.calls).toEqual([
+        ['row-1'],
+      ]);
     });
 
     it('follows a change to a transaction that is still pending', async () => {

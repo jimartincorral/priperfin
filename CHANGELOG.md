@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.51.0 - 2026-12-29
+
+Payments that divide themselves. A bill that is part mobile and part internet no longer has to be split by hand each month.
+
+- **Always divide such payments like this.** Tick it when you split a payment. Each part is a fixed amount, a percentage or what is left, for example mobile always 30 and internet the rest, or 20 % cleaning and the rest food. One part always takes the rest, so the sum is always right.
+- **Unusual amounts wait for you.** When a payment is far from what that rule usually divides, or its fixed amounts leave nothing for the rest, it stays whole. Under **Suggestions** you divide it, change the parts, or leave it whole.
+- **Earlier payments, if you want.** You see how each one would be divided and tick the ones you want. The totals of past months stay the same, only the categories change. What you divided by hand is never touched, and you can undo it.
+- **PriPerFin notices** when you keep splitting a payment the same way and offers a rule, or offers to change the rule when you keep correcting it.
+- **Under Rules**, a rule can now give a category or divide over several. It can do so by itself or suggest it each time, like any other rule.
+- **A clearer split window.** You type amounts without a minus sign, and what is left goes to the other part by itself. **Make it whole again** undoes a split.
+- **Corrected:** choosing a category on **Expenses** now also finds split payments with a part in it, and split payments no longer count as uncategorised when all their parts have a category.
+
 ## v1.50.1 - 2026-12-29
 
 - **Corrected in the desktop app:** **Set balance from here**, on a transaction in **Expenses**, did nothing. It now opens a small window of its own, everywhere, which says which transaction it is about and what is worked out from the balance you type in.

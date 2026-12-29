@@ -19,9 +19,11 @@ import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
 import { calledIn, sourceOf } from '../payees/payee-names';
 import { PayeesService } from '../payees/payees.service';
+import { DivisionsService } from '../rules/divisions.service';
 import { RulesService } from '../rules/rules.service';
 import { ownIbanMap } from '../bank-sync/iban';
 import { RuleMode, type Transaction } from '../generated/client';
+import { WITHOUT_CATEGORY } from './without-category';
 import * as crypto from 'crypto';
 import { Prisma } from '../generated/client';
 
@@ -43,6 +45,7 @@ export class TransactionsService {
     private loans: LoansService,
     private cash: CashService,
     private payees: PayeesService,
+    private divisions: DivisionsService,
   ) {}
 
   async create(dto: CreateTransactionDto, profileId: string) {
@@ -58,6 +61,7 @@ export class TransactionsService {
       cashKey: _cashKey,
       cashLot: _cashLot,
       cashLeftOut: _cashLeftOut,
+      dividedByRuleId: _dividedByRuleId,
       ...safeDto
     } = dto as CreateTransactionDto & {
       investmentId?: unknown;
@@ -69,6 +73,7 @@ export class TransactionsService {
       cashKey?: unknown;
       cashLot?: unknown;
       cashLeftOut?: unknown;
+      dividedByRuleId?: unknown;
     };
     const transaction = await this.prisma.transaction.create({
       data: {
@@ -86,6 +91,7 @@ export class TransactionsService {
     const result = await this.applyRules(transaction, profileId);
     // Only now, as the category goes with it into the wallet
     await this.cash.follow(profileId);
+    await this.divisions.follow(profileId, { id: transaction.id });
     return result;
   }
 
@@ -298,6 +304,7 @@ export class TransactionsService {
         cashKey: _ignoredCashKey,
         cashLot: _ignoredCashLot,
         cashLeftOut: _ignoredCashLeftOut,
+        dividedByRuleId: _ignoredDividedByRuleId,
         ...safeDto
       } = dto as Prisma.TransactionUpdateInput & {
         profileId?: unknown;
@@ -311,6 +318,7 @@ export class TransactionsService {
         cashKey?: unknown;
         cashLot?: unknown;
         cashLeftOut?: unknown;
+        dividedByRuleId?: unknown;
       };
       // No longer a transfer, so no longer money put into an investment.
       if (transaction.investmentId && safeDto.isTransfer === false) {
@@ -363,6 +371,8 @@ export class TransactionsService {
           transferAccount: true,
         },
       });
+
+      if (dto.amount !== undefined) await this.divisions.amountChanged(id);
 
       // Another amount or day changes how much of it was interest.
       if (transaction.loanId) {
@@ -538,7 +548,8 @@ export class TransactionsService {
         `[CSV Import] Successfully imported ${result.count} transactions`,
       );
       if (result.count > 0) {
-        await this.recordImportMarker(profileId, newTransactions);
+        // Such a file has no categories
+        await this.recordImportMarker(profileId, result.count, result.count);
         await this.loans.followPayments(profileId);
       }
       return {
@@ -837,8 +848,17 @@ export class TransactionsService {
       data: transactionsToImport.map((t) => ({ ...t, profileId })),
     });
     if (result.count > 0) {
-      await this.recordImportMarker(profileId, transactionsToImport);
       await this.followPayments(profileId);
+      const ids = transactionsToImport.flatMap((t) => t.externalId ?? []);
+      let open = 0;
+      for (let i = 0; i < ids.length; i += 500) {
+        const arrived = { externalId: { in: ids.slice(i, i + 500) } };
+        await this.divisions.follow(profileId, arrived);
+        open += await this.prisma.transaction.count({
+          where: { profileId, ...arrived, ...WITHOUT_CATEGORY },
+        });
+      }
+      await this.recordImportMarker(profileId, result.count, open);
     }
 
     const response = {
@@ -878,13 +898,13 @@ export class TransactionsService {
    */
   private async recordImportMarker(
     profileId: string,
-    rows: Array<{ categoryId?: string | null; isTransfer?: boolean }>,
+    newCount: number,
+    uncategorizedCount: number,
   ) {
     const marker = {
       at: new Date().toISOString(),
-      newCount: rows.length,
-      uncategorizedCount: rows.filter((r) => !r.categoryId && !r.isTransfer)
-        .length,
+      newCount,
+      uncategorizedCount,
     };
     const key = `ha_last_import_profile_${profileId}`;
     try {
@@ -896,6 +916,11 @@ export class TransactionsService {
     } catch (err) {
       this.logger.warn(`Could not record import marker: ${err?.message}`);
     }
+  }
+
+  /** After the bank changed the amount of one. */
+  amountChanged(id: string) {
+    return this.divisions.amountChanged(id);
   }
 
   /**
@@ -1361,6 +1386,11 @@ export class TransactionsService {
       await tx.transactionSplit.deleteMany({
         where: { parentId: transactionId },
       });
+      // It is the user's own division now
+      await tx.transaction.updateMany({
+        where: { id: transactionId, dividedByRuleId: { not: null } },
+        data: { dividedByRuleId: null },
+      });
 
       await tx.transactionSplit.createMany({
         data: dto.splits.map((split) => ({
@@ -1401,6 +1431,13 @@ export class TransactionsService {
     await this.prisma.transactionSplit.deleteMany({
       where: { parentId: transactionId },
     });
+    if (transaction.dividedByRuleId) {
+      await this.prisma.transaction.updateMany({
+        where: { id: transactionId },
+        data: { dividedByRuleId: null },
+      });
+    }
+    await this.divisions.leaveWhole(transactionId, profileId);
 
     return { message: 'Splits deleted successfully' };
   }
@@ -1679,13 +1716,21 @@ export class TransactionsService {
         costObjectId: manual.costObjectId || importedDto.costObjectId || null,
         assetId: manual.assetId,
         assetLeftOut: manual.assetLeftOut,
+        dividedByRuleId: manual.dividedByRuleId,
         notes: this.mergeNotes(manual.notes, importedDto.notes || null),
       };
 
-      await this.prisma.$transaction(async (tx) => {
-        await tx.transaction.create({ data: mergedData });
+      const merged = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.transaction.create({ data: mergedData });
+        // How the user divided it stays, too
+        await tx.transactionSplit.updateMany({
+          where: { parentId: manualId },
+          data: { parentId: created.id },
+        });
         await tx.transaction.delete({ where: { id: manualId } });
+        return created;
       });
+      await this.divisions.amountChanged(merged.id);
 
       processedIndices.add(importedIndex);
     }

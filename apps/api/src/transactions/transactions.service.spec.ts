@@ -3,6 +3,9 @@ import { TransactionsService } from './transactions.service';
 import { DateFilterMode } from './get-transactions.dto';
 import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
+import { WITHOUT_CATEGORY } from './without-category';
+import { DivisionsService } from '../rules/divisions.service';
+import { divisionsMock } from '../test/divisions-mock';
 import { RulesService } from '../rules/rules.service';
 import { payeesMock } from '../test/payees-mock';
 import { PayeesService } from '../payees/payees.service';
@@ -24,9 +27,11 @@ describe('TransactionsService', () => {
   let rulesServiceMock: { evaluateTransaction: jest.Mock };
   let loansMock: { settle: jest.Mock; followPayments: jest.Mock };
   let cashMock: { settle: jest.Mock; follow: jest.Mock; takeOut: jest.Mock };
+  let divisions: ReturnType<typeof divisionsMock>;
 
   beforeEach(async () => {
     prismaMock = createPrismaMock();
+    divisions = divisionsMock();
     rulesServiceMock = {
       evaluateTransaction: jest.fn(),
     };
@@ -41,6 +46,7 @@ describe('TransactionsService', () => {
         { provide: LoansService, useValue: loansMock },
         { provide: CashService, useValue: cashMock },
         { provide: PayeesService, useValue: payeesMock() },
+        { provide: DivisionsService, useValue: divisions },
       ],
     }).compile();
 
@@ -394,6 +400,7 @@ describe('TransactionsService', () => {
                 ...transaction,
                 splits: [{ id: 's1', amount: new Decimal(-100) }],
               }),
+              updateMany: jest.fn(),
             },
           };
           return callback(txMock);
@@ -489,7 +496,13 @@ describe('TransactionsService', () => {
       expect(result.duplicates).toHaveLength(1);
     });
 
-    it('should record the last-import marker with the uncategorized count', async () => {
+    it('should record the last-import marker once rules divided what arrived', async () => {
+      const steps: string[] = [];
+      divisions.follow.mockImplementation(() => steps.push('divide'));
+      prismaMock.transaction.count.mockImplementation(() => {
+        steps.push('count');
+        return 1;
+      });
       prismaMock.transaction.findMany.mockResolvedValue([]);
       prismaMock.transaction.createMany.mockResolvedValue({ count: 2 });
       prismaMock.setting.upsert.mockResolvedValue({});
@@ -522,6 +535,13 @@ describe('TransactionsService', () => {
       const marker = JSON.parse(call.create.value);
       expect(marker.newCount).toBe(2);
       expect(marker.uncategorizedCount).toBe(1);
+      expect(steps).toEqual(['divide', 'count']);
+      const { where } = prismaMock.transaction.count.mock.calls[0][0];
+      expect(where).toMatchObject({
+        profileId: 'profile-1',
+        externalId: { in: [expect.any(String), expect.any(String)] },
+        ...WITHOUT_CATEGORY,
+      });
       expect(typeof marker.at).toBe('string');
     });
 

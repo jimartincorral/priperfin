@@ -45,6 +45,7 @@ model Category {
   transactionSplits   TransactionSplit[]
   savingsGoals        SavingsGoal[]
   categorizationRules CategorizationRule[]
+  ruleParts           RulePart[]
   ruleSuggestions     RuleSuggestion[]
   payees              Payee[]
   createdAt           DateTime                @default(now())
@@ -137,6 +138,7 @@ model CostObject {
   profile           Profile            @relation(fields: [profileId], references: [id], onDelete: Cascade)
   transactions      Transaction[]
   transactionSplits TransactionSplit[]
+  ruleParts         RulePart[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
@@ -173,6 +175,9 @@ model Transaction {
   // Rule-based suggestion tracking
   suggestedByRuleId String?
   suggestedRule     CategorizationRule? @relation(fields: [suggestedByRuleId], references: [id], onDelete: SetNull)
+  /// The rule its splits come from, until the user changes them
+  dividedByRuleId   String?
+  dividedByRule     CategorizationRule? @relation("DividedByRule", fields: [dividedByRuleId], references: [id], onDelete: SetNull)
 
   // Transfer tracking
   isTransfer        Boolean  @default(false)
@@ -252,9 +257,15 @@ model CategorizationRule {
   priority    Int     @default(0) // Higher = evaluated first
 
   // Action configuration
-  categoryId String?
-  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  mode       RuleMode  @default(SUGGEST)
+  categoryId   String?
+  category     Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  mode         RuleMode   @default(SUGGEST)
+  /// With parts it divides payments instead of giving them a category, and
+  /// `categoryId` is null.
+  parts        RulePart[]
+  /// Since when it divides: only what arrived later is divided or suggested by
+  /// itself, earlier payments when the user picks them.
+  dividesSince DateTime?
 
   profileId String
   profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
@@ -271,6 +282,7 @@ model CategorizationRule {
 
   // Relations
   suggestedTransactions Transaction[]
+  dividedTransactions   Transaction[] @relation("DividedByRule")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -282,6 +294,31 @@ model CategorizationRule {
 enum RuleMode {
   AUTO_APPLY
   SUGGEST
+}
+
+/// One part of the payments a rule divides.
+model RulePart {
+  id           String             @id @default(uuid())
+  ruleId       String
+  rule         CategorizationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  position     Int
+  kind         RulePartKind
+  /// Money for AMOUNT and per cent of the payment for PERCENT, both positive
+  value        Decimal?
+  categoryId   String?
+  category     Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  costObjectId String?
+  costObject   CostObject?        @relation(fields: [costObjectId], references: [id], onDelete: SetNull)
+  description  String?
+
+  @@index([ruleId])
+}
+
+enum RulePartKind {
+  AMOUNT
+  PERCENT
+  /// What is left; every rule that divides has exactly one
+  REST
 }
 
 /// A suggestion the user turned down. What is suggested is worked out from the

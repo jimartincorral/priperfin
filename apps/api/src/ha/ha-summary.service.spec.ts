@@ -88,9 +88,13 @@ describe('HaSummaryService', () => {
     expect(prisma.transaction.count).toHaveBeenCalledWith({
       where: {
         profileId: 'profile-1',
-        categoryId: null,
         isTransfer: false,
         cashKey: null,
+        // Divided: its parts have the categories
+        OR: [
+          { categoryId: null, splits: { none: {} } },
+          { splits: { some: { categoryId: null } } },
+        ],
       },
     });
     expect(summary.bank).toEqual({

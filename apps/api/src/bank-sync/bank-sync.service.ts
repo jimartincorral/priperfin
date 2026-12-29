@@ -1488,7 +1488,8 @@ export class BankSyncService {
 
   /**
    * Copies the bank's view of a transaction onto a pending row: amount, date,
-   * text and ID. Category, cost object, splits and transfer links stay.
+   * text and ID. Category, cost object and transfer links stay, and so do its
+   * splits, which are made to add up to the new amount.
    */
   private async writeBankFields(
     row: ExistingRow,
@@ -1522,6 +1523,9 @@ export class BankSyncService {
         bankBookedOn: dto.bankBookedOn ?? null,
       },
     });
+    if (row.amount.toNumber() !== dto.amount) {
+      await this.transactionsService.amountChanged(row.id);
+    }
   }
 
   /**

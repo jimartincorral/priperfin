@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../i18n/i18n';
 
-const { api, suggestionsApi } = vi.hoisted(() => ({
-  api: { get: vi.fn(), post: vi.fn() },
+const { api, divisionsApi, suggestionsApi } = vi.hoisted(() => ({
+  api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+  divisionsApi: { forPayment: vi.fn(), payments: vi.fn(), divide: vi.fn(), undo: vi.fn() },
   suggestionsApi: { getAll: vi.fn(), accept: vi.fn(), dismiss: vi.fn(), undoCategories: vi.fn() },
 }));
-vi.mock('../api/client', () => ({ api, suggestionsApi }));
+vi.mock('../api/client', () => ({ api, divisionsApi, suggestionsApi }));
 
 const group = {
   key: 'categorise|bar|food',
@@ -27,7 +28,17 @@ const split = {
   key: 'category-split|food', kind: 'category-split', basis: { kind: 'words', text: 'repsol' }, name: 'Repsol',
   fromId: 'food', intoId: 'food', transactionIds: ['a'], amount: 9, share: 0.5,
 };
-const waiting = (over: object = {}) => ({ savings: [], categorise: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], cash: [], names: [], total: 0, ...over });
+const waiting = (over: object = {}) => ({ savings: [], categorise: [], divide: [], rules: [], budgets: [], categories: [], investments: [], loans: [], assets: [], cash: [], names: [], total: 0, ...over });
+
+const toFood = (amount: number) => [
+  { amount: amount * 0.8, categoryId: 'food', costObjectId: null, description: null },
+  { amount: amount * 0.2, categoryId: 'fun', costObjectId: null, description: null },
+];
+const divide = (amounts: number[], over: object = {}) => ({
+  key: 'rule-divide-now|r1', kind: 'divide', rule: { id: 'r1', name: 'Market' }, unusual: false, typical: -50,
+  transactions: amounts.map((amount, i) => ({ id: `d${i}`, date: '2026-12-05', amount, description: 'MARKET 12', title: 'Market', splits: toFood(amount) })),
+  ...over,
+});
 
 const settle = async (el: any) => {
   await new Promise((r) => setTimeout(r, 10));
@@ -241,6 +252,90 @@ describe('suggestion-list', () => {
     await settle(el);
     expect(suggestionsApi.undoCategories).toHaveBeenCalledWith(categorised);
     expect(changed).toHaveBeenCalledTimes(2);
+  });
+
+  it('divides payments as a rule says, some of them or all, and can take it back', async () => {
+    suggestionsApi.getAll.mockResolvedValue(waiting({ divide: [divide([-50, -40])], total: 1 }));
+    suggestionsApi.accept.mockResolvedValue({ accepted: 1, categorised: [], divided: ['d0'], rules: [] });
+    const el = await mount();
+    expect(text(el)).toMatch(/Divide 2 payments as the rule “Market” says The last one: .40\.00 Food · .10\.00 Fun/);
+    el.renderRoot.querySelector('.toggle').click();
+    await settle(el);
+    expect(el.renderRoot.querySelectorAll('.how')).toHaveLength(2);
+    el.renderRoot.querySelectorAll('input[type="checkbox"]')[1].dispatchEvent(new Event('change'));
+    await settle(el);
+    button(el, 'Accept 1').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenCalledWith([{ key: 'rule-divide-now|r1', transactionIds: ['d0'] }]);
+    expect(toasts.at(-1).message).toBe('1 payment divided.');
+    toasts.at(-1).action.run();
+    await settle(el);
+    expect(divisionsApi.undo).toHaveBeenCalledWith(['d0']);
+    expect(suggestionsApi.undoCategories).not.toHaveBeenCalled();
+  });
+
+  it('asks about a payment of an unusual size, and lets its parts be changed first', async () => {
+    suggestionsApi.getAll.mockResolvedValue(waiting({ divide: [divide([-140], { unusual: true })], total: 1 }));
+    divisionsApi.forPayment.mockResolvedValue({
+      rule: { id: 'r1', name: 'Market', parts: [] }, splits: toFood(-140), words: null,
+    });
+    const el = await mount();
+    expect(text(el)).toMatch(/Divide this .140\.00 by the rule “Market” too\?/);
+    expect(text(el)).toMatch(/usually about .50\.00\. It would be .112\.00 Food · .28\.00 Fun\./);
+    button(el, 'Leave whole').click();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenCalledWith('rule-divide-now|r1');
+    expect(toasts.at(-1).message).toBe('It stays whole.');
+
+    button(el, 'Change the parts').click();
+    await settle(el);
+    await settle(el);
+    const window_ = el.renderRoot.querySelector('split-transaction-modal');
+    expect(window_.open).toBe(true);
+    expect(divisionsApi.forPayment).toHaveBeenCalledWith('d0');
+    const loads = suggestionsApi.getAll.mock.calls.length;
+    window_.dispatchEvent(new CustomEvent('save', { detail: { transactionId: 'd0', ruleId: null } }));
+    await settle(el);
+    expect(window_.open).toBe(false);
+    expect(suggestionsApi.getAll).toHaveBeenCalledTimes(loads + 1);
+  });
+
+  it('only offers to divide by hand what the rule does not fit', async () => {
+    const short = divide([-5], { unusual: true });
+    short.transactions[0].splits = null as any;
+    suggestionsApi.getAll.mockResolvedValue(waiting({ divide: [short], total: 1 }));
+    const el = await mount();
+    expect(text(el)).toMatch(/The rule “Market” does not fit this .5\.00/);
+    expect(button(el, 'Divide')).toBeUndefined();
+    expect(button(el, 'Divide it myself')).toBeDefined();
+  });
+
+  it('makes a rule of what was divided alike each time, then shows the earlier payments', async () => {
+    const rule = {
+      key: 'rule-divide|market', kind: 'rule-divide', agree: 4, total: 4, rule: null, text: 'market', conditionsJson: '{}',
+      parts: [
+        { kind: 'PERCENT', value: 20, categoryId: 'fun', costObjectId: null, description: null },
+        { kind: 'REST', value: null, categoryId: 'food', costObjectId: null, description: null },
+      ],
+    };
+    suggestionsApi.getAll.mockResolvedValue(waiting({ rules: [rule], total: 1 }));
+    suggestionsApi.accept.mockResolvedValue({ accepted: 1, categorised: [], divided: [], rules: ['new'] });
+    divisionsApi.payments.mockResolvedValue({ rule: { id: 'new', name: 'market' }, transactions: divide([-50]).transactions.map((x) => ({ ...x, usual: true, left: false })) });
+    const el = await mount({ sections: ['rules'], folded: true });
+    el.renderRoot.querySelector('.bar').click();
+    await settle(el);
+    expect(text(el)).toContain('Always divide “market” like this');
+    expect(text(el)).toContain('You did 4 of the last 4 times.');
+    // It was the last one: the window must not go away with the list
+    suggestionsApi.getAll.mockResolvedValue(waiting());
+    button(el, i18n.t('suggestions.rule_create')).click();
+    await settle(el);
+    await settle(el);
+    expect(divisionsApi.payments).toHaveBeenCalledWith('new');
+    expect(el.hasAttribute('hidden')).toBe(false);
+    el.renderRoot.querySelector('divide-earlier').dispatchEvent(new CustomEvent('close'));
+    await settle(el);
+    expect(el.hasAttribute('hidden')).toBe(true);
   });
 
   it('does not lose an undo pressed while the list is still loading', async () => {

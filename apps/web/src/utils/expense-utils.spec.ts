@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   filterTransactions,
+  lacksCategory,
   sortTransactions,
   calculateBudgetRemaining,
   paginate,
@@ -109,6 +110,25 @@ describe('expense-utils', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].description).toBe('Amazon Books');
+    });
+
+    it('finds a divided payment by any of its parts, not by its own category', () => {
+      const divided = {
+        ...mockTransactions[0], id: 'divided', categoryId: null,
+        splits: [{ amount: -30, categoryId: 'cat-groceries' }, { amount: -20, categoryId: 'cat-entertainment' }],
+      };
+      const found = (filterCategoryId: string, tx: object = divided) =>
+        filterTransactions([tx as Transaction], mockCategories, { filterCategoryId }).length;
+      expect(found('cat-food')).toBe(1);
+      expect(found('cat-entertainment')).toBe(1);
+      expect(found('uncategorized')).toBe(0);
+      expect(lacksCategory(divided)).toBe(false);
+      const open = { ...divided, categoryId: 'cat-food', splits: [{ amount: -30, categoryId: null }, divided.splits[1]] };
+      expect(found('uncategorized', open)).toBe(1);
+      expect(found('cat-food', open)).toBe(0);
+      expect(lacksCategory(open)).toBe(true);
+      expect(lacksCategory({ ...open, isTransfer: true })).toBe(false);
+      expect(lacksCategory({ categoryId: null, cashKey: 'left:1' })).toBe(false);
     });
 
     it('should combine multiple filters', () => {

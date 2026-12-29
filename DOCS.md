@@ -139,6 +139,14 @@ each one costs. **Compare with another car** then says what keeping yours would
 cost next to up to three others, now or in a later month. Full guide in the
 [README](https://github.com/jimartincorral/priperfin#loans-home-and-valuables).
 
+## Splitting payments
+
+**Split** on a transaction divides it over several categories. Tick **Always divide
+such payments like this** and new ones are divided by themselves: each part is a
+fixed amount, a percentage or what is left. An unusual amount is never divided
+without asking you; it waits under **Suggestions**. Full guide in the
+[README](https://github.com/jimartincorral/priperfin#splitting-payments).
+
 ## Home Assistant entities (optional)
 
 A companion integration, installed through HACS, turns each PriPerFin profile

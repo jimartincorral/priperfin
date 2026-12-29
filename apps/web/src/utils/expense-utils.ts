@@ -95,24 +95,8 @@ export function filterTransactions(
 
   // Filter by category (including subcategories for parent categories)
   if (options.filterCategoryId) {
-    if (options.filterCategoryId === 'uncategorized') {
-      filtered = filtered.filter(
-        (t) => !t.categoryId || t.categoryId === 'uncategorized'
-      );
-    } else {
-      const isParent = categories.some(
-        (c) => c.id === options.filterCategoryId && !c.parentId
-      );
-      if (isParent) {
-        const children = categories
-          .filter((c) => c.parentId === options.filterCategoryId)
-          .map((c) => c.id);
-        const ids = [options.filterCategoryId, ...children];
-        filtered = filtered.filter((t) => ids.includes(t.categoryId || ''));
-      } else {
-        filtered = filtered.filter((t) => t.categoryId === options.filterCategoryId);
-      }
-    }
+    const wanted = categoryFilter(options.filterCategoryId, categories);
+    filtered = filtered.filter((t) => inCategory(t, wanted));
   }
 
   // Filter by transaction type
@@ -220,6 +204,23 @@ export interface MonthlyStats {
   income: number;
   expense: number;
 }
+
+type CategoryTest = (categoryId?: string | null) => boolean;
+
+/** Whether a category is the one asked for or below it; `uncategorized` is none at all. */
+export function categoryFilter(filter: string, categories: Category[]): CategoryTest {
+  if (filter === 'uncategorized') return (id) => !id || id === 'uncategorized';
+  const ids = new Set([filter, ...categories.filter((c) => c.parentId === filter).map((c) => c.id)]);
+  return (id) => !!id && ids.has(id);
+}
+
+/** Whether anything of a transaction is in a category: any part of it when it is divided. */
+export const inCategory = (t: Pick<Transaction, 'categoryId' | 'splits'>, wanted: CategoryTest) =>
+  t.splits?.length ? t.splits.some((s) => wanted(s.categoryId)) : wanted(t.categoryId);
+
+/** Whether it still asks for a category, or one of its parts does. As the server counts them. */
+export const lacksCategory = (t: Pick<Transaction, 'categoryId' | 'splits' | 'isTransfer'> & { cashKey?: string | null }) =>
+  !t.isTransfer && !t.cashKey && inCategory(t, categoryFilter('uncategorized', []));
 
 /**
  * What a transaction adds to spending or income, by category: its parts when it

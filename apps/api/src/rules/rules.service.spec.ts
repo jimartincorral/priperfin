@@ -102,7 +102,11 @@ describe('RulesService', () => {
       expect(result.matchCount).toBe(2);
       expect(
         mockPrismaService.categorizationRule.findFirst,
-      ).toHaveBeenCalledWith({ where: { id: ruleId, profileId: 'profile-1' } });
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: ruleId, profileId: 'profile-1' },
+        }),
+      );
       expect(mockPrismaService.transaction.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { profileId: 'profile-1', categoryId: null },
@@ -139,7 +143,11 @@ describe('RulesService', () => {
       expect(
         mockPrismaService.categorizationRule.findMany,
       ).toHaveBeenCalledWith({
-        where: { profileId: 'profile-1', categoryId: 'cat-1' },
+        where: {
+          profileId: 'profile-1',
+          categoryId: 'cat-1',
+          parts: { none: {} },
+        },
         select: { id: true, name: true, conditionsJson: true },
       });
       expect(mockPrismaService.categorizationRule.create).toHaveBeenCalledWith({
@@ -149,7 +157,13 @@ describe('RulesService', () => {
   });
 
   describe('update', () => {
-    const rule = { id: 'r1', categoryId: 'c1', mode: 'SUGGEST', name: 'Old' };
+    const rule = {
+      id: 'r1',
+      categoryId: 'c1',
+      mode: 'SUGGEST',
+      name: 'Old',
+      parts: [],
+    };
     const dataFor = async (dto: object) => {
       mockPrismaService.categorizationRule.findFirst.mockResolvedValue(rule);
       await service.update('r1', 'profile-1', dto);

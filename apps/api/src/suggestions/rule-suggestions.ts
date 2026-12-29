@@ -1,4 +1,5 @@
 import { Entry, fillerWords, leading, payeeOf } from './history';
+import { phrasesOf } from './phrases';
 
 /**
  * Rules worth adding, and rules worth changing, judged by what the user did
@@ -16,6 +17,8 @@ export interface RuleFacts {
   lastMatched: Date | null;
   /** When what it does last changed: what came before was another rule. */
   changedAt: Date | null;
+  /** It divides payments, and gives them no category. */
+  divides?: boolean;
 }
 
 export interface NewRule {
@@ -70,31 +73,6 @@ export function conditionsKey(conditionsJson: string): string {
   } catch {
     return conditionsJson;
   }
-}
-
-/**
- * The start of a description as the bank writes it, from the first word that
- * names the payee: one to three words in a row, as a rule can look for them.
- */
-function phrasesOf(description: string, filler: Set<string>): string[] {
-  const words = description
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-  const changes = (w: string) => (w.match(/\d/g) ?? []).length >= 2;
-  const start = words.findIndex(
-    (w) => w.length > 2 && !/^\d+$/.test(w) && !changes(w) && !isFiller(w),
-  );
-  function isFiller(word: string) {
-    return filler.has(payeeOf(word));
-  }
-  if (start < 0) return [];
-  const phrases: string[] = [];
-  for (let n = 1; n <= 3 && start + n <= words.length; n++) {
-    if (changes(words[start + n - 1])) break;
-    phrases.push(words.slice(start, start + n).join(' '));
-  }
-  return phrases.filter((p) => p.length > 3);
 }
 
 interface Candidate {
@@ -227,7 +205,7 @@ export function reviewRules(
 
   const changes: RuleChange[] = [];
   for (const rule of rules) {
-    if (!rule.enabled || !rule.categoryId) continue;
+    if (!rule.enabled || !(rule.categoryId || rule.divides)) continue;
     const since = rule.changedAt ?? rule.createdAt;
     const lastUse =
       rule.lastMatched && rule.lastMatched > since ? rule.lastMatched : since;
@@ -241,6 +219,7 @@ export function reviewRules(
       });
       continue;
     }
+    if (rule.divides) continue;
 
     const rows = (byRule.get(rule.id) ?? [])
       .filter((r) => !rule.changedAt || r.date >= rule.changedAt)

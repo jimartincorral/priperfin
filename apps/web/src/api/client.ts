@@ -649,6 +649,66 @@ export interface CategoriseSuggestion {
     transactions: { id: string; date: string; amount: number; description: string; title?: string }[];
 }
 
+/** How a rule takes one part of a payment: always so much, a percentage, or what is left. */
+export type RulePartKind = 'AMOUNT' | 'PERCENT' | 'REST';
+
+export interface RulePart {
+    kind: RulePartKind;
+    /** Positive: money, or per cent. Null for what is left. */
+    value: number | null;
+    categoryId: string | null;
+    costObjectId: string | null;
+    description: string | null;
+}
+
+/** One part of a payment, with the sign of the payment. */
+export interface SplitPart {
+    amount: number;
+    categoryId: string | null;
+    costObjectId: string | null;
+    description: string | null;
+}
+
+/** A payment, with what a rule would make of it. */
+export interface DividedPayment {
+    id: string;
+    date: string;
+    amount: number;
+    description: string;
+    title?: string;
+    /** Null when the fixed amounts leave nothing for the rest. */
+    splits: SplitPart[] | null;
+}
+
+/** What a rule says about one payment, or else words for a new rule. */
+export interface PaymentDivision {
+    rule: { id: string; name: string; parts: RulePart[] } | null;
+    splits: SplitPart[] | null;
+    words: string | null;
+}
+
+export interface EarlierPayments {
+    rule: { id: string; name: string };
+    transactions: (DividedPayment & {
+        /** Of the size this rule is known for. */
+        usual: boolean;
+        /** The user said before that it stays whole. */
+        left: boolean;
+    })[];
+}
+
+/** Payments a rule would divide, but not without asking. */
+export interface DivideSuggestion {
+    key: string;
+    kind: 'divide';
+    rule: { id: string; name: string };
+    /** Of an unusual size, or the fixed amounts do not fit. */
+    unusual: boolean;
+    /** What such a payment usually is, signed. */
+    typical: number | null;
+    transactions: DividedPayment[];
+}
+
 export interface RuleSuggestion {
     key: string;
     kind: 'rule-new' | 'rule-automatic' | 'rule-category' | 'rule-corrected' | 'rule-unused';
@@ -660,6 +720,20 @@ export interface RuleSuggestion {
     rule: { name: string; categoryId: string | null } | null;
     /** rule-new only: what it looks for. */
     field?: 'description' | 'mcc';
+    text?: string;
+    conditionsJson?: string;
+}
+
+/** The user keeps dividing such payments the same way: a rule for it, or another way for the one there is. */
+export interface DivisionSuggestion {
+    key: string;
+    kind: 'rule-divide' | 'rule-parts';
+    parts: RulePart[];
+    agree: number;
+    total: number;
+    /** The rule it is about; null for a new one. */
+    rule: { name: string; categoryId: string | null } | null;
+    /** rule-divide only: what it looks for. */
     text?: string;
     conditionsJson?: string;
 }
@@ -990,7 +1064,9 @@ export type Suggestion =
     | GoalSuggestion
     | GoalPaidSuggestion
     | CategoriseSuggestion
+    | DivideSuggestion
     | RuleSuggestion
+    | DivisionSuggestion
     | BudgetSuggestion
     | CategorySuggestion
     | InvestmentSuggestion
@@ -1003,7 +1079,8 @@ export type Suggestion =
 export interface Suggestions {
     savings: (SavingsSuggestion | GoalSuggestion | GoalPaidSuggestion)[];
     categorise: CategoriseSuggestion[];
-    rules: RuleSuggestion[];
+    divide: DivideSuggestion[];
+    rules: (RuleSuggestion | DivisionSuggestion)[];
     budgets: BudgetSuggestion[];
     categories: CategorySuggestion[];
     investments: InvestmentSuggestion[];
@@ -1016,7 +1093,7 @@ export interface Suggestions {
 
 export interface AcceptSuggestion {
     key: string;
-    /** Categories and loans: only these of its transactions. */
+    /** Categories, loans and payments to divide: only these of its transactions. */
     transactionIds?: string[];
     /** New categories, rules and names. */
     name?: string;
@@ -1153,7 +1230,8 @@ export const suggestionsApi = {
     async forDescription(description: string, amount?: number): Promise<{ categoryId: string | null; because: SuggestionReason | null }> {
         return api.get('/suggestions/category', { description, ...(amount ? { amount } : {}) });
     },
-    async accept(items: AcceptSuggestion[]): Promise<{ accepted: number; categorised: Categorised }> {
+    /** `divided`: the payments that now are; `rules`: the new rules that divide. */
+    async accept(items: AcceptSuggestion[]): Promise<{ accepted: number; categorised: Categorised; divided?: string[]; rules?: string[] }> {
         return api.post('/suggestions/accept', { items });
     },
     async dismiss(key: string, undo = false) {
@@ -1168,6 +1246,24 @@ export const suggestionsApi = {
     },
     async undoCategories(categorised: Categorised) {
         return api.post('/suggestions/undo-categories', { categorised });
+    },
+};
+
+/** Rules that divide a payment; the others go through `api` as they always did. */
+export const divisionsApi = {
+    async forPayment(transactionId: string): Promise<PaymentDivision> {
+        return api.get('/rules/division', { transactionId });
+    },
+    /** The payments that are whole and that this rule fits. */
+    async payments(ruleId: string): Promise<EarlierPayments> {
+        return api.get(`/rules/${ruleId}/payments`);
+    },
+    async divide(ruleId: string, transactionIds: string[]): Promise<{ transactionIds: string[] }> {
+        return api.post(`/rules/${ruleId}/divide`, { transactionIds });
+    },
+    /** Makes those whole again that a rule divided. */
+    async undo(transactionIds: string[]): Promise<{ count: number }> {
+        return api.post('/rules/undivide', { transactionIds });
     },
 };
 

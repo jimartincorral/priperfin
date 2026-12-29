@@ -2,10 +2,14 @@ import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import {
   api,
+  divisionsApi,
   suggestionsApi,
   type AcceptSuggestion,
   type CategoriseSuggestion,
   type CategorySuggestion,
+  type DividedPayment,
+  type DivideSuggestion,
+  type DivisionSuggestion,
   type LoanSuggestion,
   type RuleSuggestion,
   type Suggestion,
@@ -17,13 +21,21 @@ import { desktopUI } from '../styles/desktop-ui';
 import { monthOnly, nextMonth, toMonth } from '../utils/budgets';
 import { costsLink } from '../utils/ownership';
 import { formatDay, money } from '../utils/recurring';
+import { splitsText } from '../utils/divisions';
 import { countText, describe, doneText, newCategoryName, newRuleName, paidQuestion, type NamedCategory } from '../utils/suggestions';
 import { titleOf } from '../utils/titles';
 import { NOTIFY_EVENT, type ToastDetail } from './app-toast';
+import './divide-earlier';
 import './rule-editor';
+import './split-transaction-modal';
 
-export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'cash' | 'names' | 'categorise' | 'rules' | 'budgets' | 'categories';
-const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'cash', 'names', 'categorise', 'rules', 'budgets', 'categories'];
+export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'cash' | 'names' | 'categorise' | 'divide' | 'rules' | 'budgets' | 'categories';
+const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'cash', 'names', 'categorise', 'divide', 'rules', 'budgets', 'categories'];
+
+type Group = CategoriseSuggestion | LoanSuggestion | DivideSuggestion;
+/** One about several payments, which the user can pick from. */
+const groupOf = (s: Suggestion): Group | null =>
+  s.kind === 'categorise' || s.kind === 'loan-payments' || (s.kind === 'divide' && s.transactions.length > 1) ? s : null;
 
 /**
  * What PriPerFin suggests, with the buttons to accept it or turn it down. The
@@ -49,7 +61,12 @@ export class SuggestionList extends LitElement {
   @state() private skipped = new Set<string>();
   /** Names typed for new categories, shops and people, by suggestion. */
   @state() private names: Record<string, string> = {};
-  @state() private editing: RuleSuggestion | null = null;
+  @state() private editing: RuleSuggestion | DivisionSuggestion | null = null;
+  /** The payment the user divides by hand, or changes the parts of. */
+  @state() private splitting: DividedPayment | null = null;
+  @state() private costObjects: { id: string; name: string }[] = [];
+  /** The new rule whose earlier payments the user picks from. */
+  @state() private earlier: string | null = null;
 
   private unwatchMobile?: () => void;
   private onLangChange = () => this.requestUpdate();
@@ -115,15 +132,19 @@ export class SuggestionList extends LitElement {
 
   private accept(list: Suggestion[], options: Omit<AcceptSuggestion, 'key'> = {}) {
     return this.change(async () => {
-      const { categorised } = await suggestionsApi.accept(list.map((s) => ({ key: s.key, ...options })));
-      const count = categorised.reduce((n, c) => n + c.transactionIds.length, 0);
+      const { categorised, divided = [], rules = [] } = await suggestionsApi.accept(list.map((s) => ({ key: s.key, ...options })));
+      const count = categorised.reduce((n, c) => n + c.transactionIds.length, 0) + divided.length;
+      this.earlier = rules[0] ?? null;
       return {
         message: doneText(list[0], count),
         ...(count
           ? {
               action: {
                 label: this.t('undo'),
-                run: () => void this.change(async () => { await suggestionsApi.undoCategories(categorised); }),
+                run: () => void this.change(async () => {
+                  if (categorised.length) await suggestionsApi.undoCategories(categorised);
+                  if (divided.length) await divisionsApi.undo(divided);
+                }),
               },
             }
           : {}),
@@ -137,7 +158,9 @@ export class SuggestionList extends LitElement {
       return {
         message: s.kind === 'savings-division'
           ? i18n.t('savings.dismissed')
-          : this.t(s.kind.startsWith('budget-') ? 'dismissed_budget' : 'dismissed'),
+          : s.kind === 'divide'
+            ? countText('left_whole', s.transactions.length)
+            : this.t(s.kind.startsWith('budget-') ? 'dismissed_budget' : 'dismissed'),
         action: {
           label: this.t('undo'),
           run: () => void this.change(async () => { await suggestionsApi.dismiss(s.key, true); }),
@@ -159,9 +182,27 @@ export class SuggestionList extends LitElement {
   private async saveRule(rule: Record<string, unknown>) {
     this.editing = null;
     await this.change(async () => {
-      await api.post('/rules', rule);
+      const { id } = await api.post('/rules', rule);
+      if (rule.parts) this.earlier = id;
       return { message: this.t('done_rule') };
     });
+  }
+
+  private async startSplitting(payment: DividedPayment) {
+    if (!this.costObjects.length) {
+      try {
+        this.costObjects = (await api.get('/cost-objects')) ?? [];
+      } catch (e) {
+        console.error('[Suggestions] cost objects could not be loaded', e);
+      }
+    }
+    // It is still whole; the window works out by itself what the rule says
+    this.splitting = { ...payment, splits: null };
+  }
+
+  /** After something was changed in one of the windows, which said so themselves. */
+  private reload() {
+    return this.change(async () => undefined);
   }
 
   // ---- Rendering ----
@@ -175,7 +216,7 @@ export class SuggestionList extends LitElement {
     `;
   }
 
-  private renderTransactions(s: CategoriseSuggestion | LoanSuggestion) {
+  private renderTransactions(s: Group) {
     const today = new Date().toISOString().slice(0, 10);
     return html`
       <ul class="transactions">
@@ -193,6 +234,7 @@ export class SuggestionList extends LitElement {
               <span class="day">${formatDay(x.date, today)}</span>
               <span class="what" title="${x.description}">${titleOf(x)}</span>
               <span class="mono">${x.amount > 0 ? '+' : '−'}${money(x.amount)}</span>
+              ${'splits' in x && x.splits ? html`<span class="how">${splitsText(x.splits, this.categories)}</span>` : nothing}
             </label>
           </li>
         `)}
@@ -215,20 +257,31 @@ export class SuggestionList extends LitElement {
   }
 
   private renderActions(s: Suggestion) {
-    const no = this.button(this.t('dismiss'), () => this.dismiss(s));
+    const no = this.button(this.t(s.kind === 'divide' ? 'divide_leave' : 'dismiss'), () => this.dismiss(s));
+    const group = groupOf(s);
+    if (group) {
+      const all = group.transactions.length;
+      const picked = group.transactions.filter((x) => !this.skipped.has(x.id)).map((x) => x.id);
+      const some = this.openKey === s.key && picked.length < all;
+      return html`
+        ${this.button(
+          some ? this.t('accept_some', { n: picked.length }) : this.t(s.kind === 'divide' ? 'divide_do' : 'accept'),
+          () => this.accept([s], some ? { transactionIds: picked } : {}),
+          true,
+          some && picked.length === 0,
+        )}
+        ${no}
+      `;
+    }
     switch (s.kind) {
+      case 'categorise':
       case 'loan-payments':
-      case 'categorise': {
-        const all = s.transactions.length;
-        const picked = s.transactions.filter((x) => !this.skipped.has(x.id)).map((x) => x.id);
-        const some = this.openKey === s.key && picked.length < all;
+        return nothing;
+      case 'divide': {
+        const [payment] = s.transactions;
         return html`
-          ${this.button(
-            some ? this.t('accept_some', { n: picked.length }) : this.t('accept'),
-            () => this.accept([s], some ? { transactionIds: picked } : {}),
-            true,
-            some && picked.length === 0,
-          )}
+          ${payment.splits ? this.button(this.t('divide_do'), () => this.accept([s]), true) : nothing}
+          ${this.button(this.t(payment.splits ? 'divide_change' : 'divide_by_hand'), () => this.startSplitting(payment), !payment.splits)}
           ${no}
         `;
       }
@@ -239,6 +292,7 @@ export class SuggestionList extends LitElement {
           ${this.button(i18n.t(s.repayment.from === 'typed' ? 'loans.question_leave' : 'loans.question_no'), () => this.dismiss(s))}
         `;
       case 'rule-new':
+      case 'rule-divide':
         return html`
           ${this.button(this.t('rule_create'), () => this.accept([s], { name: newRuleName(s, this.categories) }), true)}
           ${this.button(this.t('rule_edit'), () => { this.editing = s; })}
@@ -247,6 +301,7 @@ export class SuggestionList extends LitElement {
       case 'rule-automatic':
         return html`${this.button(this.t('rule_automatic_do'), () => this.accept([s]), true)}${no}`;
       case 'rule-category':
+      case 'rule-parts':
         return html`${this.button(this.t('rule_category_do'), () => this.accept([s]), true)}${no}`;
       case 'rule-corrected':
       case 'rule-unused':
@@ -324,6 +379,7 @@ export class SuggestionList extends LitElement {
   private renderSuggestion(s: Suggestion) {
     const { icon: emoji, title, detail } = describe(s, this.categories);
     const open = this.openKey === s.key;
+    const group = groupOf(s);
     return html`
       <li class="suggestion">
         <span class="emoji" aria-hidden="true">${emoji}</span>
@@ -331,17 +387,17 @@ export class SuggestionList extends LitElement {
           <div class="title">${title}</div>
           <p class="muted">
             ${detail}
-            ${s.kind === 'categorise' || s.kind === 'loan-payments' ? html`
+            ${group ? html`
               <button
                 class="toggle"
                 aria-expanded="${open}"
                 title="${this.t('show_payments')}"
                 @click="${() => { this.openKey = open ? null : s.key; this.skipped = new Set(); }}">
-                ${countText('payments', s.transactions.length)}${icon(open ? 'expand_less' : 'expand_more', 16)}
+                ${countText('payments', group.transactions.length)}${icon(open ? 'expand_less' : 'expand_more', 16)}
               </button>
             ` : nothing}
           </p>
-          ${(s.kind === 'categorise' || s.kind === 'loan-payments') && open ? this.renderTransactions(s) : nothing}
+          ${group && open ? this.renderTransactions(group) : nothing}
         </div>
         <div class="acts">${this.renderActions(s)}</div>
       </li>
@@ -372,7 +428,7 @@ export class SuggestionList extends LitElement {
 
   protected updated() {
     // Out of the way, margins and gaps included, with nothing to show.
-    this.toggleAttribute('hidden', this.folded && !this.count);
+    this.toggleAttribute('hidden', this.folded && !this.count && !this.splitting && !this.earlier);
   }
 
   private renderList() {
@@ -393,7 +449,38 @@ export class SuggestionList extends LitElement {
     `;
   }
 
+  /** Always there, so that an undo is heard after they closed. */
+  private renderWindows() {
+    return html`
+      <split-transaction-modal
+        ?open="${!!this.splitting}"
+        .transaction="${this.splitting}"
+        .categories="${this.categories}"
+        .costObjects="${this.costObjects}"
+        @close="${() => { this.splitting = null; }}"
+        @save="${(e: CustomEvent) => {
+          this.splitting = null;
+          this.earlier = e.detail.ruleId;
+          void this.reload();
+        }}"
+        @changed="${this.reload}">
+      </split-transaction-modal>
+      <divide-earlier
+        quiet
+        .rule="${this.earlier}"
+        .categories="${this.categories}"
+        @close="${() => { this.earlier = null; }}"
+        @done="${() => { this.earlier = null; void this.reload(); }}"
+        @changed="${this.reload}">
+      </divide-earlier>
+    `;
+  }
+
   render() {
+    return html`${this.renderContent()}${this.renderWindows()}`;
+  }
+
+  private renderContent() {
     if (this.loadError) return this.folded ? nothing : html`<p class="error">${this.loadError}</p>`;
     if (!this.data) return this.folded ? nothing : html`<p class="muted">${i18n.t('common.loading')}</p>`;
     if (!this.count) {
@@ -412,7 +499,7 @@ export class SuggestionList extends LitElement {
           .rule="${{
             name: newRuleName(this.editing, this.categories),
             conditionsJson: this.editing.conditionsJson,
-            categoryId: this.editing.categoryId,
+            ...('parts' in this.editing ? { parts: this.editing.parts } : { categoryId: this.editing.categoryId }),
             mode: 'AUTO_APPLY',
           }}"
           .categories="${this.categories}"
@@ -479,6 +566,7 @@ export class SuggestionList extends LitElement {
     .transactions { margin-top: 8px; max-height: 260px; overflow-y: auto; }
     .transactions label { display: grid; grid-template-columns: 20px 84px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; cursor: pointer; }
     .transactions input { margin: 0; accent-color: var(--md-sys-color-primary); }
+    .how { grid-column: 2 / -1; font: 400 12px/16px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .day { font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
     .what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/18px 'Roboto', sans-serif; }
     .mono { font: 500 13px/18px 'Roboto Mono', ui-monospace, monospace; white-space: nowrap; }

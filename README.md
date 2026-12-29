@@ -20,6 +20,7 @@ A comprehensive personal finance management system for Home Assistant.
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Names you can read**: Shows shops, companies and people by name instead of the bank's text, and what each of them came to, see [Shops and people](#shops-and-people)
+- **Split payments**: Divides a payment over several categories, by itself each time if you like, see [Splitting payments](#splitting-payments)
 - **Search**: Looks in all your years at once and adds up what each one came to, see [Search](#search)
 - **Suggestions**: Proposes categories, rules and budgets from what you did before, on your own installation; nothing changes until you accept it, see [Suggestions](#suggestions)
 - **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, a cancelled subscription, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
@@ -528,6 +529,33 @@ a name instead. The bank's own text is never changed: it stays on each payment, 
 The bank check, the preview of a CSV import and the rule editor show the bank's own
 text, because that is what they work with.
 
+## Splitting payments
+
+One payment can belong to several categories: a bill for mobile and internet, or a
+supermarket where you also buy cleaning products. Open it on **Expenses** and press
+**Split**.
+
+- **Type an amount and choose a category** for each part. What is left goes to the
+  part you did not fill in, so the sum is always right. A part can also have a note
+  and a cost object. **Make it whole again** takes the split back.
+- **Always divide such payments like this** makes a rule of it. For each part you choose
+  what it is from then on: always the same amount, a percentage of the total, or what
+  is left. One part always takes what is left. PriPerFin proposes the words in the
+  bank's text that it goes by, and you can change them.
+- **New payments** are then divided when they arrive. Under **Rules** you can have a
+  rule suggest it each time instead, change its parts, or switch it off. A rule that
+  gives a category and one that divides can both apply to the same payment.
+- **An unusual amount is never divided without asking.** With a fixed amount in the
+  rule, that is more than one and a half times what such a payment usually is, or less
+  than two thirds of it; with only percentages, more than three times or less than a
+  third. The payment stays whole and appears under [Suggestions](#suggestions), where
+  you divide it, change the parts or leave it whole. A size you accepted once is not
+  asked about again.
+- **Earlier payments** are shown after you make or change such a rule, with how each
+  one would be divided. Tick the ones you want, or none. This changes the categories of
+  past months, not their totals. What you divided by hand is never touched. Later you
+  find them with **Apply Rule** under **Rules**.
+
 ## Search
 
 Finds any transaction, in all your years at once, and adds up what you paid each
@@ -565,7 +593,10 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
 - **Rules.** A new rule when you keep making the same choice. For the rules you
   have: make one automatic when you always accept it, change one whose
   transactions you keep moving, and switch off one that has matched nothing for
-  over a year.
+  over a year. When you [split](#splitting-payments) a payment the same way three
+  times, a rule that does it for you; when you keep correcting one, its new parts.
+- **Payments to divide.** What one of your rules would divide but asks you about
+  first, because the amount is unusual or the rule only suggests.
 - **Budgets.** One where you spend regularly without a budget, a higher or lower
   amount when yours has not matched your spending for months, and a yearly budget
   for something you pay a few times a year. You choose whether it applies from
@@ -639,7 +670,7 @@ itself by default, so publish it on your network first (see the comment in
 
 | Entity | Meaning |
 | --- | --- |
-| `sensor.<profile>_uncategorized_transactions` | Transactions with no category (transfers excluded) |
+| `sensor.<profile>_uncategorized_transactions` | Transactions with no category, or split with a part that has none (transfers excluded) |
 | `sensor.<profile>_pending_rule_suggestions` | Rule suggestions waiting for a decision |
 | `sensor.<profile>_income_this_month`, `..._expenses_this_month`, `..._net_this_month` | Same rules as the reports: transfers excluded, refunds netted, and only the interest of loan payments |
 | `sensor.<profile>_total_balance` | All accounts together, minus what is owed on credit cards |
