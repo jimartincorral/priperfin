@@ -132,6 +132,11 @@ export interface TransactionsResponse {
 }
 
 export interface BankSyncSettingsDto {
+  /**
+   * Whose application these credentials are: this profile's own, or the one
+   * every profile shares. Left out, the one the profile uses now.
+   */
+  ownApplication?: boolean;
   appId?: string;
   key?: string;
   redirectUrl?: string;
@@ -140,8 +145,12 @@ export interface BankSyncSettingsDto {
 }
 
 export interface BankSyncSettingsResponse {
+  /** About the application this profile uses, its own or the shared one. */
   hasAppId: boolean;
   hasKey: boolean;
+  ownApplication: boolean;
+  /** Whether there is one that all profiles share. */
+  sharedApplication: boolean;
   redirectUrl: string | null;
   autoSyncEnabled: boolean;
   initialLookbackDays: number;

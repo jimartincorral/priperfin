@@ -513,6 +513,7 @@ model BankConnection {
   aspspCountry String // e.g. "ES"
   aspspLogoUrl String?
   sessionId    String    @unique
+  appId        String? // Enable Banking application it was made with; null: the shared one
   validUntil   DateTime
   accountsJson String // Serialized list of authorized bank accounts
   profileId    String

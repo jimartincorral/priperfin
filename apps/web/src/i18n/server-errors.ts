@@ -100,6 +100,7 @@ const SPANISH: Record<string, string> = {
 
   // Bank sync
   'Enable Banking credentials are not configured. Please configure Application ID and Private Key in Settings.': 'Faltan las credenciales de Enable Banking. Introduce el ID de aplicación y la clave privada en Configuración.',
+  'Your own application needs both its Application ID and its private key': 'Tu propia aplicación necesita su ID de aplicación y su clave privada',
   'A Redirect URL must be provided or configured in Settings.': 'Falta la URL de redirección. Introdúcela en Configuración.',
   'Bank connection not found or access denied': 'No se encontró la conexión con el banco',
   'Bank connection not found': 'No se encontró la conexión con el banco',

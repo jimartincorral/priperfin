@@ -43,29 +43,43 @@ export class BankSyncController {
   constructor(private readonly bankSyncService: BankSyncService) {}
 
   @Get('settings')
-  getSettings() {
-    return this.bankSyncService.getSettings();
+  getSettings(@CurrentProfile() profile: Profile) {
+    return this.bankSyncService.getSettings(profile.id);
   }
 
   @Post('settings')
   @UsePipes(new ValidationPipe({ transform: true }))
-  saveSettings(@Body() dto: BankSyncSettingsDto) {
-    return this.bankSyncService.saveSettings(dto);
+  saveSettings(
+    @Body() dto: BankSyncSettingsDto,
+    @CurrentProfile() profile: Profile,
+  ) {
+    return this.bankSyncService.saveSettings(dto, profile.id);
+  }
+
+  /** Back to the application every profile shares. */
+  @Delete('settings/own-application')
+  removeOwnApplication(@CurrentProfile() profile: Profile) {
+    return this.bankSyncService.removeOwnApplication(profile.id);
   }
 
   @Get('banks')
-  getBanks(@Query('country') country: string = 'ES') {
-    return this.bankSyncService.getAvailableBanks(country);
+  getBanks(
+    @CurrentProfile() profile: Profile,
+    @Query('country') country: string = 'ES',
+  ) {
+    return this.bankSyncService.getAvailableBanks(country, profile.id);
   }
 
   @Post('auth')
   startAuth(
     @Body() body: { aspspName: string; country?: string; redirectUrl?: string },
+    @CurrentProfile() profile: Profile,
   ) {
     return this.bankSyncService.startAuth(
       body.aspspName,
       body.country,
       body.redirectUrl,
+      profile.id,
     );
   }
 

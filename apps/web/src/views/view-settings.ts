@@ -1,9 +1,10 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api, getApiBaseUrl, authApi, bankSyncApi, haApi, readApiError, request } from '../api/client';
+import { api, getApiBaseUrl, authApi, bankSyncApi, haApi, readApiError, request, type BankSyncSettings } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { translateServerError } from '../i18n/server-errors';
 import { getAppBasePath } from '../utils/router-paths';
+import { returnsByItself, suggestedRedirectUrl } from '../utils/bank-setup';
 import {
   appBar,
   bottomSheet,
@@ -26,9 +27,21 @@ import {
 
 import 'emoji-picker-element';
 import '../components/auto-backups';
+import '../components/bank-application';
+import '../components/bank-callback';
 import { accountIcon } from '../utils/cash';
 import { currencySymbol } from '../utils/currency';
 import { NOTIFY_EVENT } from '../components/app-toast';
+
+const NO_BANK_SETTINGS: BankSyncSettings = {
+  hasAppId: false,
+  hasKey: false,
+  ownApplication: false,
+  sharedApplication: false,
+  redirectUrl: null,
+  autoSyncEnabled: true,
+  initialLookbackDays: 90,
+};
 
 /** Countries offered when connecting a bank; the browser supplies their names. */
 const BANK_COUNTRIES = [
@@ -103,12 +116,10 @@ export class ViewSettings extends LitElement {
     @state() accountToDelete: string | null = null;
 
     // Bank Sync management (Enable Banking)
-    @state() bankSyncSettings = { hasAppId: false, hasKey: false, redirectUrl: null as string | null, autoSyncEnabled: true };
+    @state() bankSyncSettings: BankSyncSettings = NO_BANK_SETTINGS;
     @state() bankConnections: any[] = [];
     @state() showBankCredentialsForm = false;
-    @state() bankAppId = '';
-    @state() bankKey = '';
-    @state() bankRedirectUrl = '';
+    @state() showBankCallback = false;
     @state() showConnectBankModal = false;
     @state() bankCountry = 'ES';
     @state() availableBanks: any[] = [];
@@ -880,6 +891,9 @@ export class ViewSettings extends LitElement {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .missing-account { margin-top: 12px; font-size: 0.875rem; color: var(--md-sys-color-on-surface-variant); }
+    .missing-account summary { cursor: pointer; }
+    .missing-account p { margin: 8px 0 0; line-height: 1.4; text-wrap: pretty; }
   `, mobileUI, desktopUI];
 
     async firstUpdated() {
@@ -980,7 +994,7 @@ export class ViewSettings extends LitElement {
                 api.get('/cost-objects'),
                 authApi.getCurrentProfile().catch(() => null),
                 authApi.getProfiles().catch(() => []),
-                bankSyncApi.getSettings().catch(() => ({ hasAppId: false, hasKey: false, redirectUrl: null })),
+                bankSyncApi.getSettings().catch(() => NO_BANK_SETTINGS),
                 bankSyncApi.getConnections().catch(() => []),
                 authApi.getHaUser().catch(() => null),
                 haApi.getInfo().catch(() => null),
@@ -996,14 +1010,9 @@ export class ViewSettings extends LitElement {
             this.costObjects = costObjs || [];
             this.currentProfile = profile?.profile || null;
             this.profiles = allProfiles || [];
-            this.bankSyncSettings = bankSettings || { hasAppId: false, hasKey: false, redirectUrl: null, autoSyncEnabled: true, initialLookbackDays: 90 };
+            this.bankSyncSettings = bankSettings || NO_BANK_SETTINGS;
             this.initialLookbackDays = bankSettings?.initialLookbackDays || 90;
             this.bankConnections = bankConns || [];
-            if (bankSettings?.redirectUrl) {
-                this.bankRedirectUrl = bankSettings.redirectUrl;
-            } else if (!this.bankRedirectUrl) {
-                this.bankRedirectUrl = `${window.location.origin}${getAppBasePath(document.baseURI)}settings`;
-            }
         } catch (e: any) {
             console.error(e);
         } finally {
@@ -1408,29 +1417,37 @@ export class ViewSettings extends LitElement {
     }
 
     // ============= Bank Sync Management (Enable Banking) =============
-    async saveBankCredentials() {
-        if (!this.bankAppId && !this.bankKey && !this.bankRedirectUrl) {
-            this.notify(i18n.t('bank_sync.fill_one_field'));
-            return;
-        }
+    /** Where the bank sends people back; the same one that was registered. */
+    private get bankRedirectUrl() {
+        return this.bankSyncSettings.redirectUrl || suggestedRedirectUrl();
+    }
 
-        this.loading = true;
-        try {
-            const result = await bankSyncApi.saveSettings({
-                appId: this.bankAppId ? this.bankAppId.trim() : undefined,
-                key: this.bankKey ? this.bankKey.trim() : undefined,
-                redirectUrl: this.bankRedirectUrl ? this.bankRedirectUrl.trim() : undefined,
-            });
-            this.bankSyncSettings = result;
-            this.showBankCredentialsForm = false;
-            this.bankKey = '';
-            this.notify(i18n.t('bank_sync.credentials_saved'));
-        } catch (e: any) {
-            console.error('Failed to save bank credentials', e);
-            this.notify(i18n.t('bank_sync.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
-        } finally {
-            this.loading = false;
-        }
+    private get bankConfigured() {
+        return this.bankSyncSettings.hasAppId && this.bankSyncSettings.hasKey;
+    }
+
+    /** Whose application this profile uses; empty while there is nobody to share with. */
+    private get bankApplicationNote() {
+        if (!this.bankConfigured) return '';
+        if (this.bankSyncSettings.ownApplication) return i18n.t('bank_app.using_own');
+        return this.profiles.length > 1 ? i18n.t('bank_app.using_shared') : '';
+    }
+
+    private renderBankApplication() {
+        if (!this.showBankCredentialsForm) return nothing;
+        return html`
+            <bank-application
+                .settings="${this.bankSyncSettings}"
+                .profileCount="${this.profiles.length}"
+                @close="${() => { this.showBankCredentialsForm = false; }}"
+                @saved="${async (e: CustomEvent<BankSyncSettings>) => {
+                    this.bankSyncSettings = e.detail;
+                    this.showBankCredentialsForm = false;
+                    this.notify(i18n.t('bank_sync.credentials_saved'));
+                    // Without its application a bank has to be connected again.
+                    await this.loadData();
+                }}"></bank-application>
+        `;
     }
 
     async toggleAutoSync(e: Event) {
@@ -1457,21 +1474,8 @@ export class ViewSettings extends LitElement {
         }
     }
 
-    handleKeyFileUpload(e: Event) {
-        const input = e.target as HTMLInputElement;
-        if (!input.files || input.files.length === 0) return;
-        const file = input.files[0];
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            if (event.target?.result) {
-                this.bankKey = event.target.result as string;
-            }
-        };
-        reader.readAsText(file);
-    }
-
     async openConnectBankModal() {
-        if (!this.bankSyncSettings.hasAppId || !this.bankSyncSettings.hasKey) {
+        if (!this.bankConfigured) {
             this.notify(i18n.t('bank_sync.configure_first'));
             this.showBankCredentialsForm = true;
             return;
@@ -1509,11 +1513,10 @@ export class ViewSettings extends LitElement {
         this.bankConnecting = true;
         this.bankAuthUrl = null;
         try {
-            const redirectUrl = this.bankRedirectUrl || `${window.location.origin}${getAppBasePath(document.baseURI)}settings`;
             const result = await bankSyncApi.startAuth({
                 aspspName: this.selectedBankName,
                 country: this.bankCountry,
-                redirectUrl,
+                redirectUrl: this.bankRedirectUrl,
             });
 
             if (result?.url) {
@@ -1563,17 +1566,10 @@ export class ViewSettings extends LitElement {
         }
     }
 
-    async promptManualCode() {
-        const input = prompt(i18n.t('bank_sync.paste_code_prompt'));
-        if (!input) return;
-        let code = input.trim();
-        if (code.includes('code=')) {
-            const match = code.match(/[?&]code=([^&]+)/);
-            if (match) {
-                code = decodeURIComponent(match[1]);
-            }
-        }
-        await this.handleBankCallback(code);
+    /** Asks for the address the bank sent them back to, when it is not ours. */
+    openBankCallback() {
+        this.showConnectBankModal = false;
+        this.showBankCallback = true;
     }
 
     async disconnectBank(connectionId: string, bankName: string) {
@@ -2488,6 +2484,14 @@ export class ViewSettings extends LitElement {
                   `
                 : ''}
 
+            <bank-callback
+                .open="${this.showBankCallback}"
+                @close="${() => { this.showBankCallback = false; }}"
+                @code="${(e: CustomEvent<string>) => {
+                    this.showBankCallback = false;
+                    void this.handleBankCallback(e.detail);
+                }}"></bank-callback>
+
             <!-- Connect Bank Modal -->
             ${this.showConnectBankModal
                 ? html`
@@ -2578,6 +2582,16 @@ export class ViewSettings extends LitElement {
                                                     ↗️ ${i18n.t('bank_sync.open_new_tab')}
                                                 </a>
                                             </div>
+                                            ${returnsByItself(this.bankRedirectUrl)
+                                                ? ''
+                                                : html`
+                                                      <p style="margin: 16px 0 12px 0; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant);">
+                                                          ${i18n.t('bank_app.after_bank')}
+                                                      </p>
+                                                      <button class="btn-secondary" @click="${this.openBankCallback}">
+                                                          ${i18n.t('bank_sync.paste_callback_btn')}
+                                                      </button>
+                                                  `}
                                         </div>
                                     `
                                   : ''}
@@ -2862,42 +2876,43 @@ export class ViewSettings extends LitElement {
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: var(--md-sys-color-surface-container); border-radius: 8px;"
                 >
-                    <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px;">
                         <span style="font-weight: 500; font-size: 0.9rem;">${i18n.t('bank_sync.api_status')}:</span>
                         <span
                             class="status-pill"
                             style="
-                background: ${this.bankSyncSettings.hasAppId && this.bankSyncSettings.hasKey
+                background: ${this.bankConfigured
                                 ? 'rgba(16, 185, 129, 0.2)'
                                 : 'rgba(245, 158, 11, 0.2)'};
-                color: ${this.bankSyncSettings.hasAppId && this.bankSyncSettings.hasKey
+                color: ${this.bankConfigured
                                 ? 'rgb(16, 185, 129)'
                                 : 'rgb(245, 158, 11)'};
               "
                         >
-                            ${this.bankSyncSettings.hasAppId && this.bankSyncSettings.hasKey
+                            ${this.bankConfigured
                                 ? '✓ ' + i18n.t('bank_sync.configured')
                                 : '⚠️ ' + i18n.t('bank_sync.not_configured')}
                         </span>
+                        <span style="font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant);">${this.bankApplicationNote}</span>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <button
                             class="btn-secondary"
                             @click="${() => (this.showBankCredentialsForm = !this.showBankCredentialsForm)}"
                         >
-                            ⚙️ ${i18n.t('bank_sync.credentials_title')}
+                            ⚙️ ${i18n.t(this.bankConfigured ? 'bank_sync.credentials_title' : 'bank_app.set_up')}
                         </button>
                         <button
                             class="btn-primary"
                             @click="${this.openConnectBankModal}"
-                            ?disabled="${!this.bankSyncSettings.hasAppId || !this.bankSyncSettings.hasKey}"
+                            ?disabled="${!this.bankConfigured}"
                         >
                             ${i18n.t('bank_sync.connect_bank_btn')}
                         </button>
                         <button
                             class="btn-secondary"
-                            @click="${this.promptManualCode}"
-                            ?disabled="${!this.bankSyncSettings.hasAppId || !this.bankSyncSettings.hasKey}"
+                            @click="${this.openBankCallback}"
+                            ?disabled="${!this.bankConfigured}"
                             title="${i18n.t('bank_sync.paste_callback_hint')}"
                         >
                             ${i18n.t('bank_sync.paste_callback_btn')}
@@ -2916,6 +2931,11 @@ export class ViewSettings extends LitElement {
                             : ''}
                     </div>
                 </div>
+
+                <!-- Enable Banking application: guide and form -->
+                ${this.showBankCredentialsForm
+                    ? html`<div style="margin-bottom: 24px;">${this.renderBankApplication()}</div>`
+                    : ''}
 
                 <!-- Daily Automated Sync Option -->
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--md-sys-color-surface-container); border-radius: 8px; margin-bottom: 12px;">
@@ -2962,87 +2982,6 @@ export class ViewSettings extends LitElement {
                         <option value="730">${i18n.t('bank_sync.lookback_730')}</option>
                     </select>
                 </div>
-
-                <!-- API Credentials Config Form -->
-                ${this.showBankCredentialsForm
-                    ? html`
-                          <div
-                              style="margin-bottom: 24px; padding: 20px; background: var(--md-sys-color-surface-container-high); border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant);"
-                          >
-                              <h4 style="margin-top: 0; margin-bottom: 8px;">
-                                  🔑 ${i18n.t('bank_sync.credentials_title')}
-                              </h4>
-                              <p
-                                  style="font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); margin-bottom: 16px;"
-                              >
-                                  ${i18n.t('bank_sync.credentials_desc')}
-                              </p>
-
-                              <div class="form-group">
-                                  <label>${i18n.t('bank_sync.app_id_label')}</label>
-                                  <input
-                                      type="text"
-                                      .value="${this.bankAppId}"
-                                      @input="${(e: any) => (this.bankAppId = e.target.value)}"
-                                      placeholder="${this.bankSyncSettings.hasAppId
-                                          ? '••••••••••••••••••••••••••••••••'
-                                          : i18n.t('bank_sync.app_id_placeholder')}"
-                                  />
-                              </div>
-
-                              <div class="form-group">
-                                  <label>${i18n.t('bank_sync.key_label')}</label>
-                                  <textarea
-                                      .value="${this.bankKey}"
-                                      @input="${(e: any) => (this.bankKey = e.target.value)}"
-                                      placeholder="${this.bankSyncSettings.hasKey
-                                          ? `••••• ${i18n.t('bank_sync.key_saved')} •••••`
-                                          : i18n.t('bank_sync.key_placeholder')}"
-                                  ></textarea>
-                                  <div style="margin-top: 6px;">
-                                      <label
-                                          style="font-size: 0.8rem; color: var(--md-sys-color-primary); cursor: pointer;"
-                                      >
-                                          📂 ${i18n.t('bank_sync.key_upload')}
-                                          <input
-                                              type="file"
-                                              accept=".pem,.key,.txt"
-                                              style="display: none;"
-                                              @change="${this.handleKeyFileUpload}"
-                                          />
-                                      </label>
-                                  </div>
-                              </div>
-
-                              <div class="form-group">
-                                  <label>${i18n.t('bank_sync.redirect_url_label')}</label>
-                                  <input
-                                      type="text"
-                                      .value="${this.bankRedirectUrl}"
-                                      @input="${(e: any) => (this.bankRedirectUrl = e.target.value)}"
-                                      placeholder="${i18n.t('bank_sync.redirect_url_placeholder')}"
-                                  />
-                                  <p
-                                      style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 4px;"
-                                  >
-                                      ${i18n.t('bank_sync.redirect_url_hint')}
-                                  </p>
-                              </div>
-
-                              <div style="display: flex; gap: 8px; margin-top: 16px;">
-                                  <button class="btn-primary" @click="${this.saveBankCredentials}">
-                                      ${i18n.t('bank_sync.save_credentials')}
-                                  </button>
-                                  <button
-                                      class="btn-secondary"
-                                      @click="${() => (this.showBankCredentialsForm = false)}"
-                                  >
-                                      ${i18n.t('common.cancel')}
-                                  </button>
-                              </div>
-                          </div>
-                      `
-                    : ''}
 
                 <!-- Active Connected Banks List -->
                 ${this.bankConnections.length === 0
@@ -3259,8 +3198,20 @@ export class ViewSettings extends LitElement {
                                   `;
                               })}
                           </div>
+                          ${this.renderMissingAccount()}
                       `}
             </div>
+        `;
+    }
+
+    /** What the bank list cannot say by itself: why an account is not in it. */
+    private renderMissingAccount() {
+        return html`
+            <details class="missing-account">
+                <summary>${i18n.t('bank_app.missing_title')}</summary>
+                <p>${i18n.t('bank_app.missing_body')}</p>
+                ${this.profiles.length > 1 ? html`<p>${i18n.t('bank_app.missing_other_person')}</p>` : nothing}
+            </details>
         `;
     }
 
@@ -3796,8 +3747,8 @@ export class ViewSettings extends LitElement {
                 return html`
                     <button
                         class="d-btn"
-                        ?disabled="${!this.bankSyncSettings.hasAppId || !this.bankSyncSettings.hasKey}"
-                        title="${!this.bankSyncSettings.hasAppId || !this.bankSyncSettings.hasKey
+                        ?disabled="${!this.bankConfigured}"
+                        title="${!this.bankConfigured
                             ? i18n.t('bank_sync.not_configured')
                             : ''}"
                         @click="${this.openConnectBankModal}">
@@ -4172,7 +4123,7 @@ export class ViewSettings extends LitElement {
     // ---- Bank sync ----
 
     private renderDesktopBankSync() {
-        const configured = this.bankSyncSettings.hasAppId && this.bankSyncSettings.hasKey;
+        const configured = this.bankConfigured;
 
         return html`
             <div style="display: flex; flex-direction: column; gap: 16px">
@@ -4182,18 +4133,18 @@ export class ViewSettings extends LitElement {
                         <div class="ds-row-label">${i18n.t('bank_sync.credentials_title')}</div>
                         <div class="ds-row-caption ds-truncate">
                             ${configured
-                                ? this.bankSyncSettings.redirectUrl || this.bankRedirectUrl
-                                : i18n.t('bank_sync.credentials_desc')}
+                                ? this.bankApplicationNote || this.bankRedirectUrl
+                                : i18n.t('bank_app.needed')}
                         </div>
                     </div>
                     <button
                         class="d-btn-outlined"
                         @click="${() => { this.showBankCredentialsForm = !this.showBankCredentialsForm; }}">
-                        ${configured ? i18n.t('desktop.replace') : i18n.t('bank_sync.save_credentials')}
+                        ${i18n.t(configured ? 'bank_app.change' : 'bank_app.set_up')}
                     </button>
                 </div>
 
-                ${this.showBankCredentialsForm ? this.renderBankCredentialsForm() : nothing}
+                ${this.renderBankApplication()}
 
                 <div class="ds-row plain">
                     <div style="flex: 1; min-width: 0">
@@ -4232,7 +4183,10 @@ export class ViewSettings extends LitElement {
                     <div class="ds-block-title">${i18n.t('bank_sync.connections_title')}</div>
                     ${this.bankConnections.length === 0
                         ? html`<div class="ds-row-caption" style="padding: 8px 0">${i18n.t('bank_sync.no_connections')}</div>`
-                        : this.bankConnections.map(conn => this.renderBankConnection(conn))}
+                        : html`
+                            ${this.bankConnections.map(conn => this.renderBankConnection(conn))}
+                            ${this.renderMissingAccount()}
+                        `}
                 </div>
 
                 ${configured || this.bankConnections.length > 0 ? html`
@@ -4258,77 +4212,11 @@ export class ViewSettings extends LitElement {
                             ${icon('add', 16)}
                             <span>${i18n.t('desktop.connect_a_bank')}</span>
                         </button>
-                        <button class="d-btn-outlined" @click="${this.promptManualCode}">
+                        <button class="d-btn-outlined" @click="${this.openBankCallback}">
                             ${i18n.t('bank_sync.paste_callback_btn')}
                         </button>
                     </div>
                 ` : nothing}
-            </div>
-        `;
-    }
-
-    private renderBankCredentialsForm() {
-        return html`
-            <div class="ds-card">
-                <div class="ds-block-title">${i18n.t('bank_sync.credentials_title')}</div>
-                <div class="ds-row-caption" style="margin-bottom: 12px">
-                    ${i18n.t('bank_sync.credentials_desc')}
-                </div>
-
-                <div class="d-fields" style="grid-template-columns: minmax(0, 1fr)">
-                    ${formField(i18n.t('bank_sync.app_id_label'), html`
-                        <input
-                            class="d-input"
-                            type="text"
-                            .value="${this.bankAppId}"
-                            placeholder="${this.bankSyncSettings.hasAppId
-                                ? '••••••••••••••••'
-                                : i18n.t('bank_sync.app_id_placeholder')}"
-                            @input="${(e: any) => { this.bankAppId = e.target.value; }}" />
-                    `)}
-
-                    ${formField(i18n.t('bank_sync.key_label'), html`
-                        <textarea
-                            class="d-input ds-textarea"
-                            .value="${this.bankKey}"
-                            placeholder="${this.bankSyncSettings.hasKey
-                                ? '•••••'
-                                : i18n.t('bank_sync.key_placeholder')}"
-                            @input="${(e: any) => { this.bankKey = e.target.value; }}"></textarea>
-                    `)}
-
-                    ${formField(i18n.t('bank_sync.redirect_url_label'), html`
-                        <input
-                            class="d-input"
-                            type="text"
-                            .value="${this.bankRedirectUrl}"
-                            placeholder="${i18n.t('bank_sync.redirect_url_placeholder')}"
-                            @input="${(e: any) => { this.bankRedirectUrl = e.target.value; }}" />
-                    `)}
-                </div>
-
-                <label class="d-btn-text" style="padding: 0; margin-top: 10px; cursor: pointer">
-                    ${icon('upload_file', 18)}
-                    <span>${i18n.t('bank_sync.key_upload')}</span>
-                    <input
-                        type="file"
-                        accept=".pem,.key,.txt"
-                        style="display: none"
-                        @change="${this.handleKeyFileUpload}" />
-                </label>
-
-                <div class="d-actions">
-                    <button class="d-btn small plain" @click="${this.saveBankCredentials}">
-                        ${i18n.t('bank_sync.save_credentials')}
-                    </button>
-                    <button
-                        class="d-btn-text"
-                        @click="${() => { this.showBankCredentialsForm = false; }}">
-                        ${i18n.t('common.cancel')}
-                    </button>
-                </div>
-
-                ${footnote('lock', i18n.t('bank_sync.redirect_url_hint'))}
             </div>
         `;
     }
