@@ -84,7 +84,8 @@ export class SavingsCushion extends LitElement {
       };
     });
     const references: ChartReference[] = goal
-      ? [{ label: this.t('chart_goal'), values: shown.map(() => goal.months) }]
+      // With two lines it has to say which one it is for
+      ? [{ label: this.t(!essential ? 'chart_goal' : goal.essential ? 'chart_goal_essential' : 'chart_goal_all'), values: shown.map(() => goal.months) }]
       : [];
     return html`
       <time-chart

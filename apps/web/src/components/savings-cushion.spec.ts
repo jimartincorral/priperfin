@@ -80,7 +80,13 @@ describe('savings-cushion', () => {
   it('draws the goal in the chart and says what it needs', async () => {
     const root = await mount(cushion({ goal: { id: 'g', months: 6, essential: true } }));
     expect(text(root.querySelector('.goal'))).toContain('Your goal: 6 months of the essentials, €5,400. Open Goals');
-    expect((root.querySelector('time-chart') as any).references).toEqual([{ label: 'Goal', values: [6, 6, 6] }]);
+    expect((root.querySelector('time-chart') as any).references).toEqual([{ label: 'Goal, only the essentials:', values: [6, 6, 6] }]);
+  });
+
+  it('needs not say which line the goal is for when there is one', async () => {
+    const points = cushion().points.map((p) => ({ ...p, essential: null }));
+    const root = await mount(cushion({ monthly: { all: 1500, essential: null }, points, goal: { id: 'g', months: 3, essential: false } }));
+    expect((root.querySelector('time-chart') as any).references).toEqual([{ label: 'Goal:', values: [3, 3, 3] }]);
   });
 
   it('knows only today when the savings are typed in, and says how to see more', async () => {
