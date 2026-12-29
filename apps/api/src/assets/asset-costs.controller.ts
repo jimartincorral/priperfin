@@ -14,6 +14,8 @@ import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { Profile } from '../generated/client';
 import { AssetCostsDto, PaymentCostDto, ReadingDto } from './asset-costs.dto';
 import { AssetCostsService } from './asset-costs.service';
+import { CarComparisonDto } from './car-comparison.dto';
+import { CarComparisonService } from './car-comparison.service';
 
 /** What a home or a car costs, and what belongs to it. */
 @Controller('assets')
@@ -26,7 +28,10 @@ import { AssetCostsService } from './asset-costs.service';
   }),
 )
 export class AssetCostsController {
-  constructor(private readonly costs: AssetCostsService) {}
+  constructor(
+    private readonly costs: AssetCostsService,
+    private readonly comparison: CarComparisonService,
+  ) {}
 
   @Get('costs')
   overview(@CurrentProfile() profile: Profile) {
@@ -67,5 +72,23 @@ export class AssetCostsController {
     @CurrentProfile() profile: Profile,
   ) {
     return this.costs.removeReading(id, day, profile.id);
+  }
+
+  @Get(':id/comparison')
+  async getComparison(
+    @Param('id') id: string,
+    @CurrentProfile() profile: Profile,
+  ) {
+    // Null alone would be an empty answer
+    return { comparison: await this.comparison.get(id, profile.id) };
+  }
+
+  @Put(':id/comparison')
+  setComparison(
+    @Param('id') id: string,
+    @Body() dto: CarComparisonDto,
+    @CurrentProfile() profile: Profile,
+  ) {
+    return this.comparison.set(id, dto, profile.id);
   }
 }

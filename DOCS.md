@@ -116,7 +116,8 @@ For your home and your car, **See what it costs you** adds up everything you spe
 on it, the interest of its loan and the value it loses, per month and per year.
 You choose once which categories and bills belong to it; the likely ones are
 suggested. For a car you can also type in the kilometres now and then to see what
-each one costs. Full guide in the
+each one costs. **Compare with another car** then says what keeping yours would
+cost next to up to three others, now or in a later month. Full guide in the
 [README](https://github.com/jimartincorral/priperfin#loans-home-and-valuables).
 
 ## Home Assistant entities (optional)

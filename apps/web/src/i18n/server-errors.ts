@@ -39,6 +39,7 @@ const SPANISH: Record<string, string> = {
   'This payment belongs to a loan. Take it out of the loan first.': 'Este pago es de un préstamo. Sácalo antes del préstamo.',
   'It needs at least one value': 'Debe quedar al menos un valor',
   'Not found among your valuables': 'No se encontró entre tus bienes',
+  'Only a car can be compared with another car': 'Solo un coche se puede comparar con otro coche',
   'There is already a value for that day': 'Ya hay un valor para ese día',
   'One of these categories or bills is no longer there. Load the page again.':
     'Una de estas categorías o recibos ya no existe. Vuelve a cargar la página.',

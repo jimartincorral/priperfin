@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.47.0 - 2026-12-29
+
+Keep your car, or replace it? PriPerFin now compares what each choice would really cost you.
+
+- **Your car next to up to three others.** Open **See what it costs you** on your car and press **Compare with another car**. For each one you see what it costs a month: fuel or charging, insurance and the rest, interest, the value it loses and the costs of changing. PriPerFin says which costs least, and after how many years.
+- **Your own figures to start with.** What yours really cost you is already filled in for the other car too. You type in its price, its loan and what it uses, and change what would be different, for example with a quote for the insurance. Each figure that PriPerFin fills in says where it comes from.
+- **Now, or in any month of the next ten years.** You always see what replacing it now would cost, and what waiting until the larger last payment of its loan would. For that day you can also choose to hand the car back, if your contract allows it.
+- **What you need on the day**, after selling yours and paying off its loan. **Save for it** makes that a goal with its amount and date.
+- **It remembers the cars you compare**, and they are part of your backups. Your own car's figures stay up to date, so the comparison is still right weeks later.
+
 ## v1.46.0 - 2026-12-29
 
 What do your home and your car really cost you? PriPerFin now adds it all up.

@@ -414,6 +414,14 @@ exports.Prisma.AssetValueScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.CarComparisonScalarFieldEnum = {
+  id: 'id',
+  assetId: 'assetId',
+  choicesJson: 'choicesJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.OdometerReadingScalarFieldEnum = {
   id: 'id',
   assetId: 'assetId',
@@ -556,6 +564,7 @@ exports.Prisma.ModelName = {
   Investment: 'Investment',
   Asset: 'Asset',
   AssetValue: 'AssetValue',
+  CarComparison: 'CarComparison',
   OdometerReading: 'OdometerReading',
   Loan: 'Loan',
   LoanChange: 'LoanChange',

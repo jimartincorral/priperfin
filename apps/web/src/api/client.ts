@@ -887,6 +887,9 @@ export const goalsApi = {
     async paid(): Promise<PaidGoal[]> {
         return api.get('/savings-goals/paid');
     },
+    async create(goal: { name: string; targetAmount: number; targetDate: string }): Promise<{ id: string }> {
+        return api.post('/savings-goals', goal);
+    },
     /** A goal for the last payment of a loan, or for a bill. */
     async follow(what: { loanId: string } | { recurringId: string }): Promise<{ id: string }> {
         return api.post('/savings-goals/follow', what);
@@ -1504,6 +1507,49 @@ export interface AssetCosts {
 }
 
 /** What a home or a car costs. */
+export type CarEnergy = 'PETROL' | 'DIESEL' | 'POWER';
+
+/** What a category or bill comes to a year with that car. */
+export interface CarPart { key: string; name: string; amount: number }
+
+/** Another car, to compare with their own. Null: the usual figure. */
+export interface CarOffer {
+    name: string;
+    price: number;
+    /** Years old when bought; 0: new. */
+    age: number;
+    /** Taxes and other costs of buying it. */
+    fees: number;
+    borrowed: number;
+    rate: number;
+    months: number;
+    final: number | null;
+    energy: CarEnergy;
+    /** Litres or kWh per 100 km. */
+    uses: number;
+    /** Of a litre or a kWh. */
+    unitPrice: number | null;
+    /** Per cent of its value a year. */
+    loses: number | null;
+    /** Only what is not as for their own. */
+    parts: CarPart[];
+}
+
+/** Keeping a car against replacing it: only what was typed in. */
+export interface CarComparison {
+    /** `now`, `last` (the loan's larger last payment) or YYYY-MM. */
+    when: string;
+    years: number;
+    kmPerYear: number | null;
+    sellFor: number | null;
+    handBack: boolean;
+    earlyFee: number;
+    /** What their own will cost more a year than now. */
+    repairs: number;
+    loses: number | null;
+    cars: CarOffer[];
+}
+
 export const assetCostsApi = {
     async get(): Promise<AssetCosts> {
         return api.get('/assets/costs');
@@ -1525,6 +1571,13 @@ export const assetCostsApi = {
     },
     async removeReading(id: string, day: string) {
         return api.delete(`/assets/${id}/readings/${day}`);
+    },
+    /** Null: nothing was compared yet. */
+    async getComparison(id: string): Promise<CarComparison | null> {
+        return (await api.get(`/assets/${id}/comparison`)).comparison;
+    },
+    async setComparison(id: string, comparison: CarComparison): Promise<CarComparison> {
+        return api.put(`/assets/${id}/comparison`, comparison);
     },
 };
 

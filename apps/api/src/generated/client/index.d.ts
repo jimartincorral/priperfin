@@ -140,6 +140,12 @@ export type Asset = $Result.DefaultSelection<Prisma.$AssetPayload>
  */
 export type AssetValue = $Result.DefaultSelection<Prisma.$AssetValuePayload>
 /**
+ * Model CarComparison
+ * Keeping a car against replacing it: only what was typed in. The figures of
+ * the car itself are worked out every time, so the comparison follows them.
+ */
+export type CarComparison = $Result.DefaultSelection<Prisma.$CarComparisonPayload>
+/**
  * Model OdometerReading
  * 
  */
@@ -646,6 +652,16 @@ export class PrismaClient<
   get assetValue(): Prisma.AssetValueDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.carComparison`: Exposes CRUD operations for the **CarComparison** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CarComparisons
+    * const carComparisons = await prisma.carComparison.findMany()
+    * ```
+    */
+  get carComparison(): Prisma.CarComparisonDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.odometerReading`: Exposes CRUD operations for the **OdometerReading** model.
     * Example usage:
     * ```ts
@@ -1141,6 +1157,7 @@ export namespace Prisma {
     Investment: 'Investment',
     Asset: 'Asset',
     AssetValue: 'AssetValue',
+    CarComparison: 'CarComparison',
     OdometerReading: 'OdometerReading',
     Loan: 'Loan',
     LoanChange: 'LoanChange',
@@ -1160,7 +1177,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "odometerReading" | "loan" | "loanChange" | "investmentValue"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "carComparison" | "odometerReading" | "loan" | "loanChange" | "investmentValue"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2866,6 +2883,80 @@ export namespace Prisma {
           }
         }
       }
+      CarComparison: {
+        payload: Prisma.$CarComparisonPayload<ExtArgs>
+        fields: Prisma.CarComparisonFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CarComparisonFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CarComparisonFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>
+          }
+          findFirst: {
+            args: Prisma.CarComparisonFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CarComparisonFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>
+          }
+          findMany: {
+            args: Prisma.CarComparisonFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>[]
+          }
+          create: {
+            args: Prisma.CarComparisonCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>
+          }
+          createMany: {
+            args: Prisma.CarComparisonCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CarComparisonCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>[]
+          }
+          delete: {
+            args: Prisma.CarComparisonDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>
+          }
+          update: {
+            args: Prisma.CarComparisonUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>
+          }
+          deleteMany: {
+            args: Prisma.CarComparisonDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CarComparisonUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CarComparisonUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>[]
+          }
+          upsert: {
+            args: Prisma.CarComparisonUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CarComparisonPayload>
+          }
+          aggregate: {
+            args: Prisma.CarComparisonAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCarComparison>
+          }
+          groupBy: {
+            args: Prisma.CarComparisonGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CarComparisonGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CarComparisonCountArgs<ExtArgs>
+            result: $Utils.Optional<CarComparisonCountAggregateOutputType> | number
+          }
+        }
+      }
       OdometerReading: {
         payload: Prisma.$OdometerReadingPayload<ExtArgs>
         fields: Prisma.OdometerReadingFieldRefs
@@ -3293,6 +3384,7 @@ export namespace Prisma {
     investment?: InvestmentOmit
     asset?: AssetOmit
     assetValue?: AssetValueOmit
+    carComparison?: CarComparisonOmit
     odometerReading?: OdometerReadingOmit
     loan?: LoanOmit
     loanChange?: LoanChangeOmit
@@ -29959,6 +30051,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     values?: boolean | Asset$valuesArgs<ExtArgs>
     readings?: boolean | Asset$readingsArgs<ExtArgs>
+    comparison?: boolean | Asset$comparisonArgs<ExtArgs>
     loans?: boolean | Asset$loansArgs<ExtArgs>
     categories?: boolean | Asset$categoriesArgs<ExtArgs>
     bills?: boolean | Asset$billsArgs<ExtArgs>
@@ -30003,6 +30096,7 @@ export namespace Prisma {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     values?: boolean | Asset$valuesArgs<ExtArgs>
     readings?: boolean | Asset$readingsArgs<ExtArgs>
+    comparison?: boolean | Asset$comparisonArgs<ExtArgs>
     loans?: boolean | Asset$loansArgs<ExtArgs>
     categories?: boolean | Asset$categoriesArgs<ExtArgs>
     bills?: boolean | Asset$billsArgs<ExtArgs>
@@ -30028,6 +30122,10 @@ export namespace Prisma {
        * Cars: what the odometer said, for the cost per kilometre.
        */
       readings: Prisma.$OdometerReadingPayload<ExtArgs>[]
+      /**
+       * Cars: against which others it is compared.
+       */
+      comparison: Prisma.$CarComparisonPayload<ExtArgs> | null
       loans: Prisma.$LoanPayload<ExtArgs>[]
       /**
        * What it costs is worked out from these; see src/assets/asset-costs.ts.
@@ -30445,6 +30543,7 @@ export namespace Prisma {
     profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     values<T extends Asset$valuesArgs<ExtArgs> = {}>(args?: Subset<T, Asset$valuesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AssetValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     readings<T extends Asset$readingsArgs<ExtArgs> = {}>(args?: Subset<T, Asset$readingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OdometerReadingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    comparison<T extends Asset$comparisonArgs<ExtArgs> = {}>(args?: Subset<T, Asset$comparisonArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     loans<T extends Asset$loansArgs<ExtArgs> = {}>(args?: Subset<T, Asset$loansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     categories<T extends Asset$categoriesArgs<ExtArgs> = {}>(args?: Subset<T, Asset$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     bills<T extends Asset$billsArgs<ExtArgs> = {}>(args?: Subset<T, Asset$billsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecurringPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -30924,6 +31023,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: OdometerReadingScalarFieldEnum | OdometerReadingScalarFieldEnum[]
+  }
+
+  /**
+   * Asset.comparison
+   */
+  export type Asset$comparisonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    where?: CarComparisonWhereInput
   }
 
   /**
@@ -32144,6 +32262,1065 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: AssetValueInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CarComparison
+   */
+
+  export type AggregateCarComparison = {
+    _count: CarComparisonCountAggregateOutputType | null
+    _min: CarComparisonMinAggregateOutputType | null
+    _max: CarComparisonMaxAggregateOutputType | null
+  }
+
+  export type CarComparisonMinAggregateOutputType = {
+    id: string | null
+    assetId: string | null
+    choicesJson: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CarComparisonMaxAggregateOutputType = {
+    id: string | null
+    assetId: string | null
+    choicesJson: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CarComparisonCountAggregateOutputType = {
+    id: number
+    assetId: number
+    choicesJson: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CarComparisonMinAggregateInputType = {
+    id?: true
+    assetId?: true
+    choicesJson?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CarComparisonMaxAggregateInputType = {
+    id?: true
+    assetId?: true
+    choicesJson?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CarComparisonCountAggregateInputType = {
+    id?: true
+    assetId?: true
+    choicesJson?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CarComparisonAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CarComparison to aggregate.
+     */
+    where?: CarComparisonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CarComparisons to fetch.
+     */
+    orderBy?: CarComparisonOrderByWithRelationInput | CarComparisonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CarComparisonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CarComparisons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CarComparisons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CarComparisons
+    **/
+    _count?: true | CarComparisonCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CarComparisonMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CarComparisonMaxAggregateInputType
+  }
+
+  export type GetCarComparisonAggregateType<T extends CarComparisonAggregateArgs> = {
+        [P in keyof T & keyof AggregateCarComparison]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCarComparison[P]>
+      : GetScalarType<T[P], AggregateCarComparison[P]>
+  }
+
+
+
+
+  export type CarComparisonGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CarComparisonWhereInput
+    orderBy?: CarComparisonOrderByWithAggregationInput | CarComparisonOrderByWithAggregationInput[]
+    by: CarComparisonScalarFieldEnum[] | CarComparisonScalarFieldEnum
+    having?: CarComparisonScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CarComparisonCountAggregateInputType | true
+    _min?: CarComparisonMinAggregateInputType
+    _max?: CarComparisonMaxAggregateInputType
+  }
+
+  export type CarComparisonGroupByOutputType = {
+    id: string
+    assetId: string
+    choicesJson: string
+    createdAt: Date
+    updatedAt: Date
+    _count: CarComparisonCountAggregateOutputType | null
+    _min: CarComparisonMinAggregateOutputType | null
+    _max: CarComparisonMaxAggregateOutputType | null
+  }
+
+  type GetCarComparisonGroupByPayload<T extends CarComparisonGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CarComparisonGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CarComparisonGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CarComparisonGroupByOutputType[P]>
+            : GetScalarType<T[P], CarComparisonGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CarComparisonSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    assetId?: boolean
+    choicesJson?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["carComparison"]>
+
+  export type CarComparisonSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    assetId?: boolean
+    choicesJson?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["carComparison"]>
+
+  export type CarComparisonSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    assetId?: boolean
+    choicesJson?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["carComparison"]>
+
+  export type CarComparisonSelectScalar = {
+    id?: boolean
+    assetId?: boolean
+    choicesJson?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CarComparisonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "assetId" | "choicesJson" | "createdAt" | "updatedAt", ExtArgs["result"]["carComparison"]>
+  export type CarComparisonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }
+  export type CarComparisonIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }
+  export type CarComparisonIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    asset?: boolean | AssetDefaultArgs<ExtArgs>
+  }
+
+  export type $CarComparisonPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CarComparison"
+    objects: {
+      asset: Prisma.$AssetPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      assetId: string
+      /**
+       * CarComparisonDto as JSON
+       */
+      choicesJson: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["carComparison"]>
+    composites: {}
+  }
+
+  type CarComparisonGetPayload<S extends boolean | null | undefined | CarComparisonDefaultArgs> = $Result.GetResult<Prisma.$CarComparisonPayload, S>
+
+  type CarComparisonCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CarComparisonFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CarComparisonCountAggregateInputType | true
+    }
+
+  export interface CarComparisonDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CarComparison'], meta: { name: 'CarComparison' } }
+    /**
+     * Find zero or one CarComparison that matches the filter.
+     * @param {CarComparisonFindUniqueArgs} args - Arguments to find a CarComparison
+     * @example
+     * // Get one CarComparison
+     * const carComparison = await prisma.carComparison.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CarComparisonFindUniqueArgs>(args: SelectSubset<T, CarComparisonFindUniqueArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CarComparison that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CarComparisonFindUniqueOrThrowArgs} args - Arguments to find a CarComparison
+     * @example
+     * // Get one CarComparison
+     * const carComparison = await prisma.carComparison.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CarComparisonFindUniqueOrThrowArgs>(args: SelectSubset<T, CarComparisonFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CarComparison that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CarComparisonFindFirstArgs} args - Arguments to find a CarComparison
+     * @example
+     * // Get one CarComparison
+     * const carComparison = await prisma.carComparison.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CarComparisonFindFirstArgs>(args?: SelectSubset<T, CarComparisonFindFirstArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CarComparison that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CarComparisonFindFirstOrThrowArgs} args - Arguments to find a CarComparison
+     * @example
+     * // Get one CarComparison
+     * const carComparison = await prisma.carComparison.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CarComparisonFindFirstOrThrowArgs>(args?: SelectSubset<T, CarComparisonFindFirstOrThrowArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CarComparisons that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CarComparisonFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CarComparisons
+     * const carComparisons = await prisma.carComparison.findMany()
+     * 
+     * // Get first 10 CarComparisons
+     * const carComparisons = await prisma.carComparison.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const carComparisonWithIdOnly = await prisma.carComparison.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CarComparisonFindManyArgs>(args?: SelectSubset<T, CarComparisonFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CarComparison.
+     * @param {CarComparisonCreateArgs} args - Arguments to create a CarComparison.
+     * @example
+     * // Create one CarComparison
+     * const CarComparison = await prisma.carComparison.create({
+     *   data: {
+     *     // ... data to create a CarComparison
+     *   }
+     * })
+     * 
+     */
+    create<T extends CarComparisonCreateArgs>(args: SelectSubset<T, CarComparisonCreateArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CarComparisons.
+     * @param {CarComparisonCreateManyArgs} args - Arguments to create many CarComparisons.
+     * @example
+     * // Create many CarComparisons
+     * const carComparison = await prisma.carComparison.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CarComparisonCreateManyArgs>(args?: SelectSubset<T, CarComparisonCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CarComparisons and returns the data saved in the database.
+     * @param {CarComparisonCreateManyAndReturnArgs} args - Arguments to create many CarComparisons.
+     * @example
+     * // Create many CarComparisons
+     * const carComparison = await prisma.carComparison.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CarComparisons and only return the `id`
+     * const carComparisonWithIdOnly = await prisma.carComparison.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CarComparisonCreateManyAndReturnArgs>(args?: SelectSubset<T, CarComparisonCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CarComparison.
+     * @param {CarComparisonDeleteArgs} args - Arguments to delete one CarComparison.
+     * @example
+     * // Delete one CarComparison
+     * const CarComparison = await prisma.carComparison.delete({
+     *   where: {
+     *     // ... filter to delete one CarComparison
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CarComparisonDeleteArgs>(args: SelectSubset<T, CarComparisonDeleteArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CarComparison.
+     * @param {CarComparisonUpdateArgs} args - Arguments to update one CarComparison.
+     * @example
+     * // Update one CarComparison
+     * const carComparison = await prisma.carComparison.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CarComparisonUpdateArgs>(args: SelectSubset<T, CarComparisonUpdateArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CarComparisons.
+     * @param {CarComparisonDeleteManyArgs} args - Arguments to filter CarComparisons to delete.
+     * @example
+     * // Delete a few CarComparisons
+     * const { count } = await prisma.carComparison.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CarComparisonDeleteManyArgs>(args?: SelectSubset<T, CarComparisonDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CarComparisons.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CarComparisonUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CarComparisons
+     * const carComparison = await prisma.carComparison.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CarComparisonUpdateManyArgs>(args: SelectSubset<T, CarComparisonUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CarComparisons and returns the data updated in the database.
+     * @param {CarComparisonUpdateManyAndReturnArgs} args - Arguments to update many CarComparisons.
+     * @example
+     * // Update many CarComparisons
+     * const carComparison = await prisma.carComparison.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CarComparisons and only return the `id`
+     * const carComparisonWithIdOnly = await prisma.carComparison.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CarComparisonUpdateManyAndReturnArgs>(args: SelectSubset<T, CarComparisonUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CarComparison.
+     * @param {CarComparisonUpsertArgs} args - Arguments to update or create a CarComparison.
+     * @example
+     * // Update or create a CarComparison
+     * const carComparison = await prisma.carComparison.upsert({
+     *   create: {
+     *     // ... data to create a CarComparison
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CarComparison we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CarComparisonUpsertArgs>(args: SelectSubset<T, CarComparisonUpsertArgs<ExtArgs>>): Prisma__CarComparisonClient<$Result.GetResult<Prisma.$CarComparisonPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CarComparisons.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CarComparisonCountArgs} args - Arguments to filter CarComparisons to count.
+     * @example
+     * // Count the number of CarComparisons
+     * const count = await prisma.carComparison.count({
+     *   where: {
+     *     // ... the filter for the CarComparisons we want to count
+     *   }
+     * })
+    **/
+    count<T extends CarComparisonCountArgs>(
+      args?: Subset<T, CarComparisonCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CarComparisonCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CarComparison.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CarComparisonAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CarComparisonAggregateArgs>(args: Subset<T, CarComparisonAggregateArgs>): Prisma.PrismaPromise<GetCarComparisonAggregateType<T>>
+
+    /**
+     * Group by CarComparison.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CarComparisonGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CarComparisonGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CarComparisonGroupByArgs['orderBy'] }
+        : { orderBy?: CarComparisonGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CarComparisonGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCarComparisonGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CarComparison model
+   */
+  readonly fields: CarComparisonFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CarComparison.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CarComparisonClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    asset<T extends AssetDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AssetDefaultArgs<ExtArgs>>): Prisma__AssetClient<$Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CarComparison model
+   */
+  interface CarComparisonFieldRefs {
+    readonly id: FieldRef<"CarComparison", 'String'>
+    readonly assetId: FieldRef<"CarComparison", 'String'>
+    readonly choicesJson: FieldRef<"CarComparison", 'String'>
+    readonly createdAt: FieldRef<"CarComparison", 'DateTime'>
+    readonly updatedAt: FieldRef<"CarComparison", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CarComparison findUnique
+   */
+  export type CarComparisonFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * Filter, which CarComparison to fetch.
+     */
+    where: CarComparisonWhereUniqueInput
+  }
+
+  /**
+   * CarComparison findUniqueOrThrow
+   */
+  export type CarComparisonFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * Filter, which CarComparison to fetch.
+     */
+    where: CarComparisonWhereUniqueInput
+  }
+
+  /**
+   * CarComparison findFirst
+   */
+  export type CarComparisonFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * Filter, which CarComparison to fetch.
+     */
+    where?: CarComparisonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CarComparisons to fetch.
+     */
+    orderBy?: CarComparisonOrderByWithRelationInput | CarComparisonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CarComparisons.
+     */
+    cursor?: CarComparisonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CarComparisons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CarComparisons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CarComparisons.
+     */
+    distinct?: CarComparisonScalarFieldEnum | CarComparisonScalarFieldEnum[]
+  }
+
+  /**
+   * CarComparison findFirstOrThrow
+   */
+  export type CarComparisonFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * Filter, which CarComparison to fetch.
+     */
+    where?: CarComparisonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CarComparisons to fetch.
+     */
+    orderBy?: CarComparisonOrderByWithRelationInput | CarComparisonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CarComparisons.
+     */
+    cursor?: CarComparisonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CarComparisons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CarComparisons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CarComparisons.
+     */
+    distinct?: CarComparisonScalarFieldEnum | CarComparisonScalarFieldEnum[]
+  }
+
+  /**
+   * CarComparison findMany
+   */
+  export type CarComparisonFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * Filter, which CarComparisons to fetch.
+     */
+    where?: CarComparisonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CarComparisons to fetch.
+     */
+    orderBy?: CarComparisonOrderByWithRelationInput | CarComparisonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CarComparisons.
+     */
+    cursor?: CarComparisonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CarComparisons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CarComparisons.
+     */
+    skip?: number
+    distinct?: CarComparisonScalarFieldEnum | CarComparisonScalarFieldEnum[]
+  }
+
+  /**
+   * CarComparison create
+   */
+  export type CarComparisonCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CarComparison.
+     */
+    data: XOR<CarComparisonCreateInput, CarComparisonUncheckedCreateInput>
+  }
+
+  /**
+   * CarComparison createMany
+   */
+  export type CarComparisonCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CarComparisons.
+     */
+    data: CarComparisonCreateManyInput | CarComparisonCreateManyInput[]
+  }
+
+  /**
+   * CarComparison createManyAndReturn
+   */
+  export type CarComparisonCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * The data used to create many CarComparisons.
+     */
+    data: CarComparisonCreateManyInput | CarComparisonCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CarComparison update
+   */
+  export type CarComparisonUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CarComparison.
+     */
+    data: XOR<CarComparisonUpdateInput, CarComparisonUncheckedUpdateInput>
+    /**
+     * Choose, which CarComparison to update.
+     */
+    where: CarComparisonWhereUniqueInput
+  }
+
+  /**
+   * CarComparison updateMany
+   */
+  export type CarComparisonUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CarComparisons.
+     */
+    data: XOR<CarComparisonUpdateManyMutationInput, CarComparisonUncheckedUpdateManyInput>
+    /**
+     * Filter which CarComparisons to update
+     */
+    where?: CarComparisonWhereInput
+    /**
+     * Limit how many CarComparisons to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CarComparison updateManyAndReturn
+   */
+  export type CarComparisonUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * The data used to update CarComparisons.
+     */
+    data: XOR<CarComparisonUpdateManyMutationInput, CarComparisonUncheckedUpdateManyInput>
+    /**
+     * Filter which CarComparisons to update
+     */
+    where?: CarComparisonWhereInput
+    /**
+     * Limit how many CarComparisons to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CarComparison upsert
+   */
+  export type CarComparisonUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CarComparison to update in case it exists.
+     */
+    where: CarComparisonWhereUniqueInput
+    /**
+     * In case the CarComparison found by the `where` argument doesn't exist, create a new CarComparison with this data.
+     */
+    create: XOR<CarComparisonCreateInput, CarComparisonUncheckedCreateInput>
+    /**
+     * In case the CarComparison was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CarComparisonUpdateInput, CarComparisonUncheckedUpdateInput>
+  }
+
+  /**
+   * CarComparison delete
+   */
+  export type CarComparisonDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
+    /**
+     * Filter which CarComparison to delete.
+     */
+    where: CarComparisonWhereUniqueInput
+  }
+
+  /**
+   * CarComparison deleteMany
+   */
+  export type CarComparisonDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CarComparisons to delete
+     */
+    where?: CarComparisonWhereInput
+    /**
+     * Limit how many CarComparisons to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CarComparison without action
+   */
+  export type CarComparisonDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CarComparison
+     */
+    select?: CarComparisonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CarComparison
+     */
+    omit?: CarComparisonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CarComparisonInclude<ExtArgs> | null
   }
 
 
@@ -37281,6 +38458,17 @@ export namespace Prisma {
   export type AssetValueScalarFieldEnum = (typeof AssetValueScalarFieldEnum)[keyof typeof AssetValueScalarFieldEnum]
 
 
+  export const CarComparisonScalarFieldEnum: {
+    id: 'id',
+    assetId: 'assetId',
+    choicesJson: 'choicesJson',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CarComparisonScalarFieldEnum = (typeof CarComparisonScalarFieldEnum)[keyof typeof CarComparisonScalarFieldEnum]
+
+
   export const OdometerReadingScalarFieldEnum: {
     id: 'id',
     assetId: 'assetId',
@@ -39387,6 +40575,7 @@ export namespace Prisma {
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     values?: AssetValueListRelationFilter
     readings?: OdometerReadingListRelationFilter
+    comparison?: XOR<CarComparisonNullableScalarRelationFilter, CarComparisonWhereInput> | null
     loans?: LoanListRelationFilter
     categories?: CategoryListRelationFilter
     bills?: RecurringPaymentListRelationFilter
@@ -39404,6 +40593,7 @@ export namespace Prisma {
     profile?: ProfileOrderByWithRelationInput
     values?: AssetValueOrderByRelationAggregateInput
     readings?: OdometerReadingOrderByRelationAggregateInput
+    comparison?: CarComparisonOrderByWithRelationInput
     loans?: LoanOrderByRelationAggregateInput
     categories?: CategoryOrderByRelationAggregateInput
     bills?: RecurringPaymentOrderByRelationAggregateInput
@@ -39424,6 +40614,7 @@ export namespace Prisma {
     profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
     values?: AssetValueListRelationFilter
     readings?: OdometerReadingListRelationFilter
+    comparison?: XOR<CarComparisonNullableScalarRelationFilter, CarComparisonWhereInput> | null
     loans?: LoanListRelationFilter
     categories?: CategoryListRelationFilter
     bills?: RecurringPaymentListRelationFilter
@@ -39519,6 +40710,61 @@ export namespace Prisma {
     value?: DecimalWithAggregatesFilter<"AssetValue"> | Decimal | DecimalJsLike | number | string
     createdAt?: DateTimeWithAggregatesFilter<"AssetValue"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"AssetValue"> | Date | string
+  }
+
+  export type CarComparisonWhereInput = {
+    AND?: CarComparisonWhereInput | CarComparisonWhereInput[]
+    OR?: CarComparisonWhereInput[]
+    NOT?: CarComparisonWhereInput | CarComparisonWhereInput[]
+    id?: StringFilter<"CarComparison"> | string
+    assetId?: StringFilter<"CarComparison"> | string
+    choicesJson?: StringFilter<"CarComparison"> | string
+    createdAt?: DateTimeFilter<"CarComparison"> | Date | string
+    updatedAt?: DateTimeFilter<"CarComparison"> | Date | string
+    asset?: XOR<AssetScalarRelationFilter, AssetWhereInput>
+  }
+
+  export type CarComparisonOrderByWithRelationInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    choicesJson?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    asset?: AssetOrderByWithRelationInput
+  }
+
+  export type CarComparisonWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    assetId?: string
+    AND?: CarComparisonWhereInput | CarComparisonWhereInput[]
+    OR?: CarComparisonWhereInput[]
+    NOT?: CarComparisonWhereInput | CarComparisonWhereInput[]
+    choicesJson?: StringFilter<"CarComparison"> | string
+    createdAt?: DateTimeFilter<"CarComparison"> | Date | string
+    updatedAt?: DateTimeFilter<"CarComparison"> | Date | string
+    asset?: XOR<AssetScalarRelationFilter, AssetWhereInput>
+  }, "id" | "assetId">
+
+  export type CarComparisonOrderByWithAggregationInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    choicesJson?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CarComparisonCountOrderByAggregateInput
+    _max?: CarComparisonMaxOrderByAggregateInput
+    _min?: CarComparisonMinOrderByAggregateInput
+  }
+
+  export type CarComparisonScalarWhereWithAggregatesInput = {
+    AND?: CarComparisonScalarWhereWithAggregatesInput | CarComparisonScalarWhereWithAggregatesInput[]
+    OR?: CarComparisonScalarWhereWithAggregatesInput[]
+    NOT?: CarComparisonScalarWhereWithAggregatesInput | CarComparisonScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CarComparison"> | string
+    assetId?: StringWithAggregatesFilter<"CarComparison"> | string
+    choicesJson?: StringWithAggregatesFilter<"CarComparison"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"CarComparison"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CarComparison"> | Date | string
   }
 
   export type OdometerReadingWhereInput = {
@@ -41906,6 +43152,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutAssetsInput
     values?: AssetValueCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonCreateNestedOneWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
     categories?: CategoryCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
@@ -41922,6 +43169,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonUncheckedCreateNestedOneWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
     categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -41938,6 +43186,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     values?: AssetValueUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUpdateOneWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
     categories?: CategoryUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
@@ -41954,6 +43203,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUncheckedUpdateOneWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -42047,6 +43297,61 @@ export namespace Prisma {
     assetId?: StringFieldUpdateOperationsInput | string
     day?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CarComparisonCreateInput = {
+    id?: string
+    choicesJson: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    asset: AssetCreateNestedOneWithoutComparisonInput
+  }
+
+  export type CarComparisonUncheckedCreateInput = {
+    id?: string
+    assetId: string
+    choicesJson: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CarComparisonUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    choicesJson?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    asset?: AssetUpdateOneRequiredWithoutComparisonNestedInput
+  }
+
+  export type CarComparisonUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assetId?: StringFieldUpdateOperationsInput | string
+    choicesJson?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CarComparisonCreateManyInput = {
+    id?: string
+    assetId: string
+    choicesJson: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CarComparisonUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    choicesJson?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CarComparisonUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assetId?: StringFieldUpdateOperationsInput | string
+    choicesJson?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -44058,6 +45363,11 @@ export namespace Prisma {
     none?: OdometerReadingWhereInput
   }
 
+  export type CarComparisonNullableScalarRelationFilter = {
+    is?: CarComparisonWhereInput | null
+    isNot?: CarComparisonWhereInput | null
+  }
+
   export type AssetValueOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -44157,6 +45467,30 @@ export namespace Prisma {
 
   export type AssetValueSumOrderByAggregateInput = {
     value?: SortOrder
+  }
+
+  export type CarComparisonCountOrderByAggregateInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    choicesJson?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CarComparisonMaxOrderByAggregateInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    choicesJson?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CarComparisonMinOrderByAggregateInput = {
+    id?: SortOrder
+    assetId?: SortOrder
+    choicesJson?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type OdometerReadingAssetIdDayCompoundUniqueInput = {
@@ -46590,6 +47924,12 @@ export namespace Prisma {
     connect?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
   }
 
+  export type CarComparisonCreateNestedOneWithoutAssetInput = {
+    create?: XOR<CarComparisonCreateWithoutAssetInput, CarComparisonUncheckedCreateWithoutAssetInput>
+    connectOrCreate?: CarComparisonCreateOrConnectWithoutAssetInput
+    connect?: CarComparisonWhereUniqueInput
+  }
+
   export type LoanCreateNestedManyWithoutAssetInput = {
     create?: XOR<LoanCreateWithoutAssetInput, LoanUncheckedCreateWithoutAssetInput> | LoanCreateWithoutAssetInput[] | LoanUncheckedCreateWithoutAssetInput[]
     connectOrCreate?: LoanCreateOrConnectWithoutAssetInput | LoanCreateOrConnectWithoutAssetInput[]
@@ -46630,6 +47970,12 @@ export namespace Prisma {
     connectOrCreate?: OdometerReadingCreateOrConnectWithoutAssetInput | OdometerReadingCreateOrConnectWithoutAssetInput[]
     createMany?: OdometerReadingCreateManyAssetInputEnvelope
     connect?: OdometerReadingWhereUniqueInput | OdometerReadingWhereUniqueInput[]
+  }
+
+  export type CarComparisonUncheckedCreateNestedOneWithoutAssetInput = {
+    create?: XOR<CarComparisonCreateWithoutAssetInput, CarComparisonUncheckedCreateWithoutAssetInput>
+    connectOrCreate?: CarComparisonCreateOrConnectWithoutAssetInput
+    connect?: CarComparisonWhereUniqueInput
   }
 
   export type LoanUncheckedCreateNestedManyWithoutAssetInput = {
@@ -46698,6 +48044,16 @@ export namespace Prisma {
     update?: OdometerReadingUpdateWithWhereUniqueWithoutAssetInput | OdometerReadingUpdateWithWhereUniqueWithoutAssetInput[]
     updateMany?: OdometerReadingUpdateManyWithWhereWithoutAssetInput | OdometerReadingUpdateManyWithWhereWithoutAssetInput[]
     deleteMany?: OdometerReadingScalarWhereInput | OdometerReadingScalarWhereInput[]
+  }
+
+  export type CarComparisonUpdateOneWithoutAssetNestedInput = {
+    create?: XOR<CarComparisonCreateWithoutAssetInput, CarComparisonUncheckedCreateWithoutAssetInput>
+    connectOrCreate?: CarComparisonCreateOrConnectWithoutAssetInput
+    upsert?: CarComparisonUpsertWithoutAssetInput
+    disconnect?: CarComparisonWhereInput | boolean
+    delete?: CarComparisonWhereInput | boolean
+    connect?: CarComparisonWhereUniqueInput
+    update?: XOR<XOR<CarComparisonUpdateToOneWithWhereWithoutAssetInput, CarComparisonUpdateWithoutAssetInput>, CarComparisonUncheckedUpdateWithoutAssetInput>
   }
 
   export type LoanUpdateManyWithoutAssetNestedInput = {
@@ -46784,6 +48140,16 @@ export namespace Prisma {
     deleteMany?: OdometerReadingScalarWhereInput | OdometerReadingScalarWhereInput[]
   }
 
+  export type CarComparisonUncheckedUpdateOneWithoutAssetNestedInput = {
+    create?: XOR<CarComparisonCreateWithoutAssetInput, CarComparisonUncheckedCreateWithoutAssetInput>
+    connectOrCreate?: CarComparisonCreateOrConnectWithoutAssetInput
+    upsert?: CarComparisonUpsertWithoutAssetInput
+    disconnect?: CarComparisonWhereInput | boolean
+    delete?: CarComparisonWhereInput | boolean
+    connect?: CarComparisonWhereUniqueInput
+    update?: XOR<XOR<CarComparisonUpdateToOneWithWhereWithoutAssetInput, CarComparisonUpdateWithoutAssetInput>, CarComparisonUncheckedUpdateWithoutAssetInput>
+  }
+
   export type LoanUncheckedUpdateManyWithoutAssetNestedInput = {
     create?: XOR<LoanCreateWithoutAssetInput, LoanUncheckedCreateWithoutAssetInput> | LoanCreateWithoutAssetInput[] | LoanUncheckedCreateWithoutAssetInput[]
     connectOrCreate?: LoanCreateOrConnectWithoutAssetInput | LoanCreateOrConnectWithoutAssetInput[]
@@ -46852,6 +48218,20 @@ export namespace Prisma {
     upsert?: AssetUpsertWithoutValuesInput
     connect?: AssetWhereUniqueInput
     update?: XOR<XOR<AssetUpdateToOneWithWhereWithoutValuesInput, AssetUpdateWithoutValuesInput>, AssetUncheckedUpdateWithoutValuesInput>
+  }
+
+  export type AssetCreateNestedOneWithoutComparisonInput = {
+    create?: XOR<AssetCreateWithoutComparisonInput, AssetUncheckedCreateWithoutComparisonInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutComparisonInput
+    connect?: AssetWhereUniqueInput
+  }
+
+  export type AssetUpdateOneRequiredWithoutComparisonNestedInput = {
+    create?: XOR<AssetCreateWithoutComparisonInput, AssetUncheckedCreateWithoutComparisonInput>
+    connectOrCreate?: AssetCreateOrConnectWithoutComparisonInput
+    upsert?: AssetUpsertWithoutComparisonInput
+    connect?: AssetWhereUniqueInput
+    update?: XOR<XOR<AssetUpdateToOneWithWhereWithoutComparisonInput, AssetUpdateWithoutComparisonInput>, AssetUncheckedUpdateWithoutComparisonInput>
   }
 
   export type AssetCreateNestedOneWithoutReadingsInput = {
@@ -47516,6 +48896,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutAssetsInput
     values?: AssetValueCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonCreateNestedOneWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
     transactions?: TransactionCreateNestedManyWithoutAssetInput
@@ -47531,6 +48912,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonUncheckedCreateNestedOneWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
@@ -47984,6 +49366,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     values?: AssetValueUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUpdateOneWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
     transactions?: TransactionUpdateManyWithoutAssetNestedInput
@@ -47999,6 +49382,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUncheckedUpdateOneWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
@@ -49577,6 +50961,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutAssetsInput
     values?: AssetValueCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonCreateNestedOneWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
     categories?: CategoryCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
@@ -49592,6 +50977,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonUncheckedCreateNestedOneWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
     categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -50044,6 +51430,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     values?: AssetValueUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUpdateOneWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
     categories?: CategoryUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
@@ -50059,6 +51446,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUncheckedUpdateOneWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -52008,6 +53396,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     values?: AssetValueCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonCreateNestedOneWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
     categories?: CategoryCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
@@ -52023,6 +53412,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonUncheckedCreateNestedOneWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
     categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -52789,6 +54179,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutAssetsInput
     values?: AssetValueCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonCreateNestedOneWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
     categories?: CategoryCreateNestedManyWithoutAssetInput
     transactions?: TransactionCreateNestedManyWithoutAssetInput
@@ -52804,6 +54195,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonUncheckedCreateNestedOneWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
     categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
@@ -52902,6 +54294,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     values?: AssetValueUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUpdateOneWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
     categories?: CategoryUpdateManyWithoutAssetNestedInput
     transactions?: TransactionUpdateManyWithoutAssetNestedInput
@@ -52917,6 +54310,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUncheckedUpdateOneWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
@@ -53939,6 +55333,25 @@ export namespace Prisma {
     data: OdometerReadingCreateManyAssetInput | OdometerReadingCreateManyAssetInput[]
   }
 
+  export type CarComparisonCreateWithoutAssetInput = {
+    id?: string
+    choicesJson: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CarComparisonUncheckedCreateWithoutAssetInput = {
+    id?: string
+    choicesJson: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CarComparisonCreateOrConnectWithoutAssetInput = {
+    where: CarComparisonWhereUniqueInput
+    create: XOR<CarComparisonCreateWithoutAssetInput, CarComparisonUncheckedCreateWithoutAssetInput>
+  }
+
   export type LoanCreateWithoutAssetInput = {
     id?: string
     name: string
@@ -54274,6 +55687,31 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"OdometerReading"> | Date | string
   }
 
+  export type CarComparisonUpsertWithoutAssetInput = {
+    update: XOR<CarComparisonUpdateWithoutAssetInput, CarComparisonUncheckedUpdateWithoutAssetInput>
+    create: XOR<CarComparisonCreateWithoutAssetInput, CarComparisonUncheckedCreateWithoutAssetInput>
+    where?: CarComparisonWhereInput
+  }
+
+  export type CarComparisonUpdateToOneWithWhereWithoutAssetInput = {
+    where?: CarComparisonWhereInput
+    data: XOR<CarComparisonUpdateWithoutAssetInput, CarComparisonUncheckedUpdateWithoutAssetInput>
+  }
+
+  export type CarComparisonUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    choicesJson?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CarComparisonUncheckedUpdateWithoutAssetInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    choicesJson?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type LoanUpsertWithWhereUniqueWithoutAssetInput = {
     where: LoanWhereUniqueInput
     update: XOR<LoanUpdateWithoutAssetInput, LoanUncheckedUpdateWithoutAssetInput>
@@ -54347,6 +55785,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAssetsInput
     readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonCreateNestedOneWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
     categories?: CategoryCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
@@ -54362,6 +55801,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonUncheckedCreateNestedOneWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
     categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -54393,6 +55833,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUpdateOneWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
     categories?: CategoryUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
@@ -54407,6 +55848,87 @@ export namespace Prisma {
     yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUncheckedUpdateOneWithoutAssetNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
+  }
+
+  export type AssetCreateWithoutComparisonInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutAssetsInput
+    values?: AssetValueCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    loans?: LoanCreateNestedManyWithoutAssetInput
+    categories?: CategoryCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
+    transactions?: TransactionCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetUncheckedCreateWithoutComparisonInput = {
+    id?: string
+    name: string
+    kind?: $Enums.AssetKind
+    profileId: string
+    yearlyChange?: Decimal | DecimalJsLike | number | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
+    bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
+  }
+
+  export type AssetCreateOrConnectWithoutComparisonInput = {
+    where: AssetWhereUniqueInput
+    create: XOR<AssetCreateWithoutComparisonInput, AssetUncheckedCreateWithoutComparisonInput>
+  }
+
+  export type AssetUpsertWithoutComparisonInput = {
+    update: XOR<AssetUpdateWithoutComparisonInput, AssetUncheckedUpdateWithoutComparisonInput>
+    create: XOR<AssetCreateWithoutComparisonInput, AssetUncheckedCreateWithoutComparisonInput>
+    where?: AssetWhereInput
+  }
+
+  export type AssetUpdateToOneWithWhereWithoutComparisonInput = {
+    where?: AssetWhereInput
+    data: XOR<AssetUpdateWithoutComparisonInput, AssetUncheckedUpdateWithoutComparisonInput>
+  }
+
+  export type AssetUpdateWithoutComparisonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
+    values?: AssetValueUpdateManyWithoutAssetNestedInput
+    readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    loans?: LoanUpdateManyWithoutAssetNestedInput
+    categories?: CategoryUpdateManyWithoutAssetNestedInput
+    bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
+    transactions?: TransactionUpdateManyWithoutAssetNestedInput
+  }
+
+  export type AssetUncheckedUpdateWithoutComparisonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    kind?: EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+    profileId?: StringFieldUpdateOperationsInput | string
+    yearlyChange?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
@@ -54423,6 +55945,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     profile: ProfileCreateNestedOneWithoutAssetsInput
     values?: AssetValueCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonCreateNestedOneWithoutAssetInput
     loans?: LoanCreateNestedManyWithoutAssetInput
     categories?: CategoryCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
@@ -54438,6 +55961,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonUncheckedCreateNestedOneWithoutAssetInput
     loans?: LoanUncheckedCreateNestedManyWithoutAssetInput
     categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
@@ -54469,6 +55993,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     values?: AssetValueUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUpdateOneWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
     categories?: CategoryUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
@@ -54484,6 +56009,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUncheckedUpdateOneWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
@@ -54551,6 +56077,7 @@ export namespace Prisma {
     profile: ProfileCreateNestedOneWithoutAssetsInput
     values?: AssetValueCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonCreateNestedOneWithoutAssetInput
     categories?: CategoryCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentCreateNestedManyWithoutAssetInput
     transactions?: TransactionCreateNestedManyWithoutAssetInput
@@ -54566,6 +56093,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     values?: AssetValueUncheckedCreateNestedManyWithoutAssetInput
     readings?: OdometerReadingUncheckedCreateNestedManyWithoutAssetInput
+    comparison?: CarComparisonUncheckedCreateNestedOneWithoutAssetInput
     categories?: CategoryUncheckedCreateNestedManyWithoutAssetInput
     bills?: RecurringPaymentUncheckedCreateNestedManyWithoutAssetInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutAssetInput
@@ -54809,6 +56337,7 @@ export namespace Prisma {
     profile?: ProfileUpdateOneRequiredWithoutAssetsNestedInput
     values?: AssetValueUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUpdateOneWithoutAssetNestedInput
     categories?: CategoryUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
     transactions?: TransactionUpdateManyWithoutAssetNestedInput
@@ -54824,6 +56353,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUncheckedUpdateOneWithoutAssetNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutAssetNestedInput
@@ -57089,6 +58619,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUpdateOneWithoutAssetNestedInput
     loans?: LoanUpdateManyWithoutAssetNestedInput
     categories?: CategoryUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUpdateManyWithoutAssetNestedInput
@@ -57104,6 +58635,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     values?: AssetValueUncheckedUpdateManyWithoutAssetNestedInput
     readings?: OdometerReadingUncheckedUpdateManyWithoutAssetNestedInput
+    comparison?: CarComparisonUncheckedUpdateOneWithoutAssetNestedInput
     loans?: LoanUncheckedUpdateManyWithoutAssetNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutAssetNestedInput
     bills?: RecurringPaymentUncheckedUpdateManyWithoutAssetNestedInput
