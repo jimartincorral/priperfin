@@ -4,6 +4,8 @@ import { DateFilterMode } from './get-transactions.dto';
 import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
 import { RulesService } from '../rules/rules.service';
+import { payeesMock } from '../test/payees-mock';
+import { PayeesService } from '../payees/payees.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { createPrismaMock, PrismaMock } from '../test/prisma-mock.factory';
@@ -38,6 +40,7 @@ describe('TransactionsService', () => {
         { provide: RulesService, useValue: rulesServiceMock },
         { provide: LoansService, useValue: loansMock },
         { provide: CashService, useValue: cashMock },
+        { provide: PayeesService, useValue: payeesMock() },
       ],
     }).compile();
 

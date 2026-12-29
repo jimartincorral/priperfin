@@ -13,6 +13,8 @@ export interface Transaction {
   id: string;
   date: string;
   description: string;
+  /** What it is called; `description` is the bank's own text. */
+  title?: string;
   amount: number;
   categoryId: string | null;
   notes?: string;
@@ -62,6 +64,7 @@ export function filterTransactions(
     filtered = filtered.filter(
       (t) =>
         t.description.toLowerCase().includes(lower) ||
+        t.title?.toLowerCase().includes(lower) ||
         (t.notes && t.notes.toLowerCase().includes(lower))
     );
   }

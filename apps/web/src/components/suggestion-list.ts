@@ -18,11 +18,12 @@ import { monthOnly, nextMonth, toMonth } from '../utils/budgets';
 import { costsLink } from '../utils/ownership';
 import { formatDay, money } from '../utils/recurring';
 import { countText, describe, doneText, newCategoryName, newRuleName, paidQuestion, type NamedCategory } from '../utils/suggestions';
+import { titleOf } from '../utils/titles';
 import { NOTIFY_EVENT, type ToastDetail } from './app-toast';
 import './rule-editor';
 
-export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'cash' | 'categorise' | 'rules' | 'budgets' | 'categories';
-const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'cash', 'categorise', 'rules', 'budgets', 'categories'];
+export type SuggestionSection = 'savings' | 'investments' | 'loans' | 'assets' | 'cash' | 'names' | 'categorise' | 'rules' | 'budgets' | 'categories';
+const SECTIONS: SuggestionSection[] = ['savings', 'investments', 'loans', 'assets', 'cash', 'names', 'categorise', 'rules', 'budgets', 'categories'];
 
 /**
  * What PriPerFin suggests, with the buttons to accept it or turn it down. The
@@ -35,17 +36,18 @@ export class SuggestionList extends LitElement {
   @property({ attribute: false }) sections: SuggestionSection[] = SECTIONS;
   /** On another screen: one line that opens, and nothing at all when empty. */
   @property({ type: Boolean }) folded = false;
+  /** Whether that line is open. */
+  @property({ type: Boolean }) open = false;
 
   @state() isMobile = false;
   @state() private data: Suggestions | null = null;
   @state() private categories: NamedCategory[] = [];
   @state() private loadError = '';
   @state() private busy = false;
-  @state() private open = false;
   /** The group whose transactions are listed, and those left out of it. */
   @state() private openKey: string | null = null;
   @state() private skipped = new Set<string>();
-  /** Names typed for new categories, by suggestion. */
+  /** Names typed for new categories, shops and people, by suggestion. */
   @state() private names: Record<string, string> = {};
   @state() private editing: RuleSuggestion | null = null;
 
@@ -189,12 +191,26 @@ export class SuggestionList extends LitElement {
                   this.skipped = skipped;
                 }}" />
               <span class="day">${formatDay(x.date, today)}</span>
-              <span class="what">${x.description}</span>
+              <span class="what" title="${x.description}">${titleOf(x)}</span>
               <span class="mono">${x.amount > 0 ? '+' : '−'}${money(x.amount)}</span>
             </label>
           </li>
         `)}
       </ul>
+    `;
+  }
+
+  private nameInput(key: string, name: string, label: string, most: number) {
+    return html`
+      <input
+        class="${this.isMobile ? 'm-field' : 'd-input'} name-input"
+        aria-label="${this.t(label)}"
+        placeholder="${this.t(label)}"
+        maxlength="${most}"
+        .value="${this.names[key] ?? name}"
+        @input="${(e: Event) => {
+          this.names = { ...this.names, [key]: (e.target as HTMLInputElement).value };
+        }}" />
     `;
   }
 
@@ -283,17 +299,17 @@ export class SuggestionList extends LitElement {
         `;
       case 'category-merge':
         return html`${this.button(this.t('category_merge_do'), () => this.acceptCategory(s), true)}${no}`;
+      case 'payee-new': {
+        const name = (this.names[s.key] ?? s.name).trim();
+        return html`
+          ${this.nameInput(s.key, s.name, 'names_name', 80)}
+          ${this.button(this.t('names_do'), () => this.accept([s], { name }), true, !name)}
+          ${no}
+        `;
+      }
       default:
         return html`
-          <input
-            class="${this.isMobile ? 'm-input' : 'd-input'} name-input"
-            aria-label="${this.t('category_name')}"
-            placeholder="${this.t('category_name')}"
-            maxlength="60"
-            .value="${this.names[s.key] ?? newCategoryName(s)}"
-            @input="${(e: Event) => {
-              this.names = { ...this.names, [s.key]: (e.target as HTMLInputElement).value };
-            }}" />
+          ${this.nameInput(s.key, newCategoryName(s), 'category_name', 60)}
           ${this.button(
             this.t('category_create'),
             () => this.acceptCategory(s),

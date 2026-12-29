@@ -36,8 +36,9 @@ export interface Entry {
 
 /** Why a category is suggested, for the user to judge it by. */
 export interface Reason {
-  kind: 'payee' | 'iban' | 'words' | 'mcc' | 'rule';
-  /** The payee, account, words, merchant category code or rule it rests on. */
+  kind: 'payee' | 'iban' | 'words' | 'mcc' | 'rule' | 'named';
+  /** The payee, account, words, merchant category code, rule or name it rests
+   * on. */
   text: string;
   /** Of the last `total` times, `agree` went to this category. */
   agree: number;

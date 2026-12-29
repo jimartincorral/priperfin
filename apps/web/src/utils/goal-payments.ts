@@ -1,6 +1,7 @@
 import type { GoalFollows, PaidGoal, SavingsGoal } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { formatDay, money } from './recurring';
+import { titleOf } from './titles';
 
 /** How goals that save for a payment read, wherever they are shown. */
 
@@ -18,7 +19,7 @@ export interface PaidQuestion {
   name: string;
   kind: GoalFollows['kind'];
   /** Null: the loan has ended, but which payment did it is not known. */
-  payment: { id: string; day: string; amount: number; description: string } | null;
+  payment: { id: string; day: string; amount: number; description: string; title?: string } | null;
   amount: number;
   saved: number;
 }
@@ -44,13 +45,13 @@ export function askText(q: PaidQuestion, today: string): { title: string; detail
     amount: money(q.amount),
     date: q.payment ? formatDay(q.payment.day, today) : '',
   });
-  if (none) return { title, detail: q.payment?.description ?? '' };
+  if (none) return { title, detail: q.payment ? titleOf(q.payment) : '' };
   const used = Math.min(cents(q.saved), cents(q.amount));
   const left = cents(q.saved) - used;
   return {
     title,
     detail: [
-      q.payment?.description && `${q.payment.description}.`,
+      q.payment?.description && `${titleOf(q.payment)}.`,
       t('saved', { saved: money(q.saved) }),
       t(`yes_${left ? 'left_' : ''}${q.kind}`, { used: money(used / 100), left: money(left / 100) }),
       t(`no_${q.kind}`),

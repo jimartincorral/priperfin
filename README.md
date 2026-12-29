@@ -19,6 +19,7 @@ A comprehensive personal finance management system for Home Assistant.
 - **Where cash goes**: A wallet per person that fills with what is taken out of the bank, and shows what it went on and what nobody explained, see [Cash](#cash)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
+- **Names you can read**: Shows shops, companies and people by name instead of the bank's text, and what each of them came to, see [Shops and people](#shops-and-people)
 - **Search**: Looks in all your years at once and adds up what each one came to, see [Search](#search)
 - **Suggestions**: Proposes categories, rules and budgets from what you did before, on your own installation; nothing changes until you accept it, see [Suggestions](#suggestions)
 - **Simulator**: Explore what-ifs (a pay cut, a mortgage instead of rent, a loan, a one-off purchase, a cancelled subscription, more or less spent on a category or one of its subcategories) and see their effect on your balance, monthly surplus and savings goals against your current path; save scenarios and compare them side by side
@@ -495,6 +496,38 @@ it.
 What is in a wallet counts in your net worth and in the balance of all accounts. A
 wallet has no bank check and no starting balance: only what you count.
 
+## Shops and people
+
+Banks write a shop in capitals, with card numbers, codes and towns. PriPerFin shows
+a name instead. The bank's own text is never changed: it stays on each payment, and
+[search](#search) finds both.
+
+- **Without doing anything,** codes, numbers and the words that your bank puts on
+  most payments are left out, and capitals become ordinary letters. Which words those
+  are comes from your own payments, so it gets better with more of them. It is only
+  how it looks. Switch it off under **Settings → Shops and people**.
+- **Give it a name** on any payment in **Expenses**, or in the list under
+  **Settings → Shops and people**. All its payments then show that name, and new ones
+  too. The form says which words in the bank's text it goes by, and how many payments
+  that is. Fewer words take in more: `super sol` is all its shops, `super sol toledo`
+  only one of them.
+- **People and companies you transfer to** are recognised by their bank account as
+  well, when your bank sends it, whatever the text says.
+- **The same name twice** puts them together: name another payment **Super Sol** and
+  it goes with the first.
+- **A category**, if you like. New payments get it by themselves, unless one of your
+  rules says otherwise. Those that have none can get it at once, which you can undo.
+- **Its page** opens from a payment, from Reports or from the list: what it came to in
+  all, per month and per year, how often you go, what you usually pay, how the bank
+  writes it and every payment.
+- **Where you paid most:** in **Reports → This period**, switch from **Categories** to
+  **Shops and people**. The total is the same as that of your categories.
+- **Remove the name** and its payments are shown as before you gave it. They keep their
+  categories.
+
+The bank check, the preview of a CSV import and the rule editor show the bank's own
+text, because that is what they work with.
+
 ## Search
 
 Finds any transaction, in all your years at once, and adds up what you paid each
@@ -540,6 +573,8 @@ Expenses, and in a line at the top of **Rules** and **Categories**.
 - **Categories.** One for a kind of spending that has none, a subcategory for a
   shop that is a large part of a category, and merging a subcategory you hardly
   use into its group. A merge cannot be undone.
+- **Shops and people.** One [name](#shops-and-people) for a shop that your bank writes
+  in several ways.
 - **Investments.** A payment that looks like one into an
   [investment](#reports-over-time) you added.
 - **Loans.** Payments that look like those of a

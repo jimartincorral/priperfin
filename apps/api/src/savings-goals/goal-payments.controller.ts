@@ -6,9 +6,11 @@ import {
   Param,
   Post,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
+import { PayeeTitlesInterceptor } from '../payees/payee-titles.interceptor';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { Profile } from '../generated/client';
@@ -18,6 +20,7 @@ import { GoalPaymentsService } from './goal-payments.service';
 /** Goals for the last payment of a loan or for a bill, and the paid ones. */
 @Controller('savings-goals')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(PayeeTitlesInterceptor)
 @UsePipes(
   new ValidationPipe({
     transform: true,

@@ -18,6 +18,14 @@ import {
   InvestmentsService,
 } from '../investments/investments.service';
 import { LoansService, RepaymentQuestion } from '../loans/loans.service';
+import {
+  PayeeBook,
+  SOURCE_SELECT,
+  sourceOf,
+  type SourceRow,
+} from '../payees/payee-names';
+import type { NameSuggestion } from '../payees/payee-suggestions';
+import { PayeesService } from '../payees/payees.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { addMonths, monthOf, round2 } from '../budgets/budget-engine';
@@ -70,7 +78,7 @@ const CHUNK = 500;
 export interface CategoriseSuggestion {
   key: string;
   kind: 'categorise';
-  /** The payee as the bank writes it. */
+  /** What the payee is called. */
   payee: string;
   categoryId: string;
   because: Reason;
@@ -172,6 +180,7 @@ export interface Suggestions {
   >[];
   budgets: Keyed<BudgetSuggestion>[];
   categories: Keyed<CategorySuggestion>[];
+  names: Keyed<NameSuggestion>[];
   investments: Keyed<InvestmentSuggestion>[];
   loans: Keyed<LoanSuggestion | RepaymentSuggestion>[];
   assets: Keyed<AssetCostsSuggestion>[];
@@ -179,6 +188,9 @@ export interface Suggestions {
   /** Suggestions, not transactions: one payee is one decision. */
   total: number;
 }
+
+/** What is known of a transaction, and what says who it was with. */
+type Loaded = Entry & SourceRow;
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -234,6 +246,7 @@ export class SuggestionsService {
     private goalPayments: GoalPaymentsService,
     private assetCosts: AssetCostsService,
     private cash: CashService,
+    private payees: PayeesService,
   ) {}
 
   private matches = (conditionsJson: string, entry: Entry) =>
@@ -246,7 +259,7 @@ export class SuggestionsService {
     );
 
   private async load(profileId: string, now: Date) {
-    const [transactions, rules, categories, dismissed, declined] =
+    const [transactions, rules, categories, dismissed, declined, book] =
       await Promise.all([
         this.prisma.transaction.findMany({
           where: {
@@ -260,13 +273,12 @@ export class SuggestionsService {
             NOT: { cashKey: { not: null }, categoryId: null },
           },
           select: {
+            ...SOURCE_SELECT,
             id: true,
             date: true,
             amount: true,
-            description: true,
             notes: true,
             account: { select: { name: true } },
-            counterpartyIban: true,
             merchantCategoryCode: true,
             categoryId: true,
             suggestedByRuleId: true,
@@ -294,29 +306,28 @@ export class SuggestionsService {
           where: { profileId, status: 'REJECTED' },
           select: { conditionsJson: true, categoryId: true },
         }),
+        this.payees.book(profileId),
       ]);
 
-    const entries = transactions.map(
-      ({ splits, counterpartyIban, suggestedByRuleId, ...t }) => ({
-        ...t,
-        amount: t.amount.toNumber(),
-        iban: counterpartyIban,
-        mcc: t.merchantCategoryCode,
-        ruleId: suggestedByRuleId,
-        split: splits.length > 0,
-        splitCategories: splits.map((s) => s.categoryId),
-      }),
-    );
+    const entries = transactions.map(({ splits, suggestedByRuleId, ...t }) => ({
+      ...t,
+      amount: t.amount.toNumber(),
+      iban: t.counterpartyIban,
+      mcc: t.merchantCategoryCode,
+      ruleId: suggestedByRuleId,
+      split: splits.length > 0,
+      splitCategories: splits.map((s) => s.categoryId),
+    }));
     const no = new Set(dismissed.map((d) => d.key));
     for (const d of declined) {
       no.add(newRuleKey(d.conditionsJson, d.categoryId));
     }
-    return { entries, rules, categories, no };
+    return { entries, rules, categories, no, book };
   }
 
   async getAll(profileId: string, now = new Date()): Promise<Suggestions> {
     const [
-      { entries, rules, categories, no },
+      { entries, rules, categories, no, book },
       investments,
       allLoans,
       division,
@@ -363,11 +374,21 @@ export class SuggestionsService {
       entries.filter((e) => e.categoryId || !invested.has(e.id)),
       rules.filter((r) => !doubted.has(r.id)),
       no,
+      book,
+    );
+    const names = await this.payees.suggestions(profileId, (key) =>
+      no.has(key),
+    );
+    // A name with a category does what a rule for it would
+    const unnamed = entries.filter(
+      (e) =>
+        !e.categoryId ||
+        book.categoryFor(sourceOf(e), e.amount) !== e.categoryId,
     );
 
     const ruleSuggestions = [
       ...changes,
-      ...suggestNewRules(entries, facts, this.matches, (s) =>
+      ...suggestNewRules(unnamed, facts, this.matches, (s) =>
         no.has(ruleKey(s)),
       ),
     ]
@@ -429,6 +450,7 @@ export class SuggestionsService {
       rules: ruleSuggestions,
       budgets,
       categories: categorySuggestions,
+      names,
       investments,
       loans,
       assets,
@@ -439,6 +461,7 @@ export class SuggestionsService {
         ruleSuggestions.length +
         budgets.length +
         categorySuggestions.length +
+        names.length +
         investments.length +
         loans.length +
         assets.length +
@@ -578,14 +601,15 @@ export class SuggestionsService {
 
   /** Transactions without a category, one group per payee and category. */
   private categorise(
-    entries: Entry[],
+    entries: Loaded[],
     rules: CategorizationRule[],
     no: Set<string>,
+    book: PayeeBook,
   ) {
     const history = new History(entries);
     const byRule = new Map(rules.map((r) => [r.id, r]));
     const groups = new Map<string, CategoriseSuggestion>();
-    const unknown: Entry[] = [];
+    const unknown: Loaded[] = [];
 
     const open = entries
       .filter((e) => !e.categoryId && !e.split)
@@ -600,6 +624,7 @@ export class SuggestionsService {
               because: { kind: 'rule', text: rule.name, agree: 0, total: 0 },
             }
           : null,
+        this.byName(book, e),
         history.predict(e),
       ];
       const pick = options.find(
@@ -613,7 +638,8 @@ export class SuggestionsService {
       const group: CategoriseSuggestion = groups.get(key) ?? {
         key,
         kind: 'categorise',
-        payee: payeeLabel(e.description, history.filler),
+        payee:
+          this.nameOf(book, e) ?? payeeLabel(e.description, history.filler),
         ...pick,
         transactions: [],
       };
@@ -631,6 +657,21 @@ export class SuggestionsService {
       ),
       unknown,
     };
+  }
+
+  /** The category that comes with the name the user gave. */
+  private byName(book: PayeeBook, e: Loaded): Prediction | null {
+    const source = sourceOf(e);
+    const categoryId = book.categoryFor(source, e.amount);
+    if (!categoryId) return null;
+    const text = book.shown(source).name;
+    return { categoryId, because: { kind: 'named', text, agree: 0, total: 0 } };
+  }
+
+  /** What the screens call it; null when they show the bank's text. */
+  private nameOf(book: PayeeBook, row: SourceRow): string | null {
+    const { id, name } = book.shown(sourceOf(row));
+    return id || book.tidy ? name : null;
   }
 
   /** The month the transactions start in counts only if it starts with it. */
@@ -709,8 +750,8 @@ export class SuggestionsService {
     profileId: string,
     now = new Date(),
   ): Promise<Prediction | { categoryId: null; because: null }> {
-    const { entries, rules } = await this.load(profileId, now);
-    const entry: Entry = {
+    const { entries, rules, book } = await this.load(profileId, now);
+    const entry: Loaded = {
       id: '',
       date: now,
       amount,
@@ -732,6 +773,7 @@ export class SuggestionsService {
       };
     }
     return (
+      this.byName(book, entry) ??
       new History(entries).predict(entry) ?? { categoryId: null, because: null }
     );
   }
@@ -744,12 +786,19 @@ export class SuggestionsService {
   async similar(transactionId: string, profileId: string) {
     const one = await this.prisma.transaction.findFirst({
       where: { id: transactionId, profileId },
-      select: { description: true, amount: true, categoryId: true },
+      select: { ...SOURCE_SELECT, amount: true, categoryId: true },
     });
     if (!one) throw new NotFoundException('Transaction not found');
     const payee = payeeOf(one.description);
     const { categoryId } = one;
     if (!categoryId || !payee) return { payee, categoryId, transactionIds: [] };
+
+    const book = await this.payees.book(profileId);
+    const called = (row: SourceRow) => {
+      const { id, key } = book.shown(sourceOf(row));
+      return id ?? (key && `key:${key}`);
+    };
+    const name = called(one);
 
     const out = one.amount.toNumber() < 0;
     const open = await this.prisma.transaction.findMany({
@@ -761,13 +810,16 @@ export class SuggestionsService {
         splits: { none: {} },
         amount: out ? { lt: 0 } : { gte: 0 },
       },
-      select: { id: true, description: true },
+      select: { ...SOURCE_SELECT, id: true },
     });
     return {
-      payee: payeeName(one.description),
+      payee: this.nameOf(book, one) ?? payeeName(one.description),
       categoryId,
       transactionIds: open
-        .filter((t) => payeeOf(t.description) === payee)
+        .filter(
+          (t) =>
+            payeeOf(t.description) === payee || (name && called(t) === name),
+        )
         .map((t) => t.id),
     };
   }
@@ -840,6 +892,7 @@ export class SuggestionsService {
         ...all.rules,
         ...all.budgets,
         ...all.categories,
+        ...all.names,
         ...all.investments,
         ...all.loans,
         ...all.assets,
@@ -883,6 +936,14 @@ export class SuggestionsService {
         case 'category-split':
           await this.createCategory(s!, item, profileId);
           break;
+        case 'payee-new': {
+          const { name, words, ibans } = s!;
+          await this.payees.create(
+            { name: item.name?.trim() || name, words, ibans },
+            profileId,
+          );
+          break;
+        }
         case 'savings-division':
           await this.savingsPot.assign(
             s!.shares.filter((share) => share.amount > 0),
@@ -1037,20 +1098,25 @@ export class SuggestionsService {
           })
         : [],
     ]);
-    // Rules that only ever pick these transactions follow them.
+    // Rules and names that only ever pick these transactions follow them.
     const moving = new Set(s.transactionIds);
+    const { entries, book } = await this.load(profileId, new Date());
     const inCategory = s.fromId
-      ? (await this.load(profileId, new Date())).entries.filter(
-          (e) => e.categoryId === s.fromId,
-        )
+      ? entries.filter((e) => e.categoryId === s.fromId)
       : [];
-    const following = rules.filter((rule) => {
-      const rows = inCategory.filter((e) =>
-        this.matches(rule.conditionsJson, e),
-      );
+    const moves = (rows: Loaded[]) => {
       const inside = rows.filter((e) => moving.has(e.id)).length;
       return inside > 0 && inside >= rows.length * 0.9;
-    });
+    };
+    const following = rules.filter((rule) =>
+      moves(inCategory.filter((e) => this.matches(rule.conditionsJson, e))),
+    );
+    const names = book.payees.filter(
+      (p) =>
+        s.fromId &&
+        p.category?.id === s.fromId &&
+        moves(inCategory.filter((e) => book.named(sourceOf(e))?.id === p.id)),
+    );
 
     await this.prisma.$transaction(async (tx) => {
       const { id } = await tx.category.create({
@@ -1078,6 +1144,10 @@ export class SuggestionsService {
         where: { profileId, id: { in: following.map((r) => r.id) } },
         data: { categoryId: id, changedAt: new Date() },
       });
+      await tx.payee.updateMany({
+        where: { profileId, id: { in: names.map((p) => p.id) } },
+        data: { categoryId: id },
+      });
     });
   }
 
@@ -1092,6 +1162,7 @@ export class SuggestionsService {
       await tx.transaction.updateMany(move);
       await tx.transactionSplit.updateMany(move);
       await tx.categorizationRule.updateMany(move);
+      await tx.payee.updateMany(move);
       await tx.category.deleteMany({ where: { id: fromId, profileId } });
     });
   }

@@ -161,6 +161,7 @@ export class BackupService {
     const rules = await this.prisma.categorizationRule.findMany({
       where: { profileId },
     });
+    const payees = await this.prisma.payee.findMany({ where: { profileId } });
     const ruleSuggestions = await this.prisma.ruleSuggestion.findMany({
       where: { profileId },
     });
@@ -213,6 +214,7 @@ export class BackupService {
       costObjects,
       transactions,
       rules,
+      payees,
       ruleSuggestions,
       dismissedSuggestions,
       savingsGoals,
@@ -262,6 +264,7 @@ export class BackupService {
         await tx.categorizationRule.deleteMany({
           where: { profileId: targetProfileId },
         });
+        await tx.payee.deleteMany({ where: { profileId: targetProfileId } });
         await tx.ruleSuggestion.deleteMany({
           where: { profileId: targetProfileId },
         });
@@ -384,6 +387,16 @@ export class BackupService {
           await tx.categorizationRule.createMany({
             data: data.rules.map((r: any) => ({
               ...r,
+              profileId: targetProfileId,
+            })),
+          });
+        }
+
+        // Names for shops and people (absent from backups made before v1.50)
+        if (data.payees?.length) {
+          await tx.payee.createMany({
+            data: data.payees.map((p: any) => ({
+              ...p,
               profileId: targetProfileId,
             })),
           });

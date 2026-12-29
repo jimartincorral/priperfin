@@ -316,6 +316,8 @@ export class PriPerFinApp extends LitElement {
       main:has(> view-ownership),
       main:has(> view-car-choice),
       main:has(> view-cash),
+      main:has(> view-payees),
+      main:has(> view-payee),
       main:has(> view-categories),
       main:has(> view-settings) {
         padding: 0;
@@ -629,6 +631,24 @@ export class PriPerFinApp extends LitElement {
         component: 'view-cash',
       },
       {
+        path: '/payees',
+        action: async (context, commands) => {
+          const auth = this.authGuard(context, commands);
+          if (auth) return auth;
+          await import('./views/view-payees');
+        },
+        component: 'view-payees',
+      },
+      {
+        path: '/payee',
+        action: async (context, commands) => {
+          const auth = this.authGuard(context, commands);
+          if (auth) return auth;
+          await import('./views/view-payee');
+        },
+        component: 'view-payee',
+      },
+      {
         path: '/categories',
         action: async (context, commands) => {
           const auth = this.authGuard(context, commands);
@@ -674,7 +694,7 @@ export class PriPerFinApp extends LitElement {
     return html`
       ${showNav ? html`
         <nav>
-          <a href="./${this.getCurrentQueryParams()}" class="nav-item ${['/', '/search', '/suggestions', '/bank-check', '/cash'].includes(this.currentPath) ? 'active' : ''} ${this.currentPath === '/recurring' ? 'active-on-phone' : ''}">
+          <a href="./${this.getCurrentQueryParams()}" class="nav-item ${['/', '/search', '/suggestions', '/bank-check', '/cash', '/payees', '/payee'].includes(this.currentPath) ? 'active' : ''} ${this.currentPath === '/recurring' ? 'active-on-phone' : ''}">
               <div class="icon-container"><span class="material-symbols-outlined">receipt_long</span></div>
               <span class="nav-label">${i18n.t('nav.expenses')}</span>
           </a>

@@ -23,6 +23,13 @@ const SPANISH: Record<string, string> = {
   'Service Unavailable': 'El servidor no está disponible',
   'Gateway Timeout': 'El servidor tarda demasiado en responder',
 
+  // Names for shops, companies and people
+  'This went to one of your own accounts, so it has no name': 'Fue a una de tus propias cuentas, así que no lleva nombre',
+  'This name no longer exists': 'Este nombre ya no existe',
+  'There is another one with this name': 'Ya hay otro con este nombre',
+  'Say by which words or account its payments are recognised': 'Indica con qué palabras o qué cuenta se reconocen sus pagos',
+  'Another name already goes by these words or this account': 'Otro nombre ya se reconoce por estas palabras o esta cuenta',
+
   // The bank check
   'The difference with the bank has changed since it was shown': 'La diferencia con el banco ha cambiado desde que se mostró',
 

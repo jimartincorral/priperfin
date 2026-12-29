@@ -16,6 +16,7 @@ import { formatDay, money, todayHere } from '../utils/recurring';
 import { getAppBasePath } from '../utils/router-paths';
 import { monthName } from '../utils/savings-pace';
 import { transactionLink } from '../utils/search';
+import { titleOf } from '../utils/titles';
 import '../components/cash-count';
 import '../components/cash-entry';
 import '../components/cash-lots';
@@ -250,7 +251,7 @@ export class ViewCash extends LitElement {
         <ul class="found">
           ${f.withdrawals.map((w) => html`
             <li class="entry">
-              <span class="what"><span class="text">${w.description}</span><span class="muted">${formatDay(w.day, today)}</span></span>
+              <span class="what"><span class="text" title="${w.description}">${titleOf(w)}</span><span class="muted">${formatDay(w.day, today)}</span></span>
               <span class="figure">${money(w.amount)}</span>
             </li>
           `)}
@@ -285,9 +286,9 @@ export class ViewCash extends LitElement {
             <ul class="found">
               ${search.found.map((p) => html`
                 <li class="entry">
-                  <span class="what"><span class="text">${p.description}</span><span class="muted">${formatDay(p.day, today)}${p.accountName ? ` · ${p.accountName}` : ''}</span></span>
+                  <span class="what"><span class="text" title="${p.description}">${titleOf(p)}</span><span class="muted">${formatDay(p.day, today)}${p.accountName ? ` · ${p.accountName}` : ''}</span></span>
                   <span class="figure">${p.amount > 0 ? '+' : ''}${money(p.amount)}</span>
-                  <button class="d-icon-btn small" ?disabled="${this.busy}" title="${this.t('missing_add')}" aria-label="${this.t('missing_add')}: ${p.description}"
+                  <button class="d-icon-btn small" ?disabled="${this.busy}" title="${this.t('missing_add')}" aria-label="${this.t('missing_add')}: ${titleOf(p)}"
                     @click="${() => this.addOne(p, w)}">${icon('add', 20)}</button>
                 </li>
               `)}

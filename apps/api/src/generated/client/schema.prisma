@@ -46,6 +46,7 @@ model Category {
   savingsGoals        SavingsGoal[]
   categorizationRules CategorizationRule[]
   ruleSuggestions     RuleSuggestion[]
+  payees              Payee[]
   createdAt           DateTime                @default(now())
   updatedAt           DateTime                @updatedAt
 
@@ -414,6 +415,7 @@ model Profile {
   investments          Investment[]
   assets               Asset[]
   loans                Loan[]
+  payees               Payee[]
 
   @@index([name])
 }
@@ -779,4 +781,26 @@ model InvestmentValue {
   updatedAt    DateTime   @updatedAt
 
   @@unique([investmentId, day])
+}
+
+/// The name the user gave a shop, company or person, and what tells its
+/// payments. No payment points here: which are its is worked out from their
+/// text and account on every read, so a new or corrected name holds for all
+/// years at once. PayeesService alone writes it.
+model Payee {
+  id         String    @id @default(uuid())
+  name       String
+  /// Phrases in the bank's text, as `plainText` leaves them (a JSON array).
+  words      String    @default("[]")
+  /// The other party's bank accounts (a JSON array).
+  ibans      String    @default("[]")
+  /// What payments get by themselves when no rule says otherwise.
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  profileId  String
+  profile    Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([profileId])
 }

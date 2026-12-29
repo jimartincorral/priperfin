@@ -18,6 +18,7 @@ const PER_PROFILE_KEYS = [
   new RegExp(`^starting_balance_all_${MONTH}$`),
   /^balance_verified_account_all$/,
   /^balance_verified_all_\d{4}_\d{1,2}$/,
+  /^tidy_names$/,
 ];
 
 /** Figures about one account; the first group is the account's id. */

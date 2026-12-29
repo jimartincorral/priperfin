@@ -3,6 +3,7 @@ import type { InvestmentPayment } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { icon } from '../styles/mobile-ui';
 import { formatDay } from '../utils/recurring';
+import { titleOf } from '../utils/titles';
 
 /**
  * The payments of an investment or a loan: those that look like its own, those
@@ -78,7 +79,7 @@ const say = (words: string) => (key: string, params?: Record<string, string | nu
 const row = (p: InvestmentPayment, today: string, figure: unknown, actions: unknown): TemplateResult => html`
   <li>
     <span class="what">
-      <span class="text" title="${p.description}">${p.description}</span>
+      <span class="text" title="${p.description}">${titleOf(p)}</span>
       <span class="muted">${formatDay(p.day, today)}${p.accountName ? ` · ${p.accountName}` : ''}</span>
     </span>
     <span class="figure">${figure}</span>
@@ -87,7 +88,7 @@ const row = (p: InvestmentPayment, today: string, figure: unknown, actions: unkn
 `;
 
 const button = (glyph: string, size: number, label: string, p: InvestmentPayment, busy: boolean, run: () => unknown) => html`
-  <button class="d-icon-btn small" ?disabled="${busy}" title="${label}" aria-label="${label}: ${p.description}"
+  <button class="d-icon-btn small" ?disabled="${busy}" title="${label}" aria-label="${label}: ${titleOf(p)}"
     @click="${run}">${icon(glyph, size)}</button>
 `;
 

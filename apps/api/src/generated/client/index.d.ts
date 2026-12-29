@@ -172,6 +172,14 @@ export type LoanChange = $Result.DefaultSelection<Prisma.$LoanChangePayload>
  * 
  */
 export type InvestmentValue = $Result.DefaultSelection<Prisma.$InvestmentValuePayload>
+/**
+ * Model Payee
+ * The name the user gave a shop, company or person, and what tells its
+ * payments. No payment points here: which are its is worked out from their
+ * text and account on every read, so a new or corrected name holds for all
+ * years at once. PayeesService alone writes it.
+ */
+export type Payee = $Result.DefaultSelection<Prisma.$PayeePayload>
 
 /**
  * Enums
@@ -715,6 +723,16 @@ export class PrismaClient<
     * ```
     */
   get investmentValue(): Prisma.InvestmentValueDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payee`: Exposes CRUD operations for the **Payee** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Payees
+    * const payees = await prisma.payee.findMany()
+    * ```
+    */
+  get payee(): Prisma.PayeeDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1177,7 +1195,8 @@ export namespace Prisma {
     OdometerReading: 'OdometerReading',
     Loan: 'Loan',
     LoanChange: 'LoanChange',
-    InvestmentValue: 'InvestmentValue'
+    InvestmentValue: 'InvestmentValue',
+    Payee: 'Payee'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1193,7 +1212,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "cashCount" | "carComparison" | "odometerReading" | "loan" | "loanChange" | "investmentValue"
+      modelProps: "category" | "categoryBudgetHistory" | "account" | "costObject" | "transaction" | "categorizationRule" | "dismissedSuggestion" | "ruleSuggestion" | "transactionSplit" | "savingsGoal" | "setting" | "profile" | "apiToken" | "scenario" | "recurringPayment" | "bankConnection" | "session" | "bankBalance" | "monthlyBalance" | "accountBalance" | "investment" | "asset" | "assetValue" | "cashCount" | "carComparison" | "odometerReading" | "loan" | "loanChange" | "investmentValue" | "payee"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3343,6 +3362,80 @@ export namespace Prisma {
           }
         }
       }
+      Payee: {
+        payload: Prisma.$PayeePayload<ExtArgs>
+        fields: Prisma.PayeeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayeeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayeeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>
+          }
+          findFirst: {
+            args: Prisma.PayeeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayeeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>
+          }
+          findMany: {
+            args: Prisma.PayeeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>[]
+          }
+          create: {
+            args: Prisma.PayeeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>
+          }
+          createMany: {
+            args: Prisma.PayeeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PayeeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>[]
+          }
+          delete: {
+            args: Prisma.PayeeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>
+          }
+          update: {
+            args: Prisma.PayeeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>
+          }
+          deleteMany: {
+            args: Prisma.PayeeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayeeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PayeeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>[]
+          }
+          upsert: {
+            args: Prisma.PayeeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayeePayload>
+          }
+          aggregate: {
+            args: Prisma.PayeeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayee>
+          }
+          groupBy: {
+            args: Prisma.PayeeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayeeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PayeeCountArgs<ExtArgs>
+            result: $Utils.Optional<PayeeCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -3480,6 +3573,7 @@ export namespace Prisma {
     loan?: LoanOmit
     loanChange?: LoanChangeOmit
     investmentValue?: InvestmentValueOmit
+    payee?: PayeeOmit
   }
 
   /* Types for Logging */
@@ -3568,6 +3662,7 @@ export namespace Prisma {
     savingsGoals: number
     categorizationRules: number
     ruleSuggestions: number
+    payees: number
   }
 
   export type CategoryCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3579,6 +3674,7 @@ export namespace Prisma {
     savingsGoals?: boolean | CategoryCountOutputTypeCountSavingsGoalsArgs
     categorizationRules?: boolean | CategoryCountOutputTypeCountCategorizationRulesArgs
     ruleSuggestions?: boolean | CategoryCountOutputTypeCountRuleSuggestionsArgs
+    payees?: boolean | CategoryCountOutputTypeCountPayeesArgs
   }
 
   // Custom InputTypes
@@ -3646,6 +3742,13 @@ export namespace Prisma {
    */
   export type CategoryCountOutputTypeCountRuleSuggestionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RuleSuggestionWhereInput
+  }
+
+  /**
+   * CategoryCountOutputType without action
+   */
+  export type CategoryCountOutputTypeCountPayeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayeeWhereInput
   }
 
 
@@ -3857,6 +3960,7 @@ export namespace Prisma {
     investments: number
     assets: number
     loans: number
+    payees: number
   }
 
   export type ProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3876,6 +3980,7 @@ export namespace Prisma {
     investments?: boolean | ProfileCountOutputTypeCountInvestmentsArgs
     assets?: boolean | ProfileCountOutputTypeCountAssetsArgs
     loans?: boolean | ProfileCountOutputTypeCountLoansArgs
+    payees?: boolean | ProfileCountOutputTypeCountPayeesArgs
   }
 
   // Custom InputTypes
@@ -3999,6 +4104,13 @@ export namespace Prisma {
    */
   export type ProfileCountOutputTypeCountLoansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: LoanWhereInput
+  }
+
+  /**
+   * ProfileCountOutputType without action
+   */
+  export type ProfileCountOutputTypeCountPayeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayeeWhereInput
   }
 
 
@@ -4522,6 +4634,7 @@ export namespace Prisma {
     savingsGoals?: boolean | Category$savingsGoalsArgs<ExtArgs>
     categorizationRules?: boolean | Category$categorizationRulesArgs<ExtArgs>
     ruleSuggestions?: boolean | Category$ruleSuggestionsArgs<ExtArgs>
+    payees?: boolean | Category$payeesArgs<ExtArgs>
     _count?: boolean | CategoryCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["category"]>
 
@@ -4598,6 +4711,7 @@ export namespace Prisma {
     savingsGoals?: boolean | Category$savingsGoalsArgs<ExtArgs>
     categorizationRules?: boolean | Category$categorizationRulesArgs<ExtArgs>
     ruleSuggestions?: boolean | Category$ruleSuggestionsArgs<ExtArgs>
+    payees?: boolean | Category$payeesArgs<ExtArgs>
     _count?: boolean | CategoryCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CategoryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4625,6 +4739,7 @@ export namespace Prisma {
       savingsGoals: Prisma.$SavingsGoalPayload<ExtArgs>[]
       categorizationRules: Prisma.$CategorizationRulePayload<ExtArgs>[]
       ruleSuggestions: Prisma.$RuleSuggestionPayload<ExtArgs>[]
+      payees: Prisma.$PayeePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -5059,6 +5174,7 @@ export namespace Prisma {
     savingsGoals<T extends Category$savingsGoalsArgs<ExtArgs> = {}>(args?: Subset<T, Category$savingsGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     categorizationRules<T extends Category$categorizationRulesArgs<ExtArgs> = {}>(args?: Subset<T, Category$categorizationRulesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategorizationRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ruleSuggestions<T extends Category$ruleSuggestionsArgs<ExtArgs> = {}>(args?: Subset<T, Category$ruleSuggestionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RuleSuggestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    payees<T extends Category$payeesArgs<ExtArgs> = {}>(args?: Subset<T, Category$payeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5724,6 +5840,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RuleSuggestionScalarFieldEnum | RuleSuggestionScalarFieldEnum[]
+  }
+
+  /**
+   * Category.payees
+   */
+  export type Category$payeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    where?: PayeeWhereInput
+    orderBy?: PayeeOrderByWithRelationInput | PayeeOrderByWithRelationInput[]
+    cursor?: PayeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PayeeScalarFieldEnum | PayeeScalarFieldEnum[]
   }
 
   /**
@@ -18579,6 +18719,7 @@ export namespace Prisma {
     investments?: boolean | Profile$investmentsArgs<ExtArgs>
     assets?: boolean | Profile$assetsArgs<ExtArgs>
     loans?: boolean | Profile$loansArgs<ExtArgs>
+    payees?: boolean | Profile$payeesArgs<ExtArgs>
     _count?: boolean | ProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profile"]>
 
@@ -18624,6 +18765,7 @@ export namespace Prisma {
     investments?: boolean | Profile$investmentsArgs<ExtArgs>
     assets?: boolean | Profile$assetsArgs<ExtArgs>
     loans?: boolean | Profile$loansArgs<ExtArgs>
+    payees?: boolean | Profile$payeesArgs<ExtArgs>
     _count?: boolean | ProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -18648,6 +18790,7 @@ export namespace Prisma {
       investments: Prisma.$InvestmentPayload<ExtArgs>[]
       assets: Prisma.$AssetPayload<ExtArgs>[]
       loans: Prisma.$LoanPayload<ExtArgs>[]
+      payees: Prisma.$PayeePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -19065,6 +19208,7 @@ export namespace Prisma {
     investments<T extends Profile$investmentsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$investmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvestmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     assets<T extends Profile$assetsArgs<ExtArgs> = {}>(args?: Subset<T, Profile$assetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     loans<T extends Profile$loansArgs<ExtArgs> = {}>(args?: Subset<T, Profile$loansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    payees<T extends Profile$payeesArgs<ExtArgs> = {}>(args?: Subset<T, Profile$payeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -19866,6 +20010,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: LoanScalarFieldEnum | LoanScalarFieldEnum[]
+  }
+
+  /**
+   * Profile.payees
+   */
+  export type Profile$payeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    where?: PayeeWhereInput
+    orderBy?: PayeeOrderByWithRelationInput | PayeeOrderByWithRelationInput[]
+    cursor?: PayeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PayeeScalarFieldEnum | PayeeScalarFieldEnum[]
   }
 
   /**
@@ -39565,6 +39733,1137 @@ export namespace Prisma {
 
 
   /**
+   * Model Payee
+   */
+
+  export type AggregatePayee = {
+    _count: PayeeCountAggregateOutputType | null
+    _min: PayeeMinAggregateOutputType | null
+    _max: PayeeMaxAggregateOutputType | null
+  }
+
+  export type PayeeMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    words: string | null
+    ibans: string | null
+    categoryId: string | null
+    profileId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayeeMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    words: string | null
+    ibans: string | null
+    categoryId: string | null
+    profileId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayeeCountAggregateOutputType = {
+    id: number
+    name: number
+    words: number
+    ibans: number
+    categoryId: number
+    profileId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PayeeMinAggregateInputType = {
+    id?: true
+    name?: true
+    words?: true
+    ibans?: true
+    categoryId?: true
+    profileId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayeeMaxAggregateInputType = {
+    id?: true
+    name?: true
+    words?: true
+    ibans?: true
+    categoryId?: true
+    profileId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayeeCountAggregateInputType = {
+    id?: true
+    name?: true
+    words?: true
+    ibans?: true
+    categoryId?: true
+    profileId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PayeeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Payee to aggregate.
+     */
+    where?: PayeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Payees to fetch.
+     */
+    orderBy?: PayeeOrderByWithRelationInput | PayeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Payees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Payees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Payees
+    **/
+    _count?: true | PayeeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayeeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayeeMaxAggregateInputType
+  }
+
+  export type GetPayeeAggregateType<T extends PayeeAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayee]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayee[P]>
+      : GetScalarType<T[P], AggregatePayee[P]>
+  }
+
+
+
+
+  export type PayeeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayeeWhereInput
+    orderBy?: PayeeOrderByWithAggregationInput | PayeeOrderByWithAggregationInput[]
+    by: PayeeScalarFieldEnum[] | PayeeScalarFieldEnum
+    having?: PayeeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayeeCountAggregateInputType | true
+    _min?: PayeeMinAggregateInputType
+    _max?: PayeeMaxAggregateInputType
+  }
+
+  export type PayeeGroupByOutputType = {
+    id: string
+    name: string
+    words: string
+    ibans: string
+    categoryId: string | null
+    profileId: string
+    createdAt: Date
+    updatedAt: Date
+    _count: PayeeCountAggregateOutputType | null
+    _min: PayeeMinAggregateOutputType | null
+    _max: PayeeMaxAggregateOutputType | null
+  }
+
+  type GetPayeeGroupByPayload<T extends PayeeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayeeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayeeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayeeGroupByOutputType[P]>
+            : GetScalarType<T[P], PayeeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayeeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    words?: boolean
+    ibans?: boolean
+    categoryId?: boolean
+    profileId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    category?: boolean | Payee$categoryArgs<ExtArgs>
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["payee"]>
+
+  export type PayeeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    words?: boolean
+    ibans?: boolean
+    categoryId?: boolean
+    profileId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    category?: boolean | Payee$categoryArgs<ExtArgs>
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["payee"]>
+
+  export type PayeeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    words?: boolean
+    ibans?: boolean
+    categoryId?: boolean
+    profileId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    category?: boolean | Payee$categoryArgs<ExtArgs>
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["payee"]>
+
+  export type PayeeSelectScalar = {
+    id?: boolean
+    name?: boolean
+    words?: boolean
+    ibans?: boolean
+    categoryId?: boolean
+    profileId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PayeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "words" | "ibans" | "categoryId" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["payee"]>
+  export type PayeeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    category?: boolean | Payee$categoryArgs<ExtArgs>
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type PayeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    category?: boolean | Payee$categoryArgs<ExtArgs>
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+  export type PayeeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    category?: boolean | Payee$categoryArgs<ExtArgs>
+    profile?: boolean | ProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $PayeePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Payee"
+    objects: {
+      category: Prisma.$CategoryPayload<ExtArgs> | null
+      profile: Prisma.$ProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      /**
+       * Phrases in the bank's text, as `plainText` leaves them (a JSON array).
+       */
+      words: string
+      /**
+       * The other party's bank accounts (a JSON array).
+       */
+      ibans: string
+      /**
+       * What payments get by themselves when no rule says otherwise.
+       */
+      categoryId: string | null
+      profileId: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["payee"]>
+    composites: {}
+  }
+
+  type PayeeGetPayload<S extends boolean | null | undefined | PayeeDefaultArgs> = $Result.GetResult<Prisma.$PayeePayload, S>
+
+  type PayeeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PayeeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PayeeCountAggregateInputType | true
+    }
+
+  export interface PayeeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Payee'], meta: { name: 'Payee' } }
+    /**
+     * Find zero or one Payee that matches the filter.
+     * @param {PayeeFindUniqueArgs} args - Arguments to find a Payee
+     * @example
+     * // Get one Payee
+     * const payee = await prisma.payee.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayeeFindUniqueArgs>(args: SelectSubset<T, PayeeFindUniqueArgs<ExtArgs>>): Prisma__PayeeClient<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Payee that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PayeeFindUniqueOrThrowArgs} args - Arguments to find a Payee
+     * @example
+     * // Get one Payee
+     * const payee = await prisma.payee.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayeeFindUniqueOrThrowArgs>(args: SelectSubset<T, PayeeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayeeClient<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Payee that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayeeFindFirstArgs} args - Arguments to find a Payee
+     * @example
+     * // Get one Payee
+     * const payee = await prisma.payee.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayeeFindFirstArgs>(args?: SelectSubset<T, PayeeFindFirstArgs<ExtArgs>>): Prisma__PayeeClient<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Payee that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayeeFindFirstOrThrowArgs} args - Arguments to find a Payee
+     * @example
+     * // Get one Payee
+     * const payee = await prisma.payee.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayeeFindFirstOrThrowArgs>(args?: SelectSubset<T, PayeeFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayeeClient<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Payees that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayeeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Payees
+     * const payees = await prisma.payee.findMany()
+     * 
+     * // Get first 10 Payees
+     * const payees = await prisma.payee.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payeeWithIdOnly = await prisma.payee.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayeeFindManyArgs>(args?: SelectSubset<T, PayeeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Payee.
+     * @param {PayeeCreateArgs} args - Arguments to create a Payee.
+     * @example
+     * // Create one Payee
+     * const Payee = await prisma.payee.create({
+     *   data: {
+     *     // ... data to create a Payee
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayeeCreateArgs>(args: SelectSubset<T, PayeeCreateArgs<ExtArgs>>): Prisma__PayeeClient<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Payees.
+     * @param {PayeeCreateManyArgs} args - Arguments to create many Payees.
+     * @example
+     * // Create many Payees
+     * const payee = await prisma.payee.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayeeCreateManyArgs>(args?: SelectSubset<T, PayeeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Payees and returns the data saved in the database.
+     * @param {PayeeCreateManyAndReturnArgs} args - Arguments to create many Payees.
+     * @example
+     * // Create many Payees
+     * const payee = await prisma.payee.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Payees and only return the `id`
+     * const payeeWithIdOnly = await prisma.payee.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PayeeCreateManyAndReturnArgs>(args?: SelectSubset<T, PayeeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Payee.
+     * @param {PayeeDeleteArgs} args - Arguments to delete one Payee.
+     * @example
+     * // Delete one Payee
+     * const Payee = await prisma.payee.delete({
+     *   where: {
+     *     // ... filter to delete one Payee
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayeeDeleteArgs>(args: SelectSubset<T, PayeeDeleteArgs<ExtArgs>>): Prisma__PayeeClient<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Payee.
+     * @param {PayeeUpdateArgs} args - Arguments to update one Payee.
+     * @example
+     * // Update one Payee
+     * const payee = await prisma.payee.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayeeUpdateArgs>(args: SelectSubset<T, PayeeUpdateArgs<ExtArgs>>): Prisma__PayeeClient<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Payees.
+     * @param {PayeeDeleteManyArgs} args - Arguments to filter Payees to delete.
+     * @example
+     * // Delete a few Payees
+     * const { count } = await prisma.payee.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayeeDeleteManyArgs>(args?: SelectSubset<T, PayeeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Payees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayeeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Payees
+     * const payee = await prisma.payee.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayeeUpdateManyArgs>(args: SelectSubset<T, PayeeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Payees and returns the data updated in the database.
+     * @param {PayeeUpdateManyAndReturnArgs} args - Arguments to update many Payees.
+     * @example
+     * // Update many Payees
+     * const payee = await prisma.payee.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Payees and only return the `id`
+     * const payeeWithIdOnly = await prisma.payee.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PayeeUpdateManyAndReturnArgs>(args: SelectSubset<T, PayeeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Payee.
+     * @param {PayeeUpsertArgs} args - Arguments to update or create a Payee.
+     * @example
+     * // Update or create a Payee
+     * const payee = await prisma.payee.upsert({
+     *   create: {
+     *     // ... data to create a Payee
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Payee we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayeeUpsertArgs>(args: SelectSubset<T, PayeeUpsertArgs<ExtArgs>>): Prisma__PayeeClient<$Result.GetResult<Prisma.$PayeePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Payees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayeeCountArgs} args - Arguments to filter Payees to count.
+     * @example
+     * // Count the number of Payees
+     * const count = await prisma.payee.count({
+     *   where: {
+     *     // ... the filter for the Payees we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayeeCountArgs>(
+      args?: Subset<T, PayeeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayeeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Payee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayeeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayeeAggregateArgs>(args: Subset<T, PayeeAggregateArgs>): Prisma.PrismaPromise<GetPayeeAggregateType<T>>
+
+    /**
+     * Group by Payee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayeeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayeeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayeeGroupByArgs['orderBy'] }
+        : { orderBy?: PayeeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayeeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayeeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Payee model
+   */
+  readonly fields: PayeeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Payee.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayeeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    category<T extends Payee$categoryArgs<ExtArgs> = {}>(args?: Subset<T, Payee$categoryArgs<ExtArgs>>): Prisma__CategoryClient<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    profile<T extends ProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDefaultArgs<ExtArgs>>): Prisma__ProfileClient<$Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Payee model
+   */
+  interface PayeeFieldRefs {
+    readonly id: FieldRef<"Payee", 'String'>
+    readonly name: FieldRef<"Payee", 'String'>
+    readonly words: FieldRef<"Payee", 'String'>
+    readonly ibans: FieldRef<"Payee", 'String'>
+    readonly categoryId: FieldRef<"Payee", 'String'>
+    readonly profileId: FieldRef<"Payee", 'String'>
+    readonly createdAt: FieldRef<"Payee", 'DateTime'>
+    readonly updatedAt: FieldRef<"Payee", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Payee findUnique
+   */
+  export type PayeeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Payee to fetch.
+     */
+    where: PayeeWhereUniqueInput
+  }
+
+  /**
+   * Payee findUniqueOrThrow
+   */
+  export type PayeeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Payee to fetch.
+     */
+    where: PayeeWhereUniqueInput
+  }
+
+  /**
+   * Payee findFirst
+   */
+  export type PayeeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Payee to fetch.
+     */
+    where?: PayeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Payees to fetch.
+     */
+    orderBy?: PayeeOrderByWithRelationInput | PayeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Payees.
+     */
+    cursor?: PayeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Payees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Payees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Payees.
+     */
+    distinct?: PayeeScalarFieldEnum | PayeeScalarFieldEnum[]
+  }
+
+  /**
+   * Payee findFirstOrThrow
+   */
+  export type PayeeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Payee to fetch.
+     */
+    where?: PayeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Payees to fetch.
+     */
+    orderBy?: PayeeOrderByWithRelationInput | PayeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Payees.
+     */
+    cursor?: PayeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Payees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Payees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Payees.
+     */
+    distinct?: PayeeScalarFieldEnum | PayeeScalarFieldEnum[]
+  }
+
+  /**
+   * Payee findMany
+   */
+  export type PayeeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Payees to fetch.
+     */
+    where?: PayeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Payees to fetch.
+     */
+    orderBy?: PayeeOrderByWithRelationInput | PayeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Payees.
+     */
+    cursor?: PayeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Payees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Payees.
+     */
+    skip?: number
+    distinct?: PayeeScalarFieldEnum | PayeeScalarFieldEnum[]
+  }
+
+  /**
+   * Payee create
+   */
+  export type PayeeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Payee.
+     */
+    data: XOR<PayeeCreateInput, PayeeUncheckedCreateInput>
+  }
+
+  /**
+   * Payee createMany
+   */
+  export type PayeeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Payees.
+     */
+    data: PayeeCreateManyInput | PayeeCreateManyInput[]
+  }
+
+  /**
+   * Payee createManyAndReturn
+   */
+  export type PayeeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * The data used to create many Payees.
+     */
+    data: PayeeCreateManyInput | PayeeCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Payee update
+   */
+  export type PayeeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Payee.
+     */
+    data: XOR<PayeeUpdateInput, PayeeUncheckedUpdateInput>
+    /**
+     * Choose, which Payee to update.
+     */
+    where: PayeeWhereUniqueInput
+  }
+
+  /**
+   * Payee updateMany
+   */
+  export type PayeeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Payees.
+     */
+    data: XOR<PayeeUpdateManyMutationInput, PayeeUncheckedUpdateManyInput>
+    /**
+     * Filter which Payees to update
+     */
+    where?: PayeeWhereInput
+    /**
+     * Limit how many Payees to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Payee updateManyAndReturn
+   */
+  export type PayeeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * The data used to update Payees.
+     */
+    data: XOR<PayeeUpdateManyMutationInput, PayeeUncheckedUpdateManyInput>
+    /**
+     * Filter which Payees to update
+     */
+    where?: PayeeWhereInput
+    /**
+     * Limit how many Payees to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Payee upsert
+   */
+  export type PayeeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Payee to update in case it exists.
+     */
+    where: PayeeWhereUniqueInput
+    /**
+     * In case the Payee found by the `where` argument doesn't exist, create a new Payee with this data.
+     */
+    create: XOR<PayeeCreateInput, PayeeUncheckedCreateInput>
+    /**
+     * In case the Payee was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayeeUpdateInput, PayeeUncheckedUpdateInput>
+  }
+
+  /**
+   * Payee delete
+   */
+  export type PayeeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+    /**
+     * Filter which Payee to delete.
+     */
+    where: PayeeWhereUniqueInput
+  }
+
+  /**
+   * Payee deleteMany
+   */
+  export type PayeeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Payees to delete
+     */
+    where?: PayeeWhereInput
+    /**
+     * Limit how many Payees to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Payee.category
+   */
+  export type Payee$categoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Category
+     */
+    select?: CategorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Category
+     */
+    omit?: CategoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CategoryInclude<ExtArgs> | null
+    where?: CategoryWhereInput
+  }
+
+  /**
+   * Payee without action
+   */
+  export type PayeeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payee
+     */
+    select?: PayeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payee
+     */
+    omit?: PayeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayeeInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -40031,6 +41330,20 @@ export namespace Prisma {
   export type InvestmentValueScalarFieldEnum = (typeof InvestmentValueScalarFieldEnum)[keyof typeof InvestmentValueScalarFieldEnum]
 
 
+  export const PayeeScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    words: 'words',
+    ibans: 'ibans',
+    categoryId: 'categoryId',
+    profileId: 'profileId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PayeeScalarFieldEnum = (typeof PayeeScalarFieldEnum)[keyof typeof PayeeScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -40197,6 +41510,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalListRelationFilter
     categorizationRules?: CategorizationRuleListRelationFilter
     ruleSuggestions?: RuleSuggestionListRelationFilter
+    payees?: PayeeListRelationFilter
   }
 
   export type CategoryOrderByWithRelationInput = {
@@ -40226,6 +41540,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalOrderByRelationAggregateInput
     categorizationRules?: CategorizationRuleOrderByRelationAggregateInput
     ruleSuggestions?: RuleSuggestionOrderByRelationAggregateInput
+    payees?: PayeeOrderByRelationAggregateInput
   }
 
   export type CategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -40258,6 +41573,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalListRelationFilter
     categorizationRules?: CategorizationRuleListRelationFilter
     ruleSuggestions?: RuleSuggestionListRelationFilter
+    payees?: PayeeListRelationFilter
   }, "id">
 
   export type CategoryOrderByWithAggregationInput = {
@@ -41355,6 +42671,7 @@ export namespace Prisma {
     investments?: InvestmentListRelationFilter
     assets?: AssetListRelationFilter
     loans?: LoanListRelationFilter
+    payees?: PayeeListRelationFilter
   }
 
   export type ProfileOrderByWithRelationInput = {
@@ -41379,6 +42696,7 @@ export namespace Prisma {
     investments?: InvestmentOrderByRelationAggregateInput
     assets?: AssetOrderByRelationAggregateInput
     loans?: LoanOrderByRelationAggregateInput
+    payees?: PayeeOrderByRelationAggregateInput
   }
 
   export type ProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -41406,6 +42724,7 @@ export namespace Prisma {
     investments?: InvestmentListRelationFilter
     assets?: AssetListRelationFilter
     loans?: LoanListRelationFilter
+    payees?: PayeeListRelationFilter
   }, "id" | "name">
 
   export type ProfileOrderByWithAggregationInput = {
@@ -42705,6 +44024,79 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"InvestmentValue"> | Date | string
   }
 
+  export type PayeeWhereInput = {
+    AND?: PayeeWhereInput | PayeeWhereInput[]
+    OR?: PayeeWhereInput[]
+    NOT?: PayeeWhereInput | PayeeWhereInput[]
+    id?: StringFilter<"Payee"> | string
+    name?: StringFilter<"Payee"> | string
+    words?: StringFilter<"Payee"> | string
+    ibans?: StringFilter<"Payee"> | string
+    categoryId?: StringNullableFilter<"Payee"> | string | null
+    profileId?: StringFilter<"Payee"> | string
+    createdAt?: DateTimeFilter<"Payee"> | Date | string
+    updatedAt?: DateTimeFilter<"Payee"> | Date | string
+    category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+  }
+
+  export type PayeeOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    words?: SortOrder
+    ibans?: SortOrder
+    categoryId?: SortOrderInput | SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    category?: CategoryOrderByWithRelationInput
+    profile?: ProfileOrderByWithRelationInput
+  }
+
+  export type PayeeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PayeeWhereInput | PayeeWhereInput[]
+    OR?: PayeeWhereInput[]
+    NOT?: PayeeWhereInput | PayeeWhereInput[]
+    name?: StringFilter<"Payee"> | string
+    words?: StringFilter<"Payee"> | string
+    ibans?: StringFilter<"Payee"> | string
+    categoryId?: StringNullableFilter<"Payee"> | string | null
+    profileId?: StringFilter<"Payee"> | string
+    createdAt?: DateTimeFilter<"Payee"> | Date | string
+    updatedAt?: DateTimeFilter<"Payee"> | Date | string
+    category?: XOR<CategoryNullableScalarRelationFilter, CategoryWhereInput> | null
+    profile?: XOR<ProfileScalarRelationFilter, ProfileWhereInput>
+  }, "id">
+
+  export type PayeeOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    words?: SortOrder
+    ibans?: SortOrder
+    categoryId?: SortOrderInput | SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PayeeCountOrderByAggregateInput
+    _max?: PayeeMaxOrderByAggregateInput
+    _min?: PayeeMinOrderByAggregateInput
+  }
+
+  export type PayeeScalarWhereWithAggregatesInput = {
+    AND?: PayeeScalarWhereWithAggregatesInput | PayeeScalarWhereWithAggregatesInput[]
+    OR?: PayeeScalarWhereWithAggregatesInput[]
+    NOT?: PayeeScalarWhereWithAggregatesInput | PayeeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Payee"> | string
+    name?: StringWithAggregatesFilter<"Payee"> | string
+    words?: StringWithAggregatesFilter<"Payee"> | string
+    ibans?: StringWithAggregatesFilter<"Payee"> | string
+    categoryId?: StringNullableWithAggregatesFilter<"Payee"> | string | null
+    profileId?: StringWithAggregatesFilter<"Payee"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Payee"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Payee"> | Date | string
+  }
+
   export type CategoryCreateInput = {
     id?: string
     name: string
@@ -42729,6 +44121,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateInput = {
@@ -42755,6 +44148,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUpdateInput = {
@@ -42781,6 +44175,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateInput = {
@@ -42807,6 +44202,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryCreateManyInput = {
@@ -43984,6 +45380,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateInput = {
@@ -44008,6 +45405,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUpdateInput = {
@@ -44032,6 +45430,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateInput = {
@@ -44056,6 +45455,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateManyInput = {
@@ -45435,6 +46835,81 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PayeeCreateInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutPayeesInput
+    profile: ProfileCreateNestedOneWithoutPayeesInput
+  }
+
+  export type PayeeUncheckedCreateInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    categoryId?: string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayeeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutPayeesNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutPayeesNestedInput
+  }
+
+  export type PayeeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayeeCreateManyInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    categoryId?: string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayeeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayeeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -45567,6 +47042,12 @@ export namespace Prisma {
     none?: RuleSuggestionWhereInput
   }
 
+  export type PayeeListRelationFilter = {
+    every?: PayeeWhereInput
+    some?: PayeeWhereInput
+    none?: PayeeWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -45601,6 +47082,10 @@ export namespace Prisma {
   }
 
   export type RuleSuggestionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PayeeOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -47541,6 +49026,39 @@ export namespace Prisma {
     value?: SortOrder
   }
 
+  export type PayeeCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    words?: SortOrder
+    ibans?: SortOrder
+    categoryId?: SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayeeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    words?: SortOrder
+    ibans?: SortOrder
+    categoryId?: SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayeeMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    words?: SortOrder
+    ibans?: SortOrder
+    categoryId?: SortOrder
+    profileId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
   export type CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput = {
     create?: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput> | CategoryBudgetHistoryCreateWithoutCategoryInput[] | CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput | CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput[]
@@ -47615,6 +49133,13 @@ export namespace Prisma {
     connect?: RuleSuggestionWhereUniqueInput | RuleSuggestionWhereUniqueInput[]
   }
 
+  export type PayeeCreateNestedManyWithoutCategoryInput = {
+    create?: XOR<PayeeCreateWithoutCategoryInput, PayeeUncheckedCreateWithoutCategoryInput> | PayeeCreateWithoutCategoryInput[] | PayeeUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: PayeeCreateOrConnectWithoutCategoryInput | PayeeCreateOrConnectWithoutCategoryInput[]
+    createMany?: PayeeCreateManyCategoryInputEnvelope
+    connect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+  }
+
   export type CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput = {
     create?: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput> | CategoryBudgetHistoryCreateWithoutCategoryInput[] | CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput | CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput[]
@@ -47669,6 +49194,13 @@ export namespace Prisma {
     connectOrCreate?: RuleSuggestionCreateOrConnectWithoutCategoryInput | RuleSuggestionCreateOrConnectWithoutCategoryInput[]
     createMany?: RuleSuggestionCreateManyCategoryInputEnvelope
     connect?: RuleSuggestionWhereUniqueInput | RuleSuggestionWhereUniqueInput[]
+  }
+
+  export type PayeeUncheckedCreateNestedManyWithoutCategoryInput = {
+    create?: XOR<PayeeCreateWithoutCategoryInput, PayeeUncheckedCreateWithoutCategoryInput> | PayeeCreateWithoutCategoryInput[] | PayeeUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: PayeeCreateOrConnectWithoutCategoryInput | PayeeCreateOrConnectWithoutCategoryInput[]
+    createMany?: PayeeCreateManyCategoryInputEnvelope
+    connect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -47843,6 +49375,20 @@ export namespace Prisma {
     deleteMany?: RuleSuggestionScalarWhereInput | RuleSuggestionScalarWhereInput[]
   }
 
+  export type PayeeUpdateManyWithoutCategoryNestedInput = {
+    create?: XOR<PayeeCreateWithoutCategoryInput, PayeeUncheckedCreateWithoutCategoryInput> | PayeeCreateWithoutCategoryInput[] | PayeeUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: PayeeCreateOrConnectWithoutCategoryInput | PayeeCreateOrConnectWithoutCategoryInput[]
+    upsert?: PayeeUpsertWithWhereUniqueWithoutCategoryInput | PayeeUpsertWithWhereUniqueWithoutCategoryInput[]
+    createMany?: PayeeCreateManyCategoryInputEnvelope
+    set?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    disconnect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    delete?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    connect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    update?: PayeeUpdateWithWhereUniqueWithoutCategoryInput | PayeeUpdateWithWhereUniqueWithoutCategoryInput[]
+    updateMany?: PayeeUpdateManyWithWhereWithoutCategoryInput | PayeeUpdateManyWithWhereWithoutCategoryInput[]
+    deleteMany?: PayeeScalarWhereInput | PayeeScalarWhereInput[]
+  }
+
   export type CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput = {
     create?: XOR<CategoryBudgetHistoryCreateWithoutCategoryInput, CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput> | CategoryBudgetHistoryCreateWithoutCategoryInput[] | CategoryBudgetHistoryUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput | CategoryBudgetHistoryCreateOrConnectWithoutCategoryInput[]
@@ -47953,6 +49499,20 @@ export namespace Prisma {
     update?: RuleSuggestionUpdateWithWhereUniqueWithoutCategoryInput | RuleSuggestionUpdateWithWhereUniqueWithoutCategoryInput[]
     updateMany?: RuleSuggestionUpdateManyWithWhereWithoutCategoryInput | RuleSuggestionUpdateManyWithWhereWithoutCategoryInput[]
     deleteMany?: RuleSuggestionScalarWhereInput | RuleSuggestionScalarWhereInput[]
+  }
+
+  export type PayeeUncheckedUpdateManyWithoutCategoryNestedInput = {
+    create?: XOR<PayeeCreateWithoutCategoryInput, PayeeUncheckedCreateWithoutCategoryInput> | PayeeCreateWithoutCategoryInput[] | PayeeUncheckedCreateWithoutCategoryInput[]
+    connectOrCreate?: PayeeCreateOrConnectWithoutCategoryInput | PayeeCreateOrConnectWithoutCategoryInput[]
+    upsert?: PayeeUpsertWithWhereUniqueWithoutCategoryInput | PayeeUpsertWithWhereUniqueWithoutCategoryInput[]
+    createMany?: PayeeCreateManyCategoryInputEnvelope
+    set?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    disconnect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    delete?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    connect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    update?: PayeeUpdateWithWhereUniqueWithoutCategoryInput | PayeeUpdateWithWhereUniqueWithoutCategoryInput[]
+    updateMany?: PayeeUpdateManyWithWhereWithoutCategoryInput | PayeeUpdateManyWithWhereWithoutCategoryInput[]
+    deleteMany?: PayeeScalarWhereInput | PayeeScalarWhereInput[]
   }
 
   export type CategoryCreateNestedOneWithoutBudgetHistoryInput = {
@@ -48987,6 +50547,13 @@ export namespace Prisma {
     connect?: LoanWhereUniqueInput | LoanWhereUniqueInput[]
   }
 
+  export type PayeeCreateNestedManyWithoutProfileInput = {
+    create?: XOR<PayeeCreateWithoutProfileInput, PayeeUncheckedCreateWithoutProfileInput> | PayeeCreateWithoutProfileInput[] | PayeeUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: PayeeCreateOrConnectWithoutProfileInput | PayeeCreateOrConnectWithoutProfileInput[]
+    createMany?: PayeeCreateManyProfileInputEnvelope
+    connect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+  }
+
   export type SessionUncheckedCreateNestedManyWithoutProfileInput = {
     create?: XOR<SessionCreateWithoutProfileInput, SessionUncheckedCreateWithoutProfileInput> | SessionCreateWithoutProfileInput[] | SessionUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutProfileInput | SessionCreateOrConnectWithoutProfileInput[]
@@ -49097,6 +50664,13 @@ export namespace Prisma {
     connectOrCreate?: LoanCreateOrConnectWithoutProfileInput | LoanCreateOrConnectWithoutProfileInput[]
     createMany?: LoanCreateManyProfileInputEnvelope
     connect?: LoanWhereUniqueInput | LoanWhereUniqueInput[]
+  }
+
+  export type PayeeUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<PayeeCreateWithoutProfileInput, PayeeUncheckedCreateWithoutProfileInput> | PayeeCreateWithoutProfileInput[] | PayeeUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: PayeeCreateOrConnectWithoutProfileInput | PayeeCreateOrConnectWithoutProfileInput[]
+    createMany?: PayeeCreateManyProfileInputEnvelope
+    connect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
   }
 
   export type SessionUpdateManyWithoutProfileNestedInput = {
@@ -49323,6 +50897,20 @@ export namespace Prisma {
     deleteMany?: LoanScalarWhereInput | LoanScalarWhereInput[]
   }
 
+  export type PayeeUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<PayeeCreateWithoutProfileInput, PayeeUncheckedCreateWithoutProfileInput> | PayeeCreateWithoutProfileInput[] | PayeeUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: PayeeCreateOrConnectWithoutProfileInput | PayeeCreateOrConnectWithoutProfileInput[]
+    upsert?: PayeeUpsertWithWhereUniqueWithoutProfileInput | PayeeUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: PayeeCreateManyProfileInputEnvelope
+    set?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    disconnect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    delete?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    connect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    update?: PayeeUpdateWithWhereUniqueWithoutProfileInput | PayeeUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: PayeeUpdateManyWithWhereWithoutProfileInput | PayeeUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: PayeeScalarWhereInput | PayeeScalarWhereInput[]
+  }
+
   export type SessionUncheckedUpdateManyWithoutProfileNestedInput = {
     create?: XOR<SessionCreateWithoutProfileInput, SessionUncheckedCreateWithoutProfileInput> | SessionCreateWithoutProfileInput[] | SessionUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutProfileInput | SessionCreateOrConnectWithoutProfileInput[]
@@ -49545,6 +51133,20 @@ export namespace Prisma {
     update?: LoanUpdateWithWhereUniqueWithoutProfileInput | LoanUpdateWithWhereUniqueWithoutProfileInput[]
     updateMany?: LoanUpdateManyWithWhereWithoutProfileInput | LoanUpdateManyWithWhereWithoutProfileInput[]
     deleteMany?: LoanScalarWhereInput | LoanScalarWhereInput[]
+  }
+
+  export type PayeeUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<PayeeCreateWithoutProfileInput, PayeeUncheckedCreateWithoutProfileInput> | PayeeCreateWithoutProfileInput[] | PayeeUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: PayeeCreateOrConnectWithoutProfileInput | PayeeCreateOrConnectWithoutProfileInput[]
+    upsert?: PayeeUpsertWithWhereUniqueWithoutProfileInput | PayeeUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: PayeeCreateManyProfileInputEnvelope
+    set?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    disconnect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    delete?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    connect?: PayeeWhereUniqueInput | PayeeWhereUniqueInput[]
+    update?: PayeeUpdateWithWhereUniqueWithoutProfileInput | PayeeUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: PayeeUpdateManyWithWhereWithoutProfileInput | PayeeUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: PayeeScalarWhereInput | PayeeScalarWhereInput[]
   }
 
   export type ProfileCreateNestedOneWithoutApiTokensInput = {
@@ -50415,6 +52017,36 @@ export namespace Prisma {
     update?: XOR<XOR<InvestmentUpdateToOneWithWhereWithoutValuesInput, InvestmentUpdateWithoutValuesInput>, InvestmentUncheckedUpdateWithoutValuesInput>
   }
 
+  export type CategoryCreateNestedOneWithoutPayeesInput = {
+    create?: XOR<CategoryCreateWithoutPayeesInput, CategoryUncheckedCreateWithoutPayeesInput>
+    connectOrCreate?: CategoryCreateOrConnectWithoutPayeesInput
+    connect?: CategoryWhereUniqueInput
+  }
+
+  export type ProfileCreateNestedOneWithoutPayeesInput = {
+    create?: XOR<ProfileCreateWithoutPayeesInput, ProfileUncheckedCreateWithoutPayeesInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutPayeesInput
+    connect?: ProfileWhereUniqueInput
+  }
+
+  export type CategoryUpdateOneWithoutPayeesNestedInput = {
+    create?: XOR<CategoryCreateWithoutPayeesInput, CategoryUncheckedCreateWithoutPayeesInput>
+    connectOrCreate?: CategoryCreateOrConnectWithoutPayeesInput
+    upsert?: CategoryUpsertWithoutPayeesInput
+    disconnect?: CategoryWhereInput | boolean
+    delete?: CategoryWhereInput | boolean
+    connect?: CategoryWhereUniqueInput
+    update?: XOR<XOR<CategoryUpdateToOneWithWhereWithoutPayeesInput, CategoryUpdateWithoutPayeesInput>, CategoryUncheckedUpdateWithoutPayeesInput>
+  }
+
+  export type ProfileUpdateOneRequiredWithoutPayeesNestedInput = {
+    create?: XOR<ProfileCreateWithoutPayeesInput, ProfileUncheckedCreateWithoutPayeesInput>
+    connectOrCreate?: ProfileCreateOrConnectWithoutPayeesInput
+    upsert?: ProfileUpsertWithoutPayeesInput
+    connect?: ProfileWhereUniqueInput
+    update?: XOR<XOR<ProfileUpdateToOneWithWhereWithoutPayeesInput, ProfileUpdateWithoutPayeesInput>, ProfileUncheckedUpdateWithoutPayeesInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -50925,6 +52557,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutChildrenInput = {
@@ -50950,6 +52583,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutChildrenInput = {
@@ -50980,6 +52614,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutParentInput = {
@@ -51005,6 +52640,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutParentInput = {
@@ -51037,6 +52673,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCategoriesInput = {
@@ -51060,6 +52697,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCategoriesInput = {
@@ -51373,6 +53011,35 @@ export namespace Prisma {
     data: RuleSuggestionCreateManyCategoryInput | RuleSuggestionCreateManyCategoryInput[]
   }
 
+  export type PayeeCreateWithoutCategoryInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: ProfileCreateNestedOneWithoutPayeesInput
+  }
+
+  export type PayeeUncheckedCreateWithoutCategoryInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayeeCreateOrConnectWithoutCategoryInput = {
+    where: PayeeWhereUniqueInput
+    create: XOR<PayeeCreateWithoutCategoryInput, PayeeUncheckedCreateWithoutCategoryInput>
+  }
+
+  export type PayeeCreateManyCategoryInputEnvelope = {
+    data: PayeeCreateManyCategoryInput | PayeeCreateManyCategoryInput[]
+  }
+
   export type CategoryBudgetHistoryUpsertWithWhereUniqueWithoutCategoryInput = {
     where: CategoryBudgetHistoryWhereUniqueInput
     update: XOR<CategoryBudgetHistoryUpdateWithoutCategoryInput, CategoryBudgetHistoryUncheckedUpdateWithoutCategoryInput>
@@ -51478,6 +53145,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutChildrenInput = {
@@ -51503,6 +53171,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUpsertWithWhereUniqueWithoutParentInput = {
@@ -51574,6 +53243,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCategoriesInput = {
@@ -51597,6 +53267,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -51836,6 +53507,36 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"RuleSuggestion"> | Date | string
   }
 
+  export type PayeeUpsertWithWhereUniqueWithoutCategoryInput = {
+    where: PayeeWhereUniqueInput
+    update: XOR<PayeeUpdateWithoutCategoryInput, PayeeUncheckedUpdateWithoutCategoryInput>
+    create: XOR<PayeeCreateWithoutCategoryInput, PayeeUncheckedCreateWithoutCategoryInput>
+  }
+
+  export type PayeeUpdateWithWhereUniqueWithoutCategoryInput = {
+    where: PayeeWhereUniqueInput
+    data: XOR<PayeeUpdateWithoutCategoryInput, PayeeUncheckedUpdateWithoutCategoryInput>
+  }
+
+  export type PayeeUpdateManyWithWhereWithoutCategoryInput = {
+    where: PayeeScalarWhereInput
+    data: XOR<PayeeUpdateManyMutationInput, PayeeUncheckedUpdateManyWithoutCategoryInput>
+  }
+
+  export type PayeeScalarWhereInput = {
+    AND?: PayeeScalarWhereInput | PayeeScalarWhereInput[]
+    OR?: PayeeScalarWhereInput[]
+    NOT?: PayeeScalarWhereInput | PayeeScalarWhereInput[]
+    id?: StringFilter<"Payee"> | string
+    name?: StringFilter<"Payee"> | string
+    words?: StringFilter<"Payee"> | string
+    ibans?: StringFilter<"Payee"> | string
+    categoryId?: StringNullableFilter<"Payee"> | string | null
+    profileId?: StringFilter<"Payee"> | string
+    createdAt?: DateTimeFilter<"Payee"> | Date | string
+    updatedAt?: DateTimeFilter<"Payee"> | Date | string
+  }
+
   export type CategoryCreateWithoutBudgetHistoryInput = {
     id?: string
     name: string
@@ -51859,6 +53560,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutBudgetHistoryInput = {
@@ -51884,6 +53586,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutBudgetHistoryInput = {
@@ -51925,6 +53628,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutBudgetHistoryInput = {
@@ -51950,6 +53654,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type ProfileCreateWithoutAccountsInput = {
@@ -51973,6 +53678,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutAccountsInput = {
@@ -51996,6 +53702,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutAccountsInput = {
@@ -52061,6 +53768,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutCashWalletsInput = {
@@ -52086,6 +53794,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutCashWalletsInput = {
@@ -52513,6 +54222,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutAccountsInput = {
@@ -52536,6 +54246,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type BankConnectionUpsertWithoutAccountsInput = {
@@ -52613,6 +54324,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutCashWalletsInput = {
@@ -52638,6 +54350,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type AccountUpsertWithoutFeedsInput = {
@@ -52892,6 +54605,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCostObjectsInput = {
@@ -52915,6 +54629,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCostObjectsInput = {
@@ -53060,6 +54775,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCostObjectsInput = {
@@ -53083,6 +54799,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutCostObjectInput = {
@@ -53140,6 +54857,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutTransactionsInput = {
@@ -53165,6 +54883,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutTransactionsInput = {
@@ -53283,6 +55002,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutTransactionsInput = {
@@ -53306,6 +55026,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutTransactionsInput = {
@@ -53587,6 +55308,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutTransactionsInput = {
@@ -53612,6 +55334,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type AccountUpsertWithoutTransactionsInput = {
@@ -53748,6 +55471,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutTransactionsInput = {
@@ -53771,6 +55495,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type CategorizationRuleUpsertWithoutSuggestedTransactionsInput = {
@@ -54053,6 +55778,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutCategorizationRulesInput = {
@@ -54078,6 +55804,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutCategorizationRulesInput = {
@@ -54106,6 +55833,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutCategorizationRulesInput = {
@@ -54129,6 +55857,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutCategorizationRulesInput = {
@@ -54247,6 +55976,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutCategorizationRulesInput = {
@@ -54272,6 +56002,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type ProfileUpsertWithoutCategorizationRulesInput = {
@@ -54306,6 +56037,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutCategorizationRulesInput = {
@@ -54329,6 +56061,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionUpsertWithWhereUniqueWithoutSuggestedRuleInput = {
@@ -54368,6 +56101,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutDismissedSuggestionsInput = {
@@ -54391,6 +56125,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutDismissedSuggestionsInput = {
@@ -54430,6 +56165,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutDismissedSuggestionsInput = {
@@ -54453,6 +56189,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type CategoryCreateWithoutRuleSuggestionsInput = {
@@ -54478,6 +56215,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutRuleSuggestionsInput = {
@@ -54503,6 +56241,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutRuleSuggestionsInput = {
@@ -54531,6 +56270,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutRuleSuggestionsInput = {
@@ -54554,6 +56294,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutRuleSuggestionsInput = {
@@ -54595,6 +56336,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutRuleSuggestionsInput = {
@@ -54620,6 +56362,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type ProfileUpsertWithoutRuleSuggestionsInput = {
@@ -54654,6 +56397,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutRuleSuggestionsInput = {
@@ -54677,6 +56421,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type TransactionCreateWithoutSplitsInput = {
@@ -54775,6 +56520,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutTransactionSplitsInput = {
@@ -54800,6 +56546,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutTransactionSplitsInput = {
@@ -54947,6 +56694,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutTransactionSplitsInput = {
@@ -54972,6 +56720,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type CostObjectUpsertWithoutTransactionSplitsInput = {
@@ -55030,6 +56779,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutSavingsGoalsInput = {
@@ -55055,6 +56805,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutSavingsGoalsInput = {
@@ -55083,6 +56834,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutSavingsGoalsInput = {
@@ -55106,6 +56858,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutSavingsGoalsInput = {
@@ -55233,6 +56986,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutSavingsGoalsInput = {
@@ -55258,6 +57012,7 @@ export namespace Prisma {
     transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type ProfileUpsertWithoutSavingsGoalsInput = {
@@ -55292,6 +57047,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutSavingsGoalsInput = {
@@ -55315,6 +57071,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type LoanUpsertWithoutSavingsGoalsInput = {
@@ -55467,6 +57224,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutProfileInput = {
@@ -55492,6 +57250,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutProfileInput = {
@@ -56093,6 +57852,35 @@ export namespace Prisma {
     data: LoanCreateManyProfileInput | LoanCreateManyProfileInput[]
   }
 
+  export type PayeeCreateWithoutProfileInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category?: CategoryCreateNestedOneWithoutPayeesInput
+  }
+
+  export type PayeeUncheckedCreateWithoutProfileInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    categoryId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayeeCreateOrConnectWithoutProfileInput = {
+    where: PayeeWhereUniqueInput
+    create: XOR<PayeeCreateWithoutProfileInput, PayeeUncheckedCreateWithoutProfileInput>
+  }
+
+  export type PayeeCreateManyProfileInputEnvelope = {
+    data: PayeeCreateManyProfileInput | PayeeCreateManyProfileInput[]
+  }
+
   export type SessionUpsertWithWhereUniqueWithoutProfileInput = {
     where: SessionWhereUniqueInput
     update: XOR<SessionUpdateWithoutProfileInput, SessionUncheckedUpdateWithoutProfileInput>
@@ -56499,6 +58287,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Loan"> | Date | string
   }
 
+  export type PayeeUpsertWithWhereUniqueWithoutProfileInput = {
+    where: PayeeWhereUniqueInput
+    update: XOR<PayeeUpdateWithoutProfileInput, PayeeUncheckedUpdateWithoutProfileInput>
+    create: XOR<PayeeCreateWithoutProfileInput, PayeeUncheckedCreateWithoutProfileInput>
+  }
+
+  export type PayeeUpdateWithWhereUniqueWithoutProfileInput = {
+    where: PayeeWhereUniqueInput
+    data: XOR<PayeeUpdateWithoutProfileInput, PayeeUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type PayeeUpdateManyWithWhereWithoutProfileInput = {
+    where: PayeeScalarWhereInput
+    data: XOR<PayeeUpdateManyMutationInput, PayeeUncheckedUpdateManyWithoutProfileInput>
+  }
+
   export type ProfileCreateWithoutApiTokensInput = {
     id?: string
     name: string
@@ -56520,6 +58324,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutApiTokensInput = {
@@ -56543,6 +58348,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutApiTokensInput = {
@@ -56582,6 +58388,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutApiTokensInput = {
@@ -56605,6 +58412,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutScenariosInput = {
@@ -56628,6 +58436,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutScenariosInput = {
@@ -56651,6 +58460,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutScenariosInput = {
@@ -56690,6 +58500,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutScenariosInput = {
@@ -56713,6 +58524,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type SavingsGoalCreateWithoutRecurringInput = {
@@ -56824,6 +58636,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutRecurringPaymentsInput = {
@@ -56847,6 +58660,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutRecurringPaymentsInput = {
@@ -56945,6 +58759,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutRecurringPaymentsInput = {
@@ -56968,6 +58783,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileCreateWithoutBankConnectionsInput = {
@@ -56991,6 +58807,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutBankConnectionsInput = {
@@ -57014,6 +58831,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutBankConnectionsInput = {
@@ -57120,6 +58938,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutBankConnectionsInput = {
@@ -57143,6 +58962,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutBankConnectionInput = {
@@ -57182,6 +59002,7 @@ export namespace Prisma {
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutSessionsInput = {
@@ -57205,6 +59026,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutSessionsInput = {
@@ -57244,6 +59066,7 @@ export namespace Prisma {
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutSessionsInput = {
@@ -57267,6 +59090,7 @@ export namespace Prisma {
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AccountCreateWithoutBankBalancesInput = {
@@ -57686,6 +59510,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutInvestmentsInput = {
@@ -57709,6 +59534,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutInvestmentsInput = {
@@ -57850,6 +59676,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutInvestmentsInput = {
@@ -57873,6 +59700,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type InvestmentValueUpsertWithWhereUniqueWithoutInvestmentInput = {
@@ -57940,6 +59768,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     loans?: LoanCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutAssetsInput = {
@@ -57963,6 +59792,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutAssetsInput = {
@@ -58109,6 +59939,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+    payees?: PayeeCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryUncheckedCreateWithoutAssetInput = {
@@ -58134,6 +59965,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
     categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
     ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutCategoryInput
   }
 
   export type CategoryCreateOrConnectWithoutAssetInput = {
@@ -58301,6 +60133,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     loans?: LoanUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutAssetsInput = {
@@ -58324,6 +60157,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AssetValueUpsertWithWhereUniqueWithoutAssetInput = {
@@ -58864,6 +60698,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
     investments?: InvestmentCreateNestedManyWithoutProfileInput
     assets?: AssetCreateNestedManyWithoutProfileInput
+    payees?: PayeeCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileUncheckedCreateWithoutLoansInput = {
@@ -58887,6 +60722,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
     investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
     assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
+    payees?: PayeeUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileCreateOrConnectWithoutLoansInput = {
@@ -59124,6 +60960,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
     investments?: InvestmentUpdateManyWithoutProfileNestedInput
     assets?: AssetUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileUncheckedUpdateWithoutLoansInput = {
@@ -59147,6 +60984,7 @@ export namespace Prisma {
     dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
     investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
     assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AssetUpsertWithoutLoansInput = {
@@ -59412,6 +61250,238 @@ export namespace Prisma {
     transactions?: TransactionUncheckedUpdateManyWithoutInvestmentNestedInput
   }
 
+  export type CategoryCreateWithoutPayeesInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    isFuel?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryCreateNestedManyWithoutCategoryInput
+    asset?: AssetCreateNestedOneWithoutCategoriesInput
+    parent?: CategoryCreateNestedOneWithoutChildrenInput
+    children?: CategoryCreateNestedManyWithoutParentInput
+    profile: ProfileCreateNestedOneWithoutCategoriesInput
+    transactions?: TransactionCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountCreateNestedManyWithoutCashCategoryInput
+    transactionSplits?: TransactionSplitCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryUncheckedCreateWithoutPayeesInput = {
+    id?: string
+    name: string
+    color?: string | null
+    icon: string
+    budget?: Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: $Enums.BudgetPeriod
+    budgetRolloverFrom?: string | null
+    type?: $Enums.CategoryType
+    isEssential?: boolean
+    assetId?: string | null
+    isFuel?: boolean
+    parentId?: string | null
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedCreateNestedManyWithoutCategoryInput
+    children?: CategoryUncheckedCreateNestedManyWithoutParentInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutCategoryInput
+    cashWallets?: AccountUncheckedCreateNestedManyWithoutCashCategoryInput
+    transactionSplits?: TransactionSplitUncheckedCreateNestedManyWithoutCategoryInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutCategoryInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutCategoryInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutCategoryInput
+  }
+
+  export type CategoryCreateOrConnectWithoutPayeesInput = {
+    where: CategoryWhereUniqueInput
+    create: XOR<CategoryCreateWithoutPayeesInput, CategoryUncheckedCreateWithoutPayeesInput>
+  }
+
+  export type ProfileCreateWithoutPayeesInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionCreateNestedManyWithoutProfileInput
+    categories?: CategoryCreateNestedManyWithoutProfileInput
+    accounts?: AccountCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectCreateNestedManyWithoutProfileInput
+    transactions?: TransactionCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionCreateNestedManyWithoutProfileInput
+    investments?: InvestmentCreateNestedManyWithoutProfileInput
+    assets?: AssetCreateNestedManyWithoutProfileInput
+    loans?: LoanCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileUncheckedCreateWithoutPayeesInput = {
+    id?: string
+    name: string
+    pinHash: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sessions?: SessionUncheckedCreateNestedManyWithoutProfileInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutProfileInput
+    accounts?: AccountUncheckedCreateNestedManyWithoutProfileInput
+    costObjects?: CostObjectUncheckedCreateNestedManyWithoutProfileInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutProfileInput
+    categorizationRules?: CategorizationRuleUncheckedCreateNestedManyWithoutProfileInput
+    ruleSuggestions?: RuleSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    savingsGoals?: SavingsGoalUncheckedCreateNestedManyWithoutProfileInput
+    bankConnections?: BankConnectionUncheckedCreateNestedManyWithoutProfileInput
+    apiTokens?: ApiTokenUncheckedCreateNestedManyWithoutProfileInput
+    scenarios?: ScenarioUncheckedCreateNestedManyWithoutProfileInput
+    recurringPayments?: RecurringPaymentUncheckedCreateNestedManyWithoutProfileInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedCreateNestedManyWithoutProfileInput
+    investments?: InvestmentUncheckedCreateNestedManyWithoutProfileInput
+    assets?: AssetUncheckedCreateNestedManyWithoutProfileInput
+    loans?: LoanUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileCreateOrConnectWithoutPayeesInput = {
+    where: ProfileWhereUniqueInput
+    create: XOR<ProfileCreateWithoutPayeesInput, ProfileUncheckedCreateWithoutPayeesInput>
+  }
+
+  export type CategoryUpsertWithoutPayeesInput = {
+    update: XOR<CategoryUpdateWithoutPayeesInput, CategoryUncheckedUpdateWithoutPayeesInput>
+    create: XOR<CategoryCreateWithoutPayeesInput, CategoryUncheckedCreateWithoutPayeesInput>
+    where?: CategoryWhereInput
+  }
+
+  export type CategoryUpdateToOneWithWhereWithoutPayeesInput = {
+    where?: CategoryWhereInput
+    data: XOR<CategoryUpdateWithoutPayeesInput, CategoryUncheckedUpdateWithoutPayeesInput>
+  }
+
+  export type CategoryUpdateWithoutPayeesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUpdateManyWithoutCategoryNestedInput
+    asset?: AssetUpdateOneWithoutCategoriesNestedInput
+    parent?: CategoryUpdateOneWithoutChildrenNestedInput
+    children?: CategoryUpdateManyWithoutParentNestedInput
+    profile?: ProfileUpdateOneRequiredWithoutCategoriesNestedInput
+    transactions?: TransactionUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUpdateManyWithoutCashCategoryNestedInput
+    transactionSplits?: TransactionSplitUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type CategoryUncheckedUpdateWithoutPayeesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: StringFieldUpdateOperationsInput | string
+    budget?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    budgetPeriod?: EnumBudgetPeriodFieldUpdateOperationsInput | $Enums.BudgetPeriod
+    budgetRolloverFrom?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+    isEssential?: BoolFieldUpdateOperationsInput | boolean
+    assetId?: NullableStringFieldUpdateOperationsInput | string | null
+    isFuel?: BoolFieldUpdateOperationsInput | boolean
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    budgetHistory?: CategoryBudgetHistoryUncheckedUpdateManyWithoutCategoryNestedInput
+    children?: CategoryUncheckedUpdateManyWithoutParentNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutCategoryNestedInput
+    cashWallets?: AccountUncheckedUpdateManyWithoutCashCategoryNestedInput
+    transactionSplits?: TransactionSplitUncheckedUpdateManyWithoutCategoryNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+  }
+
+  export type ProfileUpsertWithoutPayeesInput = {
+    update: XOR<ProfileUpdateWithoutPayeesInput, ProfileUncheckedUpdateWithoutPayeesInput>
+    create: XOR<ProfileCreateWithoutPayeesInput, ProfileUncheckedCreateWithoutPayeesInput>
+    where?: ProfileWhereInput
+  }
+
+  export type ProfileUpdateToOneWithWhereWithoutPayeesInput = {
+    where?: ProfileWhereInput
+    data: XOR<ProfileUpdateWithoutPayeesInput, ProfileUncheckedUpdateWithoutPayeesInput>
+  }
+
+  export type ProfileUpdateWithoutPayeesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUpdateManyWithoutProfileNestedInput
+    assets?: AssetUpdateManyWithoutProfileNestedInput
+    loans?: LoanUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileUncheckedUpdateWithoutPayeesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pinHash?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: SessionUncheckedUpdateManyWithoutProfileNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutProfileNestedInput
+    accounts?: AccountUncheckedUpdateManyWithoutProfileNestedInput
+    costObjects?: CostObjectUncheckedUpdateManyWithoutProfileNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutProfileNestedInput
+    categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutProfileNestedInput
+    ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutProfileNestedInput
+    bankConnections?: BankConnectionUncheckedUpdateManyWithoutProfileNestedInput
+    apiTokens?: ApiTokenUncheckedUpdateManyWithoutProfileNestedInput
+    scenarios?: ScenarioUncheckedUpdateManyWithoutProfileNestedInput
+    recurringPayments?: RecurringPaymentUncheckedUpdateManyWithoutProfileNestedInput
+    dismissedSuggestions?: DismissedSuggestionUncheckedUpdateManyWithoutProfileNestedInput
+    investments?: InvestmentUncheckedUpdateManyWithoutProfileNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutProfileNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
   export type CategoryBudgetHistoryCreateManyCategoryInput = {
     id?: string
     untilMonth: string
@@ -59554,6 +61624,16 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type PayeeCreateManyCategoryInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    profileId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type CategoryBudgetHistoryUpdateWithoutCategoryInput = {
     id?: StringFieldUpdateOperationsInput | string
     untilMonth?: StringFieldUpdateOperationsInput | string
@@ -59601,6 +61681,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutParentInput = {
@@ -59626,6 +61707,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateManyWithoutParentInput = {
@@ -60010,6 +62092,36 @@ export namespace Prisma {
     similarityType?: StringFieldUpdateOperationsInput | string
     sampleTxIds?: StringFieldUpdateOperationsInput | string
     status?: EnumSuggestionStatusFieldUpdateOperationsInput | $Enums.SuggestionStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayeeUpdateWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileUpdateOneRequiredWithoutPayeesNestedInput
+  }
+
+  export type PayeeUncheckedUpdateWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayeeUncheckedUpdateManyWithoutCategoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -61102,6 +63214,16 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type PayeeCreateManyProfileInput = {
+    id?: string
+    name: string
+    words?: string
+    ibans?: string
+    categoryId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type SessionUpdateWithoutProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
     token?: StringFieldUpdateOperationsInput | string
@@ -61155,6 +63277,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutProfileInput = {
@@ -61180,6 +63303,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateManyWithoutProfileInput = {
@@ -61870,6 +63994,36 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PayeeUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneWithoutPayeesNestedInput
+  }
+
+  export type PayeeUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayeeUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    words?: StringFieldUpdateOperationsInput | string
+    ibans?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type SavingsGoalCreateManyRecurringInput = {
     id?: string
     name: string
@@ -62447,6 +64601,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateWithoutAssetInput = {
@@ -62472,6 +64627,7 @@ export namespace Prisma {
     savingsGoals?: SavingsGoalUncheckedUpdateManyWithoutCategoryNestedInput
     categorizationRules?: CategorizationRuleUncheckedUpdateManyWithoutCategoryNestedInput
     ruleSuggestions?: RuleSuggestionUncheckedUpdateManyWithoutCategoryNestedInput
+    payees?: PayeeUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
   export type CategoryUncheckedUpdateManyWithoutAssetInput = {

@@ -5,6 +5,7 @@ import { i18n } from '../i18n/i18n';
 import './filterable-select';
 import type { SelectOption } from './filterable-select';
 import { currencySymbol, getStoredCurrency } from '../utils/currency';
+import { titleOf } from '../utils/titles';
 
 interface SplitItem {
   amount: number;
@@ -425,7 +426,7 @@ export class SplitTransactionModal extends LitElement {
             </div>
             <div class="summary-row">
               <span class="summary-label">${i18n.t('common.description')}:</span>
-              <span>${this.transaction.description}</span>
+              <span>${titleOf(this.transaction)}</span>
             </div>
             <div class="summary-row">
               <span class="summary-label">${i18n.t('splits.total_amount')}:</span>

@@ -505,6 +505,7 @@ describe('BackupService', () => {
         ],
         categories: [{ id: 'c' }],
         cashCounts: [count],
+        payees: [{ id: 'n1', name: 'Sol', profileId: 'x', categoryId: 'c' }],
       },
       PROFILE,
     );
@@ -532,6 +533,15 @@ describe('BackupService', () => {
       order.findIndex((o) => o.startsWith('category.create')),
     );
     expect(calls['cashCount.createMany']).toEqual([{ data: [count] }]);
+    // Names point to a category too
+    expect(calls['payee.createMany']).toEqual([
+      {
+        data: [{ id: 'n1', name: 'Sol', profileId: PROFILE, categoryId: 'c' }],
+      },
+    ]);
+    expect(order.findIndex((o) => o === 'payee.createMany')).toBeGreaterThan(
+      order.findIndex((o) => o.startsWith('category.create')),
+    );
   });
 
   // ============================================

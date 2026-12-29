@@ -10,6 +10,7 @@ import {
   changeText, debtPoints, effectText, monthText, ownShare, questionText, rateText, reviewDue, reviewText, termText,
 } from '../utils/loans';
 import { formatDay, money, todayHere } from '../utils/recurring';
+import { titleOf } from '../utils/titles';
 import { signedMoney } from '../utils/trends';
 import { likelyRows, paymentRows, paymentRowStyles, PaymentSearch } from './payment-rows';
 import './early-repayment';
@@ -180,7 +181,7 @@ export class LoanDetails extends LitElement {
         ${questions.map((q) => html`
           <div class="question" role="group" aria-label="${questionText(q, today)}">
             <p>${questionText(q, today)}</p>
-            ${q.description ? html`<p class="muted">${q.description}${q.accountName ? ` · ${q.accountName}` : ''}</p>` : nothing}
+            ${titleOf(q) ? html`<p class="muted">${titleOf(q)}${q.accountName ? ` · ${q.accountName}` : ''}</p>` : nothing}
             <div class="answers">${way(q, 'LOWER')}${way(q, 'SOONER')}</div>
             <button class="d-btn-text" ?disabled="${this.busy}" @click="${() => this.answer(q.id, 'NO')}">
               ${this.t(q.from === 'typed' ? 'question_leave' : 'question_no')}

@@ -24,6 +24,8 @@ export interface SearchRow {
   day: Day;
   amount: number;
   description: string;
+  /** What it is shown as. */
+  title: string;
   notes: string | null;
   merchant: string | null;
   /** The other party's bank account. */
@@ -45,6 +47,7 @@ export interface FoundTransaction {
   /** What of `amount` was looked for: less when only some parts match. */
   matched: number;
   description: string;
+  title: string;
   notes: string | null;
   category: SearchCategory | null;
   /** What was found is split over several categories. */
@@ -140,7 +143,9 @@ const hasAmount = (word: Word, amount: number) =>
 /** The amounts in it that were looked for: its parts when it is split. */
 export function matchedParts(row: SearchRow, words: Word[]): SearchPart[] {
   const text = plain(
-    [row.description, row.merchant, row.notes].filter(Boolean).join('\n'),
+    [row.title, row.description, row.merchant, row.notes]
+      .filter(Boolean)
+      .join('\n'),
   );
   const iban = plain(row.iban ?? '');
   const inWhole = (w: Word) =>
@@ -224,6 +229,7 @@ export function search(
         amount: row.amount,
         matched: fromCents(sum(amounts)),
         description: row.description,
+        title: row.title,
         notes: row.notes,
         ...categoryOf(parts),
         accountName: row.accountName,

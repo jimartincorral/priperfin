@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state, query } from 'lit/decorators.js';
 import { Chart, registerables } from 'chart.js';
-import { api, budgetsApi, type BudgetItem, type BudgetReport } from '../api/client';
+import { api, budgetsApi, payeesApi, type BudgetItem, type BudgetReport, type PayeeSpending } from '../api/client';
 import '../components/filterable-select';
 import '../components/rule-editor';
 import '../components/report-trends';
@@ -34,8 +34,10 @@ import { getAppBasePath } from '../utils/router-paths';
 import { calculateMonthlyStats } from '../utils/expense-utils';
 import { accountIcon } from '../utils/cash';
 import { currencySymbol, getStoredCurrency } from '../utils/currency';
+import { countText, payeeLink } from '../utils/payees';
 import { TREND_RANGES, type TrendRange } from '../utils/trends';
 import { budgetBarPercent, budgetHint, budgetNote, usedPercent } from '../utils/budgets';
+import { titleOf } from '../utils/titles';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 Chart.register(...registerables);
@@ -49,6 +51,10 @@ function getTextColor(): string {
 }
 
 type DateFilterMode = 'month' | 'year' | 'custom' | 'all_time';
+/** What the main list of a period is by. */
+type ListedBy = 'category' | 'payee';
+/** How many shops and people are listed before "show more". */
+const PLACES = 15;
 /** One period and what it is made of, or how things go from month to month. */
 type ReportView = 'period' | 'time';
 
@@ -73,6 +79,11 @@ export class ViewReports extends LitElement {
   @state() breakdownData: any[] = []; // Store raw API response
   @state() costObjectData: any[] = [];
   @state() budgetReport: BudgetReport | null = null;
+  @state() private listedBy: ListedBy = 'category';
+  /** Where was paid most; null until it is asked for. */
+  @state() private places: PayeeSpending | null = null;
+  @state() private allPlaces = false;
+  private placesAsked = 0;
 
   // --- Mobile layer (<= 600px). The desktop layout above the breakpoint is untouched. ---
   @state() isMobile = false;
@@ -419,6 +430,37 @@ export class ViewReports extends LitElement {
       font: 400 12px/16px 'Roboto', sans-serif;
       color: var(--md-sys-color-on-surface-variant);
     }
+
+    .r-by .d-seg { display: flex; }
+    .r-by .d-seg-btn { flex: 1; justify-content: center; }
+
+    /* where was paid most: name, amount and share above a bar */
+    .r-places { list-style: none; margin: 0; padding: 0; }
+    .r-places a {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto 36px;
+      align-items: baseline;
+      column-gap: 8px;
+      row-gap: 6px;
+      padding: 11px 8px;
+      margin: 0 -8px;
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .r-places a:hover { background: var(--md-sys-color-surface-container); }
+    .r-place-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font: var(--md-sys-typescale-body-large);
+      color: var(--md-sys-color-on-surface);
+    }
+    .r-places .r-bar-pct { width: auto; }
+    .r-places .m-track { grid-column: 1 / -1; }
+    .r-places .m-track-fill { display: block; }
+    .r-places .r-bar-caption { grid-column: 1 / -1; }
+    .r-places-more { margin-top: 8px; }
 
     .r-children {
       background: var(--md-sys-color-surface-container);
@@ -826,6 +868,7 @@ export class ViewReports extends LitElement {
       this.monthlyAverage = params.get('avg') === '1';
     }
     if (params.get('view') === 'time') this.reportView = 'time';
+    if (params.get('by') === 'payee') this.listedBy = 'payee';
     const range = TREND_RANGES.find(r => r === params.get('range'));
     if (range) this.trendRange = range;
   }
@@ -852,6 +895,8 @@ export class ViewReports extends LitElement {
     if (this.monthlyAverage) {
       params.set('avg', '1');
     }
+
+    if (this.listedBy === 'payee') params.set('by', 'payee');
 
     if (this.reportView === 'time') {
       params.set('view', 'time');
@@ -928,34 +973,10 @@ export class ViewReports extends LitElement {
     this.loading = true;
     this.periodStale = false;
     this.updateURL(); // Save filters to URL
+    this.places = null;
+    if (this.listedBy === 'payee') void this.loadPlaces();
     try {
-      // Build query params based on filter mode
-      const params: any = { filterMode: this.dateFilterMode };
-
-      switch (this.dateFilterMode) {
-        case 'month':
-          params.month = this.month;
-          params.year = this.year;
-          break;
-        case 'year':
-          params.year = this.year;
-          break;
-        case 'custom':
-          if (this.customStartDate) params.startDate = this.customStartDate;
-          if (this.customEndDate) params.endDate = this.customEndDate;
-          break;
-        case 'all_time':
-          // No date params
-          break;
-      }
-
-      if (this.selectedAccountId) {
-        params.accountId = this.selectedAccountId;
-      }
-
-      if (this.monthlyAverage) {
-        params.averageMonthly = true;
-      }
+      const params = this.periodParams();
 
       // Powers the "vs previous period" delta pill on both layouts
       const previousParams = this.getPreviousPeriodParams();
@@ -1008,6 +1029,58 @@ export class ViewReports extends LitElement {
       this.notify(i18n.t('reports.load_failed') + ': ' + (e.message || e));
     } finally {
       this.loading = false;
+    }
+  }
+
+  /** The period, account and average on screen, as the API takes them. */
+  private periodParams(): any {
+    const params: any = { filterMode: this.dateFilterMode };
+
+    switch (this.dateFilterMode) {
+      case 'month':
+        params.month = this.month;
+        params.year = this.year;
+        break;
+      case 'year':
+        params.year = this.year;
+        break;
+      case 'custom':
+        if (this.customStartDate) params.startDate = this.customStartDate;
+        if (this.customEndDate) params.endDate = this.customEndDate;
+        break;
+      case 'all_time':
+        // No date params
+        break;
+    }
+
+    if (this.selectedAccountId) {
+      params.accountId = this.selectedAccountId;
+    }
+
+    if (this.monthlyAverage) {
+      params.averageMonthly = true;
+    }
+    return params;
+  }
+
+  private listBy(by: ListedBy) {
+    if (by === this.listedBy) return;
+    this.listedBy = by;
+    this.updateURL();
+    if (by === 'payee' && !this.places) void this.loadPlaces();
+  }
+
+  private async loadPlaces() {
+    const asked = ++this.placesAsked;
+    this.allPlaces = false;
+    try {
+      const places = await payeesApi.spending(this.periodParams());
+      if (asked === this.placesAsked) this.places = places;
+    } catch (e: any) {
+      if (asked !== this.placesAsked) return;
+      console.error(e);
+      this.notify(`${i18n.t('reports.load_failed')}: ${e?.message ?? e}`);
+      this.places = { total: 0, count: 0, items: [] };
     }
   }
 
@@ -1578,7 +1651,70 @@ export class ViewReports extends LitElement {
     `;
   }
 
+  private renderListedBy() {
+    return segmented<ListedBy>([
+      { value: 'category', label: i18n.t('payees.by_category') },
+      { value: 'payee', label: i18n.t('payees.by_payee') },
+    ], this.listedBy, by => this.listBy(by), true);
+  }
+
+  /** Where was paid most: a line and a bar for each, which open its page. */
+  private renderPlaces() {
+    const { places } = this;
+    if (!places) return html`<div class="m-progress-bar" style="margin: 12px 0"></div>`;
+    if (!places.items.length) return html`<p class="empty-hint">${i18n.t('reports.no_data')}</p>`;
+    const most = places.items[0].amount;
+    const shown = this.allPlaces ? places.items : places.items.slice(0, PLACES);
+    const left = places.items.length - shown.length;
+    return html`
+      <ul class="r-places">
+        ${shown.map(p => {
+          const share = places.total > 0 ? Math.round((p.amount / places.total) * 100) : 0;
+          return html`
+            <li>
+              <a href="${payeeLink(p)}">
+                <span class="r-place-name">${p.name}</span>
+                <span class="r-bar-amount">${this.money(p.amount)}</span>
+                <span class="r-bar-pct" title="${i18n.t('payees.share', { percent: share })}">${share}%</span>
+                <span class="m-track"><span class="m-track-fill" style="width: ${(p.amount / most) * 100}%"></span></span>
+                <span class="r-bar-caption">
+                  ${i18n.t(p.payments === 1 ? 'search.year_count_one' : 'search.year_count', { count: p.payments })}
+                </span>
+              </a>
+            </li>
+          `;
+        })}
+      </ul>
+      ${left > 0 ? html`
+        <button class="${this.isMobile ? 'm-link' : 'd-link small'} r-places-more" @click="${() => { this.allPlaces = true; }}">
+          ${i18n.t('payees.show_more', { count: left })}
+        </button>
+      ` : nothing}
+    `;
+  }
+
   private renderBreakdownTab() {
+    if (this.listedBy === 'payee') {
+      return html`
+        <div class="r-by">${this.renderListedBy()}</div>
+        <div class="r-panel">
+          <div class="r-total">
+            <div>
+              <div class="m-section-label">${i18n.t('payees.most')}</div>
+              <div class="m-row-value">${this.places ? countText('places', this.places.count, { period: this.periodLabel() }) : nothing}${this.averageSuffix()}</div>
+            </div>
+          </div>
+          ${this.renderPlaces()}
+        </div>
+      `;
+    }
+    return html`
+      <div class="r-by">${this.renderListedBy()}</div>
+      ${this.renderCategoriesTab()}
+    `;
+  }
+
+  private renderCategoriesTab() {
     const families = this.getFamilyRows();
     const total = families.reduce((sum, f) => sum + f.spent, 0);
 
@@ -1921,7 +2057,7 @@ export class ViewReports extends LitElement {
                   ${label.icon}
                 </span>
                 <div class="m-row-main">
-                  <div class="m-row-primary">${tx.description}</div>
+                  <div class="m-row-primary">${titleOf(tx)}</div>
                   <div class="m-row-secondary">
                     ${new Date(tx.date).toLocaleDateString(i18n.getLocale(), {
                       weekday: 'short', day: 'numeric', month: 'short',
@@ -2365,6 +2501,22 @@ export class ViewReports extends LitElement {
     const rows = this.breakdownRows();
     const visibleTotal = this.visibleBreakdownRows().reduce((sum, row) => sum + row.spent, 0);
 
+    if (this.listedBy === 'payee') {
+      return html`
+        <div class="d-panel">
+          <div class="d-panel-head">
+            <span class="d-panel-title">${i18n.t('payees.most')}</span>
+            <span class="d-panel-sub">
+              ${this.places ? countText('places', this.places.count, { period: this.periodLabel() }) : this.periodLabel()}${this.averageSuffix()}
+            </span>
+            <div class="d-spacer"></div>
+            ${this.renderListedBy()}
+          </div>
+          <div class="d-panel-body">${this.renderPlaces()}</div>
+        </div>
+      `;
+    }
+
     return html`
       <div class="d-panel">
         <div class="d-panel-head">
@@ -2375,7 +2527,7 @@ export class ViewReports extends LitElement {
               { count: rows.length, period: this.periodLabel() })}${this.averageSuffix()}
           </span>
           <div class="d-spacer"></div>
-          <span class="d-panel-hint">${i18n.t('desktop.click_row_hint')}</span>
+          ${this.renderListedBy()}
         </div>
 
         <div class="d-panel-body">
@@ -2496,7 +2648,7 @@ export class ViewReports extends LitElement {
                       <span class="dr-tx-date">
                         ${new Date(tx.date).toISOString().slice(5, 10)}
                       </span>
-                      <span class="dr-tx-desc">${tx.description}</span>
+                      <span class="dr-tx-desc" title="${tx.description}">${titleOf(tx)}</span>
                       <span class="dr-tx-amount">
                         ${Number(tx.amount) < 0 ? '−' : '+'}${this.money(Math.abs(Number(tx.amount)))}
                       </span>
