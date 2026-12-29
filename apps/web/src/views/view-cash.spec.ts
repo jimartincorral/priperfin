@@ -182,7 +182,7 @@ describe('what a withdrawal went on', () => {
     await submit(lots);
     expect(cashApi.explain).toHaveBeenCalledWith('mine', 'w2', [
       { amount: 66.66, categoryId: 'food', description: 'Market' },
-      { amount: 33.34, categoryId: 'clean', description: 'Cleaning' },
+      { amount: 33.34, categoryId: 'clean' },
     ]);
   });
 

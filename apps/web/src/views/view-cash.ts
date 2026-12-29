@@ -412,7 +412,8 @@ export class ViewCash extends LitElement {
     .entry .figure { margin: 0 4px 0 8px; font-weight: 400; }
     .entry a { text-decoration: none; }
     .found { max-height: 280px; overflow-y: auto; }
-    .show { align-self: flex-start; }
+    .show { align-self: flex-start; margin-inline-start: -16px; }
+    .picks > .d-btn-text:first-child { margin-inline-start: -16px; }
     .fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 28px; padding: 0; background: none; color: inherit; font: 500 16px/22px 'Roboto', sans-serif; text-align: start; cursor: pointer; }
 
     .intro { align-items: center; padding: 40px 24px; text-align: center; }

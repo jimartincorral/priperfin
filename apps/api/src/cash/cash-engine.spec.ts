@@ -45,14 +45,23 @@ describe('runWallet', () => {
     expect(extras(list)).toEqual({});
   });
 
-  it('uses the oldest money first', () => {
-    expect(
-      left([
-        came('a', '2026-12-01', 50),
-        came('b', '2026-12-10', 100),
-        paid('p', '2026-12-12', 80),
-      ]),
-    ).toEqual({ a: 0, b: 70 });
+  it('uses the newest money first, but none that came in later', () => {
+    const list = [
+      came('a', '2026-01-10', 50),
+      came('b', '2026-12-10', 60),
+      came('c', '2026-12-20', 100),
+    ];
+    // What nobody explained in January was not today's coffee.
+    expect(left([...list, paid('p', '2026-12-29', 5)])).toEqual({
+      a: 50,
+      b: 60,
+      c: 95,
+    });
+    expect(left([...list, paid('p', '2026-12-12', 80)])).toEqual({
+      a: 30,
+      b: 0,
+      c: 100,
+    });
   });
 
   it('does not pay with money that came in much later', () => {

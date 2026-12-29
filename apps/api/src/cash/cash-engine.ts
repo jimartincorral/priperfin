@@ -89,8 +89,10 @@ export function runWallet(movements: Movement[], counts: Count[]): WalletState {
     if (rest) paid.push({ m, cents: rest });
   }
 
+  /** The newest first: what is paid today is rarely from a withdrawal of
+   * months ago, and this way it stays in its own month. */
   const open = (until: Day) =>
-    lots.filter((l) => l.day <= until && !spentBeforeCount.has(l));
+    lots.filter((l) => l.day <= until && !spentBeforeCount.has(l)).reverse();
   /** Booked by the bank only days later, so it was there already. */
   const onItsWay = (day: Day) =>
     lots.filter(
@@ -104,8 +106,8 @@ export function runWallet(movements: Movement[], counts: Count[]): WalletState {
   };
 
   const pay = ({ m, cents }: { m: Movement; cents: number }) => {
-    // The money last counted is the oldest there is, so it goes first. That
-    // also never makes the spending look lower than it is.
+    // The money last counted goes first: that never makes the spending look
+    // lower than it is, and the next count puts it right.
     const fromHeld = Math.min(held, cents);
     held -= fromHeld;
     let rest = draw(open(m.day), cents - fromHeld);
@@ -117,7 +119,7 @@ export function runWallet(movements: Movement[], counts: Count[]): WalletState {
   const count = (c: Count) => {
     const there = open(c.day);
     // What is still there came in last.
-    let rest = draw([...there].reverse(), c.cents);
+    let rest = draw(there, c.cents);
     const kept = Math.min(held, rest);
     const missing = held - kept;
     rest = draw(onItsWay(c.day), rest - kept);

@@ -60,6 +60,27 @@ describe('cash on the Expenses screen', () => {
     expect(el.categoryLabel(bread).name).toBe('Food');
   });
 
+  it('leads to the count of a wallet, which no bank can confirm', async () => {
+    const el = await screen([]);
+    el.selectedAccountId = 'purse';
+    el.totalBalance = 35;
+    const show = async (part: any) => {
+      const { render } = await import('lit');
+      const box = document.createElement('div');
+      render(part, box);
+      return box;
+    };
+    for (const part of [el.renderMobileSummary(), el.renderDesktopStrip()]) {
+      const box = await show(part);
+      expect(box.querySelector('a')!.getAttribute('href')).toBe('cash?wallet=purse');
+      expect(text(box)).toMatch(/Still in it ?€35\.00/);
+      expect(text(box)).not.toMatch(/differs|Off by|Reconciled/i);
+      expect(box.querySelector('input')).toBeNull();
+    }
+    el.selectedAccountId = 'bank';
+    expect(text(await show(el.renderMobileSummary()))).toContain('Bank differs by');
+  });
+
   it('goes on without the line when cash cannot be loaded', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const el = await screen([]);

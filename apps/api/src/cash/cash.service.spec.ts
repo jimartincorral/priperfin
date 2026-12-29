@@ -335,6 +335,27 @@ describe('CashService', () => {
     ]);
   });
 
+  it('puts one in that was entered by hand, by what was in there before', async () => {
+    await take('a', '2026-12-10', 100);
+    await take('b', '2026-12-05', 30);
+    const id = await make();
+    const enter = (description: string, amount: number) =>
+      transactions.create(
+        {
+          date: '2026-12-28T00:00:00.000Z',
+          amount,
+          description,
+          accountId: 'bank',
+          categoryId: 'cash',
+        } as never,
+        P,
+      );
+    await enter('REINTEGRO CAJERO 9876', -70);
+    await enter('MERCADO', -20);
+    expect((await wallet(id)).lots.map((l) => l.left)).toEqual([70, 100, 30]);
+    expect(await spending()).toEqual({ '2026-12 cash': -220 });
+  });
+
   it('takes one out again as it was, and leaves it out', async () => {
     await take('a', '2026-12-10', 100);
     const id = await make();

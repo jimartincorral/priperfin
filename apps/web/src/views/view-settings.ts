@@ -4457,7 +4457,7 @@ export class ViewSettings extends LitElement {
                                                 <option value="__new__">
                                                     ${i18n.t('bank_sync.create_account_option', { name: this.suggestedAccountName(bankAcc, conn.aspspName) })}
                                                 </option>
-                                                ${this.accounts.map(a => html`
+                                                ${this.accounts.filter(a => !a.isWallet).map(a => html`
                                                     <option value="${a.id}">${a.name}</option>
                                                 `)}
                                             </select>

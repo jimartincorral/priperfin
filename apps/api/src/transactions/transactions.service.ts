@@ -19,7 +19,7 @@ import { CashService } from '../cash/cash.service';
 import { LoansService } from '../loans/loans.service';
 import { RulesService } from '../rules/rules.service';
 import { ownIbanMap } from '../bank-sync/iban';
-import { RuleMode } from '../generated/client';
+import { RuleMode, type Transaction } from '../generated/client';
 import * as crypto from 'crypto';
 import { Prisma } from '../generated/client';
 
@@ -74,13 +74,19 @@ export class TransactionsService {
         merchant: null, // Deprecated
       },
     });
-    await this.cash.settle(profileId);
 
     if (dto.isTransfer) {
+      await this.cash.settle(profileId);
       return transaction;
     }
 
-    // Evaluate rules
+    const result = await this.applyRules(transaction, profileId);
+    // Only now, as the category goes with it into the wallet
+    await this.cash.follow(profileId);
+    return result;
+  }
+
+  private async applyRules(transaction: Transaction, profileId: string) {
     const match = await this.rulesService.evaluateTransaction(
       transaction,
       profileId,

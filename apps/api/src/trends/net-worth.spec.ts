@@ -183,6 +183,23 @@ describe('net worth', () => {
     expect(now).toMatchObject({ total: 750, accounts: 100, other: 650 });
   });
 
+  it('lists a wallet only once something was counted in it', () => {
+    const entry = (day: string, amount: number) => ({
+      day,
+      amount,
+      accountId: 'purse',
+    });
+    const f = facts({
+      accounts: [account('bank'), account('purse', { isWallet: true })],
+      entries: [entry('2026-12-08', 100), entry('2026-12-08', -100)],
+    });
+    const names = () =>
+      netWorthParts(f, ['2026-11-30', '2026-12-29']).map((p) => p.name);
+    expect(names()).toEqual(['bank']);
+    f.entries.push(entry('2026-12-08', 35));
+    expect(names()).toEqual(['bank', 'purse']);
+  });
+
   it('lists no such part when there is nothing in it', () => {
     const parts = netWorthParts(facts({ accounts: [account('bank')] }), [
       '2026-11-30',

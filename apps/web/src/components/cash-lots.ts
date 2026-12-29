@@ -6,7 +6,7 @@ import { desktopUI } from '../styles/desktop-ui';
 import { loanStyles } from '../styles/loan-styles';
 import { icon, mobileUI } from '../styles/mobile-ui';
 import {
-  categoryChoices, emptyRow, foldLots, lotName, notExplained, partsOf, restOf, restText, sameAsLast,
+  categoryChoices, categoryName, emptyRow, foldLots, lotName, notExplained, partsOf, restOf, restText, sameAsLast,
   type CashCategory, type PartRow,
 } from '../utils/cash';
 import { formatDay, money, todayHere } from '../utils/recurring';
@@ -112,6 +112,14 @@ export class CashLots extends LitElement {
     });
   }
 
+  private useLast(lot: CashLot) {
+    this.rows = sameAsLast(this.wallet.lastTime, lot.left).map((r) => ({
+      ...r,
+      // The name of its category is only there for want of anything better
+      description: r.description === categoryName(this.categories, r.categoryId) ? '' : r.description,
+    }));
+  }
+
   private set(index: number, patch: Partial<PartRow>) {
     this.rows = this.rows.map((r, i) => (i === index ? { ...r, ...patch } : r));
   }
@@ -151,13 +159,13 @@ export class CashLots extends LitElement {
     return html`
       <form @submit="${(e: Event) => { e.preventDefault(); void this.save(lot); }}">
         ${lastTime.length ? html`
-          <button type="button" class="d-btn-tonal last" @click="${() => { this.rows = sameAsLast(lastTime, lot.left); }}">
+          <button type="button" class="d-btn-tonal last" @click="${() => this.useLast(lot)}">
             ${icon('history', 18)}<span>${this.t('last_time')}</span>
           </button>
         ` : nothing}
         ${rows.map((r, i) => this.renderRow(r, i))}
         <div class="acts">
-          <button type="button" class="d-btn-text" @click="${() => { this.rows = [...rows, emptyRow(rest > 0 ? String(rest) : '')]; }}">
+          <button type="button" class="d-btn-text add" @click="${() => { this.rows = [...rows, emptyRow(rest > 0 ? String(rest) : '')]; }}">
             ${icon('add', 18)}<span>${this.t('part_add')}</span>
           </button>
           <span class="muted ${rest < 0 ? 'over' : ''}" role="status">${restText(rest)}</span>
@@ -239,7 +247,8 @@ export class CashLots extends LitElement {
     .row { display: grid; grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
     .over { color: var(--md-sys-color-error); }
     .space { flex: 1; }
-    .more { margin-top: 6px; }
+    .more { margin: 6px -16px 0; }
+    .add { margin-inline-start: -16px; }
     @media (max-width: 600px) {
       .say > span:first-child:not(.m-icon) { display: none; }
       .say { padding: 0; }

@@ -2409,7 +2409,7 @@ export class ViewExpenses extends LitElement {
 
   private cashLink(tx: any): string {
     const lot = lotOf(tx);
-    return lot ? lotLink(lot) : `cash?${new URLSearchParams({ wallet: tx.accountId })}`;
+    return lot ? lotLink(lot) : this.walletLink(tx.accountId);
   }
 
   private categoryLabel(tx: any): { icon: string; name: string } | null {
@@ -2466,15 +2466,23 @@ export class ViewExpenses extends LitElement {
     `;
   }
 
+  /** The wallet on screen: it is counted under Cash, not checked with a bank. */
+  private get selectedWallet(): any {
+    return this.selectedAccount?.isWallet ? this.selectedAccount : null;
+  }
+
+  private walletLink = (id: string) => `cash?${new URLSearchParams({ wallet: id })}`;
+
   private renderMobileSummary() {
     const net = this.monthlyStats.income - this.monthlyStats.expense;
     const totalBalance = Number.isFinite(this.totalBalance) ? this.totalBalance : null;
+    const wallet = this.selectedWallet;
     const verified = Number.isFinite(this.verifiedBalance) ? this.verifiedBalance : null;
     // A discrepancy only means something when the bank figure is one the user
     // asserted. For synced accounts it is the bank's own closing balance as of
     // the last sync, so it is shown as a fact rather than as an alert.
     const bankSynced = this.isBankSynced;
-    const difference = !bankSynced && totalBalance !== null && verified !== null ? verified - totalBalance : null;
+    const difference = !bankSynced && !wallet && totalBalance !== null && verified !== null ? verified - totalBalance : null;
     const balanced = difference !== null && Math.abs(difference) < 0.01;
 
     return html`
@@ -2487,6 +2495,15 @@ export class ViewExpenses extends LitElement {
             ${net >= 0 ? '+' : '−'}${this.money(net)}
           </div>
         </div>
+
+        ${wallet ? html`
+          <a class="x-summary-right" style="text-decoration: none" href="${this.walletLink(wallet.id)}">
+            <div class="x-summary-label">${i18n.t('cash.count_held')}</div>
+            <div class="x-summary-diff" style="color: var(--md-sys-color-on-surface)">
+              ${totalBalance === null ? '—' : this.money(totalBalance)}
+            </div>
+          </a>
+        ` : nothing}
 
         ${bankSynced && verified !== null ? html`
           <button class="x-summary-right" @click="${() => { this.showReconciliationSheet = true; }}">
@@ -4228,9 +4245,21 @@ export class ViewExpenses extends LitElement {
     const bankOff = bankSynced ? this.bankDifference : '';
     const net = this.monthlyStats.income - this.monthlyStats.expense;
     const reviewCount = this.needsReviewTransactions.length;
+    const wallet = this.selectedWallet;
 
     return html`
       <div class="d-strip">
+        ${wallet ? html`
+        <div class="d-strip-cell">
+          <span class="m-icon" style="font-size: 20px; color: var(--md-sys-color-on-surface-variant)">account_balance_wallet</span>
+          <div>
+            <div class="d-strip-label">${i18n.t('cash.account_type')}</div>
+            <div class="d-strip-value text">
+              <a href="${this.walletLink(wallet.id)}" style="color: var(--md-sys-color-primary)">${i18n.t('cash.open')}</a>
+            </div>
+          </div>
+        </div>
+        ` : html`
         <div class="d-strip-cell" title="${bankSynced ? this.bankBalanceCaption() : ''}">
           <span
             class="m-icon"
@@ -4286,14 +4315,15 @@ export class ViewExpenses extends LitElement {
             `}
           </div>
         </div>
+        `}
 
         <div class="d-strip-cell">
           <div>
             <div class="d-strip-label">
-              ${this.isCredit ? i18n.t('expenses.amount_owed') : i18n.t('desktop.system_balance')}
+              ${wallet ? i18n.t('cash.count_held') : this.isCredit ? i18n.t('expenses.amount_owed') : i18n.t('desktop.system_balance')}
             </div>
             <div class="d-strip-value ${totalBalance === null ? 'muted' : ''}">
-              ${totalBalance === null ? '—' : this.balanceText(totalBalance)}
+              ${totalBalance === null ? '—' : wallet ? this.money(totalBalance) : this.balanceText(totalBalance)}
             </div>
           </div>
         </div>
