@@ -360,18 +360,36 @@ export const haApi = {
 };
 
 // Bank Sync API methods (Enable Banking)
+export interface BankSyncSettings {
+    /** About the application this profile uses: its own, or the one all share. */
+    hasAppId: boolean;
+    hasKey: boolean;
+    ownApplication: boolean;
+    /** Whether there is one that all profiles share. */
+    sharedApplication: boolean;
+    redirectUrl: string | null;
+    autoSyncEnabled: boolean;
+    initialLookbackDays: number;
+}
+
 export const bankSyncApi = {
-    async getSettings() {
+    async getSettings(): Promise<BankSyncSettings> {
         return api.get('/bank-sync/settings');
     },
 
+    /** Back to the application all profiles share. */
+    async removeOwnApplication(): Promise<BankSyncSettings> {
+        return api.delete('/bank-sync/settings/own-application');
+    },
+
     async saveSettings(data: {
+        ownApplication?: boolean;
         appId?: string;
         key?: string;
         redirectUrl?: string;
         autoSyncEnabled?: boolean;
         initialLookbackDays?: number;
-    }) {
+    }): Promise<BankSyncSettings> {
         return api.post('/bank-sync/settings', data);
     },
 

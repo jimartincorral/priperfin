@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BankSyncService } from './bank-sync.service';
 import { EnableBankingService } from './enable-banking.service';
+import { BankCredentialsService } from './bank-credentials.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { TransactionsService } from '../transactions/transactions.service';
 
@@ -15,6 +16,7 @@ describe('BankSyncService', () => {
       setting: {
         findUnique: jest.fn(),
         upsert: jest.fn(),
+        deleteMany: jest.fn(),
       },
       bankConnection: {
         update: jest.fn().mockResolvedValue({}),
@@ -69,6 +71,7 @@ describe('BankSyncService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BankSyncService,
+        BankCredentialsService,
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: EnableBankingService, useValue: mockEnableBankingService },
         { provide: TransactionsService, useValue: mockTransactionsService },
@@ -96,10 +99,12 @@ describe('BankSyncService', () => {
         },
       );
 
-      const result = await service.getSettings();
+      const result = await service.getSettings('profile-1');
       expect(result).toEqual({
         hasAppId: true,
         hasKey: true,
+        ownApplication: false,
+        sharedApplication: true,
         redirectUrl: 'https://example.com/callback',
         autoSyncEnabled: true,
         initialLookbackDays: 90,
@@ -119,7 +124,7 @@ describe('BankSyncService', () => {
         },
       );
 
-      const result = await service.getSettings();
+      const result = await service.getSettings('profile-1');
       expect(result.initialLookbackDays).toBe(180);
     });
 
@@ -136,7 +141,7 @@ describe('BankSyncService', () => {
         },
       );
 
-      const result = await service.getSettings();
+      const result = await service.getSettings('profile-1');
       expect(result.autoSyncEnabled).toBe(false);
     });
   });
@@ -159,7 +164,12 @@ describe('BankSyncService', () => {
         url: 'https://auth.enablebanking.com/aspsp/abanca-auth-link',
       });
 
-      const result = await service.startAuth('Abanca', 'ES');
+      const result = await service.startAuth(
+        'Abanca',
+        'ES',
+        undefined,
+        'profile-1',
+      );
       expect(result.url).toBe(
         'https://auth.enablebanking.com/aspsp/abanca-auth-link',
       );
@@ -340,7 +350,7 @@ describe('BankSyncService', () => {
       });
       mockEnableBankingService.startAuth.mockResolvedValue({ url: 'u' });
 
-      await service.startAuth('Abanca', 'ES');
+      await service.startAuth('Abanca', 'ES', undefined, 'profile-1');
       const validUntil = new Date(
         mockEnableBankingService.startAuth.mock.calls[0][0].access.valid_until,
       );
@@ -354,7 +364,7 @@ describe('BankSyncService', () => {
       mockEnableBankingService.getBanks.mockRejectedValue(new Error('down'));
       mockEnableBankingService.startAuth.mockResolvedValue({ url: 'u' });
 
-      await service.startAuth('Abanca', 'ES');
+      await service.startAuth('Abanca', 'ES', undefined, 'profile-1');
       const validUntil = new Date(
         mockEnableBankingService.startAuth.mock.calls[0][0].access.valid_until,
       );
@@ -974,6 +984,210 @@ describe('BankSyncService', () => {
           syncProblemText: null,
         }),
       });
+    });
+  });
+
+  describe("a profile's own application", () => {
+    let stored: Record<string, string>;
+    const day = 24 * 60 * 60 * 1000;
+    const connection = (id: string, appId: string | null) => ({
+      id,
+      sessionId: `session-${id}`,
+      appId,
+      validUntil: new Date(Date.now() + 30 * day),
+      accountsJson: '[]',
+      accounts: [],
+    });
+    const account = (id: string, appId: string | null) =>
+      linkedAccount({
+        id,
+        bankAccountUid: `uid-${id}`,
+        bankConnectionId: id,
+        bankConnection: connection(id, appId),
+      });
+    /** Which application each request about an account was signed with. */
+    const signedWith = () =>
+      mockEnableBankingService.getAccountTransactions.mock.calls.map(
+        ([uid, appId, key]: string[]) => [uid, appId, key],
+      );
+
+    beforeEach(() => {
+      stored = {
+        enable_banking_app_id: 'shared-app',
+        enable_banking_key: 'shared-key',
+        enable_banking_redirect_url: 'https://home.example/settings',
+      };
+      mockPrismaService.setting.findUnique.mockImplementation(
+        ({ where }: any) =>
+          Promise.resolve(
+            where.key in stored ? { value: stored[where.key] } : null,
+          ),
+      );
+      mockPrismaService.setting.upsert.mockImplementation(
+        ({ where, update }: any) => {
+          stored[where.key] = update.value;
+          return Promise.resolve({});
+        },
+      );
+      mockPrismaService.setting.deleteMany.mockImplementation(
+        ({ where }: any) => {
+          for (const key of where.key.in) delete stored[key];
+          return Promise.resolve({});
+        },
+      );
+      mockPrismaService.transaction.findMany.mockResolvedValue([]);
+      mockEnableBankingService.getAccountTransactions.mockResolvedValue({
+        transactions: [],
+      });
+      mockEnableBankingService.getAccountBalances.mockResolvedValue({});
+    });
+
+    const saveOwn = (profileId = 'hers') =>
+      service.saveSettings(
+        { ownApplication: true, appId: ' her-app ', key: 'her-key\n' },
+        profileId,
+      );
+
+    it('is used by that profile alone and leaves the shared one as it was', async () => {
+      expect(await saveOwn()).toMatchObject({
+        hasAppId: true,
+        hasKey: true,
+        ownApplication: true,
+        sharedApplication: true,
+        redirectUrl: 'https://home.example/settings',
+      });
+      expect(await service.getSettings('mine')).toMatchObject({
+        ownApplication: false,
+        sharedApplication: true,
+      });
+
+      mockEnableBankingService.getBanks.mockResolvedValue({ aspsps: [] });
+      await service.getAvailableBanks('ES', 'hers');
+      await service.getAvailableBanks('ES', 'mine');
+      expect(mockEnableBankingService.getBanks.mock.calls).toEqual([
+        ['ES', 'her-app', 'her-key'],
+        ['ES', 'shared-app', 'shared-key'],
+      ]);
+    });
+
+    it('needs both its ID and its key, but one of them can be changed later', async () => {
+      await expect(
+        service.saveSettings(
+          { ownApplication: true, appId: 'her-app' },
+          'hers',
+        ),
+      ).rejects.toThrow('needs both');
+      expect(Object.keys(stored)).toHaveLength(3);
+
+      await saveOwn();
+      await service.saveSettings({ redirectUrl: 'https://hers' }, 'hers');
+      expect((await service.getSettings('hers')).redirectUrl).toBe(
+        'https://hers',
+      );
+      expect(stored.enable_banking_redirect_url).toBe(
+        'https://home.example/settings',
+      );
+    });
+
+    it('syncs each bank with the application it was connected with', async () => {
+      await saveOwn();
+      mockPrismaService.account.findMany.mockResolvedValue([
+        account('old', null),
+        account('shared', 'shared-app'),
+        account('own', 'her-app'),
+      ]);
+
+      const result = await service.syncTransactions(undefined, 'hers');
+      expect(signedWith()).toEqual([
+        ['uid-old', 'shared-app', 'shared-key'],
+        ['uid-shared', 'shared-app', 'shared-key'],
+        ['uid-own', 'her-app', 'her-key'],
+      ]);
+      expect(result.accountsSynced.map((a: any) => a.status)).toEqual([
+        'SUCCESS',
+        'SUCCESS',
+        'SUCCESS',
+      ]);
+    });
+
+    it('asks to connect again a bank whose application is gone', async () => {
+      mockPrismaService.account.findMany.mockResolvedValue([
+        account('gone', 'replaced-app'),
+        account('shared', 'shared-app'),
+      ]);
+      const result = await service.syncTransactions(undefined, 'mine');
+      expect(signedWith()).toEqual([
+        ['uid-shared', 'shared-app', 'shared-key'],
+      ]);
+      expect(result.accountsSynced[0]).toMatchObject({ status: 'EXPIRED' });
+      expect(mockPrismaService.bankConnection.update).toHaveBeenCalledWith({
+        where: { id: 'gone' },
+        data: { validUntil: expect.any(Date) },
+      });
+    });
+
+    it('renews a bank with its own application and ends the old consent with the shared one', async () => {
+      await saveOwn();
+      mockEnableBankingService.createSession.mockResolvedValue({
+        session_id: 'new',
+        aspsp: { name: 'Abanca', country: 'ES' },
+        accounts: [],
+      });
+      mockEnableBankingService.getBanks.mockResolvedValue({ aspsps: [] });
+      mockPrismaService.bankConnection.upsert.mockResolvedValue({ id: 'new' });
+      mockPrismaService.bankConnection.delete.mockResolvedValue({});
+      mockPrismaService.bankConnection.findMany.mockResolvedValue([
+        connection('old', null),
+      ]);
+
+      await service.handleCallback('code', 'hers');
+      expect(mockEnableBankingService.createSession).toHaveBeenCalledWith(
+        'code',
+        'her-app',
+        'her-key',
+      );
+      const { create, update } =
+        mockPrismaService.bankConnection.upsert.mock.calls[0][0];
+      expect([create.appId, update.appId]).toEqual(['her-app', 'her-app']);
+      expect(mockEnableBankingService.deleteSession.mock.calls).toEqual([
+        ['session-old', 'shared-app', 'shared-key'],
+      ]);
+    });
+
+    it('withdraws its banks when it is removed, and goes back to the shared one', async () => {
+      await saveOwn();
+      mockPrismaService.bankConnection.findMany.mockResolvedValue([
+        connection('own', 'her-app'),
+      ]);
+
+      expect(await service.removeOwnApplication('hers')).toMatchObject({
+        ownApplication: false,
+        hasAppId: true,
+      });
+      expect(mockPrismaService.bankConnection.findMany).toHaveBeenCalledWith({
+        where: { profileId: 'hers', appId: 'her-app' },
+      });
+      expect(mockEnableBankingService.deleteSession.mock.calls).toEqual([
+        ['session-own', 'her-app', 'her-key'],
+      ]);
+      expect(mockPrismaService.bankConnection.update).toHaveBeenCalledWith({
+        where: { id: 'own' },
+        data: { validUntil: expect.any(Date) },
+      });
+      expect(Object.keys(stored)).toHaveLength(3);
+    });
+
+    it('is enough for the daily sync, without a shared one', async () => {
+      stored = {};
+      await saveOwn();
+      mockPrismaService.profile = {
+        findMany: jest.fn().mockResolvedValue([{ id: 'hers', name: 'Her' }]),
+      };
+      mockPrismaService.account.findMany.mockResolvedValue([
+        account('own', 'her-app'),
+      ]);
+      await service.handleDailyAutoSync();
+      expect(signedWith()).toEqual([['uid-own', 'her-app', 'her-key']]);
     });
   });
 });

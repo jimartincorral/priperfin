@@ -347,6 +347,10 @@ describe('BackupService', () => {
           { key: 'balance_verified_account_acc1', value: '10' },
           { key: 'balance_verified_account_foreign', value: '11' },
           { key: 'enable_banking_key', value: 'secret' },
+          {
+            key: `enable_banking_key_profile_${PROFILE}`,
+            value: 'secret',
+          },
           { key: 'currency', value: 'EUR' },
         ],
         new Set(['acc1']),

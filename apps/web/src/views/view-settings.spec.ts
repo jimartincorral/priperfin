@@ -23,7 +23,8 @@ const { api, authApi, bankSyncApi, haApi, store } = vi.hoisted(() => {
     },
     bankSyncApi: {
       getSettings: vi.fn(async () => ({ hasAppId: false, hasKey: false, redirectUrl: 'x' })),
-      getConnections: vi.fn(async () => []),
+      getConnections: vi.fn(async (): Promise<any[]> => []),
+      handleCallback: vi.fn(async () => ({ aspspName: 'Abanca', accounts: [{}] })),
     },
     haApi: { getInfo: vi.fn(async () => null) },
   };
@@ -165,5 +166,52 @@ describe('view-settings desktop cost objects', () => {
 
     await click(el, $(el, '.ds-cost-object-form .d-btn'));
     expect(api.patch).toHaveBeenCalledWith('/cost-objects/c1', { name: 'Work', icon: '💼', color: '#ff0000' });
+  });
+});
+
+describe('view-settings bank sync', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    bankSyncApi.handleCallback.mockClear();
+  });
+  const button = (el: any, label: string) =>
+    ([...el.renderRoot.querySelectorAll('button')] as HTMLElement[]).find((b) => b.textContent!.includes(label)) ?? null;
+
+  it('connects a bank from the address it sent people to, without window.prompt', async () => {
+    // The desktop app has none: calling it throws.
+    vi.stubGlobal('prompt', () => { throw new Error('prompt() is not supported.'); });
+    bankSyncApi.getSettings.mockResolvedValueOnce({ hasAppId: true, hasKey: true, redirectUrl: 'https://localhost/priperfin' });
+    const el = await mount();
+    await openSection(el, 'bankSync');
+    await click(el, button(el, 'Paste Callback'));
+
+    const dialog = ($(el, 'bank-callback') as any).shadowRoot as ShadowRoot;
+    const paste = async (value: string) => {
+      const input = dialog.querySelector('input')!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      dialog.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      await tick(5);
+    };
+    await paste('https://localhost/priperfin?error=access_denied');
+    expect(bankSyncApi.handleCallback).not.toHaveBeenCalled();
+    expect(dialog.querySelector('[role=alert]')).not.toBeNull();
+
+    await paste('https://localhost/priperfin?state=1&code=abc');
+    expect(bankSyncApi.handleCallback).toHaveBeenCalledWith('abc');
+    expect(dialog.querySelector('form')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it('says why an account can be missing once a bank is connected', async () => {
+    const el = await mount();
+    await openSection(el, 'bankSync');
+    expect($(el, '.missing-account')).toBeNull();
+
+    document.body.innerHTML = '';
+    bankSyncApi.getConnections.mockResolvedValueOnce([{ id: 'b1', aspspName: 'Abanca', aspspCountry: 'ES', accounts: [], validUntil: '2030-01-01' }]);
+    const connected = await mount();
+    await openSection(connected, 'bankSync');
+    expect($(connected, '.missing-account')).not.toBeNull();
   });
 });

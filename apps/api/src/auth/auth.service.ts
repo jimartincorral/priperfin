@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { autoBackupKey } from '../backup/auto-backup.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { ownBankCredentialKeys } from '../bank-sync/bank-credentials.service';
 import { profileSettingPrefix } from '../settings/setting-keys';
 import * as bcrypt from 'bcrypt';
 import { randomBytes, randomUUID } from 'crypto';
@@ -376,6 +377,7 @@ export class AuthService implements OnApplicationBootstrap {
           in: [
             this.getPinLengthSettingKey(profileId),
             this.getPinResetSettingKey(profileId),
+            ...ownBankCredentialKeys(profileId),
           ],
         },
       },

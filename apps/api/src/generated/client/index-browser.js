@@ -336,6 +336,7 @@ exports.Prisma.BankConnectionScalarFieldEnum = {
   aspspCountry: 'aspspCountry',
   aspspLogoUrl: 'aspspLogoUrl',
   sessionId: 'sessionId',
+  appId: 'appId',
   validUntil: 'validUntil',
   accountsJson: 'accountsJson',
   profileId: 'profileId',

@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.48.0 - 2026-12-29
+
+Everyone can now connect their own banks, each with their own Enable Banking application.
+
+- **An application for each profile.** Until now all profiles shared one, which only reads the bank accounts linked to it. That is why, when someone else connected their bank, only your joint accounts appeared. Now they can enter their own: in their profile, open **Settings → Bank sync**, press **Change** and choose **Only my profile**. Your banks are not affected.
+- **How to get one, step by step**, right where you enter it, in English and Spanish. Choose the key file you downloaded and PriPerFin fills in the Application ID by itself.
+- **No web page needed.** When PriPerFin is not opened over HTTPS, as in the desktop app, it suggests an address you can register. Copy it back when your bank has finished.
+- **Is an account missing?** Below your connected banks you can now read why, and what to do.
+- **Corrected in the desktop app:** **Paste Callback** did nothing, so no bank could be connected.
+
 ## v1.47.0 - 2026-12-29
 
 Keep your car, or replace it? PriPerFin now compares what each choice would really cost you.
