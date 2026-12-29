@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.48.0 - 2026-12-29
+## v1.49.0 - 2026-12-29
 
 Everyone can now connect their own banks, each with their own Enable Banking application.
 
