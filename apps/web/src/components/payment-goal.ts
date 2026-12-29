@@ -83,7 +83,7 @@ export class PaymentGoal extends LitElement {
         ${icon('savings', 18)}
         <span>${goal.settled
           ? this.t('paid_waiting')
-          : this.t('progress', { saved: money(Number(goal.savedAmount)), target: money(Number(goal.targetAmount)) })}</span>
+          : this.t(`progress_${this.kind}`, { saved: money(Number(goal.savedAmount)), target: money(Number(goal.targetAmount)) })}</span>
         ${icon('chevron_right', 18)}
       </a>
     `;

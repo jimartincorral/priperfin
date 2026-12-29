@@ -142,7 +142,7 @@ describe('payment-goal', () => {
     button(el, 'Save for the last payment').click();
     await settle(el);
     expect(goalsApi.follow).toHaveBeenCalledWith({ loanId: 'ins' });
-    expect(text(el)).toContain('€100.00 of €620.00 saved for it');
+    expect(text(el)).toContain('€100.00 of €620.00 saved for the last payment');
     expect(el.renderRoot.querySelector('a').getAttribute('href')).toBe('goals');
   });
 
