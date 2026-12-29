@@ -132,7 +132,7 @@ export function hasRecurring(o: RecurringOverview | null): o is RecurringOvervie
   return !!o && (o.payments.length > 0 || o.suggestions.length > 0);
 }
 
-export function categoryText(c: RecurringCategory | null): string {
+export function categoryText(c: Pick<RecurringCategory, 'name' | 'parentName'> | null): string {
   if (!c) return i18n.t('common.uncategorized');
   return c.parentName ? `${c.parentName} › ${c.name}` : c.name;
 }

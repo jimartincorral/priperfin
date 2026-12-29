@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.43.0 - 2026-12-29
+
+Search all your years at once, and see what each one came to.
+
+- **Search every year.** Type a shop, a category, an amount or a year, for example everything you ever paid to one garage. On a phone, tap the magnifying glass on **Expenses**. On a computer, type in the search box there and press Enter, or choose **Search all years**.
+- **The total, and a total per year.** Money that came back, such as a refund, is taken off. Choose a year to list only that one.
+- **Several words narrow it down.** All of them have to be in the transaction, in any order: "garage 2024" finds what you paid the garage in 2024. Accents and capitals make no difference.
+- **Open a result** to see or change it on **Expenses**, in its own month. Going back returns you to the search.
+- **Transfers between your accounts** are listed but not added up. When part of the total paid off a loan or went into an investment, the search says how much.
+- **Changed on phones:** the magnifying glass used to search only the period on screen. It now searches everything.
+
 ## v1.42.0 - 2026-12-29
 
 Savings goals for payments you know are coming: the last payment of a car, or a large yearly bill.

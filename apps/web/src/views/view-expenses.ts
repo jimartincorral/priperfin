@@ -56,6 +56,7 @@ import { currencySymbol } from '../utils/currency';
 import { draftFromTransaction, type RecurringDraft } from '../utils/recurring';
 import { budgetBarPercent, budgetHint, usedPercent } from '../utils/budgets';
 import { byTransaction, countText } from '../utils/suggestions';
+import { searchLink } from '../utils/search';
 import { NOTIFY_EVENT } from '../components/app-toast';
 
 
@@ -316,7 +317,6 @@ export class ViewExpenses extends LitElement {
   @state() showReconciliationSheet = false;
   @state() showAccountSheet = false;
   @state() showPeriodSheet = false;
-  @state() searchMode = false;
   @state() bulkMode = false;
   /** 'review' shows only rows needing a category; '' shows everything. */
   @state() quickFilter: '' | 'review' | 'uncategorized' = '';
@@ -1590,7 +1590,31 @@ export class ViewExpenses extends LitElement {
     }
 
     this.loadFiltersFromURL();
+    const wanted = new URLSearchParams(window.location.search).get('tx');
     await this.loadData();
+    if (wanted) await this.openTransaction(wanted);
+  }
+
+  /** What was typed here, in every year instead of the one on screen. */
+  private searchAllYears() {
+    if (!this.filterText.trim()) return;
+    const path = `${getAppBasePath(document.baseURI)}${searchLink(this.filterText)}`;
+    window.location.href = new URL(path, window.location.origin).href;
+  }
+
+  /** Opens one by itself, for a link to it from the search over all years. */
+  private async openTransaction(id: string) {
+    const rows = this.filteredTransactions;
+    const index = rows.findIndex((t) => t.id === id);
+    if (index < 0) return;
+    if (this.isMobile) {
+      this.openTransactionSheet(rows[index]);
+      return;
+    }
+    this.currentPage = Math.floor(index / this.pageSize) + 1;
+    if (this.openRowId !== id) this.toggleRow(rows[index]);
+    await this.updateComplete;
+    this.renderRoot.querySelector('.d-row.open')?.scrollIntoView({ block: 'center' });
   }
 
   loadFiltersFromURL() {
@@ -2354,10 +2378,10 @@ export class ViewExpenses extends LitElement {
       <div class="m-title-row">
         <h1 class="m-title">${i18n.t('nav.expenses')}</h1>
         <div class="m-title-actions">
-          <button class="m-icon-btn" @click="${() => { this.searchMode = true; }}"
-            title="${i18n.t('filters.search')}">
+          <a class="m-icon-btn" href="search" style="text-decoration: none"
+            title="${i18n.t('search.all_years')}" aria-label="${i18n.t('search.all_years')}">
             ${icon('search', 24)}
-          </button>
+          </a>
           <!-- Same action as the desktop toolbar's sync button; without it the
                mobile layout could only reach a sync from the empty state. -->
           <button
@@ -2873,86 +2897,6 @@ export class ViewExpenses extends LitElement {
     });
   }
 
-  // ---- search screen ----
-
-  private renderSearchScreen() {
-    const results = this.mobileTransactions;
-    const total = results.reduce((sum, t) => sum + Math.abs(Number(t.amount) || 0), 0);
-
-    return html`
-      <div class="m-screen x-screen">
-        <div class="m-appbar">
-          <button
-            class="m-icon-btn"
-            @click="${() => { this.searchMode = false; this.filterText = ''; }}"
-            aria-label="${i18n.t('common.back')}">
-            ${icon('arrow_back', 24)}
-          </button>
-          <label class="m-field-with-icon" style="flex: 1">
-            <input
-              class="m-field filled"
-              style="border-radius: 24px; padding-right: 44px"
-              type="text"
-              autofocus
-              placeholder="${i18n.t('filters.search')}"
-              .value="${this.filterText}"
-              @input="${(e: any) => {
-                this.filterText = e.target.value;
-                this.mobileVisibleCount = MOBILE_PAGE_SIZE;
-              }}" />
-            ${this.filterText
-              ? html`<button
-                  class="m-icon-btn"
-                  style="position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px"
-                  @click="${() => { this.filterText = ''; }}">
-                  ${icon('close', 20)}
-                </button>`
-              : icon('search', 20)}
-          </label>
-        </div>
-
-        ${this.filterText ? html`
-          <div class="m-section-label" style="padding: 4px 0 8px">
-            ${i18n.t('mobile.results_count', { count: results.length })} · ${this.money(total)}
-          </div>
-        ` : nothing}
-
-        <div class="x-list">
-          ${results.slice(0, this.mobileVisibleCount).map(tx => {
-            const category = this.categoryLabel(tx);
-            const amount = Number(tx.amount) || 0;
-            return html`
-              <div class="x-row" style="min-height: 60px" role="button" tabindex="0"
-                @click="${() => this.openTransactionSheet(tx)}">
-                <span class="m-avatar" style="width: 36px; height: 36px; border-radius: 18px">
-                  ${category?.icon || ''}
-                </span>
-                <div class="x-row-main">
-                  <div class="x-row-desc">${tx.description}</div>
-                  <div class="x-row-cat">
-                    ${new Date(tx.date).toLocaleDateString(i18n.getLocale(), {
-                      weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
-                    })}
-                    ${category ? ` · ${category.name}` : ''}
-                  </div>
-                </div>
-                <span class="m-amount ${amount >= 0 ? 'positive' : ''}">
-                  ${amount < 0 ? '−' : '+'}${Math.abs(amount).toFixed(2)}
-                </span>
-              </div>
-            `;
-          })}
-          ${this.mobileVisibleCount < results.length
-            ? html`<div id="m-sentinel" style="height: 1px"></div>`
-            : nothing}
-        </div>
-
-        ${this.renderTransactionSheet()}
-        ${snackbar(this.snack)}
-      </div>
-    `;
-  }
-
   // ---- sheets ----
 
   private renderMobilePeriodSheet() {
@@ -3322,14 +3266,6 @@ export class ViewExpenses extends LitElement {
   }
 
   private renderMobile() {
-    if (this.searchMode) {
-      return html`
-        ${this.renderSearchScreen()}
-        ${this.renderConfirmSheet()}
-        ${this.renderSharedModals()}
-      `;
-    }
-
     return html`
       <div class="m-screen x-screen">
         ${this.bulkMode ? this.renderBulkBar() : html`
@@ -4040,7 +3976,8 @@ export class ViewExpenses extends LitElement {
             type="text"
             placeholder="${i18n.t('desktop.search_transactions')}"
             .value="${this.filterText}"
-            @input="${(e: any) => { this.filterText = e.target.value; this.currentPage = 1; }}" />
+            @input="${(e: any) => { this.filterText = e.target.value; this.currentPage = 1; }}"
+            @keydown="${(e: KeyboardEvent) => { if (e.key === 'Enter') this.searchAllYears(); }}" />
         </div>
 
         <button
@@ -4315,6 +4252,10 @@ export class ViewExpenses extends LitElement {
           </button>
         ` : nothing}
 
+        ${this.filterText.trim() ? html`
+          <a class="d-link" style="padding: 0 8px; text-decoration: none" href="${searchLink(this.filterText)}">${i18n.t('search.all_years')}</a>
+        ` : nothing}
+
         <div class="d-spacer"></div>
         <span class="d-count">
           ${i18n.t('desktop.match_count', {
@@ -4518,6 +4459,9 @@ export class ViewExpenses extends LitElement {
               ? html`
                 <div class="d-empty-row">
                   ${i18n.t('mobile.no_transactions_for', { period: this.periodLabel() })}
+                  ${this.filterText.trim() ? html`
+                    <a class="d-link" style="text-decoration: none" href="${searchLink(this.filterText)}">${i18n.t('search.all_years')}</a>
+                  ` : nothing}
                 </div>
               `
               : rows.map((tx, index) => this.renderDesktopRow(tx, index))}

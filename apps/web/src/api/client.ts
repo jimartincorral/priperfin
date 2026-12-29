@@ -937,6 +937,57 @@ export const bankCheckApi = {
     },
 };
 
+/** Days are 'YYYY-MM-DD'. */
+export interface FoundTransaction {
+    id: string;
+    day: string;
+    amount: number;
+    /** What of `amount` was looked for: less when only some parts of it match. */
+    matched: number;
+    description: string;
+    notes: string | null;
+    category: Pick<RecurringCategory, 'name' | 'icon' | 'parentName'> | null;
+    /** What was found is split over several categories. */
+    split: boolean;
+    accountName: string | null;
+    pending: boolean;
+    kind: 'transfer' | 'investment' | 'loan' | null;
+}
+
+export interface YearFound {
+    year: number;
+    count: number;
+    paid: number;
+    received: number;
+}
+
+export interface SearchResult {
+    count: number;
+    /** How many of them only move money between the user's own accounts. */
+    transfers: number;
+    paid: number;
+    received: number;
+    /** What of that paid off a loan or went into an investment. */
+    notSpending: number;
+    first: string | null;
+    last: string | null;
+    years: YearFound[];
+    /** How many there are in the year asked for, or in all. */
+    listed: number;
+    transactions: FoundTransaction[];
+}
+
+/** Transactions of all years at once, and what they come to. */
+export const searchApi = {
+    async find(q: string, opts: { year?: number | null; limit?: number } = {}): Promise<SearchResult> {
+        return api.get('/transactions/search', {
+            q,
+            ...(opts.year && { year: opts.year }),
+            ...(opts.limit && { limit: opts.limit }),
+        });
+    },
+};
+
 /** Categories, rules and budgets PriPerFin suggests; nothing changes until one is accepted. */
 export const suggestionsApi = {
     async getAll(): Promise<Suggestions> {
