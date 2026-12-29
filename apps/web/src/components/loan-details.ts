@@ -1,12 +1,14 @@
 import { LitElement, html, css, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
-import { loansApi, type Asset, type Loan, type LoanPayment } from '../api/client';
+import { loansApi, type Asset, type Loan, type LoanChange, type LoanPayment, type RepaymentEffect, type RepaymentQuestion } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { desktopUI } from '../styles/desktop-ui';
 import { loanStyles } from '../styles/loan-styles';
 import { icon, mobileUI } from '../styles/mobile-ui';
-import { changeText, debtPoints, monthText, ownShare, rateText, reviewDue, reviewText, termText } from '../utils/loans';
+import {
+  changeText, debtPoints, effectText, monthText, ownShare, questionText, rateText, reviewDue, reviewText, termText,
+} from '../utils/loans';
 import { formatDay, money, todayHere } from '../utils/recurring';
 import { signedMoney } from '../utils/trends';
 import { likelyRows, paymentRows, paymentRowStyles, PaymentSearch } from './payment-rows';
@@ -19,7 +21,8 @@ interface ChangeForm {
   kind: ChangeKind;
   day: string;
   figure: string;
-  shorter: boolean;
+  /** Null until they choose: neither is more likely than the other. */
+  shorter: boolean | null;
   months: string;
 }
 
@@ -93,20 +96,28 @@ export class LoanDetails extends LitElement {
       // A bank tells the next rate before it applies
       day: kind === 'RATE' && nextReview ? nextReview : todayHere(),
       figure: '',
-      shorter: true,
+      shorter: null,
       months: '',
     };
     void this.updateComplete.then(() => (this.renderRoot.querySelector('input[name="figure"]') as HTMLInputElement | null)?.focus());
   }
 
+  private complete(f: ChangeForm): boolean {
+    return f.figure !== '' && f.day !== '' && (f.kind !== 'EXTRA' || f.shorter !== null);
+  }
+
+  private answer(id: string, answer: RepaymentEffect | 'NO') {
+    return this.change(() => loansApi.answerRepayment(this.loan.id, id, answer));
+  }
+
   private async saveChange() {
     const { form: f, loan } = this;
-    if (!f || f.figure === '' || !f.day) return;
+    if (!f || !this.complete(f)) return;
     const amount = Number(f.figure);
     const change = f.kind === 'RATE'
       ? { kind: f.kind, day: f.day, rate: amount }
       : f.kind === 'EXTRA'
-        ? { kind: f.kind, day: f.day, amount, shorter: f.shorter }
+        ? { kind: f.kind, day: f.day, amount, shorter: f.shorter! }
         : { kind: f.kind, day: f.day, amount, ...(f.months ? { months: Number(f.months) } : {}) };
     if (await this.change(() => loansApi.setChange(loan.id, change))) this.form = null;
   }
@@ -120,6 +131,7 @@ export class LoanDetails extends LitElement {
       firstPayment: l.firstPayment,
       months: l.months,
       rate: l.firstRate,
+      finalPayment: l.finalPayment,
       reviewMonths: l.reviewMonths,
       firstReview: l.firstReview,
       followPayments,
@@ -137,6 +149,7 @@ export class LoanDetails extends LitElement {
       <div class="grid">
         <div class="column">
           ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : nothing}
+          ${this.renderQuestions()}
           ${this.renderStanding()}
           ${this.loan.next ? html`<early-repayment .loan="${this.loan}"></early-repayment>` : nothing}
         </div>
@@ -145,6 +158,35 @@ export class LoanDetails extends LitElement {
           ${this.renderChanges()}
         </div>
       </div>
+    `;
+  }
+
+  /** Early repayments nobody has said the effect of. */
+  private renderQuestions() {
+    const { questions } = this.loan;
+    if (!questions.length) return nothing;
+    const today = todayHere();
+    const way = (q: RepaymentQuestion, effect: RepaymentEffect) => html`
+      <button class="answer" ?disabled="${this.busy}" @click="${() => this.answer(q.id, effect)}">
+        <strong>${this.t(effect === 'SOONER' ? 'effect_shorter' : 'effect_lower')}</strong>
+        <span>${effectText(q, effect)}</span>
+        ${q.guess === effect ? html`<span class="fits">${icon('check', 16)}${this.t('question_fits')}</span>` : nothing}
+      </button>
+    `;
+    return html`
+      <section class="d-panel questions">
+        <h2>${this.t(questions.length === 1 ? 'questions_title_one' : 'questions_title', { count: questions.length })}</h2>
+        ${questions.map((q) => html`
+          <div class="question" role="group" aria-label="${questionText(q, today)}">
+            <p>${questionText(q, today)}</p>
+            ${q.description ? html`<p class="muted">${q.description}${q.accountName ? ` · ${q.accountName}` : ''}</p>` : nothing}
+            <div class="answers">${way(q, 'LOWER')}${way(q, 'SOONER')}</div>
+            <button class="d-btn-text" ?disabled="${this.busy}" @click="${() => this.answer(q.id, 'NO')}">
+              ${this.t(q.from === 'typed' ? 'question_leave' : 'question_no')}
+            </button>
+          </div>
+        `)}
+      </section>
     `;
   }
 
@@ -187,6 +229,7 @@ export class LoanDetails extends LitElement {
           ${l.next ? html`
             ${stat(this.t('stat_end'), monthText(l.endsOn!))}
             ${stat(this.t('stat_left'), termText(l.paymentsLeft))}
+            ${l.finalPayment ? stat(this.t('stat_final'), money(l.lastAmount)) : nothing}
             ${stat(this.t('stat_interest_left'), money(l.interestLeft))}
           ` : nothing}
           ${stat(this.t('stat_interest_paid'), money(l.interestPaid))}
@@ -266,9 +309,22 @@ export class LoanDetails extends LitElement {
     `;
   }
 
+  /** What was typed in, and the early repayments among the payments. */
+  private get allChanges(): { change: LoanChange; typed: boolean }[] {
+    const { changes, payments } = this.loan;
+    return [
+      ...changes.map((change) => ({ change, typed: true })),
+      ...payments.filter((p) => p.answer).map(({ id, day, amount, answer }) => ({
+        change: { id, day, kind: 'EXTRA' as const, amount: Math.abs(amount), shorter: answer === 'SOONER' },
+        typed: false,
+      })),
+    ].sort((a, b) => b.change.day.localeCompare(a.change.day));
+  }
+
   private renderChanges() {
     const l = this.loan;
     const today = todayHere();
+    const changes = this.allChanges;
     const kinds: [ChangeKind, string, string][] = [
       ['EXTRA', 'change_add_extra', 'savings'],
       ['RATE', 'change_add_rate', 'percent'],
@@ -287,13 +343,21 @@ export class LoanDetails extends LitElement {
             `)}
           </div>
         `}
-        ${l.changes.length ? html`
+        ${changes.length ? html`
           <ul>
-            ${[...l.changes].reverse().map((c) => html`
+            ${changes.map(({ change: c, typed }) => html`
               <li>
-                <span class="what"><span>${changeText(c)}</span><span class="muted">${formatDay(c.day, today)}</span></span>
-                <button class="d-icon-btn small" ?disabled="${this.busy}" title="${this.t('change_remove')}" aria-label="${this.t('change_remove')}: ${changeText(c)}"
-                  @click="${() => this.change(() => loansApi.removeChange(l.id, c.id))}">${icon('delete', 18)}</button>
+                <span class="what">
+                  <span>${changeText(c)}</span>
+                  <span class="muted">${formatDay(c.day, today)}</span>
+                  ${c.kind === 'EXTRA' ? html`
+                    <button class="switch" ?disabled="${this.busy}" @click="${() => this.answer(c.id, c.shorter ? 'LOWER' : 'SOONER')}">
+                      ${this.t(c.shorter ? 'effect_to_lower' : 'effect_to_sooner')}
+                    </button>
+                  ` : nothing}
+                </span>
+                ${typed ? html`<button class="d-icon-btn small" ?disabled="${this.busy}" title="${this.t('change_remove')}" aria-label="${this.t('change_remove')}: ${changeText(c)}"
+                  @click="${() => this.change(() => loansApi.removeChange(l.id, c.id))}">${icon('delete', 18)}</button>` : nothing}
               </li>
             `)}
           </ul>
@@ -329,7 +393,8 @@ export class LoanDetails extends LitElement {
           ` : nothing}
           ${f.kind === 'EXTRA' ? html`
             <div class="wide" role="radiogroup" aria-label="${this.t('change_effect')}">
-              ${[true, false].map((shorter) => html`
+              <span class="label">${this.t('change_effect')}</span>
+              ${[false, true].map((shorter) => html`
                 <label class="check">
                   <input type="radio" name="shorter" .checked="${f.shorter === shorter}" @change="${() => { this.form = { ...f, shorter }; }}" />
                   <span>${this.t(shorter ? 'effect_shorter' : 'effect_lower')}</span>
@@ -340,7 +405,7 @@ export class LoanDetails extends LitElement {
           <p class="muted wide">${this.t(`change_hint_${kind}`)}</p>
         </div>
         <div class="acts">
-          <button class="d-btn small" ?disabled="${this.busy || f.figure === ''}">${i18n.t('common.save')}</button>
+          <button class="d-btn small" ?disabled="${this.busy || !this.complete(f)}">${i18n.t('common.save')}</button>
           <button type="button" class="d-btn-text" @click="${() => { this.form = null; }}">${i18n.t('common.cancel')}</button>
         </div>
       </form>
@@ -357,11 +422,29 @@ export class LoanDetails extends LitElement {
     .paid .muted { font: 400 12px/16px 'Roboto', sans-serif; }
     form { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 12px; background: var(--md-sys-color-surface-container); }
     li .what { font: 400 14px/20px 'Roboto', sans-serif; padding: 4px 0; }
+    .label { font: 500 13px/16px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
+    .switch { align-self: flex-start; padding: 2px 0; background: none; color: var(--md-sys-color-primary); font: 500 13px/20px 'Roboto', sans-serif; text-align: left; cursor: pointer; }
+    .questions { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .questions .muted { color: inherit; }
+    .question { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .question + .question { padding-top: 14px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .question p { text-wrap: pretty; overflow-wrap: anywhere; }
+    .question .d-btn-text { margin-left: -12px; color: inherit; }
+    .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; width: 100%; margin-top: 6px; }
+    .answer {
+      display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; text-align: left; cursor: pointer;
+      background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font: 400 13px/18px 'Roboto', sans-serif;
+    }
+    .answer:hover { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+    .answer strong { font: 500 14px/20px 'Roboto', sans-serif; }
+    .answer:disabled { opacity: 0.6; cursor: default; }
+    .fits { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-weight: 500; }
     @media (min-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr) 400px; } }
     @media (max-width: 600px) {
       .grid, .column { gap: 12px; }
       .notice { flex-wrap: wrap; padding: 12px 14px; }
       .notice .d-btn-text { margin-left: 18px; }
+      .switch { min-height: 44px; }
     }
   `];
 }

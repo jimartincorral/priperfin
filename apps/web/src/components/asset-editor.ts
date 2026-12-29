@@ -14,6 +14,8 @@ interface Form {
   change: string;
 }
 
+const dayBefore = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
 const KINDS: AssetKind[] = ['HOME', 'CAR', 'OTHER'];
 
 /**
@@ -45,12 +47,13 @@ export class AssetEditor extends LitElement {
   protected willUpdate(changed: PropertyValues<this>) {
     if (!changed.has('editing')) return;
     const from = this.editing;
+    const first = from && from !== 'new' ? from.values.at(-1) : undefined;
     this.form = from && {
       name: from === 'new' ? '' : from.name,
       kind: from === 'new' ? 'HOME' : from.kind,
       worth: '',
-      since: '',
-      paid: '',
+      since: first?.day ?? '',
+      paid: first ? String(first.value) : '',
       change: from === 'new' || from.yearlyChange === null ? '' : String(from.yearlyChange),
     };
     this.error = '';
@@ -89,6 +92,7 @@ export class AssetEditor extends LitElement {
         if (earlier) await assetsApi.setValue(id, now.day, now.value);
       } else {
         await assetsApi.update(editing.id, input);
+        await this.saveFirst(editing, f.since, Number(f.paid));
       }
       this.dispatchEvent(new CustomEvent('saved'));
     } catch (e: any) {
@@ -96,6 +100,21 @@ export class AssetEditor extends LitElement {
     } finally {
       this.saving = false;
     }
+  }
+
+  /** The day it became theirs and what they paid, when either is different. */
+  private async saveFirst(asset: Asset, day: string, value: number) {
+    const first = asset.values.at(-1);
+    if (!first || (day === first.day && value === first.value)) return;
+    // The only value is what it is worth now: an earlier one comes before it
+    const before = asset.values.length === 1 && day < first.day;
+    await assetsApi.setValue(asset.id, day, value, before ? undefined : first.day);
+  }
+
+  /** It cannot have become theirs after a later value. */
+  private get lastSince(): string {
+    const second = this.editing && this.editing !== 'new' ? this.editing.values.at(-2) : undefined;
+    return second ? dayBefore(second.day) : this.today;
   }
 
   render() {
@@ -147,7 +166,21 @@ export class AssetEditor extends LitElement {
             </div>
             <span class="hint" style="margin-top: 6px">${t('field_since_hint')}</span>
           </div>
-        ` : nothing}
+        ` : html`
+          <div>
+            <div class="pair">
+              <label class="field">
+                <span>${t('field_since_edit')}</span>
+                <input name="since" type="date" required max="${this.lastSince}" .value="${f.since}" @change="${set('since')}" />
+              </label>
+              <label class="field">
+                <span>${t('field_paid_edit')}</span>
+                <input name="paid" type="number" inputmode="decimal" step="0.01" min="0" required .value="${f.paid}" @input="${set('paid')}" />
+              </label>
+            </div>
+            <span class="hint" style="margin-top: 6px">${t('field_since_edit_hint')}</span>
+          </div>
+        `}
 
         <label class="field">
           <span>${t('field_change')}</span>

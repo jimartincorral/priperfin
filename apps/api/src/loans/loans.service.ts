@@ -3,8 +3,9 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnApplicationBootstrap,
 } from '@nestjs/common';
-import { LoanChangeKind, Prisma } from '../generated/client';
+import { EarlyRepayment, LoanChangeKind, Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { fromCents } from '../monthly-balances/ledger';
 import { wording } from '../investments/investment-engine';
@@ -21,12 +22,16 @@ import {
 } from '../investments/payments';
 import {
   likelyPayments,
+  likelyRepayments,
   LoanChangeFacts,
   LoanFacts,
   LoanHistory,
+  LoanPayment,
   loanStanding,
   loanYears,
+  saysWhat,
   startOf,
+  Ways,
 } from './loan-engine';
 import { LoanChangeDto, LoanDto } from './loans.dto';
 
@@ -46,13 +51,26 @@ const WITH_FACTS = {
       notes: true,
       merchant: true,
       debtPart: true,
+      earlyRepayment: true,
       isTransfer: true,
       account: { select: { id: true, name: true } },
     },
   },
 } satisfies Prisma.LoanInclude;
 
+/** A payment that is no longer in a loan. */
+export const LEFT = {
+  loanId: null,
+  debtPart: null,
+  earlyRepayment: null,
+  isTransfer: false,
+};
+
 type LoanRow = Prisma.LoanGetPayload<{ include: typeof WITH_FACTS }>;
+/** `no`: the user said it is none of that loan's. */
+type Open = ((loanId: string) => PaymentRow[]) & {
+  no: (loanId: string, id: string) => boolean;
+};
 type Db = PrismaService | Prisma.TransactionClient;
 
 const changeOf = (c: LoanRow['changes'][number]): LoanChangeFacts => {
@@ -76,40 +94,88 @@ const changeOf = (c: LoanRow['changes'][number]): LoanChangeFacts => {
   }
 };
 
+const loanPaymentOf = (
+  t: PaymentRow & { earlyRepayment?: EarlyRepayment | null },
+): LoanPayment => ({
+  id: t.id,
+  day: dayOf(t.date),
+  amount: -t.amount.toNumber(),
+  answer: t.earlyRepayment ?? null,
+  says: saysWhat(textOf(t)),
+});
+
+const candidateOf = (t: PaymentRow) => ({
+  ...loanPaymentOf(t),
+  text: textOf(t),
+});
+
 const factsOf = (row: LoanRow): LoanFacts => ({
   amount: row.amount.toNumber(),
   firstPayment: row.firstPayment,
   months: row.months,
   rate: row.rate.toNumber(),
+  finalPayment: row.finalPayment?.toNumber() ?? null,
   reviewMonths: row.reviewMonths,
   firstReview: row.firstReview,
   changes: row.changes.map(changeOf),
-  payments: row.transactions.map((t) => ({
-    id: t.id,
-    day: dayOf(t.date),
-    amount: -t.amount.toNumber(),
-  })),
+  payments: row.transactions.map(loanPaymentOf),
 });
 
-const candidateOf = (t: PaymentRow) => ({
-  id: t.id,
-  day: dayOf(t.date),
-  amount: -t.amount.toNumber(),
-  text: textOf(t),
-});
+/** An early repayment the user has to say the effect of. */
+export interface RepaymentQuestion {
+  /** The payment's, or that of the change when it was typed in. */
+  id: string;
+  /**
+   * 'linked' is in the loan already, 'new' is not yet, and 'typed' was typed
+   * in the other way than its payments since then say.
+   */
+  from: 'linked' | 'new' | 'typed';
+  day: string;
+  /** As a positive figure. */
+  amount: number;
+  description: string | null;
+  accountName: string | null;
+  /** The next payment and the end, each way. */
+  sooner: { amount: number; endsOn: string };
+  lower: { amount: number; endsOn: string };
+  /** What the payments since then say. */
+  guess: 'SOONER' | 'LOWER' | null;
+}
 
 /**
  * Loans, and which payments are theirs. How a loan runs is in loan-engine.ts.
  *
- * The only one that may set `loanId` and `debtPart`: what a payment paid off is
- * kept with it, so reports and budgets can leave that part out, and worked out
- * again whenever something about the loan or its payments changes (`settle`).
+ * The only one that may set `loanId`, `debtPart` and `earlyRepayment`: what a
+ * payment paid off is kept with it, so reports and budgets can leave that part
+ * out, and worked out again whenever something about the loan or its payments
+ * changes (`settle`).
  */
 @Injectable()
-export class LoansService {
+export class LoansService implements OnApplicationBootstrap {
   private readonly logger = new Logger(LoansService.name);
 
   constructor(private prisma: PrismaService) {}
+
+  /** What each payment paid off may be worked out better than it was before. */
+  async onApplicationBootstrap() {
+    await this.settleAll();
+  }
+
+  /**
+   * After an update or a restored backup: what an older version stored may be
+   * wrong. Never in the way of either.
+   */
+  async settleAll(profileId?: string) {
+    try {
+      const loans = await this.prisma.loan.findMany({
+        where: { profileId },
+        select: { id: true },
+      });
+      for (const { id } of loans) await this.settle(id);
+    } catch (error) {
+      this.logger.warn(`Could not check the loans: ${error?.message}`);
+    }
+  }
 
   /** Every loan as it stands today, and the payments that look like its own. */
   async findAll(profileId: string, now = new Date()) {
@@ -120,6 +186,7 @@ export class LoansService {
     return rows.map((row) => {
       const facts = factsOf(row);
       const history = new LoanHistory(facts);
+      const likely = this.likely(row, history, open, today);
       return {
         id: row.id,
         name: row.name,
@@ -129,6 +196,7 @@ export class LoansService {
         firstPayment: row.firstPayment,
         months: row.months,
         firstRate: facts.rate,
+        finalPayment: facts.finalPayment ?? null,
         reviewMonths: row.reviewMonths,
         firstReview: row.firstReview,
         followPayments: row.followPayments,
@@ -142,9 +210,19 @@ export class LoansService {
             kind: share.kind,
             interest: fromCents(share.interest),
             debt: fromCents(share.debt),
+            // Only an early repayment that is not among the changes has one
+            ...(history.isEarly(t.id) ? { answer: t.earlyRepayment } : {}),
           };
         }),
-        likely: this.likely(row, history, open, today).map(paymentOf),
+        likely: likely.map(paymentOf),
+        questions: this.questions(
+          row,
+          history,
+          open,
+          new Set(likely.map((t) => t.id)),
+          rows.filter((other) => other !== row).map((other) => other.name),
+          today,
+        ),
       };
     });
   }
@@ -199,7 +277,7 @@ export class LoansService {
     await this.prisma.$transaction([
       this.prisma.transaction.updateMany({
         where: { loanId: id, profileId },
-        data: { loanId: null, debtPart: null, isTransfer: false },
+        data: LEFT,
       }),
       this.prisma.dismissedSuggestion.deleteMany({
         where: { profileId, key: { startsWith: dismissedPaymentKey(id, '') } },
@@ -244,14 +322,24 @@ export class LoansService {
     return { id };
   }
 
-  async addPayments(id: string, transactionIds: string[], profileId: string) {
+  async addPayments(
+    id: string,
+    transactionIds: string[],
+    profileId: string,
+    earlyRepayment: EarlyRepayment | null = null,
+  ) {
     await this.owned(id, profileId);
     const ids = [...new Set(transactionIds)];
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.transaction.updateMany({
         where: { id: { in: ids }, ...free(profileId), amount: { lt: 0 } },
         // A transfer to an account that is not here: the loan is where it went
-        data: { loanId: id, isTransfer: false, transferAccountId: null },
+        data: {
+          loanId: id,
+          earlyRepayment,
+          isTransfer: false,
+          transferAccountId: null,
+        },
       });
       allOrNone(count, ids.length);
       await this.settle(id, tx);
@@ -263,11 +351,62 @@ export class LoansService {
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.transaction.updateMany({
         where: { id: transactionId, loanId: id, profileId },
-        data: { loanId: null, debtPart: null, isTransfer: false },
+        data: LEFT,
       });
       if (!count) throw new NotFoundException('Transaction not found');
       await this.settle(id, tx);
     });
+    return { id };
+  }
+
+  /**
+   * What an early repayment changed, or that it is not one. `repaymentId` is a
+   * question's id: a payment, in the loan or not yet, or a change that was
+   * typed in. Null takes the answer back.
+   */
+  async answer(
+    id: string,
+    repaymentId: string,
+    answer: EarlyRepayment | null,
+    profileId: string,
+  ) {
+    await this.owned(id, profileId);
+    const says = answer === 'SOONER' || answer === 'LOWER';
+    const payment = await this.prisma.transaction.findFirst({
+      where: { id: repaymentId, profileId, loanId: id },
+      select: { id: true },
+    });
+    if (payment) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.transaction.update({
+          where: { id: repaymentId },
+          data: { earlyRepayment: answer },
+        });
+        await this.settle(id, tx);
+      });
+      return { id };
+    }
+
+    if (says) {
+      const change = {
+        id: repaymentId,
+        loanId: id,
+        kind: LoanChangeKind.EXTRA,
+      };
+      const { count } = await this.prisma.loanChange.updateMany({
+        where: change,
+        data: { shorter: answer === 'SOONER' },
+      });
+      if (count) await this.settle(id);
+      else await this.addPayments(id, [repaymentId], profileId, answer);
+    }
+    if (answer === 'NO') {
+      await this.dismissPayments(id, [repaymentId], profileId);
+    } else {
+      await this.prisma.dismissedSuggestion.deleteMany({
+        where: { profileId, key: dismissedPaymentKey(id, repaymentId) },
+      });
+    }
     return { id };
   }
 
@@ -368,7 +507,7 @@ export class LoansService {
   }
 
   /** What could still be a payment of these loans, per loan. */
-  private async open(profileId: string, rows: LoanRow[]) {
+  private async open(profileId: string, rows: LoanRow[]): Promise<Open> {
     const from = rows.map(startOf).sort()[0];
     const [payments, dismissed] = await Promise.all([
       freePayments(this.prisma, profileId, {
@@ -380,15 +519,19 @@ export class LoansService {
         select: { key: true },
       }),
     ]);
-    const no = new Set(dismissed.map((d) => d.key));
-    return (loanId: string) =>
-      payments.filter((t) => !no.has(dismissedPaymentKey(loanId, t.id)));
+    const keys = new Set(dismissed.map((d) => d.key));
+    const no = (loanId: string, id: string) =>
+      keys.has(dismissedPaymentKey(loanId, id));
+    return Object.assign(
+      (loanId: string) => payments.filter((t) => !no(loanId, t.id)),
+      { no },
+    );
   }
 
   private likely(
     row: LoanRow,
     history: LoanHistory,
-    open: (loanId: string) => PaymentRow[],
+    open: Open,
     today: string,
   ): PaymentRow[] {
     const payments = open(row.id);
@@ -404,6 +547,79 @@ export class LoansService {
     return payments.filter((t) => found.has(t.id));
   }
 
+  /** The early repayments to ask about, the newest first. */
+  private questions(
+    row: LoanRow,
+    history: LoanHistory,
+    open: Open,
+    likely: Set<string>,
+    others: string[],
+    today: string,
+  ): RepaymentQuestion[] {
+    const free = open(row.id).filter((t) => !likely.has(t.id));
+    const found = new Set(
+      likelyRepayments(
+        row.name,
+        history,
+        row.transactions.map(candidateOf),
+        free.map(candidateOf),
+        others,
+        today,
+      ),
+    );
+    const ask = (
+      from: RepaymentQuestion['from'],
+      { id, day, amount }: { id: string; day: string; amount: number },
+      ways: Ways | null,
+      payment?: PaymentRow,
+    ): RepaymentQuestion[] =>
+      ways
+        ? [
+            {
+              id,
+              from,
+              day,
+              amount,
+              description: payment?.description ?? null,
+              accountName: payment?.account?.name ?? null,
+              sooner: {
+                ...ways.sooner,
+                amount: fromCents(ways.sooner.amount),
+              },
+              lower: { ...ways.lower, amount: fromCents(ways.lower.amount) },
+              guess:
+                ways.guess === null ? null : ways.guess ? 'SOONER' : 'LOWER',
+            },
+          ]
+        : [];
+    return [
+      ...history.payments
+        .filter((p) => history.unclear(p))
+        .flatMap((p) =>
+          ask(
+            'linked',
+            p,
+            history.ways(p),
+            row.transactions.find((t) => t.id === p.id),
+          ),
+        ),
+      ...free
+        .filter((t) => found.has(t.id))
+        .flatMap((t) => {
+          const p = loanPaymentOf(t);
+          return ask('new', p, history.ways(p), t);
+        }),
+      ...row.changes.flatMap((c, i) => {
+        const change = history.changes[i];
+        if (change.kind !== 'EXTRA' || open.no(row.id, c.id)) return [];
+        const ways = history.ways(change);
+        return ways && ways.guess !== null && ways.guess !== change.shorter
+          ? ask('typed', { ...change, id: c.id }, ways)
+          : [];
+      }),
+    ].sort((a, b) => b.day.localeCompare(a.day));
+  }
+
   private dataOf(dto: LoanDto) {
     const variable = Boolean(dto.reviewMonths && dto.firstReview);
     return {
@@ -413,6 +629,7 @@ export class LoansService {
       firstPayment: dto.firstPayment,
       months: dto.months,
       rate: dto.rate,
+      finalPayment: dto.finalPayment ?? null,
       reviewMonths: variable ? dto.reviewMonths : null,
       firstReview: variable ? dto.firstReview : null,
       followPayments: dto.followPayments,
@@ -422,6 +639,11 @@ export class LoansService {
   private async check(dto: LoanDto, profileId: string) {
     checkDay(dto.firstPayment, true);
     if (dto.firstReview) checkDay(dto.firstReview, true);
+    if (dto.finalPayment && dto.finalPayment > dto.amount) {
+      throw new BadRequestException(
+        'The last payment cannot be more than what was borrowed',
+      );
+    }
     if (dto.assetId) {
       const asset = await this.prisma.asset.findFirst({
         where: { id: dto.assetId, profileId },

@@ -41,6 +41,11 @@ export class AcceptItemDto {
   @IsOptional()
   @IsIn(['this', 'next'])
   from?: 'this' | 'next';
+
+  /** Early repayments: what it changed. */
+  @IsOptional()
+  @IsIn(['SOONER', 'LOWER'])
+  repayment?: 'SOONER' | 'LOWER';
 }
 
 export class AcceptSuggestionsDto {

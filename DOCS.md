@@ -91,8 +91,9 @@ then, and the money you put in stops counting as spending.
 Below them you can add your **loans**, such as a mortgage, and your **home and
 valuables**. Net worth then counts both. Of each loan payment you add, only the
 interest counts as spending, because the rest pays off your debt. For each loan
-you see what you still owe, when it ends and what repaying early would save, and
-**Buying a home** works out what you need to have saved. Full guide in the
+you see what you still owe, when it ends and what repaying early would save.
+PriPerFin recognises an early repayment and asks whether it lowered the payment or
+the time left. **Buying a home** works out what you need to have saved. Full guide in the
 [README](https://github.com/jimartincorral/priperfin#loans-home-and-valuables).
 
 ## Home Assistant entities (optional)

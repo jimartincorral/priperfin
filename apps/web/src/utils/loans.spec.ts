@@ -8,7 +8,7 @@ const loan = (extra: Partial<Loan> = {}): Loan => ({
   reviewMonths: null, firstReview: null, followPayments: false, startsOn: '2024-01-05',
   owed: 100000, rate: 3, next: { due: '2027-01-05', amount: 665.52, interest: 250, principal: 415.52 },
   paymentsLeft: 189, endsOn: '2042-09-05', interestPaid: 9000, interestLeft: 25000, repaid: 20000,
-  nextReview: null, changes: [], years: [], payments: [], likely: [], ...extra,
+  finalPayment: null, nextReview: null, changes: [], years: [], payments: [], likely: [], questions: [], ...extra,
 } as Loan);
 
 beforeEach(() => { i18n.setLocale('en'); localStorage.setItem('priperfin_currency', 'EUR'); });
@@ -76,6 +76,26 @@ describe('repaying early', () => {
     const paid = whatIf(loan(), { kind: 'once', amount: 10000, from: 1, fee: 2 })!;
     expect(paid.shorter.fees).toBe(200);
     expect(saved(paid.asNow, paid.shorter)).toBeCloseTo(saved(free.asNow, free.shorter) - 200, 2);
+  });
+
+  it('keeps a larger last payment as the last one', () => {
+    // 20,000 at 6 %, 48 payments and a last one of 8,500
+    const car = loan({
+      owed: 20000, rate: 6, paymentsLeft: 49, finalPayment: 8500, next: { due: '2027-01-05', amount: 313.36, interest: 100, principal: 213.36 },
+    });
+    const { asNow, lower, shorter } = whatIf(car, { kind: 'once', amount: 3000, from: 12, fee: 0 })!;
+    const last = (run: typeof asNow) => run.owed[run.owed.length - 2] * 1.005;
+    expect(asNow.months).toBe(49);
+    expect(Math.abs(last(asNow) - 8500)).toBeLessThan(1);
+    expect(lower.months).toBe(49);
+    expect(lower.payment).toBeLessThan(asNow.payment);
+    expect(Math.abs(last(lower) - 8500)).toBeLessThan(1);
+    expect(shorter.months).toBeLessThan(42);
+    expect(last(shorter)).toBeLessThanOrEqual(8502);
+    expect(last(shorter)).toBeGreaterThan(8500 - 314);
+    // Only the last one is left: it goes down by what is repaid
+    const end = whatIf({ ...car, owed: 8457.71, paymentsLeft: 1, next: { ...car.next!, amount: 8500 } }, { kind: 'once', amount: 1000, from: 1, fee: 0 });
+    expect(end).toBeNull();
   });
 
   it('puts both ways on the same years, down to nothing', () => {

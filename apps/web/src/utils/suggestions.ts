@@ -9,6 +9,7 @@ import type {
 import { en } from '../i18n/en';
 import { i18n } from '../i18n/i18n';
 import { budgetLabel } from './budgets';
+import { effectText, questionText } from './loans';
 import { formatDay, money } from './recurring';
 import { sharesText } from './savings';
 
@@ -115,6 +116,18 @@ export function describe(
       detail: t('investment_detail', { text: description, date: formatDay(date, new Date().toISOString().slice(0, 10)) }),
     };
   }
+  if (s.kind === 'loan-repayment') {
+    const { repayment: q } = s;
+    return {
+      icon: '📉',
+      title: `${s.loan}: ${questionText(q, new Date().toISOString().slice(0, 10))}`,
+      detail: [
+        q.description && `${q.description}.`,
+        t('repayment_detail', { lower: effectText(q, 'LOWER'), sooner: effectText(q, 'SOONER') }),
+        q.guess && q.from !== 'typed' && t(q.guess === 'LOWER' ? 'repayment_fits_lower' : 'repayment_fits_sooner'),
+      ].filter(Boolean).join(' '),
+    };
+  }
   if (s.kind === 'loan-payments') {
     return {
       icon: '📉',
@@ -188,6 +201,7 @@ export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind === 'savings-division') return i18n.t('savings.divided');
   if (s.kind === 'investment-payment') return t('done_investment');
   if (s.kind === 'loan-payments') return t('done_loan');
+  if (s.kind === 'loan-repayment') return t('done_repayment');
   return t(s.kind === 'category-merge' ? 'done_merge' : 'done_category');
 }
 

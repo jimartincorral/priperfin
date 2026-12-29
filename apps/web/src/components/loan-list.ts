@@ -4,7 +4,7 @@ import { loansApi, type Loan } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { desktopUI } from '../styles/desktop-ui';
 import { icon, mobileUI } from '../styles/mobile-ui';
-import { monthText } from '../utils/loans';
+import { monthText, questionsText } from '../utils/loans';
 import { formatDay, money, todayHere } from '../utils/recurring';
 
 /** On Reports: what is owed on each loan, and the way to its screen. */
@@ -53,6 +53,7 @@ export class LoanList extends LitElement {
               <span class="muted">${l.next
                 ? this.t('list_next', { amount: money(l.next.amount), date: formatDay(l.next.due, today), end: monthText(l.endsOn!) })
                 : this.t('paid_off_title')}</span>
+              ${l.questions.length ? html`<span class="muted strong">${questionsText(l, today)}</span>` : nothing}
               ${l.likely.length ? html`
                 <span class="muted strong">${this.t(l.likely.length === 1 ? 'likely_one' : 'likely', { count: l.likely.length })}</span>
               ` : nothing}

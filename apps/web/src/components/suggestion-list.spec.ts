@@ -129,6 +129,26 @@ describe('suggestion-list', () => {
     expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key: loan.key, transactionIds: ['a', 'b'] }]);
   });
 
+  it('asks what an early repayment changed', async () => {
+    localStorage.setItem('priperfin_currency', 'EUR');
+    const key = 'loan-repayment|l|x';
+    const repayment = {
+      id: 'x', from: 'new', day: '2026-12-10', amount: 10000, description: 'AMORTIZACION', accountName: 'Main',
+      sooner: { amount: 665.52, endsOn: '2040-10-05' }, lower: { amount: 598.8, endsOn: '2042-09-05' }, guess: 'LOWER',
+    };
+    suggestionsApi.getAll.mockResolvedValue(waiting({ loans: [{ key, kind: 'loan-repayment', loanId: 'l', loan: 'Mortgage', repayment }], total: 1 }));
+    const el = await mount();
+    expect(text(el)).toMatch(/Mortgage: €10,000\.00 on .* looks like an early repayment\. What did it change\?/);
+    expect(text(el)).toContain('With a lower payment: €598.80 a month, until September 2042. Ending sooner: €665.52 a month, until October 2040. Your payments since then fit a lower payment.');
+    button(el, 'The payment goes down').click();
+    await settle(el);
+    expect(suggestionsApi.accept).toHaveBeenLastCalledWith([{ key, repayment: 'LOWER' }]);
+    button(el, 'It is not an early repayment').click();
+    await settle(el);
+    expect(suggestionsApi.dismiss).toHaveBeenCalledWith(key);
+    localStorage.removeItem('priperfin_currency');
+  });
+
   it('accepts a whole group, and can take it back', async () => {
     suggestionsApi.getAll.mockResolvedValue(waiting({ categorise: [group] }));
     const categorised = [{ categoryId: 'food', transactionIds: ['a', 'b'] }];

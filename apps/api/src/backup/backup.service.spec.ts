@@ -31,6 +31,7 @@ jest.mock('fs', () => ({
 
 import { BackupService } from './backup.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { LoansService } from '../loans/loans.service';
 
 // Create a mock PrismaService instance
 const createPrismaMock = () => ({
@@ -67,6 +68,8 @@ import { pipeline } from 'stream/promises';
 // @ts-expect-error - tar package has incomplete type definitions
 import * as tar from 'tar';
 
+const loansMock = { settleAll: jest.fn() };
+
 const PROFILE = 'aaaaaaaa-0000-0000-0000-000000000001';
 const OTHER = 'aaaaaaaa-0000-0000-0000-000000000002';
 
@@ -91,6 +94,7 @@ describe('BackupService', () => {
         BackupService,
         { provide: PrismaService, useValue: prismaMock },
         { provide: ConfigService, useValue: configServiceMock },
+        { provide: LoansService, useValue: loansMock },
       ],
     }).compile();
 
@@ -451,6 +455,19 @@ describe('BackupService', () => {
       expect(tar.extract).not.toHaveBeenCalled();
     });
 
+    it('should work out the loans again, an older backup may have them wrong', async () => {
+      (fs.stat as jest.Mock).mockResolvedValue({ isFile: () => true });
+      (fs.readFile as jest.Mock).mockResolvedValue('{"version":2}');
+      const importData = jest
+        .spyOn(service, 'importProfileData')
+        .mockResolvedValue(undefined as never);
+
+      await service.restoreBackup('/path/to/backup.tar', true, 'profile-1');
+
+      expect(importData).toHaveBeenCalledWith({ version: 2 }, 'profile-1');
+      expect(loansMock.settleAll).toHaveBeenCalledWith('profile-1');
+    });
+
     it('should say so when the file is not a backup', async () => {
       (tar.extract as jest.Mock).mockRejectedValueOnce(
         new Error('TAR_BAD_ARCHIVE'),
@@ -480,6 +497,7 @@ describe('BackupService', () => {
           BackupService,
           { provide: PrismaService, useValue: prismaMock },
           { provide: ConfigService, useValue: customConfigMock },
+          { provide: LoansService, useValue: loansMock },
         ],
       }).compile();
 
@@ -502,6 +520,7 @@ describe('BackupService', () => {
             BackupService,
             { provide: PrismaService, useValue: prismaMock },
             { provide: ConfigService, useValue: invalidKeyConfigMock },
+            { provide: LoansService, useValue: loansMock },
           ],
         }).compile(),
       ).rejects.toThrow('Invalid backup encryption key length');
@@ -522,6 +541,7 @@ describe('BackupService', () => {
           BackupService,
           { provide: PrismaService, useValue: prismaMock },
           { provide: ConfigService, useValue: validKeyConfigMock },
+          { provide: LoansService, useValue: loansMock },
         ],
       }).compile();
 

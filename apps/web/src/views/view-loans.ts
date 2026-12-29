@@ -132,6 +132,7 @@ export class ViewLoans extends LitElement {
       <loan-editor
         .editing="${this.editing}"
         .assets="${this.assets}"
+        .loans="${this.loans ?? []}"
         @close="${() => { this.editing = null; }}"
         @saved="${(e: CustomEvent<string>) => { this.editing = null; this.selectedId = e.detail; void this.load(); }}"></loan-editor>
     `;

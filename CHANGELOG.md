@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.41.0 - 2026-12-29
+
+Early repayments that PriPerFin recognises by itself, loans with a larger last payment, and a home you can correct.
+
+- **Early repayments of a loan are recognised.** PriPerFin finds them among the payments of a loan and among those not in it yet, and asks what each one changed: **the payment goes down** or **the loan ends sooner**. It shows what the payment and the end date would be, and says which one fits what you have paid since. You find the question on **Expenses**, on the loan and under **Suggestions**.
+- **Early repayments you already added are asked about too.** Until now they were treated as ordinary payments, so the monthly payment never changed. What you owe, the interest and your spending are worked out again when you update, so past figures may change a little.
+- **Changed your mind?** Under **What has changed**, each early repayment can be switched between a lower payment and ending sooner. When you type one in by hand, you now have to choose; before, ending sooner was already filled in.
+- **A larger last payment**, common for cars. Say how much it is when you add or edit a loan, and the monthly payment, the interest and what you owe take it into account.
+- **Correct your home and valuables.** **Edit** now also changes since when it is yours and what you paid. Under **Details**, the pencil corrects any value or its day.
+- **Corrected:** a second payment in the same month could move the later payments of a loan one month along.
+
 ## v1.40.1 - 2026-12-28
 
 Corrects a problem in the Windows and macOS app. Nothing changes in Home Assistant or Docker.

@@ -177,6 +177,15 @@ export const AccountType: {
 export type AccountType = (typeof AccountType)[keyof typeof AccountType]
 
 
+export const EarlyRepayment: {
+  SOONER: 'SOONER',
+  LOWER: 'LOWER',
+  NO: 'NO'
+};
+
+export type EarlyRepayment = (typeof EarlyRepayment)[keyof typeof EarlyRepayment]
+
+
 export const RuleMode: {
   AUTO_APPLY: 'AUTO_APPLY',
   SUGGEST: 'SUGGEST'
@@ -251,6 +260,10 @@ export const BudgetPeriod: typeof $Enums.BudgetPeriod
 export type AccountType = $Enums.AccountType
 
 export const AccountType: typeof $Enums.AccountType
+
+export type EarlyRepayment = $Enums.EarlyRepayment
+
+export const EarlyRepayment: typeof $Enums.EarlyRepayment
 
 export type RuleMode = $Enums.RuleMode
 
@@ -8957,6 +8970,7 @@ export namespace Prisma {
     investmentId: string | null
     loanId: string | null
     debtPart: Decimal | null
+    earlyRepayment: $Enums.EarlyRepayment | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -8985,6 +8999,7 @@ export namespace Prisma {
     investmentId: string | null
     loanId: string | null
     debtPart: Decimal | null
+    earlyRepayment: $Enums.EarlyRepayment | null
     externalId: string | null
     pending: boolean | null
     bankBookedOn: string | null
@@ -9013,6 +9028,7 @@ export namespace Prisma {
     investmentId: number
     loanId: number
     debtPart: number
+    earlyRepayment: number
     externalId: number
     pending: number
     bankBookedOn: number
@@ -9053,6 +9069,7 @@ export namespace Prisma {
     investmentId?: true
     loanId?: true
     debtPart?: true
+    earlyRepayment?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9081,6 +9098,7 @@ export namespace Prisma {
     investmentId?: true
     loanId?: true
     debtPart?: true
+    earlyRepayment?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9109,6 +9127,7 @@ export namespace Prisma {
     investmentId?: true
     loanId?: true
     debtPart?: true
+    earlyRepayment?: true
     externalId?: true
     pending?: true
     bankBookedOn?: true
@@ -9224,6 +9243,7 @@ export namespace Prisma {
     investmentId: string | null
     loanId: string | null
     debtPart: Decimal | null
+    earlyRepayment: $Enums.EarlyRepayment | null
     externalId: string | null
     pending: boolean
     bankBookedOn: string | null
@@ -9271,6 +9291,7 @@ export namespace Prisma {
     investmentId?: boolean
     loanId?: boolean
     debtPart?: boolean
+    earlyRepayment?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9309,6 +9330,7 @@ export namespace Prisma {
     investmentId?: boolean
     loanId?: boolean
     debtPart?: boolean
+    earlyRepayment?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9345,6 +9367,7 @@ export namespace Prisma {
     investmentId?: boolean
     loanId?: boolean
     debtPart?: boolean
+    earlyRepayment?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9381,6 +9404,7 @@ export namespace Prisma {
     investmentId?: boolean
     loanId?: boolean
     debtPart?: boolean
+    earlyRepayment?: boolean
     externalId?: boolean
     pending?: boolean
     bankBookedOn?: boolean
@@ -9390,7 +9414,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+  export type TransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "amount" | "description" | "categoryId" | "accountId" | "costObjectId" | "profileId" | "notes" | "suggestedCategoryId" | "merchant" | "suggestedByRuleId" | "isTransfer" | "transferId" | "transferAccountId" | "investmentId" | "loanId" | "debtPart" | "earlyRepayment" | "externalId" | "pending" | "bankBookedOn" | "counterpartyIban" | "merchantCategoryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
   export type TransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | Transaction$categoryArgs<ExtArgs>
     account?: boolean | Transaction$accountArgs<ExtArgs>
@@ -9469,6 +9493,11 @@ export namespace Prisma {
        * When it is all of it, the payment is flagged as a transfer as well.
        */
       debtPart: Prisma.Decimal | null
+      /**
+       * What the user said about a payment on a loan that looks like an early
+       * repayment. Null: nothing. LoansService alone writes it.
+       */
+      earlyRepayment: $Enums.EarlyRepayment | null
       externalId: string | null
       /**
        * Bank sync: the bank has not booked this yet, so amount and date may still
@@ -9943,6 +9972,7 @@ export namespace Prisma {
     readonly investmentId: FieldRef<"Transaction", 'String'>
     readonly loanId: FieldRef<"Transaction", 'String'>
     readonly debtPart: FieldRef<"Transaction", 'Decimal'>
+    readonly earlyRepayment: FieldRef<"Transaction", 'EarlyRepayment'>
     readonly externalId: FieldRef<"Transaction", 'String'>
     readonly pending: FieldRef<"Transaction", 'Boolean'>
     readonly bankBookedOn: FieldRef<"Transaction", 'String'>
@@ -31463,6 +31493,7 @@ export namespace Prisma {
     amount: Decimal | null
     months: number | null
     rate: Decimal | null
+    finalPayment: Decimal | null
     reviewMonths: number | null
   }
 
@@ -31470,6 +31501,7 @@ export namespace Prisma {
     amount: Decimal | null
     months: number | null
     rate: Decimal | null
+    finalPayment: Decimal | null
     reviewMonths: number | null
   }
 
@@ -31482,6 +31514,7 @@ export namespace Prisma {
     firstPayment: string | null
     months: number | null
     rate: Decimal | null
+    finalPayment: Decimal | null
     reviewMonths: number | null
     firstReview: string | null
     followPayments: boolean | null
@@ -31498,6 +31531,7 @@ export namespace Prisma {
     firstPayment: string | null
     months: number | null
     rate: Decimal | null
+    finalPayment: Decimal | null
     reviewMonths: number | null
     firstReview: string | null
     followPayments: boolean | null
@@ -31514,6 +31548,7 @@ export namespace Prisma {
     firstPayment: number
     months: number
     rate: number
+    finalPayment: number
     reviewMonths: number
     firstReview: number
     followPayments: number
@@ -31527,6 +31562,7 @@ export namespace Prisma {
     amount?: true
     months?: true
     rate?: true
+    finalPayment?: true
     reviewMonths?: true
   }
 
@@ -31534,6 +31570,7 @@ export namespace Prisma {
     amount?: true
     months?: true
     rate?: true
+    finalPayment?: true
     reviewMonths?: true
   }
 
@@ -31546,6 +31583,7 @@ export namespace Prisma {
     firstPayment?: true
     months?: true
     rate?: true
+    finalPayment?: true
     reviewMonths?: true
     firstReview?: true
     followPayments?: true
@@ -31562,6 +31600,7 @@ export namespace Prisma {
     firstPayment?: true
     months?: true
     rate?: true
+    finalPayment?: true
     reviewMonths?: true
     firstReview?: true
     followPayments?: true
@@ -31578,6 +31617,7 @@ export namespace Prisma {
     firstPayment?: true
     months?: true
     rate?: true
+    finalPayment?: true
     reviewMonths?: true
     firstReview?: true
     followPayments?: true
@@ -31681,6 +31721,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal
+    finalPayment: Decimal | null
     reviewMonths: number | null
     firstReview: string | null
     followPayments: boolean
@@ -31716,6 +31757,7 @@ export namespace Prisma {
     firstPayment?: boolean
     months?: boolean
     rate?: boolean
+    finalPayment?: boolean
     reviewMonths?: boolean
     firstReview?: boolean
     followPayments?: boolean
@@ -31737,6 +31779,7 @@ export namespace Prisma {
     firstPayment?: boolean
     months?: boolean
     rate?: boolean
+    finalPayment?: boolean
     reviewMonths?: boolean
     firstReview?: boolean
     followPayments?: boolean
@@ -31755,6 +31798,7 @@ export namespace Prisma {
     firstPayment?: boolean
     months?: boolean
     rate?: boolean
+    finalPayment?: boolean
     reviewMonths?: boolean
     firstReview?: boolean
     followPayments?: boolean
@@ -31773,6 +31817,7 @@ export namespace Prisma {
     firstPayment?: boolean
     months?: boolean
     rate?: boolean
+    finalPayment?: boolean
     reviewMonths?: boolean
     firstReview?: boolean
     followPayments?: boolean
@@ -31780,7 +31825,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type LoanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "profileId" | "assetId" | "amount" | "firstPayment" | "months" | "rate" | "reviewMonths" | "firstReview" | "followPayments" | "createdAt" | "updatedAt", ExtArgs["result"]["loan"]>
+  export type LoanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "profileId" | "assetId" | "amount" | "firstPayment" | "months" | "rate" | "finalPayment" | "reviewMonths" | "firstReview" | "followPayments" | "createdAt" | "updatedAt", ExtArgs["result"]["loan"]>
   export type LoanInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     asset?: boolean | Loan$assetArgs<ExtArgs>
@@ -31830,6 +31875,11 @@ export namespace Prisma {
        * Per cent a year.
        */
       rate: Prisma.Decimal
+      /**
+       * What the last of its payments is when it is a larger one, as is common
+       * for cars. Null: it is like the others.
+       */
+      finalPayment: Prisma.Decimal | null
       /**
        * Variable rate: months between reviews. Null: the rate is fixed.
        */
@@ -32280,6 +32330,7 @@ export namespace Prisma {
     readonly firstPayment: FieldRef<"Loan", 'String'>
     readonly months: FieldRef<"Loan", 'Int'>
     readonly rate: FieldRef<"Loan", 'Decimal'>
+    readonly finalPayment: FieldRef<"Loan", 'Decimal'>
     readonly reviewMonths: FieldRef<"Loan", 'Int'>
     readonly firstReview: FieldRef<"Loan", 'String'>
     readonly followPayments: FieldRef<"Loan", 'Boolean'>
@@ -35144,6 +35195,7 @@ export namespace Prisma {
     investmentId: 'investmentId',
     loanId: 'loanId',
     debtPart: 'debtPart',
+    earlyRepayment: 'earlyRepayment',
     externalId: 'externalId',
     pending: 'pending',
     bankBookedOn: 'bankBookedOn',
@@ -35421,6 +35473,7 @@ export namespace Prisma {
     firstPayment: 'firstPayment',
     months: 'months',
     rate: 'rate',
+    finalPayment: 'finalPayment',
     reviewMonths: 'reviewMonths',
     firstReview: 'firstReview',
     followPayments: 'followPayments',
@@ -35526,6 +35579,13 @@ export namespace Prisma {
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
+   * Reference to a field of type 'EarlyRepayment'
+   */
+  export type EnumEarlyRepaymentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EarlyRepayment'>
     
 
 
@@ -35990,6 +36050,7 @@ export namespace Prisma {
     investmentId?: StringNullableFilter<"Transaction"> | string | null
     loanId?: StringNullableFilter<"Transaction"> | string | null
     debtPart?: DecimalNullableFilter<"Transaction"> | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -36027,6 +36088,7 @@ export namespace Prisma {
     investmentId?: SortOrderInput | SortOrder
     loanId?: SortOrderInput | SortOrder
     debtPart?: SortOrderInput | SortOrder
+    earlyRepayment?: SortOrderInput | SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -36068,6 +36130,7 @@ export namespace Prisma {
     investmentId?: StringNullableFilter<"Transaction"> | string | null
     loanId?: StringNullableFilter<"Transaction"> | string | null
     debtPart?: DecimalNullableFilter<"Transaction"> | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -36105,6 +36168,7 @@ export namespace Prisma {
     investmentId?: SortOrderInput | SortOrder
     loanId?: SortOrderInput | SortOrder
     debtPart?: SortOrderInput | SortOrder
+    earlyRepayment?: SortOrderInput | SortOrder
     externalId?: SortOrderInput | SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrderInput | SortOrder
@@ -36141,6 +36205,7 @@ export namespace Prisma {
     investmentId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     loanId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     debtPart?: DecimalNullableWithAggregatesFilter<"Transaction"> | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: EnumEarlyRepaymentNullableWithAggregatesFilter<"Transaction"> | $Enums.EarlyRepayment | null
     externalId?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
     pending?: BoolWithAggregatesFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableWithAggregatesFilter<"Transaction"> | string | null
@@ -37544,6 +37609,7 @@ export namespace Prisma {
     firstPayment?: StringFilter<"Loan"> | string
     months?: IntFilter<"Loan"> | number
     rate?: DecimalFilter<"Loan"> | Decimal | DecimalJsLike | number | string
+    finalPayment?: DecimalNullableFilter<"Loan"> | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: IntNullableFilter<"Loan"> | number | null
     firstReview?: StringNullableFilter<"Loan"> | string | null
     followPayments?: BoolFilter<"Loan"> | boolean
@@ -37564,6 +37630,7 @@ export namespace Prisma {
     firstPayment?: SortOrder
     months?: SortOrder
     rate?: SortOrder
+    finalPayment?: SortOrderInput | SortOrder
     reviewMonths?: SortOrderInput | SortOrder
     firstReview?: SortOrderInput | SortOrder
     followPayments?: SortOrder
@@ -37587,6 +37654,7 @@ export namespace Prisma {
     firstPayment?: StringFilter<"Loan"> | string
     months?: IntFilter<"Loan"> | number
     rate?: DecimalFilter<"Loan"> | Decimal | DecimalJsLike | number | string
+    finalPayment?: DecimalNullableFilter<"Loan"> | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: IntNullableFilter<"Loan"> | number | null
     firstReview?: StringNullableFilter<"Loan"> | string | null
     followPayments?: BoolFilter<"Loan"> | boolean
@@ -37607,6 +37675,7 @@ export namespace Prisma {
     firstPayment?: SortOrder
     months?: SortOrder
     rate?: SortOrder
+    finalPayment?: SortOrderInput | SortOrder
     reviewMonths?: SortOrderInput | SortOrder
     firstReview?: SortOrderInput | SortOrder
     followPayments?: SortOrder
@@ -37631,6 +37700,7 @@ export namespace Prisma {
     firstPayment?: StringWithAggregatesFilter<"Loan"> | string
     months?: IntWithAggregatesFilter<"Loan"> | number
     rate?: DecimalWithAggregatesFilter<"Loan"> | Decimal | DecimalJsLike | number | string
+    finalPayment?: DecimalNullableWithAggregatesFilter<"Loan"> | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: IntNullableWithAggregatesFilter<"Loan"> | number | null
     firstReview?: StringNullableWithAggregatesFilter<"Loan"> | string | null
     followPayments?: BoolWithAggregatesFilter<"Loan"> | boolean
@@ -38216,6 +38286,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -38253,6 +38324,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -38274,6 +38346,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38311,6 +38384,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38340,6 +38414,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -38360,6 +38435,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38388,6 +38464,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39885,6 +39962,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -39905,6 +39983,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -39921,6 +40000,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -39941,6 +40021,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -39959,6 +40040,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -39973,6 +40055,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -39989,6 +40072,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -40693,6 +40777,13 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type EnumEarlyRepaymentNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.EarlyRepayment | EnumEarlyRepaymentFieldRefInput<$PrismaModel> | null
+    in?: $Enums.EarlyRepayment[] | null
+    notIn?: $Enums.EarlyRepayment[] | null
+    not?: NestedEnumEarlyRepaymentNullableFilter<$PrismaModel> | $Enums.EarlyRepayment | null
+  }
+
   export type AccountNullableScalarRelationFilter = {
     is?: AccountWhereInput | null
     isNot?: AccountWhereInput | null
@@ -40742,6 +40833,7 @@ export namespace Prisma {
     investmentId?: SortOrder
     loanId?: SortOrder
     debtPart?: SortOrder
+    earlyRepayment?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -40775,6 +40867,7 @@ export namespace Prisma {
     investmentId?: SortOrder
     loanId?: SortOrder
     debtPart?: SortOrder
+    earlyRepayment?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -40803,6 +40896,7 @@ export namespace Prisma {
     investmentId?: SortOrder
     loanId?: SortOrder
     debtPart?: SortOrder
+    earlyRepayment?: SortOrder
     externalId?: SortOrder
     pending?: SortOrder
     bankBookedOn?: SortOrder
@@ -40815,6 +40909,16 @@ export namespace Prisma {
   export type TransactionSumOrderByAggregateInput = {
     amount?: SortOrder
     debtPart?: SortOrder
+  }
+
+  export type EnumEarlyRepaymentNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.EarlyRepayment | EnumEarlyRepaymentFieldRefInput<$PrismaModel> | null
+    in?: $Enums.EarlyRepayment[] | null
+    notIn?: $Enums.EarlyRepayment[] | null
+    not?: NestedEnumEarlyRepaymentNullableWithAggregatesFilter<$PrismaModel> | $Enums.EarlyRepayment | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumEarlyRepaymentNullableFilter<$PrismaModel>
+    _max?: NestedEnumEarlyRepaymentNullableFilter<$PrismaModel>
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -41852,6 +41956,7 @@ export namespace Prisma {
     firstPayment?: SortOrder
     months?: SortOrder
     rate?: SortOrder
+    finalPayment?: SortOrder
     reviewMonths?: SortOrder
     firstReview?: SortOrder
     followPayments?: SortOrder
@@ -41863,6 +41968,7 @@ export namespace Prisma {
     amount?: SortOrder
     months?: SortOrder
     rate?: SortOrder
+    finalPayment?: SortOrder
     reviewMonths?: SortOrder
   }
 
@@ -41875,6 +41981,7 @@ export namespace Prisma {
     firstPayment?: SortOrder
     months?: SortOrder
     rate?: SortOrder
+    finalPayment?: SortOrder
     reviewMonths?: SortOrder
     firstReview?: SortOrder
     followPayments?: SortOrder
@@ -41891,6 +41998,7 @@ export namespace Prisma {
     firstPayment?: SortOrder
     months?: SortOrder
     rate?: SortOrder
+    finalPayment?: SortOrder
     reviewMonths?: SortOrder
     firstReview?: SortOrder
     followPayments?: SortOrder
@@ -41902,6 +42010,7 @@ export namespace Prisma {
     amount?: SortOrder
     months?: SortOrder
     rate?: SortOrder
+    finalPayment?: SortOrder
     reviewMonths?: SortOrder
   }
 
@@ -42813,6 +42922,10 @@ export namespace Prisma {
     connectOrCreate?: TransactionSplitCreateOrConnectWithoutParentInput | TransactionSplitCreateOrConnectWithoutParentInput[]
     createMany?: TransactionSplitCreateManyParentInputEnvelope
     connect?: TransactionSplitWhereUniqueInput | TransactionSplitWhereUniqueInput[]
+  }
+
+  export type NullableEnumEarlyRepaymentFieldUpdateOperationsInput = {
+    set?: $Enums.EarlyRepayment | null
   }
 
   export type CategoryUpdateOneWithoutTransactionsNestedInput = {
@@ -44587,6 +44700,23 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type NestedEnumEarlyRepaymentNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.EarlyRepayment | EnumEarlyRepaymentFieldRefInput<$PrismaModel> | null
+    in?: $Enums.EarlyRepayment[] | null
+    notIn?: $Enums.EarlyRepayment[] | null
+    not?: NestedEnumEarlyRepaymentNullableFilter<$PrismaModel> | $Enums.EarlyRepayment | null
+  }
+
+  export type NestedEnumEarlyRepaymentNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.EarlyRepayment | EnumEarlyRepaymentFieldRefInput<$PrismaModel> | null
+    in?: $Enums.EarlyRepayment[] | null
+    notIn?: $Enums.EarlyRepayment[] | null
+    not?: NestedEnumEarlyRepaymentNullableWithAggregatesFilter<$PrismaModel> | $Enums.EarlyRepayment | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumEarlyRepaymentNullableFilter<$PrismaModel>
+    _max?: NestedEnumEarlyRepaymentNullableFilter<$PrismaModel>
+  }
+
   export type NestedEnumRuleModeFilter<$PrismaModel = never> = {
     equals?: $Enums.RuleMode | EnumRuleModeFieldRefInput<$PrismaModel>
     in?: $Enums.RuleMode[]
@@ -44928,6 +45058,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -44963,6 +45094,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -45340,6 +45472,7 @@ export namespace Prisma {
     investmentId?: StringNullableFilter<"Transaction"> | string | null
     loanId?: StringNullableFilter<"Transaction"> | string | null
     debtPart?: DecimalNullableFilter<"Transaction"> | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: EnumEarlyRepaymentNullableFilter<"Transaction"> | $Enums.EarlyRepayment | null
     externalId?: StringNullableFilter<"Transaction"> | string | null
     pending?: BoolFilter<"Transaction"> | boolean
     bankBookedOn?: StringNullableFilter<"Transaction"> | string | null
@@ -45708,6 +45841,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -45743,6 +45877,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -45773,6 +45908,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -45808,6 +45944,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46156,6 +46293,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46191,6 +46329,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -46630,6 +46769,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -46649,6 +46789,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -47046,6 +47187,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -47065,6 +47207,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -47198,6 +47341,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -47233,6 +47377,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -47705,6 +47850,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -47741,6 +47887,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -47851,6 +47998,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -47887,6 +48035,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -48367,6 +48516,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -48402,6 +48552,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -48766,6 +48917,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -48784,6 +48936,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -49220,6 +49373,7 @@ export namespace Prisma {
     firstPayment?: StringFilter<"Loan"> | string
     months?: IntFilter<"Loan"> | number
     rate?: DecimalFilter<"Loan"> | Decimal | DecimalJsLike | number | string
+    finalPayment?: DecimalNullableFilter<"Loan"> | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: IntNullableFilter<"Loan"> | number | null
     firstReview?: StringNullableFilter<"Loan"> | string | null
     followPayments?: BoolFilter<"Loan"> | boolean
@@ -50249,6 +50403,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50284,6 +50439,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50487,6 +50643,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -50505,6 +50662,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -50806,6 +50964,7 @@ export namespace Prisma {
     isTransfer?: boolean
     transferId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -50841,6 +51000,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     investmentId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51005,6 +51165,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -51024,6 +51185,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -51055,6 +51217,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -51074,6 +51237,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -51186,6 +51350,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51341,6 +51506,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51376,6 +51542,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51404,6 +51571,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51608,6 +51776,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51635,6 +51804,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51702,6 +51872,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51737,6 +51908,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51765,6 +51937,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51785,6 +51958,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51820,6 +51994,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51848,6 +52023,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51926,6 +52102,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -51956,6 +52133,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51991,6 +52169,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52019,6 +52198,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52116,6 +52296,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -52136,6 +52317,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52171,6 +52353,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52199,6 +52382,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52277,6 +52461,7 @@ export namespace Prisma {
     investmentId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -52412,6 +52597,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -52611,6 +52797,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52646,6 +52833,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52674,6 +52862,7 @@ export namespace Prisma {
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53056,6 +53245,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -53074,6 +53264,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -53091,6 +53282,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -53206,6 +53398,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     loanId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -53250,6 +53443,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53285,6 +53479,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53313,6 +53508,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     loanId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53338,6 +53534,7 @@ export namespace Prisma {
     firstPayment: string
     months: number
     rate: Decimal | DecimalJsLike | number | string
+    finalPayment?: Decimal | DecimalJsLike | number | string | null
     reviewMonths?: number | null
     firstReview?: string | null
     followPayments?: boolean
@@ -53376,6 +53573,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -53394,6 +53592,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -53411,6 +53610,7 @@ export namespace Prisma {
     firstPayment?: StringFieldUpdateOperationsInput | string
     months?: IntFieldUpdateOperationsInput | number
     rate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    finalPayment?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     reviewMonths?: NullableIntFieldUpdateOperationsInput | number | null
     firstReview?: NullableStringFieldUpdateOperationsInput | string | null
     followPayments?: BoolFieldUpdateOperationsInput | boolean
@@ -53448,6 +53648,7 @@ export namespace Prisma {
     transferAccountId?: string | null
     investmentId?: string | null
     debtPart?: Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: $Enums.EarlyRepayment | null
     externalId?: string | null
     pending?: boolean
     bankBookedOn?: string | null
@@ -53504,6 +53705,7 @@ export namespace Prisma {
     isTransfer?: BoolFieldUpdateOperationsInput | boolean
     transferId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53539,6 +53741,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53567,6 +53770,7 @@ export namespace Prisma {
     transferAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     investmentId?: NullableStringFieldUpdateOperationsInput | string | null
     debtPart?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    earlyRepayment?: NullableEnumEarlyRepaymentFieldUpdateOperationsInput | $Enums.EarlyRepayment | null
     externalId?: NullableStringFieldUpdateOperationsInput | string | null
     pending?: BoolFieldUpdateOperationsInput | boolean
     bankBookedOn?: NullableStringFieldUpdateOperationsInput | string | null

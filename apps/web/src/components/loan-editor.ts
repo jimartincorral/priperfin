@@ -16,6 +16,9 @@ interface Form {
   firstPayment: string;
   term: string;
   unit: 'years' | 'months';
+  /** The last payment is a larger one. */
+  hasFinal: boolean;
+  final: string;
   rate: string;
   variable: boolean;
   reviewMonths: string;
@@ -25,11 +28,12 @@ interface Form {
 
 const whole = (text: string) => Math.round(Number(text) || 0);
 
-const formOf = (loan: Loan | 'new', assets: Asset[]): Form => {
+const formOf = (loan: Loan | 'new', assets: Asset[], loans: Loan[]): Form => {
   if (loan === 'new') {
-    const home = assets.find((a) => a.kind === 'HOME');
+    // The home, unless a loan already paid for it
+    const home = assets.find((a) => a.kind === 'HOME' && !loans.some((l) => l.assetId === a.id));
     return {
-      name: '', from: 'start', amount: '', firstPayment: '', term: '', unit: 'years', rate: '',
+      name: '', from: 'start', amount: '', firstPayment: '', term: '', unit: 'years', hasFinal: false, final: '', rate: '',
       variable: false, reviewMonths: '12', firstReview: '', assetId: home?.id ?? '',
     };
   }
@@ -41,6 +45,8 @@ const formOf = (loan: Loan | 'new', assets: Asset[]): Form => {
     firstPayment: loan.firstPayment,
     term: String(years ? loan.months / 12 : loan.months),
     unit: years ? 'years' : 'months',
+    hasFinal: loan.finalPayment !== null,
+    final: String(loan.finalPayment ?? ''),
     rate: String(loan.firstRate),
     variable: loan.reviewMonths !== null,
     reviewMonths: String(loan.reviewMonths ?? 12),
@@ -58,6 +64,7 @@ const formOf = (loan: Loan | 'new', assets: Asset[]): Form => {
 export class LoanEditor extends LitElement {
   @property({ attribute: false }) editing: Loan | 'new' | null = null;
   @property({ attribute: false }) assets: Asset[] = [];
+  @property({ attribute: false }) loans: Loan[] = [];
   @state() private form: Form | null = null;
   @state() private saving = false;
   @state() private error = '';
@@ -76,7 +83,7 @@ export class LoanEditor extends LitElement {
 
   protected willUpdate(changed: PropertyValues<this>) {
     if (!changed.has('editing')) return;
-    this.form = this.editing && formOf(this.editing, this.assets);
+    this.form = this.editing && formOf(this.editing, this.assets, this.loans);
     this.error = '';
     this.saving = false;
   }
@@ -112,6 +119,7 @@ export class LoanEditor extends LitElement {
       firstPayment: f.firstPayment,
       months: this.months,
       rate: Number(f.rate),
+      finalPayment: f.hasFinal ? Number(f.final) : null,
       reviewMonths: f.variable ? whole(f.reviewMonths) : null,
       firstReview: f.variable ? f.firstReview : null,
       followPayments: editing === 'new' ? false : editing.followPayments,
@@ -132,11 +140,14 @@ export class LoanEditor extends LitElement {
   private renderSum(f: Form) {
     const amount = Number(f.amount);
     const { months } = this;
-    if (!(amount > 0) || months < 1 || months > 600 || f.rate === '' || !f.firstPayment) return nothing;
-    return html`<p class="hint" role="status">${i18n.t('loans.sum', {
-      payment: money(monthlyPayment(amount, Number(f.rate), months)),
+    const final = f.hasFinal ? Number(f.final) : 0;
+    if (!(amount > 0) || months < 1 || months > 600 || f.rate === '' || !f.firstPayment || final > amount) return nothing;
+    const larger = final > 0 && months > 1;
+    return html`<p class="hint" role="status">${i18n.t(larger ? 'loans.sum_final' : 'loans.sum', {
+      payment: money(monthlyPayment(amount, Number(f.rate), months, final)),
       rate: rateText(Number(f.rate)),
-      term: termText(months),
+      term: termText(larger ? months - 1 : months),
+      final: money(final),
       end: monthText(monthsLater(f.firstPayment, months - 1)),
     })}</p>`;
   }
@@ -202,6 +213,21 @@ export class LoanEditor extends LitElement {
               <option value="months" ?selected="${f.unit === 'months'}">${t('unit_months')}</option>
             </select>
           </label>
+        </div>
+
+        <div>
+          <label class="check">
+            <input type="checkbox" name="hasFinal" .checked="${f.hasFinal}"
+              @change="${(e: Event) => this.patch({ hasFinal: (e.target as HTMLInputElement).checked })}" />
+            <span>${t('final_larger')}<span class="hint">${t('final_larger_hint')}</span></span>
+          </label>
+          ${f.hasFinal ? html`
+            <label class="field" style="margin-top: 10px">
+              <span>${t('field_final')}</span>
+              <input name="final" type="number" inputmode="decimal" step="0.01" min="0.01" max="${f.amount}" required .value="${f.final}" @input="${set('final')}" />
+              <span class="hint">${t('field_final_hint')}</span>
+            </label>
+          ` : nothing}
         </div>
 
         <div class="pair">

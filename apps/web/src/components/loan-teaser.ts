@@ -3,13 +3,13 @@ import { customElement, property } from 'lit/decorators.js';
 import type { Loan } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { icon } from '../styles/mobile-ui';
-import { reviewDue, reviewText } from '../utils/loans';
+import { questionsText, reviewDue, reviewText } from '../utils/loans';
 import { todayHere } from '../utils/recurring';
 
 /**
- * On the Expenses screen: a variable rate that is about to be reviewed, or was
- * and has no new figure yet, and the way to type it in. Shows nothing
- * otherwise.
+ * On the Expenses screen: an early repayment to say the effect of, and a
+ * variable rate that is about to be reviewed, or was and has no new figure yet.
+ * Each leads to its loan. Shows nothing otherwise.
  */
 @customElement('loan-teaser')
 export class LoanTeaser extends LitElement {
@@ -27,23 +27,34 @@ export class LoanTeaser extends LitElement {
     i18n.removeEventListener('lang-change', this.onLangChange);
   }
 
+  private get lines() {
+    const today = todayHere();
+    const review = reviewDue(this.loans, today);
+    return [
+      ...this.loans
+        .filter((l) => l.questions.length)
+        .map((l) => ({ id: l.id, glyph: 'savings', text: questionsText(l, today) })),
+      ...(review ? [{ id: review.id, glyph: 'percent', text: reviewText(review, today) }] : []),
+    ];
+  }
+
   protected updated() {
     // Leaves no gap in the column it is in.
-    this.toggleAttribute('hidden', !reviewDue(this.loans, todayHere()));
+    this.toggleAttribute('hidden', !this.lines.length);
   }
 
   render() {
-    const today = todayHere();
-    const loan = reviewDue(this.loans, today);
-    if (!loan) return nothing;
-    return html`
-      <a href="loans?loan=${loan.id}">${icon('percent', 20)}<span>${reviewText(loan, today)}</span>${icon('chevron_right', 20)}</a>
-    `;
+    const { lines } = this;
+    if (!lines.length) return nothing;
+    return lines.map(({ id, glyph, text }) => html`
+      <a href="loans?loan=${id}">${icon(glyph, 20)}<span>${text}</span>${icon('chevron_right', 20)}</a>
+    `);
   }
 
   static styles = css`
     :host { display: block; flex-shrink: 0; }
     :host([hidden]) { display: none; }
+    a + a { margin-top: 8px; }
     a {
       display: flex;
       align-items: center;

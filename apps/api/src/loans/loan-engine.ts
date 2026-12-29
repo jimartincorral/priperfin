@@ -25,6 +25,13 @@ export interface LoanPayment {
   day: Day;
   /** What was paid, as a positive figure. */
   amount: number;
+  /**
+   * What the user said an early repayment changed: the loan ends SOONER, or the
+   * payment is LOWER. NO: it is not one. Null: they have not said.
+   */
+  answer?: 'SOONER' | 'LOWER' | 'NO' | null;
+  /** What its text says it is, when it does. */
+  says?: 'early' | 'charge' | null;
 }
 
 export interface LoanFacts {
@@ -34,6 +41,11 @@ export interface LoanFacts {
   months: number;
   /** Per cent a year. */
   rate: number;
+  /**
+   * What the last of those payments is, when it is a larger one, as is common
+   * for cars. The others are lower for it.
+   */
+  finalPayment?: number | null;
   reviewMonths: number | null;
   firstReview: Day | null;
   changes: LoanChangeFacts[];
@@ -71,40 +83,246 @@ export function addMonths(day: Day, months: number): Day {
 
 const monthly = (rate: number) => rate / 100 / 12;
 
-/** The payment that clears `owed` in `months`. In cents; `r` is monthly. */
-function instalmentFor(owed: number, r: number, months: number): number {
+/**
+ * The payment that clears `owed` in `months`, the last one being `final` when
+ * there is one. In cents; `r` is monthly.
+ */
+function instalmentFor(
+  owed: number,
+  r: number,
+  months: number,
+  final = 0,
+): number {
   if (months <= 0) return owed;
+  if (final && months > 1) {
+    // Never more than is owed: the others at least pay the interest.
+    const last = Math.min(final, owed);
+    if (r === 0) return Math.round((owed - last) / (months - 1));
+    const growth = Math.pow(1 + r, months - 1);
+    const rest = owed - last / (growth * (1 + r));
+    return Math.round((rest * r * growth) / (growth - 1));
+  }
   if (r === 0) return Math.round(owed / months);
   const growth = Math.pow(1 + r, months);
   return Math.round((owed * r * growth) / (growth - 1));
 }
 
-/** How many payments of `amount` clear `owed`. */
-function monthsFor(owed: number, r: number, amount: number): number {
-  if (r === 0) return Math.ceil(owed / amount - 0.005);
-  const months = -Math.log(1 - (owed * r) / amount) / Math.log(1 + r);
+/** How many payments of `amount`, and a last one of `final`, clear `owed`. */
+function monthsFor(owed: number, r: number, amount: number, final = 0): number {
+  // What is left for the last one to clear, before its interest
+  const rest = final / (1 + r);
+  if (owed <= rest) return 1;
+  // It only pays the interest: never
+  if (amount <= owed * r) return Infinity;
+  const months =
+    r === 0
+      ? (owed - rest) / amount
+      : Math.log((amount - rest * r) / (amount - owed * r)) / Math.log(1 + r);
   // A few cents over would otherwise add a payment of a few cents.
-  return Math.max(1, Math.ceil(months - 0.005));
+  return Math.max(1, Math.ceil(months - 0.005)) + (final ? 1 : 0);
 }
 
 /** When the debt starts: the day interest runs from. */
 export const startOf = (facts: Pick<LoanFacts, 'firstPayment'>): Day =>
   addMonths(facts.firstPayment, -1);
 
+/** Money repaid early. In cents. */
+interface Extra {
+  day: Day;
+  amount: number;
+  /** Null: it was typed in, and `change` is what was. */
+  payment: string | null;
+  change: LoanChangeFacts | null;
+}
+
+interface Run {
+  instalments: Instalment[];
+  extras: Extra[];
+  /** What the bank's own figures corrected. */
+  corrections: Array<{ day: Day; delta: number }>;
+}
+
+/**
+ * Works out every payment. `early` says which of the loan's payments are early
+ * repayments, and whether each brought the end nearer.
+ */
+function run(facts: LoanFacts, early: Map<string, boolean>): Run {
+  const out: Run = { instalments: [], extras: [], corrections: [] };
+  type Step = LoanChangeFacts & { payment?: string };
+  const steps: Step[] = [
+    ...facts.changes,
+    ...facts.payments
+      .filter((p) => early.has(p.id))
+      .map(({ id, day, amount }) => ({
+        kind: 'EXTRA' as const,
+        day,
+        amount,
+        shorter: early.get(id)!,
+        payment: id,
+      })),
+  ].sort((a, b) => a.day.localeCompare(b.day));
+  let next = 0;
+  let owed = toCents(facts.amount);
+  let left = facts.months;
+  let r = monthly(facts.rate);
+  const final = toCents(facts.finalPayment ?? 0);
+  let amount = instalmentFor(owed, r, left, final);
+
+  const apply = (step: Step, day: Day) => {
+    switch (step.kind) {
+      case 'RATE':
+        r = monthly(step.rate);
+        break;
+      case 'EXTRA': {
+        const repaid = Math.min(owed, toCents(step.amount));
+        owed -= repaid;
+        out.extras.push({
+          day,
+          amount: repaid,
+          payment: step.payment ?? null,
+          change: step.payment ? null : step,
+        });
+        if (step.shorter && owed > 0) {
+          left = Math.min(left, monthsFor(owed, r, amount, final));
+          return;
+        }
+        break;
+      }
+      case 'BALANCE': {
+        const said = toCents(step.amount);
+        out.corrections.push({ day, delta: said - owed });
+        owed = said;
+        if (step.months) left = step.months;
+        break;
+      }
+    }
+    amount = instalmentFor(owed, r, left, final);
+  };
+
+  let from = startOf(facts);
+  for (let n = 0; owed > 0 && n < MAX_MONTHS; n++) {
+    const due = addMonths(facts.firstPayment, n);
+    const span = daysBetween(from, due);
+    // Interest runs by the day only in a month in which something changed.
+    let interest = 0;
+    let at = from;
+    // What happens on the day of a payment happens after it.
+    for (; next < steps.length && steps[next].day < due; next++) {
+      const day = steps[next].day > from ? steps[next].day : from;
+      interest += (owed * r * daysBetween(at, day)) / span;
+      at = day;
+      apply(steps[next], day);
+    }
+    if (owed <= 0) break;
+    interest = Math.round(interest + (owed * r * daysBetween(at, due)) / span);
+    const principal =
+      left <= 1 ? owed : Math.min(owed, Math.max(0, amount - interest));
+    owed -= principal;
+    left -= 1;
+    out.instalments.push({
+      due,
+      amount: interest + principal,
+      interest,
+      principal,
+      owed,
+    });
+    from = due;
+  }
+  return out;
+}
+
+/** What a loan comes to after an early repayment. In cents. */
+export interface Way {
+  /** The next payment. */
+  amount: number;
+  endsOn: Day;
+}
+
+export interface Ways {
+  /** The payment goes down and the end stays. */
+  lower: Way;
+  /** The end comes nearer and the payment stays. */
+  sooner: Way;
+  /** What the payments since then say it was: true for sooner. Null: nothing. */
+  guess: boolean | null;
+}
+
+/** One that was paid, or typed in. */
+type Repayment = LoanPayment | Extract<LoanChangeFacts, { kind: 'EXTRA' }>;
+
 export class LoanHistory {
   readonly start: Day;
-  readonly instalments: Instalment[] = [];
+  readonly instalments: Instalment[];
   /** What was repaid early. In cents. */
-  readonly extras: Array<{ day: Day; amount: number }> = [];
+  readonly extras: Extra[];
   /** What each linked payment was, by its id. */
   readonly shares: Map<string, PaymentShare>;
+  /** Early repayments that were typed in and whose payment is not here. */
+  readonly unpaid: Extra[];
+  /** The payments that are early repayments; true: the end came nearer. */
+  private readonly early = new Map<string, boolean>();
+  /** The payments that are early repayments the user typed in as well. */
+  private readonly typed = new Map<string, LoanChangeFacts>();
   /** Everything that moved the debt, in order. */
   private readonly moves: Array<{ day: Day; delta: number }>;
 
+  get changes() {
+    return this.facts.changes;
+  }
+
+  get payments() {
+    return this.facts.payments;
+  }
+
   constructor(private readonly facts: LoanFacts) {
     this.start = startOf(facts);
-    const corrections = this.build();
-    this.shares = sharePayments(this.instalments, this.extras, facts.payments);
+    const payments = [...facts.payments].sort((a, b) =>
+      a.day.localeCompare(b.day),
+    );
+    // One that was typed in as well counts once, as it was typed in.
+    const { typed } = this;
+    const match = (p: LoanPayment, within: number) => {
+      const change = matchExtra(
+        facts.changes.filter((c) => c.kind === 'EXTRA'),
+        p,
+        new Set(typed.values()),
+        within,
+      );
+      if (change) typed.set(p.id, change);
+      return !!change;
+    };
+    for (const p of payments) {
+      if (p.answer !== 'NO') match(p, 0);
+      if (typed.has(p.id) || !p.answer || p.answer === 'NO') continue;
+      if (p.day >= this.start) this.early.set(p.id, p.answer === 'SOONER');
+    }
+
+    // One at a time and the oldest first: each changes the payments after it.
+    let now = run(facts, this.early);
+    let shares = sharePayments(now, payments, typed);
+    for (;;) {
+      const found = payments.find(
+        (p) =>
+          shares.get(p.id)!.kind === 'unknown' &&
+          !this.early.has(p.id) &&
+          !typed.has(p.id) &&
+          p.answer !== 'NO' &&
+          p.day >= this.start &&
+          owedBefore(now, facts, p.day) > 0 &&
+          (match(p, 0.05) || looksEarly(p, now.instalments)),
+      );
+      if (!found) break;
+      if (!typed.has(found.id)) {
+        this.early.set(found.id, this.guess(found) ?? true);
+        now = run(facts, this.early);
+      }
+      shares = sharePayments(now, payments, typed);
+    }
+    this.instalments = now.instalments;
+    this.extras = now.extras;
+    this.shares = shares;
+    const paid = new Set(typed.values());
+    this.unpaid = now.extras.filter((e) => e.change && !paid.has(e.change));
 
     // The debt goes down the day the money left, when that is known, so net
     // worth does not jump for the days in between.
@@ -120,81 +338,91 @@ export class LoanHistory {
         delta: -row.principal,
       })),
       ...this.extras.map((e) => ({ day: e.day, delta: -e.amount })),
-      ...corrections,
+      ...now.corrections,
     ].sort((a, b) => a.day.localeCompare(b.day));
   }
 
-  /** Works out every payment; returns what the bank's own figures corrected. */
-  private build(): Array<{ day: Day; delta: number }> {
+  /** The monthly payments with an early repayment one way or the other. */
+  private as(one: Repayment, shorter: boolean): Instalment[] {
     const { facts } = this;
-    const corrections: Array<{ day: Day; delta: number }> = [];
-    const changes = [...facts.changes].sort((a, b) =>
-      a.day.localeCompare(b.day),
-    );
-    let next = 0;
-    let owed = toCents(facts.amount);
-    let left = facts.months;
-    let r = monthly(facts.rate);
-    let amount = instalmentFor(owed, r, left);
-
-    const apply = (change: LoanChangeFacts, day: Day) => {
-      switch (change.kind) {
-        case 'RATE':
-          r = monthly(change.rate);
-          break;
-        case 'EXTRA': {
-          const repaid = Math.min(owed, toCents(change.amount));
-          owed -= repaid;
-          this.extras.push({ day, amount: repaid });
-          if (change.shorter && owed > 0) {
-            left = Math.min(left, monthsFor(owed, r, amount));
-            return;
-          }
-          break;
-        }
-        case 'BALANCE': {
-          const said = toCents(change.amount);
-          corrections.push({ day, delta: said - owed });
-          owed = said;
-          if (change.months) left = change.months;
-          break;
-        }
-      }
-      amount = instalmentFor(owed, r, left);
-    };
-
-    let from = this.start;
-    for (let n = 0; owed > 0 && n < MAX_MONTHS; n++) {
-      const due = addMonths(facts.firstPayment, n);
-      const span = daysBetween(from, due);
-      // Interest runs by the day only in a month in which something changed.
-      let interest = 0;
-      let at = from;
-      // What happens on the day of a payment happens after it.
-      for (; next < changes.length && changes[next].day < due; next++) {
-        const day = changes[next].day > from ? changes[next].day : from;
-        interest += (owed * r * daysBetween(at, day)) / span;
-        at = day;
-        apply(changes[next], day);
-      }
-      if (owed <= 0) break;
-      interest = Math.round(
-        interest + (owed * r * daysBetween(at, due)) / span,
+    if ('kind' in one) {
+      const changes = facts.changes.map((c) =>
+        c === one ? { ...one, shorter } : c,
       );
-      const principal =
-        left <= 1 ? owed : Math.min(owed, Math.max(0, amount - interest));
-      owed -= principal;
-      left -= 1;
-      this.instalments.push({
-        due,
-        amount: interest + principal,
-        interest,
-        principal,
-        owed,
-      });
-      from = due;
+      return run({ ...facts, changes }, this.early).instalments;
     }
-    return corrections;
+    const known = facts.payments.some((p) => p.id === one.id);
+    return run(
+      known ? facts : { ...facts, payments: [...facts.payments, one] },
+      new Map(this.early).set(one.id, shorter),
+    ).instalments;
+  }
+
+  /**
+   * What an early repayment changed, going by the payments since then, as far
+   * as nothing else came between that is not known.
+   */
+  private guess(one: Repayment): boolean | null {
+    const rows = [this.as(one, true), this.as(one, false)];
+    const errors = [0, 0];
+    let count = 0;
+    const later = this.facts.payments
+      .filter((p) => p.day > one.day && p !== one)
+      .sort((a, b) => a.day.localeCompare(b.day));
+    for (const p of later) {
+      if (count === 12) break;
+      if (this.typed.has(p.id)) continue;
+      if (this.early.has(p.id)) {
+        if (p.answer) continue;
+        break;
+      }
+      const off = rows.map((r) =>
+        Math.min(
+          ...fits(r, p, NEAR_DAYS)
+            .filter(({ slot }) => slot.part === 'payment')
+            .map((fit) => fit.off),
+        ),
+      );
+      if (Math.min(...off) > 0.05) break;
+      off.forEach((o, i) => (errors[i] += Math.min(o, 1)));
+      count += 1;
+    }
+    if (!count || Math.abs(errors[0] - errors[1]) / count < 0.005) return null;
+    return errors[0] < errors[1];
+  }
+
+  /**
+   * What an early repayment changes, each way it can go; null when it pays the
+   * loan off, or belongs to no day of it.
+   */
+  ways(one: Repayment): Ways | null {
+    if (one.day < this.start) return null;
+    const way = (shorter: boolean): Way | null => {
+      const rows = this.as(one, shorter);
+      const next = rows.find((row) => row.due > one.day);
+      return next ? { amount: next.amount, endsOn: rows.at(-1)!.due } : null;
+    };
+    const [lower, sooner] = [way(false), way(true)];
+    return lower && sooner ? { lower, sooner, guess: this.guess(one) } : null;
+  }
+
+  /** It counts as an early repayment that was not typed in. */
+  isEarly(id: string): boolean {
+    return this.early.has(id) && this.shares.get(id)?.kind === 'extra';
+  }
+
+  /**
+   * Whether the user has to be asked about a payment in it: an early repayment
+   * that nobody said the effect of, or one that belongs to no month.
+   */
+  unclear(payment: LoanPayment): boolean {
+    if (payment.answer) return false;
+    if (this.isEarly(payment.id)) return true;
+    return (
+      this.shares.get(payment.id)?.kind === 'unknown' &&
+      payment.says !== 'charge' &&
+      this.owed(addDays(payment.day, -1)) > 0
+    );
   }
 
   /** Owed at the end of `day`, in cents. Nothing before it starts. */
@@ -271,26 +499,35 @@ function fits(
   within: number,
 ) {
   const cents = toCents(payment.amount);
-  return rows.flatMap((row) => {
-    const days = Math.abs(daysBetween(row.due, payment.day));
-    if (days > within) return [];
-    const parts: Array<[Part, number]> = [
-      ['payment', row.amount],
-      ['interest', row.interest],
-      ['principal', row.principal],
-    ];
-    return parts
-      .filter(([, amount]) => amount > 0)
-      .map(([part, amount]) => {
-        const off = Math.abs(cents - amount) / amount;
-        return {
-          slot: { row, part, amount },
-          days,
-          off,
-          cost: days + 100 * off,
-        };
-      });
-  });
+  // One a month, so those around the day are known without going through all
+  const month = (day: Day) =>
+    Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7));
+  const at = rows.length ? month(payment.day) - month(rows[0].due) : 0;
+  const reach = Math.ceil(within / 28);
+  return rows
+    .slice(Math.max(0, at - reach), Math.max(0, at + reach + 1))
+    .flatMap((row) => {
+      const late = daysBetween(row.due, payment.day);
+      // Nobody pays a month's payment weeks before its day.
+      if (late > within || late < -Math.min(within, NEAR_DAYS)) return [];
+      const days = Math.abs(late);
+      const parts: Array<[Part, number]> = [
+        ['payment', row.amount],
+        ['interest', row.interest],
+        ['principal', row.principal],
+      ];
+      return parts
+        .filter(([, amount]) => amount > 0)
+        .map(([part, amount]) => {
+          const off = Math.abs(cents - amount) / amount;
+          return {
+            slot: { row, part, amount },
+            days,
+            off,
+            cost: days + 100 * off,
+          };
+        });
+    });
 }
 
 /** Which slots of a month are still open. */
@@ -311,63 +548,78 @@ class Taken {
   }
 }
 
-const matchExtra = (
-  extras: Array<{ day: Day; amount: number }>,
+/** An early repayment near a payment, the nearest in amount. */
+function matchExtra<E extends { day: Day; amount?: number }>(
+  extras: E[],
   payment: { day: Day; amount: number },
   used: Set<unknown>,
-) =>
-  extras.find(
-    (e) =>
-      !used.has(e) &&
-      Math.abs(e.amount - toCents(payment.amount)) <= 1 &&
-      Math.abs(daysBetween(e.day, payment.day)) <= 10,
+  /** How far off the amount can be: a bank may take its fee with it. */
+  within = 0,
+): E | undefined {
+  const off = (e: E) => Math.abs(toCents(e.amount!) - toCents(payment.amount));
+  return extras
+    .filter(
+      (e) =>
+        !used.has(e) &&
+        off(e) <= Math.max(1, toCents(payment.amount) * within) &&
+        Math.abs(daysBetween(e.day, payment.day)) <= 10,
+    )
+    .sort((a, b) => off(a) - off(b))[0];
+}
+
+/** What a month's payment was around a day. In cents. */
+function usual(rows: Instalment[], day: Day): number {
+  const next = rows.findIndex((row) => row.due >= day);
+  // The last one can be a small rest, or far more than the others.
+  const last = Math.max(0, rows.length - 2);
+  const at = next < 0 ? last : Math.min(next, last);
+  return Math.max(rows[at]?.amount ?? 0, rows[at - 1]?.amount ?? 0);
+}
+
+/** Far more than a month's payment. */
+const isLarge = (payment: LoanPayment, rows: Instalment[]) =>
+  toCents(payment.amount) > 1.5 * usual(rows, payment.day);
+
+const looksEarly = (payment: LoanPayment, rows: Instalment[]) =>
+  payment.says === 'early' ||
+  (payment.says !== 'charge' && isLarge(payment, rows));
+
+/**
+ * Some banks call each month's payment, or the repayment in it, what others
+ * call an early one. Then the day and the amount have to be right.
+ */
+const isMonths = ({ slot, off, days }: ReturnType<typeof fits>[number]) =>
+  slot.part === 'principal'
+    ? days <= 3 && off <= 0.1
+    : slot.part === 'payment' && days <= 7 && off <= 0.03;
+
+/** Owed going into a day by the schedule alone, in cents. */
+function owedBefore(now: Run, facts: LoanFacts, day: Day): number {
+  const before = <T>(list: T[], of: (item: T) => Day) =>
+    list.filter((item) => of(item) < day);
+  return (
+    toCents(facts.amount) -
+    before(now.instalments, (r) => r.due).reduce((t, r) => t + r.principal, 0) -
+    before(now.extras, (e) => e.day).reduce((t, e) => t + e.amount, 0) +
+    before(now.corrections, (c) => c.day).reduce((t, c) => t + c.delta, 0)
   );
+}
 
 /**
  * What each payment was: a month's payment, its interest or its repayment when
  * the bank charges them apart, or an early repayment.
  */
 function sharePayments(
-  rows: Instalment[],
-  extras: Array<{ day: Day; amount: number }>,
+  { instalments: rows, extras }: Run,
+  /** The oldest first. */
   payments: LoanPayment[],
+  /** Those that are an early repayment the user typed in. */
+  typed: Map<string, LoanChangeFacts>,
 ): Map<string, PaymentShare> {
   const shares = new Map<string, PaymentShare>();
   const taken = new Taken();
-  const used = new Set<unknown>();
-  const ordered = [...payments].sort((a, b) => a.day.localeCompare(b.day));
-  for (const payment of ordered) {
+  const give = (payment: LoanPayment, slot: Slot) => {
     const cents = toCents(payment.amount);
-    const extra = matchExtra(extras, payment, used);
-    if (extra) {
-      used.add(extra);
-      shares.set(payment.id, {
-        interest: 0,
-        debt: cents,
-        kind: 'extra',
-        instalment: null,
-      });
-      continue;
-    }
-    const open = fits(rows, payment, FAR_DAYS)
-      .filter(({ slot }) => !taken.has(slot))
-      .sort((a, b) => a.cost - b.cost);
-    const best =
-      open.find(({ off }) => off <= 0.25) ??
-      // Nothing like it: the month's payment with something else in it.
-      open.find(
-        ({ slot, days }) => slot.part === 'payment' && days <= NEAR_DAYS,
-      );
-    if (!best) {
-      shares.set(payment.id, {
-        interest: cents,
-        debt: 0,
-        kind: 'unknown',
-        instalment: null,
-      });
-      continue;
-    }
-    const { slot } = best;
     taken.add(slot);
     const interest =
       slot.part === 'principal'
@@ -381,8 +633,87 @@ function sharePayments(
       kind: slot.part,
       instalment: slot.row,
     });
+  };
+  const open = (payment: LoanPayment, within: number) =>
+    fits(rows, payment, within)
+      .filter(({ slot }) => !taken.has(slot))
+      .sort((a, b) => a.cost - b.cost);
+
+  for (const payment of payments) {
+    const change = typed.get(payment.id);
+    const extra = extras.find(
+      (e) =>
+        e.payment === payment.id ||
+        (change !== undefined && e.change === change),
+    );
+    if (!extra) continue;
+    // What was paid on top of the debt is a fee, or interest up to that day.
+    const cents = toCents(payment.amount);
+    const debt = Math.min(cents, extra.amount);
+    shares.set(payment.id, {
+      interest: cents - debt,
+      debt,
+      kind: 'extra',
+      instalment: null,
+    });
+  }
+  // Those that are like a month's payment first, so that one that is not never
+  // takes the month of one that is; and each month the one nearest to it.
+  const rest = payments.filter((p) => !shares.has(p.id));
+  const near = rest
+    .filter((p) => p.says !== 'early')
+    .flatMap((payment) =>
+      fits(rows, payment, 10)
+        .filter(({ off }) => off <= 0.25)
+        .map((fit) => ({ ...fit, payment })),
+    )
+    .sort((a, b) => a.cost - b.cost);
+  for (const { payment, slot } of near) {
+    if (!shares.has(payment.id) && !taken.has(slot)) give(payment, slot);
+  }
+  for (const payment of rest.filter(
+    (p) => p.says !== 'early' && !shares.has(p.id),
+  )) {
+    const best = open(payment, FAR_DAYS).find(({ off }) => off <= 0.25);
+    if (best) give(payment, best.slot);
+  }
+  for (const payment of rest.filter((p) => p.says === 'early')) {
+    const best = open(payment, NEAR_DAYS).find(isMonths);
+    if (best) give(payment, best.slot);
+  }
+  for (const payment of rest.filter((p) => !shares.has(p.id))) {
+    // Nothing like it: the month's payment with something else in it.
+    const best =
+      payment.says === 'early' || isLarge(payment, rows)
+        ? undefined
+        : open(payment, NEAR_DAYS).find(({ slot }) => slot.part === 'payment');
+    if (best) {
+      give(payment, best.slot);
+      continue;
+    }
+    shares.set(payment.id, {
+      interest: toCents(payment.amount),
+      debt: 0,
+      kind: 'unknown',
+      instalment: null,
+    });
   }
   return shares;
+}
+
+const EARLY =
+  /\b(amort\w*|cancelacion|reembolso) (\w+ ){0,2}(parcial|anticipad)|\b(early|partial) repayment|\boverpayment|\bloan prepayment/;
+const REPAYS = /\bamort(?!igua)/;
+const FEE = /\b(comision|gastos?|fees?|seguros?|insurance)\b/;
+const INTEREST = /\b(interes|intereses|interest)\b/;
+
+/** What a payment's text says it is: a loan repaid early, or a cost of it. */
+export function saysWhat(text: string): LoanPayment['says'] {
+  const said = wording(text);
+  if (FEE.test(said)) return 'charge';
+  if (EARLY.test(said)) return 'early';
+  if (INTEREST.test(said)) return 'charge';
+  return REPAYS.test(said) ? 'early' : null;
 }
 
 export interface Candidate extends LoanPayment {
@@ -423,15 +754,15 @@ export function likelyPayments(
   const found = new Set<string>();
 
   // Early repayments the user typed in
-  const linkedExtras = new Set<unknown>();
-  for (const p of linked) {
-    const extra = matchExtra(history.extras, p, linkedExtras);
-    if (extra) linkedExtras.add(extra);
-  }
+  const typed = history.unpaid.map((e) => ({
+    day: e.day,
+    amount: fromCents(e.amount),
+  }));
+  const paid = new Set<unknown>();
   for (const c of candidates) {
-    const extra = matchExtra(history.extras, c, linkedExtras);
+    const extra = matchExtra(typed, c, paid, c.says === 'early' ? 0.05 : 0);
     if (extra) {
-      linkedExtras.add(extra);
+      paid.add(extra);
       found.add(c.id);
     }
   }
@@ -440,7 +771,9 @@ export function likelyPayments(
     .filter((c) => !found.has(c.id))
     .flatMap((candidate) => {
       const said = saysSo(candidate.text);
+      const early = candidate.says === 'early';
       return fits(rows, candidate, said ? NEAR_DAYS : 7)
+        .filter((fit) => !early || isMonths(fit))
         .filter(({ slot, off }) =>
           // A part on its own is a small sum that many payments could have.
           said ? off <= 0.25 : slot.part === 'payment' && off <= 0.01,
@@ -448,7 +781,8 @@ export function likelyPayments(
         .map((fit) => ({
           ...fit,
           candidate,
-          cost: fit.cost - (said ? 100 : 0),
+          // One that says so itself comes before one that says early repayment.
+          cost: fit.cost - (said ? 100 : 0) + (early ? 50 : 0),
         }));
     })
     .sort((a, b) => a.cost - b.cost);
@@ -488,6 +822,38 @@ export function likelyPayments(
   return candidates.filter((c) => found.has(c.id)).map((c) => c.id);
 }
 
+/**
+ * Payments out of an account that look like early repayments of the loan: the
+ * text says so, or it is far more than a month's payment and reads like one of
+ * the loan's. `others` are the names of the other loans. Leave out those that
+ * `likelyPayments` found.
+ */
+export function likelyRepayments(
+  name: string,
+  history: LoanHistory,
+  linked: Array<{ text: string }>,
+  candidates: Candidate[],
+  others: string[],
+  today: Day,
+): string[] {
+  const known = new Set(linked.map((p) => wording(p.text)).filter(Boolean));
+  const names = (loan: string, text: string) => {
+    const [wanted, has] = [[...words(loan)], words(text)];
+    return wanted.length > 0 && wanted.every((w) => has.has(w));
+  };
+  return candidates
+    .filter((c) => {
+      const owed = history.owed(addDays(c.day, -1));
+      if (c.day < history.start || c.day > today || owed <= 0) return false;
+      // The last one can have a little interest in it.
+      if (toCents(c.amount) > owed * 1.03) return false;
+      const own = known.has(wording(c.text)) || names(name, c.text);
+      if (!own && others.some((other) => names(other, c.text))) return false;
+      return c.says === 'early' || (own && looksEarly(c, history.instalments));
+    })
+    .map((c) => c.id);
+}
+
 /** How a loan stands on a day, for the screen. */
 export function loanStanding(history: LoanHistory, facts: LoanFacts, day: Day) {
   const owed = history.owed(day);
@@ -512,6 +878,8 @@ export function loanStanding(history: LoanHistory, facts: LoanFacts, day: Day) {
           principal: fromCents(ahead[0].principal),
         }
       : null,
+    /** What the last payment comes to. */
+    lastAmount: fromCents(history.instalments.at(-1)?.amount ?? 0),
     paymentsLeft: ahead.length,
     endsOn: ended,
     interestPaid: fromCents(sum(behind, 'interest')),

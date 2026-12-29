@@ -911,6 +911,7 @@ describe('TransactionsService', () => {
         isTransfer: false,
         loan: { disconnect: true },
         debtPart: null,
+        earlyRepayment: null,
       });
     });
 

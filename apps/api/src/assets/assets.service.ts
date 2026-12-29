@@ -8,7 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { fromCents } from '../monthly-balances/ledger';
 import { checkDay, dayOf } from '../investments/payments';
 import { AssetFacts, assetWorth } from './asset-engine';
-import { AssetDto, AssetValueDto, CreateAssetDto } from './assets.dto';
+import { AssetDto, CreateAssetDto, SetAssetValueDto } from './assets.dto';
 
 const WITH_VALUES = {
   values: { orderBy: { day: 'asc' } },
@@ -86,9 +86,32 @@ export class AssetsService {
     return { id };
   }
 
-  async setValue(id: string, { day, value }: AssetValueDto, profileId: string) {
+  /** One a day. With `was`, the one of that day was typed in wrong. */
+  async setValue(
+    id: string,
+    { day, value, was }: SetAssetValueDto,
+    profileId: string,
+  ) {
     await this.owned(id, profileId);
     checkDay(day);
+    if (was && was !== day) {
+      await this.prisma.$transaction(async (tx) => {
+        const taken = await tx.assetValue.findUnique({
+          where: { assetId_day: { assetId: id, day } },
+        });
+        if (taken) {
+          throw new BadRequestException(
+            'There is already a value for that day',
+          );
+        }
+        const { count } = await tx.assetValue.updateMany({
+          where: { assetId: id, day: was },
+          data: { day, value },
+        });
+        if (!count) throw new NotFoundException('That value is not there');
+      });
+      return { id };
+    }
     await this.prisma.assetValue.upsert({
       where: { assetId_day: { assetId: id, day } },
       create: { assetId: id, day, value },

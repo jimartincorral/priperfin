@@ -19,6 +19,7 @@ import {
   LoanChangeDto,
   LoanDto,
   LoanPaymentsDto,
+  RepaymentAnswerDto,
   SearchLoanPaymentsDto,
 } from './loans.dto';
 
@@ -102,6 +103,17 @@ export class LoansController {
     @CurrentProfile() profile: Profile,
   ) {
     return this.loans.dismissPayments(id, dto.transactionIds, profile.id);
+  }
+
+  /** The answer to one of a loan's `questions`; also to change it later. */
+  @Put(':id/repayments/:repaymentId')
+  answer(
+    @Param('id') id: string,
+    @Param('repaymentId') repaymentId: string,
+    @Body() dto: RepaymentAnswerDto,
+    @CurrentProfile() profile: Profile,
+  ) {
+    return this.loans.answer(id, repaymentId, dto.answer, profile.id);
   }
 
   @Delete(':id/payments/:transactionId')

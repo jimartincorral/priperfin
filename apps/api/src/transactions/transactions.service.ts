@@ -43,11 +43,13 @@ export class TransactionsService {
       investmentId: _investmentId,
       loanId: _loanId,
       debtPart: _debtPart,
+      earlyRepayment: _earlyRepayment,
       ...safeDto
     } = dto as CreateTransactionDto & {
       investmentId?: unknown;
       loanId?: unknown;
       debtPart?: unknown;
+      earlyRepayment?: unknown;
     };
     const transaction = await this.prisma.transaction.create({
       data: {
@@ -239,6 +241,7 @@ export class TransactionsService {
         investmentId: _ignoredInvestmentId,
         loanId: _ignoredLoanId,
         debtPart: _ignoredDebtPart,
+        earlyRepayment: _ignoredEarlyRepayment,
         ...safeDto
       } = dto as Prisma.TransactionUpdateInput & {
         profileId?: unknown;
@@ -246,6 +249,7 @@ export class TransactionsService {
         investmentId?: unknown;
         loanId?: unknown;
         debtPart?: unknown;
+        earlyRepayment?: unknown;
       };
       // No longer a transfer, so no longer money put into an investment.
       if (transaction.investmentId && safeDto.isTransfer === false) {
@@ -289,7 +293,9 @@ export class TransactionsService {
 
       const updated = await this.prisma.transaction.update({
         where: { id },
-        data: leavesLoan ? { ...safeDto, debtPart: null } : safeDto,
+        data: leavesLoan
+          ? { ...safeDto, debtPart: null, earlyRepayment: null }
+          : safeDto,
         include: {
           category: true,
           account: true,
