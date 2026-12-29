@@ -74,7 +74,7 @@ export class PaymentGoal extends LitElement {
     if (!goal) {
       return html`
         <button class="d-btn-tonal" ?disabled="${this.busy}" @click="${this.save}">
-          ${icon('savings', 18)}<span>${this.t('save_for')}</span>
+          ${icon('savings', 18)}<span>${this.t(`save_for_${this.kind}`)}</span>
         </button>
       `;
     }
@@ -93,7 +93,7 @@ export class PaymentGoal extends LitElement {
     :host { display: block; height: auto; font: 400 14px/20px 'Roboto', sans-serif; }
     button { border: none; }
     a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--md-sys-color-primary); font-weight: 500; text-decoration: none; }
-    a:hover span { text-decoration: underline; }
+    a:hover span:not(.m-icon) { text-decoration: underline; }
     @media (max-width: 600px) {
       a, .d-btn-tonal { min-height: 44px; }
       .d-btn-tonal { border-radius: 22px; }

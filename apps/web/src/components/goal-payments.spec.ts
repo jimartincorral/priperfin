@@ -116,6 +116,7 @@ describe('paid-goals', () => {
     button(el, 'Not paid after all: Insurance').click();
     await settle(el);
     expect(goalsApi.markUnpaid).toHaveBeenCalledWith('a');
+    expect(toasts).toEqual([{ message: 'Taken back.' }]);
 
     const confirm = vi.fn(() => false);
     vi.stubGlobal('confirm', confirm);
@@ -126,6 +127,7 @@ describe('paid-goals', () => {
     button(el, 'Remove from the list: Insurance').click();
     await settle(el);
     expect(goalsApi.remove).toHaveBeenCalledWith('a');
+    expect(toasts.at(-1)).toEqual({ message: 'Removed from the list.' });
     vi.unstubAllGlobals();
   });
 });
@@ -137,7 +139,7 @@ describe('payment-goal', () => {
     goalsApi.list.mockResolvedValueOnce([goal()]);
     const el = await mount('payment-goal', { kind: 'loan', for: 'ins' });
     goalsApi.list.mockResolvedValue([goal({ settled: false, savedAmount: '100', follows: { ...follows, kind: 'loan' } })]);
-    button(el, 'Save for it').click();
+    button(el, 'Save for the last payment').click();
     await settle(el);
     expect(goalsApi.follow).toHaveBeenCalledWith({ loanId: 'ins' });
     expect(text(el)).toContain('€100.00 of €620.00 saved for it');

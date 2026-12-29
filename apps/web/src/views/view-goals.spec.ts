@@ -115,3 +115,24 @@ describe('a goal that was paid', () => {
     expect(root).toBeTruthy();
   });
 });
+
+describe('on the phone', () => {
+  it('opens a goal at the top and goes back to where the list was', async () => {
+    const root = await mount([goal('Trip'), car()]);
+    const pane = document.body as HTMLElement;
+    el.isMobile = true;
+    await settle();
+    pane.scrollTop = 240;
+    (root.querySelector('.g-card') as HTMLElement).click();
+    await settle();
+    expect(pane.scrollTop).toBe(0);
+    pane.scrollTop = 50;
+    el.showGoalForm = true; // Editing it, and then closing the goal
+    await settle();
+    expect(pane.scrollTop).toBe(0);
+    el.showGoalForm = false;
+    el.detailGoalId = null;
+    await settle();
+    expect(pane.scrollTop).toBe(240);
+  });
+});

@@ -38,23 +38,24 @@ export class PaidGoals extends LitElement {
     return i18n.t(`goal_payments.${key}`, params);
   }
 
-  private async change(send: () => Promise<unknown>) {
+  /** Always says something, which also takes away an older message and its Undo. */
+  private async change(send: () => Promise<unknown>, done: string) {
     if (this.busy) return;
     this.busy = true;
+    let message = this.t(done);
     try {
       await send();
     } catch (e: any) {
-      const message = `${this.t('save_failed')}: ${e?.message ?? e}`;
-      window.dispatchEvent(new CustomEvent(NOTIFY_EVENT, { detail: { message } }));
-    } finally {
-      this.busy = false;
-      this.dispatchEvent(new CustomEvent('changed'));
+      message = `${this.t('save_failed')}: ${e?.message ?? e}`;
     }
+    this.busy = false;
+    window.dispatchEvent(new CustomEvent(NOTIFY_EVENT, { detail: { message } }));
+    this.dispatchEvent(new CustomEvent('changed'));
   }
 
   private clear(p: PaidGoal) {
     if (!window.confirm(this.t('remove_confirm', { name: p.name }))) return;
-    return this.change(() => goalsApi.remove(p.id));
+    return this.change(() => goalsApi.remove(p.id), 'removed');
   }
 
   private button(p: PaidGoal, key: string, glyph: string, run: () => unknown) {
@@ -85,7 +86,7 @@ export class PaidGoals extends LitElement {
               </span>
               <span class="amount">${money(p.amount)}</span>
               <span class="acts">
-                ${p.latest ? this.button(p, 'take_back', 'undo', () => this.change(() => goalsApi.markUnpaid(p.id))) : nothing}
+                ${p.latest ? this.button(p, 'take_back', 'undo', () => this.change(() => goalsApi.markUnpaid(p.id), 'undone')) : nothing}
                 ${this.button(p, 'remove', 'delete', () => this.clear(p))}
               </span>
             </li>

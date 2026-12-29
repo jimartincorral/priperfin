@@ -925,6 +925,25 @@ export class ViewGoals extends LitElement {
   `, mobileUI, desktopUI];
 
 
+  private get onList() { return !this.detailGoalId && !this.showGoalForm; }
+
+  /** Where the list was scrolled to, while a goal or the form covers it. */
+  private listScroll = 0;
+  private wasOnList = true;
+
+  protected willUpdate() {
+    if (this.isMobile && this.wasOnList && !this.onList) this.listScroll = this.parentElement?.scrollTop ?? 0;
+  }
+
+  /** On the phone a goal and the form are screens of their own: they open at the top. */
+  protected updated(changed: Map<PropertyKey, unknown>) {
+    const pane = this.parentElement;
+    if (this.isMobile && pane && (changed.has('detailGoalId') || changed.has('showGoalForm'))) {
+      pane.scrollTop = this.onList ? this.listScroll : 0;
+    }
+    this.wasOnList = this.onList;
+  }
+
   async firstUpdated() {
     // Older versions also kept the pot in the browser, where every profile
     // using it would pick it up.
@@ -2153,7 +2172,7 @@ export class ViewGoals extends LitElement {
             <div class="g-follows">${icon('link', 20)}<span>${followsText(this.newGoal.follows)}</span></div>
           ` : nothing}
 
-          <div class="g-hint" style="margin-top: 0">
+          <div class="g-hint" style="margin-top: 0" ?hidden="${this.goals.some((g) => g.id === this.newGoal.id && g.settled)}">
             ${icon('calculate', 20)}
             <span>
               ${monthly > 0
