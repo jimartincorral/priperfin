@@ -426,10 +426,14 @@ describe('BackupService', () => {
     });
     (prismaMock as any).$transaction = jest.fn((fn: any) => fn(tx));
     const reading = { id: 'o', assetId: 'a', day: '2026-01-01', km: 9 };
+    const comparison = { id: 'k', assetId: 'a', choicesJson: '{}' };
     await service.importProfileData(
       {
         version: 2,
-        assets: [{ id: 'a', values: [], readings: [reading] }],
+        assets: [
+          { id: 'a', values: [], readings: [reading], comparison },
+          { id: 'b', values: [], readings: [], comparison: null },
+        ],
         categories: [{ id: 'c', assetId: 'a' }],
         transactions: [{ id: 't', assetId: 'a' }],
         savingsGoals: [{ id: 'g', loanId: 'l', recurringId: 'r' }],
@@ -450,11 +454,16 @@ describe('BackupService', () => {
       'loan',
       'transaction',
       'odometerReading',
+      'carComparison',
     ]) {
       after(name, 'asset');
     }
     expect(created.odometerReading).toEqual([reading]);
-    expect(created.asset).toEqual([{ id: 'a', profileId: PROFILE }]);
+    expect(created.carComparison).toEqual([comparison]);
+    expect(created.asset).toEqual([
+      { id: 'a', profileId: PROFILE },
+      { id: 'b', profileId: PROFILE },
+    ]);
   });
 
   // ============================================

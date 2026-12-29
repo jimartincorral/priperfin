@@ -189,7 +189,7 @@ export class BackupService {
     });
     const assets = await this.prisma.asset.findMany({
       where: { profileId },
-      include: { values: true, readings: true },
+      include: { values: true, readings: true, comparison: true },
     });
     const loans = await this.prisma.loan.findMany({
       where: { profileId },
@@ -316,10 +316,12 @@ export class BackupService {
         // be a cost of one or paid for it
         if (data.assets?.length) {
           await tx.asset.createMany({
-            data: data.assets.map(({ values: _, readings: __, ...a }: any) => ({
-              ...a,
-              profileId: targetProfileId,
-            })),
+            data: data.assets.map(
+              ({ values: _, readings: __, comparison: ___, ...a }: any) => ({
+                ...a,
+                profileId: targetProfileId,
+              }),
+            ),
           });
           const values = data.assets.flatMap((a: any) => a.values ?? []);
           if (values.length) await tx.assetValue.createMany({ data: values });
@@ -327,6 +329,12 @@ export class BackupService {
           const readings = data.assets.flatMap((a: any) => a.readings ?? []);
           if (readings.length)
             await tx.odometerReading.createMany({ data: readings });
+          // Absent from backups made before v1.47
+          const comparisons = data.assets.flatMap(
+            (a: any) => a.comparison ?? [],
+          );
+          if (comparisons.length)
+            await tx.carComparison.createMany({ data: comparisons });
         }
         // Categories (Two pass: create then link)
         if (data.categories?.length) {

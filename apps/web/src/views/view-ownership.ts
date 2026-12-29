@@ -138,6 +138,11 @@ export class ViewOwnership extends LitElement {
           <button class="d-btn-text" @click="${() => { this.editing = this.assets.find((x) => x.id === a.id) ?? null; }}">
             ${icon('edit', 18)}<span>${i18n.t('assets.edit_short')}</span>
           </button>
+          ${a.kind === 'CAR' && !a.soldOn && year && !nothingYet ? html`
+            <a class="d-btn-text" href="car-choice?${new URLSearchParams({ id: a.id })}">
+              ${icon('compare_arrows', 18)}<span>${i18n.t('car_choice.open')}</span>
+            </a>
+          ` : nothing}
         </div>
       </section>
     `;
@@ -348,7 +353,7 @@ export class ViewOwnership extends LitElement {
     .ask { gap: 8px; }
     .ask strong { font-weight: 500; }
     .ask p { text-wrap: pretty; overflow-wrap: anywhere; }
-    a.d-btn-tonal { text-decoration: none; }
+    a.d-btn-tonal, a.d-btn-text { text-decoration: none; }
     .link { color: var(--md-sys-color-primary); font-weight: 500; white-space: nowrap; }
 
     .parts > li { padding: 6px 0 10px; }

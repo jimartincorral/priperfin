@@ -608,6 +608,8 @@ model Asset {
   values       AssetValue[]
   /// Cars: what the odometer said, for the cost per kilometre.
   readings     OdometerReading[]
+  /// Cars: against which others it is compared.
+  comparison   CarComparison?
   loans        Loan[]
   /// What it costs is worked out from these; see src/assets/asset-costs.ts.
   categories   Category[]
@@ -630,6 +632,18 @@ model AssetValue {
   updatedAt DateTime @updatedAt
 
   @@unique([assetId, day])
+}
+
+/// Keeping a car against replacing it: only what was typed in. The figures of
+/// the car itself are worked out every time, so the comparison follows them.
+model CarComparison {
+  id          String   @id @default(uuid())
+  assetId     String   @unique
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  /// CarComparisonDto as JSON
+  choicesJson String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model OdometerReading {

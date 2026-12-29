@@ -15,6 +15,7 @@ A comprehensive personal finance management system for Home Assistant.
   - How long your savings would last without income, see [Safety cushion](#safety-cushion)
 - **Loans and property**: What you owe on a mortgage or another loan, what your home or car is worth, and what repaying early would save, see [Loans, home and valuables](#loans-home-and-valuables)
 - **What your home and car cost**: Everything you spend on each, with the interest of its loan and the value it loses, per month, per year and per kilometre, see [What it costs you](#what-it-costs-you)
+- **Keep or replace the car**: What keeping your car would cost next to up to three others, now or in a later month, see [Keep or replace the car](#keep-or-replace-the-car)
 - **Budgets**: Monthly or yearly budgets per category, with unspent money rolling over where you want it, see [Budgets](#budgets)
 - **Recurring payments**: Finds the bills and subscriptions in your transactions, shows what is due, and tells you when one is late, changes price or is charged again after you cancelled it, see [Recurring payments](#recurring-payments)
 - **Search**: Looks in all your years at once and adds up what each one came to, see [Search](#search)
@@ -425,6 +426,40 @@ calendar year.
 
 It starts with the first complete month PriPerFin knows, or with the day it became
 yours. A few months can look dear when a yearly bill is among them.
+
+### Keep or replace the car
+
+On what your car costs you, **Compare with another car** puts it next to up to
+three others: what each would cost on average per month, over the years you choose.
+
+- **The other car.** Type in its price, its age, what it uses per 100 km and what
+  you would borrow, with a larger last payment if the loan has one. Insurance,
+  garage and the rest start with what yours really cost. Type over what would be
+  different.
+- **What each one costs** is fuel or charging, insurance and the rest, the interest
+  of its loan, the value it loses and what changing costs: taxes and fees, the fee
+  for paying your loan off early, and what you lose when you get less for yours
+  than it is worth. What you pay for a car is not a cost by itself, because you
+  have it then.
+- **When.** Now, or any month of the next ten years. A later month counts your car
+  until then and the other one for the years you chose, and compares that with
+  keeping yours for all of that time. Now and the day of your loan's larger last
+  payment are always shown as well.
+- **Handing it back.** On the day of the last payment you can also give the car
+  back instead of paying, if your contract allows it. PriPerFin says whether it
+  should be worth more or less than you still owe then.
+- **What you need on the day** is the price with taxes and fees, less the new loan
+  and what yours brings after paying its loan off. **Save for it** makes it a goal.
+- **What is assumed.** Without a figure of yours, a car loses value by its age, as
+  in the table the Spanish tax office uses for used cars. Yours is as old as the
+  time you have had it. Petrol, diesel and electricity start with about what they
+  cost in Spain in December 2026. Prices stay as they are today, and what your
+  savings would earn is left out. An older car usually needs more repairs: add
+  them under **What yours will cost**.
+
+It needs to know [what your car costs you](#what-it-costs-you) and how much you
+drive a year, from the odometer or typed in. Mark the category of your fuel as fuel,
+so that it is not counted for the other car as well.
 
 ## Search
 

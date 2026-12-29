@@ -103,6 +103,15 @@ describe('what a car costs', () => {
     expect(text(root)).toMatch(/2026 so far.*2025, 3 months/);
   });
 
+  it('compares a car with another, and nothing else', async () => {
+    let root = await mount();
+    expect(root.querySelector('a[href="car-choice?id=car"]')).not.toBeNull();
+    el.remove();
+    assetCostsApi.get.mockResolvedValue(costs({ assets: [flat({ chosen: true, year: { ...span, paidPerMonth: 300, parts: [garage] } })] }));
+    root = await mount('');
+    expect(root.querySelector('a[href^="car-choice"]')).toBeNull();
+  });
+
   it('does not take off what a home gained', async () => {
     assetCostsApi.get.mockResolvedValue(costs({ assets: [flat({ chosen: true, year: { ...span, lost: 0, gained: 5000, paidPerMonth: 300, parts: [garage] } })] }));
     const root = await mount('');
