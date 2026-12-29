@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.50.1 - 2026-12-29
+
+- **Corrected in the desktop app:** **Set balance from here**, on a transaction in **Expenses**, did nothing. It now opens a small window of its own, everywhere, which says which transaction it is about and what is worked out from the balance you type in.
+
 ## v1.50.0 - 2026-12-29
 
 Names you can read. Banks write a shop in capitals, with codes and towns. PriPerFin now shows its name.
