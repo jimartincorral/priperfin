@@ -10,6 +10,7 @@ import {
   EnableBankingService,
   EnableBankingApiError,
 } from './enable-banking.service';
+import { BankCredentialsService } from './bank-credentials.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import {
   BankSyncSettingsDto,
@@ -74,9 +75,6 @@ export type ConnectionProblem = 'EXPIRED' | 'REVOKED';
 export class BankSyncService {
   private readonly logger = new Logger(BankSyncService.name);
 
-  private readonly SETTING_APP_ID = 'enable_banking_app_id';
-  private readonly SETTING_KEY = 'enable_banking_key';
-  private readonly SETTING_REDIRECT_URL = 'enable_banking_redirect_url';
   private readonly SETTING_AUTO_SYNC_ENABLED =
     'enable_banking_auto_sync_enabled';
   private readonly SETTING_INITIAL_LOOKBACK_DAYS =
@@ -85,6 +83,7 @@ export class BankSyncService {
   constructor(
     private prisma: PrismaService,
     private enableBankingService: EnableBankingService,
+    private credentials: BankCredentialsService,
     private transactionsService: TransactionsService,
   ) {}
 
@@ -94,9 +93,9 @@ export class BankSyncService {
    */
   @Cron(CronExpression.EVERY_DAY_AT_6AM)
   async handleDailyAutoSync() {
-    const settings = await this.getSettings();
-    if (!settings.autoSyncEnabled || !settings.hasAppId || !settings.hasKey) {
-      this.logger.debug('Daily bank sync skipped (disabled or unconfigured)');
+    // Whether there is an application to sync with is each profile's own matter.
+    if (!(await this.syncOptions()).autoSyncEnabled) {
+      this.logger.debug('Daily bank sync skipped (disabled)');
       return;
     }
 
@@ -139,45 +138,9 @@ export class BankSyncService {
     return results;
   }
 
-  private async getCredentials(): Promise<{
-    appId: string;
-    key: string;
-    redirectUrl: string | null;
-  }> {
-    const [appIdSetting, keySetting, redirectUrlSetting] = await Promise.all([
-      this.prisma.setting.findUnique({ where: { key: this.SETTING_APP_ID } }),
-      this.prisma.setting.findUnique({ where: { key: this.SETTING_KEY } }),
-      this.prisma.setting.findUnique({
-        where: { key: this.SETTING_REDIRECT_URL },
-      }),
-    ]);
-
-    if (!appIdSetting?.value || !keySetting?.value) {
-      throw new BadRequestException(
-        'Enable Banking credentials are not configured. Please configure Application ID and Private Key in Settings.',
-      );
-    }
-
-    return {
-      appId: appIdSetting.value,
-      key: keySetting.value,
-      redirectUrl: redirectUrlSetting?.value || null,
-    };
-  }
-
-  async getSettings(): Promise<BankSyncSettingsResponse> {
-    const [
-      appIdSetting,
-      keySetting,
-      redirectUrlSetting,
-      autoSyncSetting,
-      lookbackSetting,
-    ] = await Promise.all([
-      this.prisma.setting.findUnique({ where: { key: this.SETTING_APP_ID } }),
-      this.prisma.setting.findUnique({ where: { key: this.SETTING_KEY } }),
-      this.prisma.setting.findUnique({
-        where: { key: this.SETTING_REDIRECT_URL },
-      }),
+  /** How banks are synced, the same for every profile. */
+  private async syncOptions() {
+    const [autoSyncSetting, lookbackSetting] = await Promise.all([
       this.prisma.setting.findUnique({
         where: { key: this.SETTING_AUTO_SYNC_ENABLED },
       }),
@@ -196,9 +159,6 @@ export class BankSyncService {
       : 90;
 
     return {
-      hasAppId: !!appIdSetting?.value,
-      hasKey: !!keySetting?.value,
-      redirectUrl: redirectUrlSetting?.value || null,
       autoSyncEnabled,
       initialLookbackDays: isNaN(initialLookbackDays)
         ? 90
@@ -206,36 +166,24 @@ export class BankSyncService {
     };
   }
 
+  async getSettings(profileId: string): Promise<BankSyncSettingsResponse> {
+    return {
+      ...(await this.credentials.status(profileId)),
+      ...(await this.syncOptions()),
+    };
+  }
+
   async saveSettings(
     dto: BankSyncSettingsDto,
+    profileId: string,
   ): Promise<BankSyncSettingsResponse> {
-    if (dto.appId !== undefined) {
-      await this.prisma.setting.upsert({
-        where: { key: this.SETTING_APP_ID },
-        update: { value: dto.appId },
-        create: { key: this.SETTING_APP_ID, value: dto.appId },
-      });
-    }
-
-    if (dto.key !== undefined) {
-      // Basic sanity check on key
-      const cleanKey = dto.key.trim();
-      await this.prisma.setting.upsert({
-        where: { key: this.SETTING_KEY },
-        update: { value: cleanKey },
-        create: { key: this.SETTING_KEY, value: cleanKey },
-      });
-    }
-
-    if (dto.redirectUrl !== undefined) {
-      await this.prisma.setting.upsert({
-        where: { key: this.SETTING_REDIRECT_URL },
-        update: { value: dto.redirectUrl.trim() },
-        create: {
-          key: this.SETTING_REDIRECT_URL,
-          value: dto.redirectUrl.trim(),
-        },
-      });
+    const { appId, key, redirectUrl } = dto;
+    if ([appId, key, redirectUrl].some((field) => field !== undefined)) {
+      const own =
+        dto.ownApplication ?? !!(await this.credentials.own(profileId));
+      const fields = { appId, key, redirectUrl };
+      if (own) await this.credentials.saveOwn(profileId, fields);
+      else await this.credentials.saveShared(fields);
     }
 
     if (dto.autoSyncEnabled !== undefined) {
@@ -260,11 +208,37 @@ export class BankSyncService {
       });
     }
 
-    return this.getSettings();
+    return this.getSettings(profileId);
   }
 
-  async getAvailableBanks(country: string = 'ES') {
-    const { appId, key } = await this.getCredentials();
+  /**
+   * Forgets the profile's own application, so that it uses the shared one
+   * again. Without it the banks connected through it cannot be read any more:
+   * their access is withdrawn and they are left as expired, ready to be
+   * connected again.
+   */
+  async removeOwnApplication(
+    profileId: string,
+  ): Promise<BankSyncSettingsResponse> {
+    const [own, shared] = await Promise.all([
+      this.credentials.own(profileId),
+      this.credentials.shared(),
+    ]);
+    if (own && own.appId !== shared?.appId) {
+      const connections = await this.prisma.bankConnection.findMany({
+        where: { profileId, appId: own.appId },
+      });
+      for (const connection of connections) {
+        await this.revokeSession(connection, profileId);
+        await this.expireConnection(connection.id);
+      }
+    }
+    await this.credentials.removeOwn(profileId);
+    return this.getSettings(profileId);
+  }
+
+  async getAvailableBanks(country: string = 'ES', profileId: string) {
+    const { appId, key } = await this.credentials.current(profileId);
     const result = await this.enableBankingService.getBanks(
       country,
       appId,
@@ -276,9 +250,11 @@ export class BankSyncService {
   async startAuth(
     aspspName: string,
     country: string = 'ES',
-    redirectUrlOverride?: string,
+    redirectUrlOverride: string | undefined,
+    profileId: string,
   ) {
-    const { appId, key, redirectUrl } = await this.getCredentials();
+    const { appId, key, redirectUrl } =
+      await this.credentials.current(profileId);
     const effectiveRedirectUrl = redirectUrlOverride || redirectUrl;
 
     if (!effectiveRedirectUrl) {
@@ -372,9 +348,23 @@ export class BankSyncService {
   }
 
   /** Withdraws a session at Enable Banking. Best effort: never throws. */
-  private async revokeSession(sessionId: string): Promise<void> {
+  private async revokeSession(
+    connection: { sessionId: string; appId?: string | null },
+    profileId: string,
+  ): Promise<void> {
+    const { sessionId } = connection;
     try {
-      const { appId, key } = await this.getCredentials();
+      const credentials = await this.credentials.forConnection(
+        connection,
+        profileId,
+      );
+      if (!credentials) {
+        this.logger.warn(
+          `Could not revoke Enable Banking session ${sessionId}: its application is no longer here`,
+        );
+        return;
+      }
+      const { appId, key } = credentials;
       await this.enableBankingService.deleteSession(sessionId, appId, key);
       this.logger.log(`Revoked Enable Banking session ${sessionId}`);
     } catch (err) {
@@ -385,8 +375,15 @@ export class BankSyncService {
     }
   }
 
+  /** Makes the app and Home Assistant show that it has to be connected again. */
+  private async expireConnection(id: string): Promise<void> {
+    await this.prisma.bankConnection
+      .update({ where: { id }, data: { validUntil: new Date() } })
+      .catch(() => {});
+  }
+
   async handleCallback(code: string, profileId: string, psu?: PsuContext) {
-    const { appId, key } = await this.getCredentials();
+    const { appId, key } = await this.credentials.current(profileId);
     this.logger.log(
       `Exchanging authorization code for session on profile ${profileId}`,
     );
@@ -474,6 +471,7 @@ export class BankSyncService {
         aspspLogoUrl,
         validUntil,
         accountsJson: JSON.stringify(accountsDetails),
+        appId,
         profileId,
       },
       create: {
@@ -483,6 +481,7 @@ export class BankSyncService {
         aspspLogoUrl,
         validUntil,
         accountsJson: JSON.stringify(accountsDetails),
+        appId,
         profileId,
       },
     });
@@ -560,7 +559,7 @@ export class BankSyncService {
         // Remove the superseded connection, and end its session at the bank
         // so the old consent doesn't linger next to the new one.
         if (oldConn.sessionId !== session.session_id) {
-          await this.revokeSession(oldConn.sessionId);
+          await this.revokeSession(oldConn, profileId);
         }
         await this.prisma.bankConnection
           .delete({ where: { id: oldConn.id } })
@@ -640,7 +639,7 @@ export class BankSyncService {
     }
 
     // End the consent at the bank, not just our record of it.
-    await this.revokeSession(connection.sessionId);
+    await this.revokeSession(connection, profileId);
 
     // Unlink associated accounts
     const linked = await this.prisma.account.findMany({
@@ -795,7 +794,8 @@ export class BankSyncService {
       throw new BadRequestException('Profile ID required');
     }
 
-    const { appId, key } = await this.getCredentials();
+    // Nothing to sync with at all: say so instead of blaming the banks.
+    await this.credentials.current(profileId);
 
     const where: any = {
       profileId,
@@ -856,6 +856,32 @@ export class BankSyncService {
         continue;
       }
 
+      const credentials = await this.credentials.forConnection(
+        account.bankConnection,
+        profileId,
+      );
+      if (!credentials) {
+        // The application it was connected with was replaced by another, which
+        // cannot read it: the bank has to be connected again.
+        this.logger.warn(
+          `Skipping sync for account ${account.name}: its Enable Banking application is no longer here.`,
+        );
+        await this.expireConnection(account.bankConnection.id);
+        await this.recordProblem(account.id, 'EXPIRED');
+        accountResults.push({
+          accountId: account.id,
+          accountName: account.name,
+          status: 'EXPIRED',
+          reason: 'EXPIRED',
+          message:
+            'Bank authorization expired. Please re-authenticate in Settings.',
+          newCount: 0,
+          duplicateCount: 0,
+        });
+        continue;
+      }
+      const { appId, key } = credentials;
+
       try {
         // Calculate dateFrom (intelligent lookback for first sync vs subsequent syncs)
         let dateFrom: string;
@@ -877,8 +903,8 @@ export class BankSyncService {
           }
           dateFrom = syncStart.toISOString().split('T')[0];
         } else {
-          const syncSettings = await this.getSettings();
-          const lookbackDays = syncSettings.initialLookbackDays || 90;
+          const { initialLookbackDays } = await this.syncOptions();
+          const lookbackDays = initialLookbackDays || 90;
           const defaultStart = new Date();
           defaultStart.setDate(defaultStart.getDate() - lookbackDays);
 
@@ -1253,12 +1279,7 @@ export class BankSyncService {
 
         if (problem) {
           // Mark the connection expired so the UI and Home Assistant show it.
-          await this.prisma.bankConnection
-            .update({
-              where: { id: connectionId },
-              data: { validUntil: new Date() },
-            })
-            .catch(() => {});
+          await this.expireConnection(connectionId);
         }
 
         const errMsg = syncErr?.message || syncErr?.response?.message || '';

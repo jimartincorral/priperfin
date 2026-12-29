@@ -739,25 +739,43 @@ transactions; it cannot move money.
 ### What you need
 
 - A bank that Enable Banking supports. Their site lists the banks by country.
-- A free developer account at Enable Banking and an **application** registered
-  in the mode they offer for personal use, which they call *restricted
-  production*. It only works with accounts you authorise yourself, which is
-  all PriPerFin needs. Registering the application gives you:
-  - the **Application ID**;
-  - an **RSA private key** as a `.pem` file, generated when you create the
-    application. Keep it safe; Enable Banking does not store it;
-  - a **redirect URL** that you type in when registering. Enable Banking sends
-    you back to it after you authorise at your bank. It must use HTTPS and it
-    must match, character for character, what you enter in PriPerFin. See
-    [Choosing the redirect URL](#choosing-the-redirect-url).
+- A free account at Enable Banking and an **application** registered in the mode
+  they offer for personal use, which they call *restricted production*. It only
+  reads the bank accounts you link to it. The next section goes through it step
+  by step, and so does the app, under **Settings → Automatic Bank
+  Synchronization → Set up**.
+
+Who needs one? Whoever does not want to link their accounts to somebody else's
+application. See [Several people](#several-people).
+
+### Getting an application
+
+1. Open the [control panel](https://enablebanking.com/cp/applications) and sign
+   in with your email. There is no password: they send you a link.
+2. Under **API applications**, add a new one. Choose **Production**, and leave
+   the private key to be generated in the browser.
+3. Give it any name, and enter the **redirect URL** that PriPerFin shows you
+   under **Set up**. It must match character for character. See
+   [Choosing the redirect URL](#choosing-the-redirect-url).
+4. If the form asks for a contact email, use yours. If it asks for privacy and
+   terms pages, enter complete addresses starting with `https://`.
+5. Press **Register**. The browser downloads a `.pem` file, your **private key**.
+   Its name is the **Application ID**. Keep it safe; Enable Banking does not
+   store it.
+6. In the new application, choose **Activate by linking accounts**, pick your
+   bank and sign in with your own bank login. Select every account, and repeat
+   for each bank. PriPerFin can only read the accounts linked here.
+
+The names in their control panel may differ a little.
 
 ### Setting it up
 
 1. Open **Settings** and scroll to **Automatic Bank Synchronization**.
-2. Enter the Application ID, upload or paste the `.pem` file, enter the
-   redirect URL, and click **Save Configuration**. Both credentials show as
-   *Configured* once saved. The key is never shown again; to replace it, paste
-   a new one.
+2. Click **Set up**, choose the `.pem` file, and click **Save**. The Application
+   ID is filled in from the name of the file; if you renamed it, enter the ID
+   yourself. The key is never shown again; to replace it, choose a new file.
+   With several profiles, say whether the application is for yours alone or for
+   all of them.
 3. Click **+ Connect Bank**, pick the country and the bank, and click
    **Proceed to Bank Authentication**. You are sent to your bank's own login
    and second-factor screen to approve access. Inside Home Assistant this opens
@@ -765,8 +783,9 @@ transactions; it cannot move money.
    frame.
 4. After approving, the bank sends you to the redirect URL with a `code` in
    the address. If that URL is PriPerFin's own Settings page, the connection
-   completes by itself. Otherwise copy the full address from the browser's
-   address bar, go back to Settings, click **Paste Callback**, and paste it.
+   completes by itself. Otherwise the browser may say that the page cannot be
+   opened, which is expected: copy the full address from the address bar, go
+   back to Settings, click **Paste Callback**, and paste it.
 5. The bank now appears under **Connected Banks**, with its logo and the
    accounts it exposed, each marked as a current account, savings or card. For
    each one, choose the PriPerFin account it should feed. Or pick **+ New
@@ -786,11 +805,36 @@ code automatically when that address is its own Settings page. So:
   contains the add-on's ingress path; if Home Assistant ever changes it, update
   the URL in both places.
 - **Desktop app or Docker** (served over plain HTTP on your machine): register
-  any HTTPS page you control, even one that shows an error. The page's content
-  does not matter; only the address with the `code` does. After approving at
-  the bank, copy that address and use **Paste Callback**. Do not use
-  `/api/bank-sync/callback`: that endpoint only accepts the code from the app
-  itself, not a browser visit.
+  `https://localhost/priperfin`, which PriPerFin suggests. No page answers
+  there; only the address with the `code` matters. After approving at the bank,
+  copy that address and use **Paste Callback**. If Enable Banking refuses it,
+  register any HTTPS page you control, even one that shows an error, and enter
+  the same one in PriPerFin. Do not use `/api/bank-sync/callback`: that endpoint
+  only accepts the code from the app itself, not a browser visit.
+
+### Several people
+
+An application only reads the accounts linked to it, so when someone connects
+their bank through yours, only the accounts you both have show up. There are
+three ways to solve it:
+
+- **Their own PriPerFin.** Best for people outside your home. They install
+  PriPerFin on their computer, or in their own Home Assistant, and get their own
+  application. Nothing of theirs passes through you.
+- **Their own application in your PriPerFin.** They get one as described above,
+  sign in to their profile, click **Change** (or **Set up**) and choose **Only my
+  profile**. Your banks are not affected. Their key and their transactions are
+  then kept in your PriPerFin, so whoever runs it could get at them.
+- **Your application.** They link their accounts to it in the control panel, see
+  [An account is missing after connecting](#an-account-is-missing-after-connecting).
+  Enable Banking offers this mode for one's own accounts, so check their terms
+  first.
+
+A bank stays with the application it was connected with. After switching to
+their own, they click **Re-authenticate** to move a bank to it; linked accounts
+and history are kept. **Use the shared one** goes back: PriPerFin then withdraws
+the access of the banks connected with their own, and they have to be connected
+again.
 
 ### How syncing works
 
@@ -885,9 +929,10 @@ connection. The PriPerFin accounts and the transactions already imported stay.
   The key is stored as you pasted it. Protect the database file as you would
   the key itself; on the desktop app it sits in the data folder listed under
   [Where your data lives](#where-your-data-lives).
-- The credentials are shared by every profile on the same installation, since
-  they identify the application, not a person. Bank connections and linked
-  accounts belong to the profile that created them.
+- The credentials are shared by every profile on the same installation, except
+  by those that entered their own. Nobody can see anyone else's in the app.
+  Deleting a profile deletes its own. Bank connections and linked accounts
+  belong to the profile that created them.
 - **Backups do not include** the Enable Banking credentials or the bank
   connections. After restoring a backup on a new machine, enter the
   credentials and connect the banks again. The transactions themselves are in
@@ -916,7 +961,8 @@ left out before reaching PriPerFin:
   Control Panel: open the application, link more accounts, and sign in at the
   bank with the login that owns them (for a partner, their own bank login),
   selecting every account. Then click **Re-authenticate** (or **+ Connect
-  Bank** again) in PriPerFin so a new session picks them up.
+  Bank** again) in PriPerFin so a new session picks them up. A partner can also
+  use [an application of their own](#several-people).
 - **The bank's own consent screen** may ask which accounts to share. Select
   them all.
 - **Cards and savings** are separate products at some banks and may need to be

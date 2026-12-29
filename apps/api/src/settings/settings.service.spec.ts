@@ -66,6 +66,7 @@ describe('SettingsService', () => {
     'pin_length_profile_p1',
     'pin_reset_env_applied',
     'enable_banking_key',
+    'enable_banking_key_profile_p1',
     'ha_user_profile_u1',
     'ha_last_import_profile_p1',
     'profile_p2:goals_total_savings',

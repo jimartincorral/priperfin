@@ -23539,6 +23539,7 @@ export namespace Prisma {
     aspspCountry: string | null
     aspspLogoUrl: string | null
     sessionId: string | null
+    appId: string | null
     validUntil: Date | null
     accountsJson: string | null
     profileId: string | null
@@ -23553,6 +23554,7 @@ export namespace Prisma {
     aspspCountry: string | null
     aspspLogoUrl: string | null
     sessionId: string | null
+    appId: string | null
     validUntil: Date | null
     accountsJson: string | null
     profileId: string | null
@@ -23567,6 +23569,7 @@ export namespace Prisma {
     aspspCountry: number
     aspspLogoUrl: number
     sessionId: number
+    appId: number
     validUntil: number
     accountsJson: number
     profileId: number
@@ -23583,6 +23586,7 @@ export namespace Prisma {
     aspspCountry?: true
     aspspLogoUrl?: true
     sessionId?: true
+    appId?: true
     validUntil?: true
     accountsJson?: true
     profileId?: true
@@ -23597,6 +23601,7 @@ export namespace Prisma {
     aspspCountry?: true
     aspspLogoUrl?: true
     sessionId?: true
+    appId?: true
     validUntil?: true
     accountsJson?: true
     profileId?: true
@@ -23611,6 +23616,7 @@ export namespace Prisma {
     aspspCountry?: true
     aspspLogoUrl?: true
     sessionId?: true
+    appId?: true
     validUntil?: true
     accountsJson?: true
     profileId?: true
@@ -23698,6 +23704,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl: string | null
     sessionId: string
+    appId: string | null
     validUntil: Date
     accountsJson: string
     profileId: string
@@ -23729,6 +23736,7 @@ export namespace Prisma {
     aspspCountry?: boolean
     aspspLogoUrl?: boolean
     sessionId?: boolean
+    appId?: boolean
     validUntil?: boolean
     accountsJson?: boolean
     profileId?: boolean
@@ -23746,6 +23754,7 @@ export namespace Prisma {
     aspspCountry?: boolean
     aspspLogoUrl?: boolean
     sessionId?: boolean
+    appId?: boolean
     validUntil?: boolean
     accountsJson?: boolean
     profileId?: boolean
@@ -23761,6 +23770,7 @@ export namespace Prisma {
     aspspCountry?: boolean
     aspspLogoUrl?: boolean
     sessionId?: boolean
+    appId?: boolean
     validUntil?: boolean
     accountsJson?: boolean
     profileId?: boolean
@@ -23776,6 +23786,7 @@ export namespace Prisma {
     aspspCountry?: boolean
     aspspLogoUrl?: boolean
     sessionId?: boolean
+    appId?: boolean
     validUntil?: boolean
     accountsJson?: boolean
     profileId?: boolean
@@ -23783,7 +23794,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type BankConnectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "provider" | "aspspName" | "aspspCountry" | "aspspLogoUrl" | "sessionId" | "validUntil" | "accountsJson" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["bankConnection"]>
+  export type BankConnectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "provider" | "aspspName" | "aspspCountry" | "aspspLogoUrl" | "sessionId" | "appId" | "validUntil" | "accountsJson" | "profileId" | "createdAt" | "updatedAt", ExtArgs["result"]["bankConnection"]>
   export type BankConnectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profile?: boolean | ProfileDefaultArgs<ExtArgs>
     accounts?: boolean | BankConnection$accountsArgs<ExtArgs>
@@ -23809,6 +23820,7 @@ export namespace Prisma {
       aspspCountry: string
       aspspLogoUrl: string | null
       sessionId: string
+      appId: string | null
       validUntil: Date
       accountsJson: string
       profileId: string
@@ -24245,6 +24257,7 @@ export namespace Prisma {
     readonly aspspCountry: FieldRef<"BankConnection", 'String'>
     readonly aspspLogoUrl: FieldRef<"BankConnection", 'String'>
     readonly sessionId: FieldRef<"BankConnection", 'String'>
+    readonly appId: FieldRef<"BankConnection", 'String'>
     readonly validUntil: FieldRef<"BankConnection", 'DateTime'>
     readonly accountsJson: FieldRef<"BankConnection", 'String'>
     readonly profileId: FieldRef<"BankConnection", 'String'>
@@ -41132,6 +41145,7 @@ export namespace Prisma {
     aspspCountry: 'aspspCountry',
     aspspLogoUrl: 'aspspLogoUrl',
     sessionId: 'sessionId',
+    appId: 'appId',
     validUntil: 'validUntil',
     accountsJson: 'accountsJson',
     profileId: 'profileId',
@@ -42988,6 +43002,7 @@ export namespace Prisma {
     aspspCountry?: StringFilter<"BankConnection"> | string
     aspspLogoUrl?: StringNullableFilter<"BankConnection"> | string | null
     sessionId?: StringFilter<"BankConnection"> | string
+    appId?: StringNullableFilter<"BankConnection"> | string | null
     validUntil?: DateTimeFilter<"BankConnection"> | Date | string
     accountsJson?: StringFilter<"BankConnection"> | string
     profileId?: StringFilter<"BankConnection"> | string
@@ -43004,6 +43019,7 @@ export namespace Prisma {
     aspspCountry?: SortOrder
     aspspLogoUrl?: SortOrderInput | SortOrder
     sessionId?: SortOrder
+    appId?: SortOrderInput | SortOrder
     validUntil?: SortOrder
     accountsJson?: SortOrder
     profileId?: SortOrder
@@ -43023,6 +43039,7 @@ export namespace Prisma {
     aspspName?: StringFilter<"BankConnection"> | string
     aspspCountry?: StringFilter<"BankConnection"> | string
     aspspLogoUrl?: StringNullableFilter<"BankConnection"> | string | null
+    appId?: StringNullableFilter<"BankConnection"> | string | null
     validUntil?: DateTimeFilter<"BankConnection"> | Date | string
     accountsJson?: StringFilter<"BankConnection"> | string
     profileId?: StringFilter<"BankConnection"> | string
@@ -43039,6 +43056,7 @@ export namespace Prisma {
     aspspCountry?: SortOrder
     aspspLogoUrl?: SortOrderInput | SortOrder
     sessionId?: SortOrder
+    appId?: SortOrderInput | SortOrder
     validUntil?: SortOrder
     accountsJson?: SortOrder
     profileId?: SortOrder
@@ -43059,6 +43077,7 @@ export namespace Prisma {
     aspspCountry?: StringWithAggregatesFilter<"BankConnection"> | string
     aspspLogoUrl?: StringNullableWithAggregatesFilter<"BankConnection"> | string | null
     sessionId?: StringWithAggregatesFilter<"BankConnection"> | string
+    appId?: StringNullableWithAggregatesFilter<"BankConnection"> | string | null
     validUntil?: DateTimeWithAggregatesFilter<"BankConnection"> | Date | string
     accountsJson?: StringWithAggregatesFilter<"BankConnection"> | string
     profileId?: StringWithAggregatesFilter<"BankConnection"> | string
@@ -45736,6 +45755,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl?: string | null
     sessionId: string
+    appId?: string | null
     validUntil: Date | string
     accountsJson: string
     createdAt?: Date | string
@@ -45751,6 +45771,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl?: string | null
     sessionId: string
+    appId?: string | null
     validUntil: Date | string
     accountsJson: string
     profileId: string
@@ -45766,6 +45787,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45781,6 +45803,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     profileId?: StringFieldUpdateOperationsInput | string
@@ -45796,6 +45819,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl?: string | null
     sessionId: string
+    appId?: string | null
     validUntil: Date | string
     accountsJson: string
     profileId: string
@@ -45810,6 +45834,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45823,6 +45848,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     profileId?: StringFieldUpdateOperationsInput | string
@@ -48317,6 +48343,7 @@ export namespace Prisma {
     aspspCountry?: SortOrder
     aspspLogoUrl?: SortOrder
     sessionId?: SortOrder
+    appId?: SortOrder
     validUntil?: SortOrder
     accountsJson?: SortOrder
     profileId?: SortOrder
@@ -48331,6 +48358,7 @@ export namespace Prisma {
     aspspCountry?: SortOrder
     aspspLogoUrl?: SortOrder
     sessionId?: SortOrder
+    appId?: SortOrder
     validUntil?: SortOrder
     accountsJson?: SortOrder
     profileId?: SortOrder
@@ -48345,6 +48373,7 @@ export namespace Prisma {
     aspspCountry?: SortOrder
     aspspLogoUrl?: SortOrder
     sessionId?: SortOrder
+    appId?: SortOrder
     validUntil?: SortOrder
     accountsJson?: SortOrder
     profileId?: SortOrder
@@ -53688,6 +53717,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl?: string | null
     sessionId: string
+    appId?: string | null
     validUntil: Date | string
     accountsJson: string
     createdAt?: Date | string
@@ -53702,6 +53732,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl?: string | null
     sessionId: string
+    appId?: string | null
     validUntil: Date | string
     accountsJson: string
     profileId: string
@@ -54236,6 +54267,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54250,6 +54282,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     profileId?: StringFieldUpdateOperationsInput | string
@@ -57544,6 +57577,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl?: string | null
     sessionId: string
+    appId?: string | null
     validUntil: Date | string
     accountsJson: string
     createdAt?: Date | string
@@ -57558,6 +57592,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl?: string | null
     sessionId: string
+    appId?: string | null
     validUntil: Date | string
     accountsJson: string
     createdAt?: Date | string
@@ -58027,6 +58062,7 @@ export namespace Prisma {
     aspspCountry?: StringFilter<"BankConnection"> | string
     aspspLogoUrl?: StringNullableFilter<"BankConnection"> | string | null
     sessionId?: StringFilter<"BankConnection"> | string
+    appId?: StringNullableFilter<"BankConnection"> | string | null
     validUntil?: DateTimeFilter<"BankConnection"> | Date | string
     accountsJson?: StringFilter<"BankConnection"> | string
     profileId?: StringFilter<"BankConnection"> | string
@@ -63094,6 +63130,7 @@ export namespace Prisma {
     aspspCountry: string
     aspspLogoUrl?: string | null
     sessionId: string
+    appId?: string | null
     validUntil: Date | string
     accountsJson: string
     createdAt?: Date | string
@@ -63663,6 +63700,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -63677,6 +63715,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -63691,6 +63730,7 @@ export namespace Prisma {
     aspspCountry?: StringFieldUpdateOperationsInput | string
     aspspLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: StringFieldUpdateOperationsInput | string
+    appId?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: DateTimeFieldUpdateOperationsInput | Date | string
     accountsJson?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

@@ -158,19 +158,22 @@ PriPerFin can import transactions directly from a European bank through
 Access is read-only: the add-on can see balances and transactions, never move
 money.
 
-You need a free Enable Banking developer account with an application
-registered in their personal-use ("restricted production") mode. It gives you
-an Application ID, an RSA private key (`.pem`) and lets you register a
-redirect URL. In the add-on, open **Settings → Automatic Bank Synchronization**,
-enter those three values and save, then **+ Connect Bank** to approve access at
+You need a free Enable Banking account with an application registered in their
+personal-use ("restricted production") mode. In the add-on, open **Settings →
+Automatic Bank Synchronization → Set up**: it explains how to get one step by
+step, and is where you enter it. Then use **+ Connect Bank** to approve access at
 your bank (this opens in a new window, as banks refuse to load inside the Home
 Assistant frame) and link each discovered account to a PriPerFin account.
 
 The redirect URL must be HTTPS. If your Home Assistant is reachable over HTTPS,
 register the add-on's own Settings page: the connection then completes by
-itself when the bank sends you back. Otherwise register any HTTPS page you
-control and use **Paste Callback** in Settings with the address the bank
-returned you to.
+itself when the bank sends you back. Otherwise register the address PriPerFin
+suggests, `https://localhost/priperfin`, and use **Paste Callback** in Settings
+with the address the bank returned you to.
+
+An application only reads the bank accounts linked to it. All profiles share
+one, and a profile can also have its own, for people who do not share yours:
+sign in to that profile, click **Change** and choose **Only my profile**.
 
 Bank access is granted for 90 days; the connection card shows when it is
 expiring and **Re-authenticate** renews it. A daily sync runs at 06:00 and
@@ -220,7 +223,8 @@ Enable Banking's personal-use ("restricted production") mode only returns
 accounts linked to the application in the Enable Banking Control Panel. A
 partner's own accounts, for instance, are missing until they are linked there
 with that person's bank login. Link them, then **Re-authenticate** the bank in
-PriPerFin. The README's bank sync guide has the details.
+PriPerFin. Or let that person set up an application of their own, from their
+profile. The README's bank sync guide has the details.
 
 ## Add-on won't start
 

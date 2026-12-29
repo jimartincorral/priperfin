@@ -12,6 +12,16 @@ Names you can read. Banks write a shop in capitals, with codes and towns. PriPer
 - **Where you paid most.** In **Reports**, switch from **Categories** to **Shops and people** to see it for any period.
 - **Corrected on phones:** the field for the name of a suggested category was too small to read.
 
+## v1.49.0 - 2026-12-29
+
+Everyone can now connect their own banks, each with their own Enable Banking application.
+
+- **An application for each profile.** Until now all profiles shared one, which only reads the bank accounts linked to it. That is why, when someone else connected their bank, only your joint accounts appeared. Now they can enter their own: in their profile, open **Settings → Bank sync**, press **Change** and choose **Only my profile**. Your banks are not affected.
+- **How to get one, step by step**, right where you enter it, in English and Spanish. Choose the key file you downloaded and PriPerFin fills in the Application ID by itself.
+- **No web page needed.** When PriPerFin is not opened over HTTPS, as in the desktop app, it suggests an address you can register. Copy it back when your bank has finished.
+- **Is an account missing?** Below your connected banks you can now read why, and what to do.
+- **Corrected in the desktop app:** **Paste Callback** did nothing, so no bank could be connected.
+
 ## v1.48.0 - 2026-12-29
 
 Where does your cash go? What you take out of a cash machine is no longer one expense that nobody can explain.
