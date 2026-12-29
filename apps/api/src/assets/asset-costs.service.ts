@@ -188,7 +188,7 @@ export class AssetCostsService {
     // The first month recorded is seldom a whole one
     const recordedFrom: Day | null =
       first && `${addToMonth(monthOf(first.date), 1)}-01`;
-    const { rows, shops } = await this.payments(
+    const { rows, shops, loanCategories } = await this.payments(
       profileId,
       first && bills.some((b) => b.assetId) ? first.date : null,
       now,
@@ -228,6 +228,12 @@ export class AssetCostsService {
       categories,
       bills: bills.filter((b) => b.status === 'ACTIVE'),
       payments: shops,
+      loans: [...loanCategories].flatMap(([categoryId, ids]) =>
+        [...ids].map((id) => ({
+          categoryId,
+          assetId: loans.find((l) => l.id === id)?.assetId ?? null,
+        })),
+      ),
     });
     const likelyFor = (id: string): AssetCostsDto => {
       const mine = (map: Map<string, string>) =>
@@ -377,7 +383,10 @@ export class AssetCostsService {
     };
   }
 
-  /** Every payment that can be a cost, and the shops of the recent ones. */
+  /**
+   * Every payment that can be a cost, the shops of the recent ones, and the
+   * categories the loans are in.
+   */
   private async payments(
     profileId: string,
     /** Since when to look for the payments of bills; null: no need to. */
@@ -423,6 +432,7 @@ export class AssetCostsService {
     ]);
     const recent = addMonths(dayOf(now), -LIKELY_MONTHS);
     const shops: Array<{ categoryId: string | null; mcc: string | null }> = [];
+    const loanCategories = new Map<string, Set<string>>();
     const rows = transactions.flatMap((t): CostRow[] => {
       const day = dayOf(t.date);
       const row = {
@@ -438,6 +448,10 @@ export class AssetCostsService {
         const cost = -toCents(spendingOf(t));
         const paid = oneOff.has(t.id) ? 0 : -toCents(t.amount.toNumber());
         const categoryId = t.category?.id ?? null;
+        if (categoryId) {
+          const ids = loanCategories.get(categoryId) ?? new Set();
+          loanCategories.set(categoryId, ids.add(t.loanId));
+        }
         return [{ ...row, lines: [{ categoryId, cost, paid }] }];
       }
       const lines = (t.splits.length ? t.splits : [t]).flatMap((line) => {
@@ -453,7 +467,7 @@ export class AssetCostsService {
       });
       return lines.length ? [{ ...row, lines }] : [];
     });
-    return { rows, shops };
+    return { rows, shops, loanCategories };
   }
 
   /** Replaces what was said before about categories and bills. */

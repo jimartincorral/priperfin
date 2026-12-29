@@ -2,6 +2,8 @@ import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import {
   api,
+  assetCostsApi,
+  assetsApi,
   bankSyncApi,
   budgetsApi,
   investmentsApi,
@@ -9,6 +11,7 @@ import {
   recurringApi,
   bankCheckApi,
   suggestionsApi,
+  type Asset,
   type BankCheck,
   type BudgetItem,
   type BudgetReport,
@@ -92,6 +95,8 @@ export class ViewExpenses extends LitElement {
 
   // Cost Objects (for credit cards)
   @state() costObjects: any[] = [];
+  /** What a payment can be a cost of. */
+  @state() private assets: Asset[] = [];
   @state() costObjectBreakdown: any[] = [];
 
   get selectedAccount() {
@@ -592,6 +597,14 @@ export class ViewExpenses extends LitElement {
       this.loans = await loansApi.getAll();
     } catch (e) {
       console.error('Failed to load the loans', e);
+    }
+  }
+
+  private async loadAssets() {
+    try {
+      this.assets = await assetsApi.getAll();
+    } catch (e) {
+      console.error('Failed to load the home and valuables', e);
     }
   }
 
@@ -1287,6 +1300,10 @@ export class ViewExpenses extends LitElement {
       letter-spacing: 0.02em;
     }
     .amount-pending { opacity: 0.7; font-style: italic; }
+    .x-asset { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; font: 400 13px/18px 'Roboto', sans-serif; color: var(--md-sys-color-on-surface-variant); }
+    .x-asset > span { white-space: nowrap; }
+    .x-asset > select { width: auto; min-width: 0; max-width: 320px; }
+    .x-asset > select.m-field { flex: 1 1 220px; max-width: none; }
     .x-pending-note {
       margin: 0 0 12px;
       font: 400 13px/18px 'Roboto', sans-serif;
@@ -1769,6 +1786,7 @@ export class ViewExpenses extends LitElement {
     void this.loadSuggestions();
     void this.loadBankChecks();
     void this.loadLoans();
+    void this.loadAssets();
     try {
       // Build query params based on filter mode
       const txQuery: any = { filterMode: this.dateFilterMode };
@@ -2868,7 +2886,7 @@ export class ViewExpenses extends LitElement {
           `)}
         </div>
 
-        <div style="display: flex; gap: 12px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
           <button
             class="m-btn outlined"
             style="flex: 1"
@@ -2892,6 +2910,7 @@ export class ViewExpenses extends LitElement {
             ${icon('link_off', 20)} ${this.unlinkLabel(tx)}
           </button>
         ` : nothing}
+        ${this.renderAssetField(tx, 'm-field filled')}
         ${this.renderRecurringAction(tx, 'm-btn outlined block', 20)}
       `,
     });
@@ -3329,6 +3348,39 @@ export class ViewExpenses extends LitElement {
         <span>${known ? i18n.t('recurring.part_of', { name: known.name }) : i18n.t('recurring.mark')}</span>
       </button>
     `;
+  }
+
+  /** Of what it is a cost, when its category or bill gets that wrong. Saves at once. */
+  private renderAssetField(tx: any, cls: string) {
+    const { assets } = this;
+    if (!assets.length || !(Number(tx.amount) < 0) || tx.loan || tx.isTransfer) return nothing;
+    const now = tx.assetId ?? (tx.assetLeftOut ? 'none' : '');
+    const option = (value: string, label: string) => html`<option value="${value}" ?selected="${value === now}">${label}</option>`;
+    return html`
+      <label class="x-asset">
+        <span>${i18n.t('ownership.field')}</span>
+        <select class="${cls}" @change="${(e: Event) => this.setAsset(tx, (e.target as HTMLSelectElement).value)}">
+          ${option('', i18n.t('ownership.field_auto'))}
+          ${assets.map((a) => option(a.id, a.name))}
+          ${option('none', i18n.t('ownership.field_none'))}
+        </select>
+      </label>
+    `;
+  }
+
+  private async setAsset(tx: any, value: string) {
+    const leftOut = value === 'none';
+    const assetId = leftOut || !value ? null : value;
+    try {
+      await assetCostsApi.setPayment(tx.id, assetId, leftOut);
+      this.transactions = this.transactions.map((t) => (t.id === tx.id ? { ...t, assetId, assetLeftOut: leftOut } : t));
+      if (this.sheetTx?.id === tx.id) this.sheetTx = { ...this.sheetTx, assetId, assetLeftOut: leftOut };
+      this.notify(i18n.t('ownership.field_saved'));
+    } catch (e: any) {
+      this.notify(`${i18n.t('ownership.save_failed')}: ${e?.message ?? e}`);
+      // Back to what is saved
+      this.requestUpdate();
+    }
   }
 
   private renderSharedModals() {
@@ -4833,6 +4885,7 @@ export class ViewExpenses extends LitElement {
           </button>
         </div>
 
+        ${this.renderAssetField(tx, 'd-input')}
         ${footnote(tx.externalId ? 'lock' : 'info', provenance)}
         ${tx.loan ? footnote('percent', this.loanNote(tx)) : nothing}
         ${tx.pending ? footnote('schedule', i18n.t('bank_sync.pending_hint')) : nothing}

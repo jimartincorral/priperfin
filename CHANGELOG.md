@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.46.0 - 2026-12-29
+
+What do your home and your car really cost you? PriPerFin now adds it all up.
+
+- **The cost of each, a month and a year.** Under **Reports → Over time → Home and valuables**, press **See what it costs you**. It adds up what you spent on it over the last twelve complete months, the interest of its loan and the value it lost, and shows what the total consists of and how each year compares.
+- **You say once what belongs to it.** Tick whole categories, such as fuel, or a single bill, such as the car's insurance when it shares a category with the home's. PriPerFin suggests the likely ones, also under **Suggestions**, and nothing counts until you accept.
+- **One payment can be different.** On **Expenses**, **A cost of** says for that payment alone what it belongs to, or that it belongs to nothing you own. PriPerFin asks about large payments from around the day you bought it, because what was part of the price is not a cost.
+- **What it loses in value counts, what it gains does not.** A gain is shown apart, because you only have it if you sell.
+- **Of the loan, only the interest is a cost.** What really leaves your accounts each month, with the whole loan payment in it, is shown next to it.
+- **What each kilometre costs**, if you like. Type in what the odometer says now and then. With two readings a month or more apart you see the cost per kilometre, all in and for fuel alone.
+- **Corrected on narrow phones:** the **Save** button of a transaction no longer sticks out of the screen.
+
 ## v1.45.0 - 2026-12-29
 
 How long would your savings last if no more money came in? Reports now says so, and can turn it into a goal.

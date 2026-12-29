@@ -3,15 +3,9 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { cushionApi, type Cushion } from '../api/client';
 import { i18n } from '../i18n/i18n';
 import { dialogStyles } from '../styles/dialog';
-import {
-  essentialCost,
-  essentialGroups,
-  groupTicked,
-  tickEssential,
-  type EssentialGroup,
-  type EssentialRow,
-} from '../utils/cushion';
+import { essentialCost, essentialGroups } from '../utils/cushion';
 import { whole } from '../utils/savings-pace';
+import { categoryTicks, tickStyles } from './category-ticks';
 
 /**
  * Dialog to say which categories are essential; a bottom sheet on phones. Open
@@ -72,30 +66,6 @@ export class CushionEssentials extends LitElement {
     }
   }
 
-  private renderRow(row: EssentialRow, ticked: 'all' | 'some' | 'none', tick: (on: boolean) => void, child = false) {
-    return html`
-      <label class="check ${child ? 'child' : ''}">
-        <input
-          type="checkbox"
-          .checked="${ticked === 'all'}"
-          .indeterminate="${ticked === 'some'}"
-          @change="${(e: Event) => tick((e.target as HTMLInputElement).checked)}" />
-        <span class="name">
-          ${row.name === null ? this.t('not_in_subcategory') : html`${row.icon ? html`<span class="emoji" aria-hidden="true">${row.icon}</span>` : nothing}${row.name}`}
-        </span>
-        <span class="figure">${whole(Math.round(row.monthly))}</span>
-      </label>
-    `;
-  }
-
-  private renderGroup(group: EssentialGroup) {
-    const tick = (id: string | null) => (on: boolean) => { this.chosen = tickEssential(group, this.chosen, id, on); };
-    return html`
-      ${this.renderRow(group, groupTicked(group, this.chosen), tick(null))}
-      ${group.rows.map((row) => this.renderRow(row, this.chosen.has(row.id) ? 'all' : 'none', tick(row.id), true))}
-    `;
-  }
-
   render() {
     const { cushion } = this;
     if (!cushion) return nothing;
@@ -120,7 +90,7 @@ export class CushionEssentials extends LitElement {
             </label>
           ` : nothing}
           ${groups.length
-            ? groups.map((group) => this.renderGroup(group))
+            ? categoryTicks({ groups, chosen: this.chosen, change: (chosen) => { this.chosen = chosen; } })
             : html`<span class="hint">${this.t('essentials_none')}</span>`}
         </div>
         <div class="foot">
@@ -138,20 +108,8 @@ export class CushionEssentials extends LitElement {
     `;
   }
 
-  static styles = [dialogStyles, css`
-    /* The list scrolls; the total and the buttons stay in sight */
-    .dialog { overflow: hidden; }
-    .list { display: flex; flex-direction: column; min-height: 88px; margin: 0 -8px; padding: 0 8px; overflow-y: auto; overscroll-behavior: contain; }
-    .check { align-items: center; flex-shrink: 0; min-height: 40px; }
-    .check input { margin: 0; }
-    .check.child { padding-inline-start: 28px; }
-    .check.fixed { padding: 6px 0; cursor: default; }
-    .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    .emoji { display: inline-block; width: 22px; margin-inline-end: 6px; text-align: center; }
-    .figure { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .foot { display: flex; flex-direction: column; gap: 16px; }
+  static styles = [dialogStyles, tickStyles, css`
     .total { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--md-sys-color-outline-variant); }
-    @media (max-width: 600px) { .check { min-height: 44px; } }
   `];
 }
 

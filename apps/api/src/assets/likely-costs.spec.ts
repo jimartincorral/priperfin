@@ -17,6 +17,7 @@ const likely = (over: Partial<LikelyFacts>) => {
     categories: [],
     bills: [],
     payments: [],
+    loans: [],
     ...over,
   });
   return {
@@ -73,5 +74,34 @@ describe('likelyCosts', () => {
         ],
       }).categories,
     ).toEqual({ tyres: 'car' });
+  });
+
+  describe('next to the payments of a loan', () => {
+    const categories = [
+      category('group', 'Facturas'),
+      category('loan', 'Cuota', { parentId: 'group' }),
+      category('power', 'Luz', { parentId: 'group' }),
+      category('unused', 'Agua', { parentId: 'group' }),
+      category('food', 'Comida'),
+    ];
+    const payments = paid('power', null).concat(paid('food', null));
+
+    it('are the other costs of what it paid for', () => {
+      const loans = [{ categoryId: 'loan', assetId: 'home' }];
+      expect(likely({ categories, payments, loans }).categories).toEqual({
+        power: 'home',
+      });
+    });
+
+    it('it cannot tell when they paid for different things', () => {
+      for (const assetId of ['car', null]) {
+        const loans = [
+          { categoryId: 'loan', assetId: 'home' },
+          { categoryId: 'group', assetId },
+          { categoryId: 'loan', assetId: 'home' },
+        ];
+        expect(likely({ categories, payments, loans }).categories).toEqual({});
+      }
+    });
   });
 });

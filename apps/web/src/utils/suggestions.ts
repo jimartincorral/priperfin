@@ -12,6 +12,7 @@ import { i18n } from '../i18n/i18n';
 import { budgetLabel } from './budgets';
 import { askText, type PaidQuestion } from './goal-payments';
 import { effectText, questionText } from './loans';
+import { namesText } from './ownership';
 import { formatDay, money, todayHere } from './recurring';
 import { sharesText } from './savings';
 
@@ -156,6 +157,14 @@ export function describe(
       detail: t('loan_detail'),
     };
   }
+  if (s.kind === 'asset-costs') {
+    const { asset, names } = s;
+    return {
+      icon: s.assetKind === 'HOME' ? '🏠' : s.assetKind === 'CAR' ? '🚗' : '💎',
+      title: t(names.length === 1 ? 'asset_costs_one' : 'asset_costs', { asset, names: namesText(names) }),
+      detail: t('asset_costs_detail', { asset }),
+    };
+  }
   const category = nameOf(categories, s.kind.startsWith('category-') ? null : (s as { categoryId: string | null }).categoryId);
   const iconOf = (id: string | null) => categories.find((c) => c.id === id)?.icon || '🏷️';
 
@@ -225,6 +234,7 @@ export function doneText(s: Suggestion, transactions: number): string {
   if (s.kind === 'investment-payment') return t('done_investment');
   if (s.kind === 'loan-payments') return t('done_loan');
   if (s.kind === 'loan-repayment') return t('done_repayment');
+  if (s.kind === 'asset-costs') return t('done_asset_costs');
   return t(s.kind === 'category-merge' ? 'done_merge' : 'done_category');
 }
 

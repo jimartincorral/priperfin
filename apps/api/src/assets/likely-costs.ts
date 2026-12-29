@@ -1,7 +1,8 @@
 /**
  * Which categories and bills probably belong to which home or car. Pure. It
  * knows no words: it goes by the kind of shop the card network reports, by the
- * names the user gave things, and by the group a category is in.
+ * names the user gave things, by the group a category is in, and by the group
+ * the payments of its loan are in.
  */
 import type { AssetKind } from '../generated/client';
 
@@ -64,6 +65,8 @@ export interface LikelyFacts {
   bills: Array<{ id: string; name: string; assetId: string | null }>;
   /** One per payment, or per part of a divided one. */
   payments: Array<{ categoryId: string | null; mcc: string | null }>;
+  /** Where the payments of loans are booked, and what the loan paid for. */
+  loans: Array<{ categoryId: string; assetId: string | null }>;
 }
 
 export interface Likely {
@@ -121,6 +124,18 @@ export function likelyCosts(facts: LikelyFacts): Likely {
   const fuel = new Set(
     categories.filter((c) => mostly(c.id, new Set(FUEL))).map((c) => c.id),
   );
+
+  // Next to the mortgage are the other costs of the home, unless loans for
+  // different things are together
+  const groupOf = (id: string) => byId.get(id)?.parentId ?? id;
+  const besideLoan = new Map<string, string | null>();
+  for (const { categoryId, assetId } of facts.loans) {
+    const group = groupOf(categoryId);
+    const same = !besideLoan.has(group) || besideLoan.get(group) === assetId;
+    besideLoan.set(group, same ? assetId : null);
+  }
+  const spent = new Set(payments.map((p) => p.categoryId));
+
   const result: Likely = { categories: new Map(), bills: new Map(), fuel };
   for (const category of categories) {
     if (category.assetId) continue;
@@ -130,7 +145,8 @@ export function likelyCosts(facts: LikelyFacts): Likely {
       (parent && (parent.assetId ?? named(parent.name))) ??
       (['CAR', 'HOME'] as const)
         .filter((kind) => mostly(category.id, SHOPS[kind]))
-        .map(onlyOne)[0];
+        .map(onlyOne)[0] ??
+      (spent.has(category.id) ? besideLoan.get(groupOf(category.id)) : null);
     if (owner) result.categories.set(category.id, owner);
   }
   for (const { id, name, assetId } of facts.bills) {

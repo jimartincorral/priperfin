@@ -698,6 +698,17 @@ export interface RepaymentSuggestion {
     repayment: RepaymentQuestion;
 }
 
+/** What probably is a cost of a home or car nothing was said about yet. */
+export interface AssetCostsSuggestion {
+    key: string;
+    kind: 'asset-costs';
+    assetId: string;
+    asset: string;
+    assetKind: AssetKind;
+    /** The categories and bills it is about. */
+    names: string[];
+}
+
 /** What a goal would get of the savings no goal has yet. */
 export interface GoalShare {
     goalId: string;
@@ -941,7 +952,8 @@ export type Suggestion =
     | CategorySuggestion
     | InvestmentSuggestion
     | LoanSuggestion
-    | RepaymentSuggestion;
+    | RepaymentSuggestion
+    | AssetCostsSuggestion;
 
 export interface Suggestions {
     savings: (SavingsSuggestion | GoalSuggestion | GoalPaidSuggestion)[];
@@ -951,6 +963,7 @@ export interface Suggestions {
     categories: CategorySuggestion[];
     investments: InvestmentSuggestion[];
     loans: (LoanSuggestion | RepaymentSuggestion)[];
+    assets: AssetCostsSuggestion[];
     total: number;
 }
 
@@ -1408,6 +1421,110 @@ export const assetsApi = {
     },
     async removeValue(id: string, day: string) {
         return api.delete(`/assets/${id}/values/${day}`);
+    },
+};
+
+/** What is a cost of a home or car: these categories and bills. */
+export interface AssetCostsInput {
+    categoryIds: string[];
+    recurringIds: string[];
+    /** Those of the categories that are fuel. */
+    fuelIds: string[];
+}
+
+export interface CostPayment {
+    id: string;
+    day: string;
+    description: string;
+    /** Above zero: it was paid. */
+    amount: number;
+}
+
+export interface CostPart {
+    kind: 'loan' | 'bill' | 'category' | 'none';
+    id: string | null;
+    name: string | null;
+    icon: string | null;
+    amount: number;
+    payments: CostPayment[];
+}
+
+export interface CostYear {
+    from: string;
+    to: string;
+    months: number;
+    total: number;
+    perMonth: number;
+    /** What it lost in value, which is in the total, or gained, which is not. */
+    lost: number;
+    gained: number;
+}
+
+export interface AssetCost {
+    id: string;
+    name: string;
+    kind: AssetKind;
+    since: string | null;
+    soldOn: string | null;
+    /** Something was said to be a cost of it. */
+    chosen: boolean;
+    /** Whether it is known how its value changes. */
+    changes: boolean;
+    /** The last twelve complete months, or fewer; null: too soon. */
+    year: (CostYear & {
+        /** What left the accounts per month, loan payments whole. */
+        paidPerMonth: number;
+        parts: CostPart[];
+    }) | null;
+    /** Each calendar year, the newest first. */
+    years: CostYear[];
+    /** What the odometer said, the newest first. */
+    readings: { day: string; km: number }[];
+    km: { perYear: number; each: number; fuel: number | null } | null;
+    /** Large payments from when it was bought: were they part of the price? */
+    asks: CostPayment[];
+    /** What probably belongs to it and was not said yet. */
+    likely: AssetCostsInput;
+}
+
+export interface AssetCosts {
+    assets: AssetCost[];
+    categories: {
+        id: string;
+        name: string;
+        icon: string;
+        parentId: string | null;
+        assetId: string | null;
+        isFuel: boolean;
+        /** What is booked in it per month, not in its subcategories. */
+        own: number;
+    }[];
+    bills: { id: string; name: string; ended: boolean; assetId: string | null; monthly: number }[];
+    loans: { id: string; name: string; assetId: string | null }[];
+}
+
+/** What a home or a car costs. */
+export const assetCostsApi = {
+    async get(): Promise<AssetCosts> {
+        return api.get('/assets/costs');
+    },
+    /** Replaces what was said before about categories and bills. */
+    async setCosts(id: string, costs: AssetCostsInput) {
+        return api.put(`/assets/${id}/costs`, costs);
+    },
+    /**
+     * Says it for one payment alone. Null: what its bill or category says, or
+     * with `leftOut` nothing at all.
+     */
+    async setPayment(transactionId: string, assetId: string | null, leftOut = false) {
+        return api.put(`/assets/payments/${transactionId}`, { assetId, leftOut });
+    },
+    /** `was`: corrects the reading of that day instead of adding one. */
+    async setReading(id: string, day: string, km: number, was?: string) {
+        return api.put(`/assets/${id}/readings`, { day, km, ...(was ? { was } : {}) });
+    },
+    async removeReading(id: string, day: string) {
+        return api.delete(`/assets/${id}/readings/${day}`);
     },
 };
 

@@ -110,7 +110,13 @@ valuables**. Net worth then counts both. Of each loan payment you add, only the
 interest counts as spending, because the rest pays off your debt. For each loan
 you see what you still owe, when it ends and what repaying early would save.
 PriPerFin recognises an early repayment and asks whether it lowered the payment or
-the time left. **Buying a home** works out what you need to have saved. Full guide in the
+the time left. **Buying a home** works out what you need to have saved.
+
+For your home and your car, **See what it costs you** adds up everything you spend
+on it, the interest of its loan and the value it loses, per month and per year.
+You choose once which categories and bills belong to it; the likely ones are
+suggested. For a car you can also type in the kilometres now and then to see what
+each one costs. Full guide in the
 [README](https://github.com/jimartincorral/priperfin#loans-home-and-valuables).
 
 ## Home Assistant entities (optional)
