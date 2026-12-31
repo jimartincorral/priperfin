@@ -1829,12 +1829,6 @@ export class ViewExpenses extends LitElement {
     const scrollPos = window.scrollY;
     if (!isBackground) this.loading = true;
     this.updateURL(); // Save filters to URL
-    this.loadRecurring();
-    void this.loadSuggestions();
-    void this.loadBankChecks();
-    void this.loadLoans();
-    void this.loadCash();
-    void this.loadAssets();
     try {
       // Build query params based on filter mode
       const txQuery: any = { filterMode: this.dateFilterMode };
@@ -1890,6 +1884,7 @@ export class ViewExpenses extends LitElement {
       if (costObjsResult.status === 'fulfilled') this.costObjects = costObjsResult.value;
 
       await Promise.all([this.loadBalances(), this.loadBudgets()]);
+      this.loadExtras();
 
       // Load cost object breakdown for credit accounts
       if (this.selectedAccountId && this.isCredit) {
@@ -1930,6 +1925,20 @@ export class ViewExpenses extends LitElement {
     } finally {
       if (!isBackground) this.loading = false;
     }
+  }
+
+  /**
+   * What the screen adds to the transactions. Asked for once those are there:
+   * the server does one thing at a time and a browser sends only a few
+   * requests at once, so before them these would keep the list waiting.
+   */
+  private loadExtras() {
+    void this.loadRecurring();
+    void this.loadSuggestions();
+    void this.loadBankChecks();
+    void this.loadLoans();
+    void this.loadCash();
+    void this.loadAssets();
   }
 
   /**

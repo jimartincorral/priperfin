@@ -67,8 +67,10 @@ export const LEFT = {
 };
 
 type LoanRow = Prisma.LoanGetPayload<{ include: typeof WITH_FACTS }>;
+/** A payment as it is, and as the engine looks at it. */
+type OpenPayment = { row: PaymentRow; as: ReturnType<typeof candidateOf> };
 /** `no`: the user said it is none of that loan's. */
-type Open = ((loanId: string) => PaymentRow[]) & {
+type Open = ((loanId: string) => OpenPayment[]) & {
   no: (loanId: string, id: string) => boolean;
 };
 type Db = PrismaService | Prisma.TransactionClient;
@@ -184,12 +186,21 @@ export class LoansService implements OnApplicationBootstrap {
     }
   }
 
-  /** Every loan as it stands today, and the payments that look like its own. */
-  async findAll(profileId: string, now = new Date()) {
+  /**
+   * Every loan as it stands today, and the payments that look like its own.
+   * Its own screen and the suggestions both ask for it.
+   */
+  findAll(profileId: string, now = new Date()) {
+    const today = dayOf(now);
+    return this.prisma.untilChanged(`loans|${profileId}|${today}`, () =>
+      this.findAllNow(profileId, today),
+    );
+  }
+
+  private async findAllNow(profileId: string, today: string) {
     const rows = await this.load(profileId);
     if (rows.length === 0) return [];
     const open = await this.open(profileId, rows);
-    const today = dayOf(now);
     return rows.map((row) => {
       const facts = factsOf(row);
       const history = new LoanHistory(facts);
@@ -583,8 +594,9 @@ export class LoansService implements OnApplicationBootstrap {
     const keys = new Set(dismissed.map((d) => d.key));
     const no = (loanId: string, id: string) =>
       keys.has(dismissedPaymentKey(loanId, id));
+    const all = payments.map((row) => ({ row, as: candidateOf(row) }));
     return Object.assign(
-      (loanId: string) => payments.filter((t) => !no(loanId, t.id)),
+      (loanId: string) => all.filter(({ row }) => !no(loanId, row.id)),
       { no },
     );
   }
@@ -601,11 +613,11 @@ export class LoansService implements OnApplicationBootstrap {
         row.name,
         history,
         row.transactions.map(candidateOf),
-        payments.map(candidateOf),
+        payments.map((t) => t.as),
         today,
       ),
     );
-    return payments.filter((t) => found.has(t.id));
+    return payments.flatMap(({ row: t }) => (found.has(t.id) ? [t] : []));
   }
 
   /** The early repayments to ask about, the newest first. */
@@ -617,13 +629,13 @@ export class LoansService implements OnApplicationBootstrap {
     others: string[],
     today: string,
   ): RepaymentQuestion[] {
-    const free = open(row.id).filter((t) => !likely.has(t.id));
+    const free = open(row.id).filter((t) => !likely.has(t.row.id));
     const found = new Set(
       likelyRepayments(
         row.name,
         history,
         row.transactions.map(candidateOf),
-        free.map(candidateOf),
+        free.map((t) => t.as),
         others,
         today,
       ),
@@ -665,11 +677,8 @@ export class LoansService implements OnApplicationBootstrap {
           ),
         ),
       ...free
-        .filter((t) => found.has(t.id))
-        .flatMap((t) => {
-          const p = loanPaymentOf(t);
-          return ask('new', p, history.ways(p), t);
-        }),
+        .filter((t) => found.has(t.row.id))
+        .flatMap(({ row: t, as }) => ask('new', as, history.ways(as), t)),
       ...row.changes.flatMap((c, i) => {
         const change = history.changes[i];
         if (change.kind !== 'EXTRA' || open.no(row.id, c.id)) return [];

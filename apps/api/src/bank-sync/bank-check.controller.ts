@@ -5,6 +5,7 @@ import {
   Param,
   Post,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -12,6 +13,7 @@ import { IsNumber, ValidateIf } from 'class-validator';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { BankCheckService } from './bank-check.service';
 
 export class CorrectStartDto {
@@ -35,6 +37,7 @@ const validate = new ValidationPipe({
 /** Whether the linked accounts agree with their bank, and still sync. */
 @Controller('bank-check')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 export class BankCheckController {
   constructor(private readonly checks: BankCheckService) {}
 

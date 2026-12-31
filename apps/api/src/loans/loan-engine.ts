@@ -13,6 +13,7 @@ import {
   type Day,
 } from '../monthly-balances/ledger';
 import { wording, words } from '../investments/investment-engine';
+import { remember } from '../remember';
 
 export type LoanChangeFacts = { day: Day } & (
   | { kind: 'RATE'; rate: number }
@@ -69,7 +70,7 @@ const NEAR_DAYS = 20;
 /** How far a payment made late can be. */
 const FAR_DAYS = 62;
 
-const time = (day: Day) => Date.parse(`${day}T00:00:00.000Z`);
+const time = remember((day) => Date.parse(`${day}T00:00:00.000Z`));
 export const daysBetween = (from: Day, to: Day) =>
   Math.round((time(to) - time(from)) / 86_400_000);
 
@@ -708,13 +709,13 @@ const FEE = /\b(comision|gastos?|fees?|seguros?|insurance)\b/;
 const INTEREST = /\b(interes|intereses|interest)\b/;
 
 /** What a payment's text says it is: a loan repaid early, or a cost of it. */
-export function saysWhat(text: string): LoanPayment['says'] {
+export const saysWhat = remember((text): 'early' | 'charge' | null => {
   const said = wording(text);
   if (FEE.test(said)) return 'charge';
   if (EARLY.test(said)) return 'early';
   if (INTEREST.test(said)) return 'charge';
   return REPAYS.test(said) ? 'early' : null;
-}
+});
 
 export interface Candidate extends LoanPayment {
   text: string;

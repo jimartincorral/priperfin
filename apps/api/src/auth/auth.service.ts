@@ -31,6 +31,7 @@ export class AuthService implements OnApplicationBootstrap {
   private readonly logger = new Logger(AuthService.name);
   private readonly SESSION_DURATION_DAYS = 7;
   private readonly BCRYPT_ROUNDS = 12;
+  private readonly LAST_USED_WRITE_INTERVAL_MS = 60 * 60 * 1000;
 
   constructor(private prisma: PrismaService) {}
 
@@ -222,11 +223,17 @@ export class AuthService implements OnApplicationBootstrap {
       return null;
     }
 
-    // Update lastUsedAt
-    await this.prisma.session.update({
-      where: { id: session.id },
-      data: { lastUsedAt: new Date() },
-    });
+    // Not on every request: a screen makes a dozen at once, and a write each
+    // time would make the answers PrismaService keeps be worked out again
+    if (
+      Date.now() - session.lastUsedAt.getTime() >
+      this.LAST_USED_WRITE_INTERVAL_MS
+    ) {
+      await this.prisma.session.update({
+        where: { id: session.id },
+        data: { lastUsedAt: new Date() },
+      });
+    }
 
     return session.profile;
   }

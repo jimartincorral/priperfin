@@ -393,6 +393,10 @@ model TransactionSplit {
   exceptional  Boolean      @default(false)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
+
+  // Whether a transaction is split is asked of every one of them. Without this
+  // each time reads all the splits there are.
+  @@index([parentId])
 }
 
 model SavingsGoal {

@@ -75,6 +75,7 @@ describe('LoansService', () => {
       upsert: jest.fn(),
     },
     $transaction: jest.fn(),
+    untilChanged: (_key: string, work: () => Promise<unknown>) => work(),
   };
   const service = new LoansService(prisma as any);
   const updates = () =>

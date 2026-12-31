@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { PayeeTitlesInterceptor } from '../payees/payee-titles.interceptor';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
 import { RecurringService } from './recurring.service';
@@ -27,7 +28,7 @@ const validate = new ValidationPipe({
 /** Bills and subscriptions. See recurring-engine.ts for how they are followed. */
 @Controller('recurring')
 @UseGuards(SessionAuthGuard)
-@UseInterceptors(PayeeTitlesInterceptor)
+@UseInterceptors(UntilChangedInterceptor, PayeeTitlesInterceptor)
 export class RecurringController {
   constructor(private readonly recurring: RecurringService) {}
 

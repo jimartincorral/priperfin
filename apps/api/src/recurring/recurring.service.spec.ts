@@ -28,6 +28,7 @@ function setup(
     pending: false,
   }));
   const prisma: any = {
+    untilChanged: (_key: string, work: () => Promise<unknown>) => work(),
     recurringPayment: {
       findMany: async ({ where }: any) =>
         table.filter((r) => r.profileId === where.profileId),

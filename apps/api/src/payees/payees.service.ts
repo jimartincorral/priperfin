@@ -133,7 +133,14 @@ export class PayeesService {
     return payees.map(namedOf);
   }
 
-  private async read(profileId: string) {
+  /** Every list of payments needs it, so it is kept while it holds. */
+  private read(profileId: string) {
+    return this.prisma.untilChanged(`payees|${profileId}`, () =>
+      this.readNow(profileId),
+    );
+  }
+
+  private async readNow(profileId: string) {
     const [payees, texts, setting] = await Promise.all([
       this.given(profileId),
       this.texts(profileId),

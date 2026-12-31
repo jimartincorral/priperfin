@@ -249,6 +249,21 @@ function monthsBefore(now: Date, months: number): Date {
 const daysFrom = (now: Date, days: number) =>
   new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
 
+/**
+ * One after the other, with room for other requests in between. SQLite answers
+ * at once, so all together they would hold the server until the last is done.
+ */
+async function inTurn<T extends unknown[]>(parts: {
+  [K in keyof T]: () => Promise<T[K]>;
+}): Promise<T> {
+  const done: unknown[] = [];
+  for (const part of parts) {
+    done.push(await part());
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  return done as T;
+}
+
 function chunks<T>(list: T[]): T[][] {
   const result: T[][] = [];
   for (let i = 0; i < list.length; i += CHUNK) {
@@ -424,15 +439,15 @@ export class SuggestionsService {
       allAssets,
       cashTaken,
       bills,
-    ] = await Promise.all([
-      this.load(profileId, now),
-      this.investmentPayments(profileId, now),
-      this.loanPayments(profileId, now),
-      this.newSavings(profileId, now),
-      this.goals(profileId, now),
-      this.costsOfAssets(profileId, now),
-      this.cash.noWallet(profileId, now),
-      this.recurring.paymentsOf(profileId, HISTORY_MONTHS + 1, now),
+    ] = await inTurn([
+      () => this.load(profileId, now),
+      () => this.investmentPayments(profileId, now),
+      () => this.loanPayments(profileId, now),
+      () => this.newSavings(profileId, now),
+      () => this.goals(profileId, now),
+      () => this.costsOfAssets(profileId, now),
+      () => this.cash.noWallet(profileId, now),
+      () => this.recurring.paymentsOf(profileId, HISTORY_MONTHS + 1, now),
     ]);
     const divide = await this.toDivide(profileId);
     // What was paid first: it decides what there is to divide
@@ -461,18 +476,10 @@ export class SuggestionsService {
       ...investments.map((s) => s.transaction.id),
       ...divide.flatMap((s) => s.transactions.map((t) => t.id)),
     ]);
-    const facts: RuleFacts[] = rules.map((r) => ({
-      ...r,
-      divides: r.parts.length > 0,
-    }));
-    const dividing: DividingFacts[] = rules
-      .filter((r) => r.parts.length)
-      .map((r) => ({ ...r, parts: factsOf(r.parts) }));
-    const byId = new Map(
-      rules.map((r) => [r.id, { name: r.name, categoryId: r.categoryId }]),
+    const { changes, suggestions: ruleSuggestions } = this.forRules(
+      { entries, rules, no, book },
+      now,
     );
-
-    const changes = reviewRules(entries, facts, now);
     const doubted = new Set(
       changes
         .filter(
@@ -489,31 +496,6 @@ export class SuggestionsService {
     const names = await this.payees.suggestions(profileId, (key) =>
       no.has(key),
     );
-    const divisions = suggestDivisions(entries, dividing, this.matches, (s) =>
-      no.has(ruleKey(s)),
-    );
-    const divided = [...dividing.filter((r) => r.enabled), ...divisions];
-    // A name with a category does what a rule for it would, and what is
-    // divided is not to go into one category as a whole
-    const open = entries.filter(
-      (e) =>
-        (!e.categoryId ||
-          book.categoryFor(sourceOf(e), e.amount) !== e.categoryId) &&
-        !divided.some((r) => this.matches(r.conditionsJson, e)),
-    );
-
-    const ruleSuggestions = [
-      ...changes,
-      ...suggestNewRules(open, facts, this.matches, (s) => no.has(ruleKey(s))),
-      ...reviewDivisions(entries, dividing, this.matches),
-      ...divisions,
-    ]
-      .map((s) => ({
-        ...s,
-        key: ruleKey(s),
-        rule: 'ruleId' in s ? (byId.get(s.ruleId) ?? null) : null,
-      }))
-      .filter((s) => !no.has(s.key));
 
     const current = monthOf(now);
     const budgetFacts = await this.budgets.getFacts(
@@ -616,6 +598,58 @@ export class SuggestionsService {
         assets.length +
         cash.length,
     };
+  }
+
+  /** Rules to add, change or divide with. */
+  private forRules(
+    {
+      entries,
+      rules,
+      no,
+      book,
+    }: Pick<
+      Awaited<ReturnType<SuggestionsService['load']>>,
+      'entries' | 'rules' | 'no' | 'book'
+    >,
+    now: Date,
+  ) {
+    const facts: RuleFacts[] = rules.map((r) => ({
+      ...r,
+      divides: r.parts.length > 0,
+    }));
+    const dividing: DividingFacts[] = rules
+      .filter((r) => r.parts.length)
+      .map((r) => ({ ...r, parts: factsOf(r.parts) }));
+    const byId = new Map(
+      rules.map((r) => [r.id, { name: r.name, categoryId: r.categoryId }]),
+    );
+    const changes = reviewRules(entries, facts, now);
+    const divisions = suggestDivisions(entries, dividing, this.matches, (s) =>
+      no.has(ruleKey(s)),
+    );
+    const divided = [...dividing.filter((r) => r.enabled), ...divisions];
+    // A name with a category does what a rule for it would, and what is
+    // divided is not to go into one category as a whole
+    const open = entries.filter(
+      (e) =>
+        (!e.categoryId ||
+          book.categoryFor(sourceOf(e), e.amount) !== e.categoryId) &&
+        !divided.some((r) => this.matches(r.conditionsJson, e)),
+    );
+
+    const suggestions: Suggestions['rules'] = [
+      ...changes,
+      ...suggestNewRules(open, facts, this.matches, (s) => no.has(ruleKey(s))),
+      ...reviewDivisions(entries, dividing, this.matches),
+      ...divisions,
+    ]
+      .map((s) => ({
+        ...s,
+        key: ruleKey(s),
+        rule: 'ruleId' in s ? (byId.get(s.ruleId) ?? null) : null,
+      }))
+      .filter((s) => !no.has(s.key));
+    return { changes, suggestions };
   }
 
   /** Those of the usual size are one decision per rule, each other one is
@@ -923,7 +957,8 @@ export class SuggestionsService {
 
   /** How many rule suggestions wait, for Home Assistant. */
   async countRules(profileId: string, now = new Date()): Promise<number> {
-    return (await this.getAll(profileId, now)).rules.length;
+    const known = await this.load(profileId, now);
+    return this.forRules(known, now).suggestions.length;
   }
 
   /** The category for a transaction being typed in: a rule's, or the usual. */

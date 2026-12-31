@@ -1,8 +1,15 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Query,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { AllowApiToken } from '../auth/decorators/allow-api-token.decorator';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { HaSummaryService } from './ha-summary.service';
 import { RecurringService } from '../recurring/recurring.service';
 
@@ -13,6 +20,7 @@ import { RecurringService } from '../recurring/recurring.service';
  */
 @Controller('ha')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 export class HaController {
   constructor(
     private readonly summary: HaSummaryService,
