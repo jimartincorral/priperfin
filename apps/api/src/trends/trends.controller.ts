@@ -3,6 +3,7 @@ import {
   Get,
   Query,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -11,6 +12,7 @@ import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { NetWorthService } from './net-worth.service';
 import { SpendingTrendsService } from './spending-trends.service';
 
@@ -33,6 +35,7 @@ class SpendingQuery extends NetWorthQuery {
 /** How spending and net worth move over the months. */
 @Controller('trends')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 export class TrendsController {
   constructor(

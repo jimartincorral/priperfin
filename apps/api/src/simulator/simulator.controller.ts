@@ -8,12 +8,14 @@ import {
   Put,
   Query,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { SimulatorService } from './simulator.service';
 import { SaveScenarioDto } from './scenario.dto';
 
@@ -29,6 +31,7 @@ const validate = new ValidationPipe({
  */
 @Controller('simulator')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 export class SimulatorController {
   constructor(private readonly simulator: SimulatorService) {}
 

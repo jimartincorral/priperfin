@@ -7,12 +7,14 @@ import {
   Put,
   Query,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { GetReportsDto } from '../reports/dto/get-reports.dto';
 import { BudgetsService } from './budgets.service';
 import { RestartRolloverDto, SetBudgetDto } from './budgets.dto';
@@ -26,6 +28,7 @@ const validate = new ValidationPipe({
 /** Category budgets. See budget-engine.ts for how they behave over time. */
 @Controller('budgets')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 export class BudgetsController {
   constructor(private readonly budgets: BudgetsService) {}
 

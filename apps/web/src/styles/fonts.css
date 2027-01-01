@@ -1,0 +1,18 @@
+/* All fonts come with the app: it shows nothing until its styles are there, so
+   it must not wait for another server, and it works without internet. */
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+@import '@fontsource/roboto/700.css';
+@import '@fontsource/roboto-mono/400.css';
+@import '@fontsource/roboto-mono/500.css';
+
+/* FILL is a variable axis so the active nav item can have a filled icon. Hidden
+   until it is there (block): before that an icon would show as its name. The
+   range of weights keeps browsers from thickening icons in bold text. */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('../assets/fonts/material-symbols-outlined.woff2') format('woff2');
+}

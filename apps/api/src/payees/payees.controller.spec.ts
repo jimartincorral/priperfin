@@ -2,6 +2,7 @@ import type { ExecutionContext, INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
+import { PrismaService } from '../prisma/prisma.service';
 import { PayeeFiguresService } from './payee-figures.service';
 import { PayeesController } from './payees.controller';
 import { PayeesService } from './payees.service';
@@ -18,6 +19,12 @@ describe('PayeesController', () => {
       providers: [
         { provide: PayeesService, useValue: {} },
         { provide: PayeeFiguresService, useValue: { spending } },
+        {
+          provide: PrismaService,
+          useValue: {
+            untilChanged: (_: string, work: () => unknown) => work(),
+          },
+        },
       ],
     })
       .overrideGuard(SessionAuthGuard)

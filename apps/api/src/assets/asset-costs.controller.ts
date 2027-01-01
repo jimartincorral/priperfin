@@ -18,11 +18,12 @@ import { AssetCostsDto, PaymentCostDto, ReadingDto } from './asset-costs.dto';
 import { AssetCostsService } from './asset-costs.service';
 import { CarComparisonDto } from './car-comparison.dto';
 import { CarComparisonService } from './car-comparison.service';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 
 /** What a home or a car costs, and what belongs to it. */
 @Controller('assets')
 @UseGuards(SessionAuthGuard)
-@UseInterceptors(PayeeTitlesInterceptor)
+@UseInterceptors(UntilChangedInterceptor, PayeeTitlesInterceptor)
 @UsePipes(
   new ValidationPipe({
     transform: true,

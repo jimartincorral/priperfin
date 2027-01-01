@@ -26,7 +26,7 @@ describe('exceptional payments on the Expenses screen', () => {
     el = document.createElement('view-expenses');
     el.notify = vi.fn();
     el.loadBudgets = vi.fn();
-    el.loadSuggestions = vi.fn();
+    el.loadExtrasSoon = vi.fn();
     el.transactions = [payment, { ...payment, id: 'other' }];
   });
   afterEach(() => {
@@ -61,7 +61,7 @@ describe('exceptional payments on the Expenses screen', () => {
     expect(el.sheetTx.exceptional).toBe(true);
     expect(el.notify).toHaveBeenLastCalledWith('Averages and forecasts now leave it out.');
     expect(el.loadBudgets).toHaveBeenCalledTimes(1);
-    expect(el.loadSuggestions).toHaveBeenCalledTimes(1);
+    expect(el.loadExtrasSoon).toHaveBeenCalledTimes(1);
 
     exceptionalApi.set.mockRejectedValue(new Error('No connection'));
     await el.setExceptional(el.transactions[0], false);
