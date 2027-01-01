@@ -77,6 +77,9 @@ import { NOTIFY_EVENT } from '../components/app-toast';
 
 type DateFilterMode = 'month' | 'year' | 'custom' | 'all_time';
 
+/** How long after the last edit what follows from it is worked out again. */
+const EXTRAS_AFTER_MS = 3000;
+
 /** Rows appended each time the mobile list reaches its scroll sentinel. */
 const MOBILE_PAGE_SIZE = 30;
 
@@ -469,6 +472,9 @@ export class ViewExpenses extends LitElement {
     this.unwatchWidth?.();
     if (this.snackTimer) window.clearTimeout(this.snackTimer);
     if (this.longPressTimer) window.clearTimeout(this.longPressTimer);
+    // What is still on its way, or would follow, is for a screen that is gone
+    this.loads++;
+    window.clearTimeout(this.extrasTimer);
     this.listObserver?.disconnect();
     this.listObserver = undefined;
     this.observedSentinel = undefined;
@@ -544,12 +550,10 @@ export class ViewExpenses extends LitElement {
     );
     if (!confirmed) return;
 
+    const ids = [...this.selectedTransactions];
+    this.selectedTransactions = new Set();
     try {
-      for (const id of this.selectedTransactions) {
-        await api.delete(`/transactions/${id}`);
-      }
-      this.selectedTransactions = new Set();
-      await this.loadData(true);
+      await this.deleteAll(ids);
     } catch (e: any) {
       this.notify(`${i18n.t('expenses.delete_failed')}: ${e.message || i18n.t('common.unknown_error')}`);
     }
@@ -557,14 +561,17 @@ export class ViewExpenses extends LitElement {
 
   async bulkUpdateCategory(categoryId: string) {
     if (!categoryId) return;
+    const ids = [...this.selectedTransactions];
+    this.selectedTransactions = new Set();
     try {
-      for (const id of this.selectedTransactions) {
-        await api.patch(`/transactions/${id}`, { categoryId });
-      }
-      this.selectedTransactions = new Set();
-      await this.loadData(true);
+      await this.edit(ids, () => ({ categoryId }), async () => {
+        for (const id of ids) await api.patch(`/transactions/${id}`, { categoryId });
+      });
+      void this.loadBudgets();
     } catch (e: any) {
       this.notify(`${i18n.t('expenses.save_changes_failed')}: ${e.message || i18n.t('common.unknown_error')}`);
+      // Some of them may have been saved
+      void this.loadData(true, true);
     }
   }
 
@@ -576,7 +583,7 @@ export class ViewExpenses extends LitElement {
         accountId: accountId === 'unassigned' ? null : accountId,
       });
       this.selectedTransactions = new Set();
-      await this.loadData(true);
+      await this.loadData(true, true);
     } catch (e: any) {
       this.notify(i18n.t('bulk_actions.assign_account_failed') + ': ' + e.message);
     }
@@ -914,7 +921,7 @@ export class ViewExpenses extends LitElement {
         rollingMonthStart = this.closingBalance(rollingMonthStart, monthlyNet);
       }
 
-      await this.loadData(true);
+      await this.loadData(true, true);
       this.notify(i18n.t('expenses.set_from_movement_done'));
     } catch (e: any) {
       console.error('Failed to set balances from movement', e);
@@ -939,7 +946,7 @@ export class ViewExpenses extends LitElement {
       await api.post('/categories', payload);
       this.showAddCategoryModal = false;
       this.categoryForm = { name: '', icon: '📁', color: '#006493', type: 'EXPENSE', parentId: '' };
-      await this.loadData(true);
+      await this.loadData(true, true);
     } catch (e: any) {
       console.error('Failed to save category', e);
       this.notify(i18n.t('categories.save_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
@@ -1825,7 +1832,19 @@ export class ViewExpenses extends LitElement {
       `;
   }
 
+  /** Counts the loads, so that what an earlier one brings is not shown after a later one. */
+  private loads = 0;
+  /** Counts edits as they are shown and again once saved, see `edit`. */
+  private edits = 0;
+  private extrasTimer?: number;
+
+  /**
+   * In the background what is there stays on screen until it is replaced, for
+   * after an edit. What the screen adds to the transactions then follows once
+   * the user pauses.
+   */
   async loadData(preserveScroll = false, isBackground = false) {
+    const load = ++this.loads;
     const scrollPos = window.scrollY;
     if (!isBackground) this.loading = true;
     this.updateURL(); // Save filters to URL
@@ -1855,12 +1874,21 @@ export class ViewExpenses extends LitElement {
       }
 
       // Fetch data independently to prevent one failure from blocking others
-      const [txsResult, catsResult, acctsResult, costObjsResult] = await Promise.allSettled([
+      const ask = () => Promise.allSettled([
         api.get('/transactions', txQuery),
         api.get('/categories'),
         api.get('/accounts'),
         api.get('/cost-objects')
       ]);
+      let edits: number;
+      let answers: Awaited<ReturnType<typeof ask>>;
+      do {
+        edits = this.edits;
+        answers = await ask();
+        if (load !== this.loads) return;
+        // Edited meanwhile: the list may be from before that
+      } while (edits !== this.edits);
+      const [txsResult, catsResult, acctsResult, costObjsResult] = answers;
 
       if (txsResult.status === 'fulfilled') {
         this.transactions = txsResult.value;
@@ -1884,7 +1912,9 @@ export class ViewExpenses extends LitElement {
       if (costObjsResult.status === 'fulfilled') this.costObjects = costObjsResult.value;
 
       await Promise.all([this.loadBalances(), this.loadBudgets()]);
-      this.loadExtras();
+      if (load !== this.loads) return;
+      if (isBackground) this.loadExtrasSoon();
+      else this.loadExtras();
 
       // Load cost object breakdown for credit accounts
       if (this.selectedAccountId && this.isCredit) {
@@ -1923,7 +1953,8 @@ export class ViewExpenses extends LitElement {
     } catch (e) {
       console.error('Failed to load data', e);
     } finally {
-      if (!isBackground) this.loading = false;
+      // Also when this one took over from one that was not in the background
+      if (load === this.loads) this.loading = false;
     }
   }
 
@@ -1933,12 +1964,66 @@ export class ViewExpenses extends LitElement {
    * requests at once, so before them these would keep the list waiting.
    */
   private loadExtras() {
+    window.clearTimeout(this.extrasTimer);
     void this.loadRecurring();
     void this.loadSuggestions();
     void this.loadBankChecks();
     void this.loadLoans();
     void this.loadCash();
     void this.loadAssets();
+  }
+
+  /**
+   * The same after an edit. Working them out again keeps the server busy for a
+   * while, and with it the next edit, so they wait until the user pauses.
+   */
+  private loadExtrasSoon() {
+    window.clearTimeout(this.extrasTimer);
+    this.extrasTimer = window.setTimeout(() => this.loadExtras(), EXTRAS_AFTER_MS);
+  }
+
+  /**
+   * Shows other fields of some transactions at once and then saves them. What
+   * cannot be saved goes back to what it was, and the error to the caller.
+   */
+  private async edit(ids: string[], fields: (tx: any) => Record<string, unknown>, save: () => Promise<unknown>) {
+    const were = new Map<string, Record<string, unknown>>();
+    const show = (change: (tx: any) => Record<string, unknown> | undefined) => {
+      this.edits++;
+      const changed = (tx: any) => ({ ...tx, ...change(tx) });
+      this.transactions = this.transactions.map(tx => (ids.includes(tx.id) ? changed(tx) : tx));
+      if (this.sheetTx && ids.includes(this.sheetTx.id)) this.sheetTx = changed(this.sheetTx);
+    };
+    show(tx => {
+      const now = fields(tx);
+      were.set(tx.id, Object.fromEntries(Object.keys(now).map(field => [field, tx[field]])));
+      return now;
+    });
+    try {
+      await save();
+      this.edits++;
+      this.loadExtrasSoon();
+    } catch (e) {
+      show(tx => were.get(tx.id));
+      throw e;
+    }
+  }
+
+  /** Takes transactions off the screen at once and then deletes them. */
+  private async deleteAll(ids: string[]) {
+    const were = this.transactions;
+    this.edits++;
+    this.transactions = were.filter(tx => !ids.includes(tx.id));
+    try {
+      for (const id of ids) await api.delete(`/transactions/${id}`);
+    } catch (e) {
+      this.transactions = were;
+      throw e;
+    } finally {
+      this.edits++;
+      // Also the other side of a transfer, what is left in a wallet, balances
+      void this.loadData(true, true);
+    }
   }
 
   /**
@@ -1962,11 +2047,12 @@ export class ViewExpenses extends LitElement {
     }
   }
 
-  async updateCategory(txId: string, categoryId: string) {
+  async updateCategory(txId: string, chosen: string | null) {
+    const categoryId = chosen === 'uncategorized' ? null : chosen || null;
     try {
-      await api.patch(`/transactions/${txId}`, { categoryId });
-      await this.loadData(true, true);
-      if (categoryId !== 'uncategorized') await this.offerSimilar(txId);
+      await this.edit([txId], () => ({ categoryId }), () => api.patch(`/transactions/${txId}`, { categoryId }));
+      void this.loadBudgets();
+      if (categoryId) await this.offerSimilar(txId);
     } catch (e: any) {
       console.error('Failed to update category', e);
       this.notify(`${i18n.t('suggestions.save_failed')}: ${e.message}`);
@@ -1980,13 +2066,9 @@ export class ViewExpenses extends LitElement {
   async confirmDelete() {
     if (!this.transactionToDelete) return;
     const id = this.transactionToDelete;
-
-    console.log('[ViewExpenses] Confirming delete for:', id);
+    this.transactionToDelete = null;
     try {
-      await api.delete(`/transactions/${id}`);
-      console.log('[ViewExpenses] API delete success');
-      await this.loadData(true);
-      this.transactionToDelete = null;
+      await this.deleteAll([id]);
     } catch (e: any) {
       console.error('Failed to delete transaction', e);
       this.notify(i18n.t('expenses.delete_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
@@ -2010,7 +2092,7 @@ export class ViewExpenses extends LitElement {
       this.sheetTx = null;
       this.openRowId = null;
       this.notify(i18n.t('common.saved'));
-      await this.loadData(true);
+      await this.loadData(true, true);
     } catch (e: any) {
       console.error('Failed to unlink transfer', e);
       this.notify(i18n.t('transfers.unlink_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
@@ -2030,7 +2112,7 @@ export class ViewExpenses extends LitElement {
   async handleSplitSave(e: CustomEvent<{ ruleId: string | null }>) {
     this.closeSplitModal();
     this.earlierRule = e.detail.ruleId;
-    await this.loadData(true);
+    await this.loadData(true, true);
   }
 
   async handleWizardImport(e: CustomEvent) {
@@ -2039,7 +2121,7 @@ export class ViewExpenses extends LitElement {
 
     const count = result.count ?? result.newCount ?? 0;
     this.notify(i18n.t(count === 1 ? 'expenses.imported_one' : 'expenses.imported', { n: count }));
-    await this.loadData(true);
+    await this.loadData(true, true);
   }
 
   async handleBankSync() {
@@ -2061,7 +2143,7 @@ export class ViewExpenses extends LitElement {
           .replace('{duplicateCount}', String(duplicateCount));
         this.notify(msg);
       }
-      await this.loadData(true);
+      await this.loadData(true, true);
     } catch (e: any) {
       console.error('Bank sync failed', e);
       this.notify(i18n.t('bank_sync.sync_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
@@ -2072,13 +2154,7 @@ export class ViewExpenses extends LitElement {
 
   // Helper to handle select change
   async handleCategoryChange(e: Event, tx: any) {
-    const select = e.target as HTMLSelectElement;
-    let catId: string | null = select.value;
-    if (catId === 'uncategorized' || catId === '') {
-      catId = null;
-    }
-
-    await this.updateCategory(tx.id, catId as string);
+    await this.updateCategory(tx.id, (e.target as HTMLSelectElement).value);
   }
 
   async createTransaction() {
@@ -2113,7 +2189,7 @@ export class ViewExpenses extends LitElement {
           description: '',
           notes: '',
         };
-        await this.loadData(true);
+        await this.loadData(true, true);
         return;
       }
 
@@ -2136,7 +2212,7 @@ export class ViewExpenses extends LitElement {
       });
       this.showAddForm = false;
       this.newTransaction = { date: new Date().toISOString().split('T')[0], description: '', amount: 0, categoryId: '', costObjectId: '', notes: '', exceptional: false };
-      await this.loadData(true);
+      await this.loadData(true, true);
     } catch (e: any) {
       console.error('Failed to create transaction', e);
       this.notify(i18n.t('expenses.create_failed') + ': ' + (e.message || i18n.t('common.unknown_error')));
@@ -2144,8 +2220,8 @@ export class ViewExpenses extends LitElement {
   }
 
   /**
-   * Writes one field of one transaction and patches local state in place, then
-   * offers a rule when a category was set. Shared by the inline row expand and
+   * Writes one field of one transaction, and offers the category for the rest
+   * from that payee when one was set. Shared by the inline row expand and
    * the mobile transaction sheet.
    */
   async saveField(id: string, field: string, value: any) {
@@ -2171,29 +2247,14 @@ export class ViewExpenses extends LitElement {
         payload[field] = value;
       }
 
-      await api.patch(`/transactions/${id}`, payload);
-
-      // Update local state directly instead of reloading
-      const txIndex = this.transactions.findIndex(t => t.id === id);
-      if (txIndex !== -1) {
-        this.transactions = this.transactions.map((t, i) =>
-          i === txIndex ? { ...t, [field]: localValue } : t
-        );
-      }
-
-      const isTransfer = this.transactions.find(t => t.id === id)?.isTransfer;
-      if (isTransfer && (field === 'date' || field === 'amount')) {
-        await this.loadData(true);
-      }
-
+      await this.edit([id], () => ({ [field]: localValue }), () => api.patch(`/transactions/${id}`, payload));
       this._preservedScrollY = null;
 
-      if (field === 'categoryId' || field === 'amount' || field === 'date') {
+      if (field === 'date' || field === 'amount') {
+        // Also the order, the balances and the other side of a transfer
+        void this.loadData(true, true);
+      } else if (field === 'categoryId') {
         void this.loadBudgets();
-      }
-
-      if (field === 'categoryId') {
-        void this.loadSuggestions();
         if (localValue) void this.offerSimilar(id);
       }
     } catch (e: any) {
@@ -2232,7 +2293,7 @@ export class ViewExpenses extends LitElement {
           }
           
           this.showRuleModal = false;
-          await this.loadData(true);
+          await this.loadData(true, true);
       } catch (e: any) {
           console.error(e);
           this.notify(i18n.t('rules.errors.save_failed') + ': ' + e.message);
@@ -3428,7 +3489,7 @@ export class ViewExpenses extends LitElement {
           <bank-check-teaser .checks="${this.bankChecks}"></bank-check-teaser>
           <upcoming-payments compact .overview="${this.recurring}"></upcoming-payments>
           <loan-teaser .loans="${this.loans}"></loan-teaser>
-          <cash-teaser .wallets="${this.wallets}" .categories="${this.categories}" @changed="${() => this.loadData(true)}"></cash-teaser>
+          <cash-teaser .wallets="${this.wallets}" .categories="${this.categories}" @changed="${() => this.loadData(true, true)}"></cash-teaser>
           <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
           ${this.renderMobileChips()}
         `}
@@ -3543,13 +3604,14 @@ export class ViewExpenses extends LitElement {
 
   private async setExceptional(tx: any, exceptional: boolean) {
     try {
-      await exceptionalApi.set(tx.id, exceptional);
-      this.transactions = this.transactions.map((t) => (t.id === tx.id ? withMark(t, exceptional) : t));
-      if (this.sheetTx?.id === tx.id) this.sheetTx = withMark(this.sheetTx, exceptional);
+      await this.edit(
+        [tx.id],
+        (t) => { const { exceptional: whole, splits } = withMark(t, exceptional); return { exceptional: whole, splits }; },
+        () => exceptionalApi.set(tx.id, exceptional),
+      );
       this.notify(i18n.t(exceptional ? 'exceptional.saved' : 'exceptional.saved_off'));
       // What a budget was used for says how much of it was exceptional
       void this.loadBudgets();
-      void this.loadSuggestions();
     } catch (e: any) {
       this.notify(`${i18n.t('exceptional.save_failed')}: ${e?.message ?? e}`);
       // Back to what is saved
@@ -3574,9 +3636,11 @@ export class ViewExpenses extends LitElement {
     const leftOut = value === 'none';
     const assetId = leftOut || !value ? null : value;
     try {
-      await assetCostsApi.setPayment(tx.id, assetId, leftOut);
-      this.transactions = this.transactions.map((t) => (t.id === tx.id ? { ...t, assetId, assetLeftOut: leftOut } : t));
-      if (this.sheetTx?.id === tx.id) this.sheetTx = { ...this.sheetTx, assetId, assetLeftOut: leftOut };
+      await this.edit(
+        [tx.id],
+        () => ({ assetId, assetLeftOut: leftOut }),
+        () => assetCostsApi.setPayment(tx.id, assetId, leftOut),
+      );
       this.notify(i18n.t('ownership.field_saved'));
     } catch (e: any) {
       this.notify(`${i18n.t('ownership.save_failed')}: ${e?.message ?? e}`);
@@ -3630,7 +3694,7 @@ export class ViewExpenses extends LitElement {
         .costObjects="${this.costObjects}"
         @close="${this.closeSplitModal}"
         @save="${this.handleSplitSave}"
-        @changed="${() => this.loadData(true)}">
+        @changed="${() => this.loadData(true, true)}">
       </split-transaction-modal>
 
       <divide-earlier
@@ -3638,8 +3702,8 @@ export class ViewExpenses extends LitElement {
         .rule="${this.earlierRule}"
         .categories="${this.categories}"
         @close="${() => { this.earlierRule = null; }}"
-        @done="${() => { this.earlierRule = null; void this.loadData(true); }}"
-        @changed="${() => this.loadData(true)}">
+        @done="${() => { this.earlierRule = null; void this.loadData(true, true); }}"
+        @changed="${() => this.loadData(true, true)}">
       </divide-earlier>
 
       ${this.showRuleModal ? html`
@@ -5234,7 +5298,7 @@ export class ViewExpenses extends LitElement {
         <bank-check-teaser .checks="${this.bankChecks}"></bank-check-teaser>
         <upcoming-payments .overview="${this.recurring}"></upcoming-payments>
         <loan-teaser .loans="${this.loans}"></loan-teaser>
-        <cash-teaser .wallets="${this.wallets}" .categories="${this.categories}" @changed="${() => this.loadData(true)}"></cash-teaser>
+        <cash-teaser .wallets="${this.wallets}" .categories="${this.categories}" @changed="${() => this.loadData(true, true)}"></cash-teaser>
         <suggestion-teaser .count="${this.suggestionCount}"></suggestion-teaser>
         <div class="d-panel pad grow">
           <div class="d-panel-head">

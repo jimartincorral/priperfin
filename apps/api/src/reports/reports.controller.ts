@@ -5,15 +5,18 @@ import {
   UsePipes,
   ValidationPipe,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ReportsService } from './reports.service';
 import { GetReportsDto } from './dto/get-reports.dto';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 
 @Controller('reports')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 

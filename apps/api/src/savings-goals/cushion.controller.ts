@@ -4,12 +4,14 @@ import {
   Get,
   Put,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { CushionGoalDto, EssentialsDto } from './cushion.dto';
 import { CushionService } from './cushion.service';
 import { GoalPaymentsService } from './goal-payments.service';
@@ -17,6 +19,7 @@ import { GoalPaymentsService } from './goal-payments.service';
 /** The safety cushion: how long the savings would last. */
 @Controller('cushion')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 @UsePipes(
   new ValidationPipe({
     transform: true,

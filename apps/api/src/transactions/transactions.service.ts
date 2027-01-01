@@ -35,6 +35,17 @@ const PART_OF_A_LOAN =
 const NOT_EXPLAINED =
   'This is cash you have not explained yet. Say what it went on under Cash.';
 
+/**
+ * Leaves out what is null or false: most of a transaction is, and to who reads
+ * it a field that is not there says the same.
+ */
+const withoutEmpty = <T extends object>(row: T) =>
+  Object.fromEntries(
+    Object.entries(row).filter(
+      ([, value]) => value !== null && value !== false,
+    ),
+  ) as Partial<T>;
+
 @Injectable()
 export class TransactionsService {
   private logger = new Logger(TransactionsService.name);
@@ -240,27 +251,22 @@ export class TransactionsService {
     }
 
     const book = this.payees.book(profileId);
+    // A list can be all there is, so each one is as short as it can be. The
+    // screens have the categories, accounts and cost objects already.
     const transactions = await this.prisma.transaction.findMany({
       where,
       orderBy: { date: 'desc' },
+      omit: { profileId: true, createdAt: true, updatedAt: true },
       include: {
-        category: true,
-        costObject: true,
-        account: true,
-        transferAccount: true,
+        account: { select: { name: true } },
+        transferAccount: { select: { name: true } },
         investment: { select: { id: true, name: true } },
         loan: { select: { id: true, name: true } },
-        suggestedRule: { include: { category: true } }, // Include suggested rule and its category
-        splits: {
-          include: {
-            category: true,
-            costObject: true,
-          },
-        },
+        splits: { omit: { parentId: true, createdAt: true, updatedAt: true } },
       },
     });
     const names = await book;
-    return transactions.map((t) => calledIn(names, t));
+    return transactions.map((t) => withoutEmpty(calledIn(names, t)));
   }
 
   async update(

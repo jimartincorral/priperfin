@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.53.0 - 2027-01-01
+
+Editing is instant, and the app opens without waiting for the internet.
+
+- **Edits show right away.** Pick a category, delete a payment or change several at once, and **Expenses** shows it immediately and saves it in the background. If it can't be saved, it goes back to what it was and tells you. Suggestions and the side panels follow once you pause for three seconds.
+- **The list stays where it is** after you add, split or import something, instead of disappearing until it has loaded again.
+- **Fonts and icons come with the app.** They used to come from Google, and the screen stayed blank until Google answered. Now nothing is loaded from there, and the icons are about an eighth of the size.
+- **Goals, Reports, the Simulator and what your home and car cost** open faster when nothing has changed since last time.
+- **Long lists are lighter.** A year of transactions is about a quarter of the size it was.
+- **Corrected:** after you changed an amount in **Expenses**, the balance only followed once you opened the screen again.
+- **Corrected:** the add-on log no longer contains the details of each request for a file, which could include session cookies.
+
 ## v1.52.1 - 2027-01-01
 
 PriPerFin is fast again. The last updates had made it slow, most of all on a small Home Assistant device and with years of transactions.

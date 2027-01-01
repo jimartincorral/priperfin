@@ -74,10 +74,6 @@ export class AppController {
 
       const filePath = join(this.staticPath, requestedPath);
 
-      this.logger.log(`Asset request: ${requestedPath}`);
-      this.logger.log(`Headers: ${JSON.stringify(req.headers)}`);
-      this.logger.log(`Resolved to: ${filePath}`);
-
       if (!existsSync(filePath)) {
         this.logger.error(`Asset not found: ${filePath}`);
         return res.status(404).send('Not found');
@@ -110,8 +106,6 @@ export class AppController {
       };
 
       const contentType = contentTypes[ext] || 'application/octet-stream';
-      this.logger.log(`Serving ${filePath} as ${contentType}`);
-
       // Read and send the file
       const fileContent = readFileSync(filePath);
       res.setHeader('Content-Type', contentType);
@@ -122,7 +116,6 @@ export class AppController {
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       // Do NOT set Access-Control-Allow-Credentials with wildcard
-      this.logger.log('Set CORS: Access-Control-Allow-Origin: *');
 
       res.send(fileContent);
     } catch (error) {
@@ -153,13 +146,9 @@ export class AppController {
       normalizedPath.startsWith('/api') ||
       normalizedPath.startsWith('/assets/')
     ) {
-      this.logger.log(
-        `Skipping ${normalizedPath.startsWith('/assets/') ? 'asset' : 'API'} route in wildcard handler: ${req.path}`,
-      );
       return next();
     }
 
-    this.logger.log(`Wildcard handler serving HTML for: ${req.path}`);
     return this.serveHtml(req, res);
   }
 
@@ -176,13 +165,8 @@ export class AppController {
       // Get Ingress path from middleware (set from X-Ingress-Path header)
       const ingressPath = (req as any).ingressPath;
 
-      // Log diagnostics
-      this.logger.log(`Serving HTML for path: ${req.path}`);
-      this.logger.log(`Ingress path: ${ingressPath || 'none'}`);
-
       // Read index.html (fresh read each time to support both Ingress and non-Ingress)
       const indexPath = join(this.staticPath, 'index.html');
-      this.logger.log(`Reading index.html from: ${indexPath}`);
 
       if (!existsSync(indexPath)) {
         this.logger.error(`index.html not found at: ${indexPath}`);
@@ -196,13 +180,9 @@ export class AppController {
         // Inject base tag with the Ingress path from the header
         const baseTag = `<base href="${ingressPath}/">`;
         html = html.replace('<head>', `<head>\n  ${baseTag}`);
-        this.logger.log(`✓ Injected base tag: ${baseTag}`);
 
         // Remove crossorigin to avoid CORS issues
         html = html.replace(/crossorigin/g, '');
-        this.logger.log('✓ Removed crossorigin attributes');
-      } else {
-        this.logger.log('Standalone mode - no base tag needed');
       }
 
       res.setHeader('Content-Type', 'text/html; charset=utf-8');

@@ -116,7 +116,7 @@ describe('PayeesService', () => {
     expect(rows.map((r) => [r.title, r.payeeId, r.description])).toEqual(
       expect.arrayContaining([
         ['Súper Sol', payee.id, 'COMPRA 4821 SUPER SOL 0231'],
-        ['Supermercado', null, 'SUPERMERCADO'],
+        ['Supermercado', undefined, 'SUPERMERCADO'],
       ]),
     );
     expect(await payees.titles([old.id, 'none'], P)).toEqual(

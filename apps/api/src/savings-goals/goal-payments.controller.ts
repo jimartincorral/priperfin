@@ -16,11 +16,12 @@ import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { Profile } from '../generated/client';
 import { FollowDto, PaidDto } from './goal-payments.dto';
 import { GoalPaymentsService } from './goal-payments.service';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 
 /** Goals for the last payment of a loan or for a bill, and the paid ones. */
 @Controller('savings-goals')
 @UseGuards(SessionAuthGuard)
-@UseInterceptors(PayeeTitlesInterceptor)
+@UseInterceptors(UntilChangedInterceptor, PayeeTitlesInterceptor)
 @UsePipes(
   new ValidationPipe({
     transform: true,

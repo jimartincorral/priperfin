@@ -3,6 +3,7 @@ import { SavingsGoalsController } from './savings-goals.controller';
 import { SavingsGoalsService } from './savings-goals.service';
 import { AuthService } from '../auth/auth.service';
 import { ApiTokenService } from '../auth/api-token.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { Profile } from '../generated/client';
 
 describe('SavingsGoalsController', () => {
@@ -28,6 +29,7 @@ describe('SavingsGoalsController', () => {
         { provide: SavingsGoalsService, useValue: mockSavingsGoalsService },
         { provide: AuthService, useValue: mockAuthService },
         { provide: ApiTokenService, useValue: { validate: jest.fn() } },
+        { provide: PrismaService, useValue: {} },
       ],
     }).compile();
 

@@ -3,6 +3,7 @@ import { ReportsController } from './reports.controller';
 import { ReportsService } from './reports.service';
 import { AuthService } from '../auth/auth.service';
 import { ApiTokenService } from '../auth/api-token.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { Profile } from '../generated/client';
 
 describe('ReportsController', () => {
@@ -26,6 +27,7 @@ describe('ReportsController', () => {
         { provide: ReportsService, useValue: mockReportsService },
         { provide: AuthService, useValue: mockAuthService },
         { provide: ApiTokenService, useValue: { validate: jest.fn() } },
+        { provide: PrismaService, useValue: {} },
       ],
     }).compile();
 

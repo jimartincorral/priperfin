@@ -5,12 +5,14 @@ import {
   Post,
   Put,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { AssignSavingsDto, SavingsSourcesDto } from './savings-pot.dto';
 import { SavingsPaceService } from './savings-pace.service';
 import { SavingsPotService } from './savings-pot.service';
@@ -18,6 +20,7 @@ import { SavingsPotService } from './savings-pot.service';
 /** What the savings goals are filled from. */
 @Controller('savings-goals/savings')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 @UsePipes(
   new ValidationPipe({
     transform: true,

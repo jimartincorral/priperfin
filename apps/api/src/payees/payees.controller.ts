@@ -8,12 +8,14 @@ import {
   Put,
   Query,
   UseGuards,
+  UseInterceptors,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import type { Profile } from '../generated/client';
+import { UntilChangedInterceptor } from '../prisma/until-changed.interceptor';
 import { PayeeFiguresService } from './payee-figures.service';
 import {
   PayeeDetailsDto,
@@ -27,6 +29,7 @@ import { PayeesService } from './payees.service';
 /** Names for shops, companies and people. */
 @Controller('payees')
 @UseGuards(SessionAuthGuard)
+@UseInterceptors(UntilChangedInterceptor)
 export class PayeesController {
   constructor(
     private readonly payees: PayeesService,
