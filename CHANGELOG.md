@@ -1,12 +1,13 @@
 # Changelog
 
-## v1.52.1 - 2026-12-31
+## v1.52.1 - 2027-01-01
 
 PriPerFin is fast again. The last updates had made it slow, most of all on a small Home Assistant device and with years of transactions.
 
 - **Expenses opens right away.** Your transactions come first. Suggestions, upcoming payments and the rest follow, and no longer keep them waiting.
 - **The Home Assistant integration no longer slows the app down.** Every minute it had everything worked out again. Now that only happens when something changed.
 - **Split payments no longer slow everything down.** The more of them you had, the slower it got.
+- **Corrected:** under **Reports**, **Shops and people** did not work for a whole year. Now it does.
 
 ## v1.52.0 - 2026-12-29
 
