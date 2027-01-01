@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { InvestmentFacts, looksLike, standing } from './investment-engine';
+import { InvestmentFacts, likeness, standing } from './investment-engine';
 import {
   allOrNone,
   checkDay,
@@ -72,7 +72,10 @@ export class InvestmentsService {
     const turnedDown = new Set(dismissed.map((d) => d.key));
     const today = dayOf(now);
     return rows.map((row) => {
-      const known = row.transactions.map((t) => t.description);
+      const isLike = likeness(
+        row.name,
+        row.transactions.map((t) => t.description),
+      );
       return {
         id: row.id,
         name: row.name,
@@ -87,7 +90,7 @@ export class InvestmentsService {
           .filter(
             (t) =>
               !turnedDown.has(dismissedPaymentKey(row.id, t.id)) &&
-              looksLike(row.name, textOf(t), known),
+              isLike(textOf(t)),
           )
           .map(paymentOf),
       };

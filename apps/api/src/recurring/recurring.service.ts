@@ -83,8 +83,15 @@ export class RecurringService {
     return { ...row, amount: row.amount.toNumber() };
   }
 
-  private async load(profileId: string, now: Date, months = HISTORY_MONTHS) {
+  private load(profileId: string, now: Date, months = HISTORY_MONTHS) {
     const today = utcDay(now);
+    return this.prisma.untilChanged(
+      `recurring|${profileId}|${isoDay(today)}|${months}`,
+      () => this.loadNow(profileId, today, months),
+    );
+  }
+
+  private async loadNow(profileId: string, today: Date, months: number) {
     const [rows, transactions, accounts, newest] = await Promise.all([
       this.prisma.recurringPayment.findMany({
         where: { profileId },

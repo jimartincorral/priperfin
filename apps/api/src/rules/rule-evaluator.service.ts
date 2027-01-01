@@ -6,8 +6,20 @@ import {
   RuleConditions,
 } from './interfaces/rule-condition.interface';
 import { normalizeMcc } from '../bank-sync/bank-transaction-mapper';
+import { remember } from '../remember';
 
 type TransactionWithAccount = Transaction & { account?: Account | null };
+
+const withoutPunctuation = remember((text) => {
+  // Remove all non-alphanumeric characters except spaces
+  let cleaned = text.replace(/[^a-z0-9\s]/g, ' ');
+  // Remove standalone single digits (often transaction suffixes like "-0", "-1")
+  cleaned = cleaned.replace(/\s\d\s/g, ' ');
+  // Remove digits at start or end of string
+  cleaned = cleaned.replace(/^\d\s/g, '').replace(/\s\d$/g, '');
+  // Collapse multiple spaces into one
+  return cleaned.replace(/\s+/g, ' ').trim();
+});
 
 @Injectable()
 export class RuleEvaluatorService {
@@ -161,17 +173,8 @@ export class RuleEvaluatorService {
 
     // Advanced normalization for contains/startsWith/endsWith:
     // Remove punctuation and collapse whitespace for fuzzy matching
-    const fuzzyNormalize = (val: any) => {
-      const str = normalizeString(val);
-      // Remove all non-alphanumeric characters except spaces
-      let cleaned = str.replace(/[^a-z0-9\s]/g, ' ');
-      // Remove standalone single digits (often transaction suffixes like "-0", "-1")
-      cleaned = cleaned.replace(/\s\d\s/g, ' ');
-      // Remove digits at start or end of string
-      cleaned = cleaned.replace(/^\d\s/g, '').replace(/\s\d$/g, '');
-      // Collapse multiple spaces into one
-      return cleaned.replace(/\s+/g, ' ').trim();
-    };
+    const fuzzyNormalize = (val: any) =>
+      withoutPunctuation(normalizeString(val));
 
     // Number normalization
     const toNumber = (val: any) => {

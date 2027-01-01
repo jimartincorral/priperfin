@@ -5,6 +5,7 @@
  * there on, what is put in or taken out moves it, until the next figure.
  */
 import { fromCents, toCents, type Day } from '../monthly-balances/ledger';
+import { remember } from '../remember';
 
 export interface InvestmentFacts {
   /** Own money put in that no transaction shows. */
@@ -107,40 +108,49 @@ const plain = (text: string) =>
     .toLowerCase();
 
 /** Words long enough to tell one name from another. */
-export const words = (text: string) =>
-  new Set(plain(text).match(/[a-z]{4,}|[a-z]{2}[a-z0-9]{9}\d/g) ?? []);
+export const words = remember(
+  (text): ReadonlySet<string> =>
+    new Set(plain(text).match(/[a-z]{4,}|[a-z]{2}[a-z0-9]{9}\d/g) ?? []),
+);
 
 /** An ISIN: two letters, nine letters or digits, and a check digit. */
 const ISIN = /\b[a-z]{2}[a-z0-9]{9}\d\b/g;
 
 /** What a payment says, without the numbers that change every time. */
-export const wording = (text: string) =>
+export const wording = remember((text) =>
   plain(text)
     .replace(/[^a-z]+/g, ' ')
-    .trim();
+    .trim(),
+);
 
 /**
  * Whether a payment looks like one into (or out of) an investment: it names
  * the fund's ISIN, it has most of the words of its name, or it reads the same
- * as one the user already said was.
+ * as one the user already said was. For many payments at once: what is the
+ * same for all of them is worked out only once.
  */
-export function looksLike(
+export function likeness(
   name: string,
-  text: string,
   known: string[] = [],
-): boolean {
-  const said = plain(text);
+): (text: string) => boolean {
   const codes: string[] = plain(name).match(ISIN) ?? [];
-  if (codes.some((code) => said.includes(code))) return true;
-
-  // One bare word, such as "transfer", says nothing.
-  const read = wording(text);
-  if (words(read).size >= 2 && known.some((k) => wording(k) === read)) {
-    return true;
-  }
-
   const wanted = [...words(name)].filter((w) => !codes.includes(w));
-  const has = words(text);
-  const shared = wanted.filter((w) => has.has(w)).length;
-  return shared >= 2 && shared * 2 >= wanted.length;
+  const before = new Set(known.map(wording));
+  return (text) => {
+    if (codes.length) {
+      const said = plain(text);
+      if (codes.some((code) => said.includes(code))) return true;
+    }
+    // One bare word, such as "transfer", says nothing.
+    const read = wording(text);
+    if (before.has(read) && words(read).size >= 2) return true;
+
+    if (wanted.length < 2) return false;
+    const has = words(text);
+    const shared = wanted.filter((w) => has.has(w)).length;
+    return shared >= 2 && shared * 2 >= wanted.length;
+  };
 }
+
+export const looksLike = (name: string, text: string, known: string[] = []) =>
+  likeness(name, known)(text);

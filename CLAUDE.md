@@ -72,6 +72,8 @@ NestJS modular architecture with these domain modules:
 
 **Database**: SQLite via Prisma with better-sqlite3 adapter. Schema at `apps/api/prisma/schema.prisma`. Database path configured via `DATABASE_URL` env var.
 
+**Speed**: SQLite answers synchronously, so the server does one thing at a time: a slow request keeps all others waiting, and a Home Assistant device is many times slower than a computer. `PrismaService.untilChanged(key, work)` keeps what `work` came to until anything is written to the database (it asks SQLite's own counters, so nothing has to be invalidated by hand); the key names everything else it depends on, and the answer is shared, so never change it. `UntilChangedInterceptor` does it for all `GET` routes of a controller: only for answers that follow from the database and the date, and before other interceptors. It is on suggestions, loans, recurring, cash, bank check, investments and `/api/ha`. It only helps while requests do not write, so a `GET` must not. `remember` (`src/remember.ts`) keeps the answers of a pure function of a text. In `view-expenses`, whatever is not the list itself goes in `loadExtras`, which runs after it
+
 **API pattern**: REST endpoints at `/api/*`. Controllers use DTOs with class-validator for validation.
 
 ### Frontend (apps/web)

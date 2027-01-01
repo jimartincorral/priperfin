@@ -8,6 +8,8 @@ import {
   Put,
   Query,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
@@ -36,7 +38,9 @@ export class PayeesController {
     return this.payees.findAll(profile.id);
   }
 
+  // Without it the year stays text, and the year after 2026 becomes 20261
   @Get('spending')
+  @UsePipes(new ValidationPipe({ transform: true }))
   spending(
     @Query() query: PayeeSpendingDto,
     @CurrentProfile() profile: Profile,
