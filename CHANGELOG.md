@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.54.0 - 2027-01-02
+
+Safer inside, and long lists are quick.
+
+- **A year on one screen opens at once.** On a computer, **Expenses** now only draws the payments you can see and follows as you scroll. That makes the biggest difference for **All time**. In lists of more than 200 payments, search with **Search transactions**: your browser's own page search only finds what is drawn.
+- **Your notes and payments stay out of the add-on log.** They could end up there when you saved or imported something, or when something went wrong.
+- **Libraries updated.** Those that handle backups, uploads and requests had known security problems. Backups you already have can still be restored, also those with a password.
+- **Clearer messages.** When something you enter isn't right, such as a month that doesn't exist, the app says so instead of “Internal server error”.
+- **Emojis come with the app.** The list to pick an icon for a category came from another server and stayed empty without internet.
+
 ## v1.53.0 - 2027-01-01
 
 Editing is instant, and the app opens without waiting for the internet.
