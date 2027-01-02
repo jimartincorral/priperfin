@@ -46,6 +46,11 @@ jobs:
       - name: Run Tests
         run: pnpm test
 
+      # Starts the real server on a temporary database: signing in, importing,
+      # editing, backup and restore, and wrong input on every route.
+      - name: Run End-to-end Tests
+        run: pnpm test:e2e
+
       - name: Build Packages
         run: pnpm build
 

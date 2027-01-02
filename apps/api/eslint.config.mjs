@@ -31,6 +31,8 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'no-case-declarations': 'warn',
+      // The log must not hold what people typed in: a Logger, with forLog for errors
+      'no-console': 'error',
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
     },
   },

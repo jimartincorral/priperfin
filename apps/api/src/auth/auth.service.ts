@@ -239,8 +239,6 @@ export class AuthService implements OnApplicationBootstrap {
   }
 
   async logout(token: string) {
-    this.logger.log(`Logging out session: ${token.substring(0, 8)}...`);
-
     await this.prisma.session.delete({
       where: { token },
     });

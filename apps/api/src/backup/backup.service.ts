@@ -22,10 +22,9 @@ import {
 } from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
-import archiver from 'archiver';
-// @ts-expect-error - tar package has incomplete type definitions
-import * as tar from 'tar';
 import { pipeline } from 'stream/promises';
+import { forLog, framesOf } from '../log-error';
+import { readArchive, writeArchive } from './archive';
 
 @Injectable()
 export class BackupService {
@@ -610,14 +609,8 @@ export class BackupService {
   ): Promise<{ filename: string; filePath: string }> {
     this.logger.log(`Initiating backup process for profile ${profileId}...`);
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const exportFileName = `export.json`;
     // The name carries the profile, which is how listing and downloading know
-    // whose backup it is. The working file does too, so two profiles backing
-    // up at the same moment cannot end up in each other's archive.
-    const exportFilePath = path.join(
-      this.backupDir,
-      `export_${profileId}_${timestamp}.json`,
-    );
+    // whose backup it is
     const archiveFileName = `${kind}_${timestamp}_${profileId}.tar`;
     const archiveFilePath = path.join(this.backupDir, archiveFileName);
     const encryptedArchiveFileName = `${archiveFileName}.enc`;
@@ -629,23 +622,10 @@ export class BackupService {
     try {
       // 1. Export Data
       const data = await this.exportProfileData(profileId);
-      await fs.writeFile(exportFilePath, JSON.stringify(data, null, 2));
-      this.logger.log('Export JSON created.');
 
       // 2. Create archive
       this.logger.log(`Creating tar archive ${archiveFileName}...`);
-      const output = createWriteStream(archiveFilePath);
-      const archive = archiver('tar', { gzip: false });
-
-      const closePromise = new Promise<void>((resolve, reject) => {
-        output.on('close', resolve);
-        output.on('error', reject);
-      });
-
-      archive.pipe(output);
-      archive.file(exportFilePath, { name: exportFileName });
-      await archive.finalize();
-      await closePromise;
+      await writeArchive(archiveFilePath, JSON.stringify(data, null, 2));
 
       // 3. Encrypt if needed
       const encryptionPassword = userEncryptionKey || this.encryptionKey;
@@ -675,13 +655,11 @@ export class BackupService {
         return { filename: archiveFileName, filePath: archiveFilePath };
       }
     } catch (error) {
-      this.logger.error(`Backup failed: ${error.message}`, error.stack);
+      this.logger.error(`Backup failed: ${forLog(error)}`, framesOf(error));
       // Half a backup looks like a whole one in the list
       await fs.unlink(archiveFilePath).catch(() => null);
       await fs.unlink(encryptedArchiveFilePath).catch(() => null);
       throw error;
-    } finally {
-      await fs.unlink(exportFilePath).catch(() => null);
     }
   }
 
@@ -753,16 +731,13 @@ export class BackupService {
         }
       }
 
-      // 2. Extract
-      const exportFile = path.join(tempRestoreDir, 'export.json');
+      // 2. Read
       let data: any;
       try {
-        await tar.extract({ file: archivePath, cwd: tempRestoreDir });
-        data = (await fs.stat(exportFile).catch(() => null))
-          ? JSON.parse(await fs.readFile(exportFile, 'utf8'))
-          : null;
+        const json = await readArchive(archivePath);
+        data = json === null ? null : JSON.parse(json);
       } catch (error) {
-        this.logger.warn(`Backup could not be read: ${error.message}`);
+        this.logger.warn(`Backup could not be read: ${forLog(error)}`);
         throw new BadRequestException(
           'This file is not a PriPerFin backup, or it is damaged.',
         );

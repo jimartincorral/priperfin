@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { forLog, framesOf } from './log-error';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -22,12 +23,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    // Log full details server-side for debugging
-    this.logger.error(
-      `Exception on ${request.method} ${request.url}: ${exception}`,
-    );
-    if (exception instanceof Error) {
-      this.logger.error(exception.stack);
+    // Without what follows the "?": that can be what someone looked for
+    const [path] = String(request.url).split('?');
+    const line = `${request.method} ${path} answered ${status}: ${forLog(exception)}`;
+    if (status >= 500) {
+      this.logger.error(line, framesOf(exception));
+    } else {
+      this.logger.warn(line);
     }
 
     // Prepare client-facing message - avoid exposing internal details in production

@@ -81,7 +81,6 @@ const SPANISH: Record<string, string> = {
   'Profile not found': 'No se encontró el perfil',
   'No profile named "{name}"': 'No hay ningún perfil llamado "{name}"',
   'Profile ID required': 'Falta el perfil',
-  'Profile name can only contain letters, numbers, and spaces': 'El nombre del perfil solo puede contener letras, números y espacios',
   'Current PIN is incorrect': 'El PIN actual no es correcto',
   'PIN is incorrect': 'El PIN no es correcto',
   'Cannot delete the last profile. Use "Delete All Data" instead.': 'No se puede eliminar el último perfil. Usa «Eliminar TODOS los datos».',
@@ -234,6 +233,7 @@ const FIELDS: Record<string, string> = {
   months: 'plazo',
   rate: 'interés',
   yearlyChange: 'subida o bajada al año',
+  conditionsJson: 'condiciones',
 };
 
 const EXACT = new Map(Object.entries(SPANISH));

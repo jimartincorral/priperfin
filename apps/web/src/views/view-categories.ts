@@ -37,6 +37,7 @@ import {
 
 // Load emoji picker  
 import 'emoji-picker-element';
+import { EMOJI_DATA } from '../utils/emoji-data';
 import { currencySymbol } from '../utils/currency';
 import {
   budgetBarPercent,
@@ -1185,6 +1186,7 @@ export class ViewCategories extends LitElement {
           </div>
           ${this.showEmojiPicker ? html`
             <emoji-picker
+              data-source="${EMOJI_DATA}"
               style="width: 100%"
               @emoji-click="${(e: any) => {
                 this.categoryForm = { ...this.categoryForm, icon: e.detail.unicode };
@@ -1844,6 +1846,7 @@ export class ViewCategories extends LitElement {
               ${this.showEmojiPicker ? html`
                 <div class="dc-pop" @click="${(e: Event) => e.stopPropagation()}">
                   <emoji-picker
+                    data-source="${EMOJI_DATA}"
                     @emoji-click="${(e: any) => {
                       this.categoryForm = { ...this.categoryForm, icon: e.detail.unicode };
                       this.showEmojiPicker = false;

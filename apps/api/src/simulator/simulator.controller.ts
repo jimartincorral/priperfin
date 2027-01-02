@@ -37,6 +37,7 @@ export class SimulatorController {
 
   /** `?accounts=id1,id2` limits the starting point to those accounts. */
   @Get('baseline')
+  @UsePipes(validate)
   getBaseline(
     @CurrentProfile() profile: Profile,
     @Query('accounts') accounts?: string,

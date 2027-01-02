@@ -85,14 +85,12 @@ export class SavingsPaceService {
     const { monthly } = known;
     if (monthly === null) return { ...known, enough: null, goals: [] };
 
-    const goals = active.map(
-      (goal): PacedGoal => ({
-        ...goal,
-        targetAmount: goal.targetAmount.toNumber(),
-        savedAmount: goal.savedAmount.toNumber(),
-        pays: goal.follows && { every: goal.follows.every },
-      }),
-    );
+    const goals = active.map((goal): PacedGoal => ({
+      ...goal,
+      targetAmount: goal.targetAmount.toNumber(),
+      savedAmount: goal.savedAmount.toNumber(),
+      pays: goal.follows && { every: goal.follows.every },
+    }));
     const savings = { unassigned: pot.unassigned, monthly, soFar, arrivedBy };
     const dated = new Set(
       goals.filter((g) => !g.isEvergreen && dueDay(g)).map((g) => g.id),

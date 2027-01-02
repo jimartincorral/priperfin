@@ -169,9 +169,10 @@ export function paceOf(
   for (const [day, cents] of perDay) {
     net.set(monthOf(day), (net.get(monthOf(day)) ?? 0) + cents);
   }
-  const months = complete.map(
-    (month): PaceMonth => ({ month, amount: fromCents(net.get(month) ?? 0) }),
-  );
+  const months = complete.map((month): PaceMonth => ({
+    month,
+    amount: fromCents(net.get(month) ?? 0),
+  }));
   const known = months.length >= PACE_LEAST;
 
   const arrivals = [...perDay].filter(

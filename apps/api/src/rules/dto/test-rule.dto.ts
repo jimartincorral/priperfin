@@ -1,10 +1,13 @@
-import { IsInt, IsOptional, IsString } from 'class-validator';
+import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsRuleConditions } from './is-rule-conditions';
 
 export class TestRuleDto {
-  @IsString()
+  @IsRuleConditions()
   conditionsJson: string;
 
   @IsOptional()
   @IsInt()
+  @Min(1)
+  @Max(1000)
   limit?: number;
 }

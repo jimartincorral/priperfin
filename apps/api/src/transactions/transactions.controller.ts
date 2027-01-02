@@ -19,6 +19,8 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { TransactionsService } from './transactions.service';
+import { AssignAccountDto } from './assign-account.dto';
+import { BulkImportDto } from './bulk-import.dto';
 import { CreateTransactionDto } from './create-transaction.dto';
 import { CreateTransferDto, LinkTransferDto } from './create-transfer.dto';
 import { UpdateTransactionDto } from './update-transaction.dto';
@@ -92,24 +94,14 @@ export class TransactionsController {
 
   @Post('bulk')
   @Throttle({ default: { limit: 20, ttl: 3600000 } })
-  async createBulk(
-    @Body()
-    body: {
-      transactions: CreateTransactionDto[];
-      force?: boolean;
-      mergeInstructions?: any[];
-    },
-    @CurrentProfile() profile: Profile,
-  ) {
-    console.log('[TransactionsController] createBulk called');
-    const result = await this.transactionsService.createMany(
+  @UsePipes(new ValidationPipe({ transform: true }))
+  createBulk(@Body() body: BulkImportDto, @CurrentProfile() profile: Profile) {
+    return this.transactionsService.createMany(
       body.transactions,
       body.force || false,
       body.mergeInstructions || [],
       profile.id,
     );
-    console.log('[TransactionsController] createBulk result:', result);
-    return result;
   }
 
   @Patch(':id')
@@ -127,6 +119,7 @@ export class TransactionsController {
   }
 
   @Get('balance')
+  @UsePipes(new ValidationPipe({ transform: true }))
   getBalance(
     @CurrentProfile() profile: Profile,
     @Query('accountId') accountId?: string,
@@ -138,8 +131,9 @@ export class TransactionsController {
   }
 
   @Post('bulk-assign-account')
+  @UsePipes(new ValidationPipe({ transform: true }))
   bulkAssignAccount(
-    @Body() body: { transactionIds: string[]; accountId?: string | null },
+    @Body() body: AssignAccountDto,
     @CurrentProfile() profile: Profile,
   ) {
     return this.transactionsService.bulkUpdateAccount(

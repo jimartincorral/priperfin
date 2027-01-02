@@ -35,6 +35,7 @@ import {
 } from './iban';
 import { Prisma } from '../generated/client';
 import * as crypto from 'crypto';
+import { forLog, framesOf } from '../log-error';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** PSD2's baseline consent, used when a bank does not say how long it allows. */
@@ -106,8 +107,7 @@ export class BankSyncService {
       await this.syncAllProfiles();
     } catch (err) {
       this.logger.error(
-        'Daily automated bank synchronization encountered an error:',
-        err,
+        `Daily automated bank synchronization encountered an error: ${forLog(err)}`,
       );
     }
   }
@@ -132,7 +132,9 @@ export class BankSyncService {
         );
         results.push({ profile: p.name, ...res });
       } catch (err) {
-        this.logger.warn(`Auto-sync failed for profile "${p.name}":`, err);
+        this.logger.warn(
+          `Auto-sync failed for profile "${p.name}": ${forLog(err)}`,
+        );
       }
     }
     return results;
@@ -319,8 +321,7 @@ export class BankSyncService {
       }
     } catch (err) {
       this.logger.warn(
-        `Could not read the consent limit for ${aspspName}; asking for 90 days`,
-        err,
+        `Could not read the consent limit for ${aspspName}; asking for 90 days: ${forLog(err)}`,
       );
     }
     return DEFAULT_CONSENT_SECONDS;
@@ -371,7 +372,7 @@ export class BankSyncService {
       // Already expired or revoked at the bank, or credentials removed: the
       // local record goes either way.
       this.logger.warn(`Could not revoke Enable Banking session ${sessionId}`);
-      this.logger.debug(err);
+      this.logger.debug(forLog(err));
     }
   }
 
@@ -428,8 +429,7 @@ export class BankSyncService {
           });
         } catch (err) {
           this.logger.warn(
-            `Failed to fetch details for account ${accountUid}:`,
-            err,
+            `Failed to fetch details for account ${accountUid}: ${forLog(err)}`,
           );
           accountsDetails.push(
             typeof rawAcc === 'object'
@@ -567,8 +567,7 @@ export class BankSyncService {
       }
     } catch (migErr) {
       this.logger.warn(
-        'Failed to auto-migrate old bank connection links',
-        migErr,
+        `Failed to auto-migrate old bank connection links: ${forLog(migErr)}`,
       );
     }
 
@@ -1084,7 +1083,7 @@ export class BankSyncService {
             matched.add(recorded.id);
             accountDuplicatesCount++;
             this.logger.log(
-              `Reconciled bank movement "${dto.description}" (${dto.amount}) with existing transaction "${recorded.description}" (id: ${recorded.id})`,
+              `Reconciled a bank movement with existing transaction ${recorded.id}`,
             );
             // Promote the existing transaction by attaching the bank's ID,
             // and the other party's IBAN for transfer matching.
@@ -1234,8 +1233,7 @@ export class BankSyncService {
           }
         } catch (balanceErr) {
           this.logger.warn(
-            `Could not sync balance for ${account.name}:`,
-            balanceErr,
+            `Could not sync balance for ${account.name}: ${forLog(balanceErr)}`,
           );
         }
 
@@ -1262,7 +1260,10 @@ export class BankSyncService {
           pendingCount,
         });
       } catch (syncErr: any) {
-        this.logger.error(`Error syncing account ${account.name}:`, syncErr);
+        this.logger.error(
+          `Error syncing account ${account.name}: ${forLog(syncErr)}`,
+          framesOf(syncErr),
+        );
         const connectionId = account.bankConnectionId!;
         if (!problemByConnection.has(connectionId)) {
           problemByConnection.set(
@@ -1320,19 +1321,17 @@ export class BankSyncService {
             );
             transfersLinked++;
             this.logger.log(
-              `[BankSync] Auto-linked transfer between ${match.source.account?.name} and ${match.target.account?.name} (${match.source.amount}, ${match.ibanConfirmed ? 'IBAN' : 'amount and date'})`,
+              `[BankSync] Auto-linked transfer between ${match.source.account?.name} and ${match.target.account?.name} (by ${match.ibanConfirmed ? 'IBAN' : 'amount and date'})`,
             );
           } catch (linkErr) {
             this.logger.warn(
-              `[BankSync] Could not link transfer ${match.source.id} / ${match.target.id}`,
-              linkErr,
+              `[BankSync] Could not link transfer ${match.source.id} / ${match.target.id}: ${forLog(linkErr)}`,
             );
           }
         }
       } catch (matchErr) {
         this.logger.warn(
-          '[BankSync] Transfer auto-matching warning:',
-          matchErr,
+          `[BankSync] Transfer auto-matching warning: ${forLog(matchErr)}`,
         );
       }
     }
@@ -1399,7 +1398,7 @@ export class BankSyncService {
         },
       })
       .catch((err) =>
-        this.logger.warn(`Could not record the sync problem: ${err}`),
+        this.logger.warn(`Could not record the sync problem: ${forLog(err)}`),
       );
   }
 

@@ -26,6 +26,7 @@ import * as os from 'os';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
+import { forLog } from '../log-error';
 
 class AutomaticDto {
   @IsBoolean()
@@ -116,7 +117,7 @@ export class BackupController {
       });
       fileStream.pipe(res);
     } catch (error) {
-      this.logger.error(`Download failed: ${error.message}`, error.stack);
+      this.logger.error(`Download failed: ${forLog(error)}`);
       throw error;
     }
   }

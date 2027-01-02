@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { repeat } from 'lit/directives/repeat.js';
 import {
   api,
   assetCostsApi,
@@ -35,6 +36,7 @@ import '../components/loan-teaser';
 import '../components/payee-editor';
 import '../components/upcoming-payments';
 import 'emoji-picker-element';
+import { EMOJI_DATA } from '../utils/emoji-data';
 import type { SelectOption } from '../components/filterable-select';
 import {
   bottomSheet,
@@ -69,6 +71,7 @@ import { draftFromTransaction, money, type RecurringDraft } from '../utils/recur
 import { budgetBarPercent, budgetHint, usedPercent } from '../utils/budgets';
 import { byTransaction, countText } from '../utils/suggestions';
 import { payeeLink } from '../utils/payees';
+import { rowPieces, rowWindow, type RowWindow } from '../utils/row-window';
 import { searchLink } from '../utils/search';
 import { splitsText } from '../utils/divisions';
 import { bankText, titleOf } from '../utils/titles';
@@ -373,7 +376,23 @@ export class ViewExpenses extends LitElement {
     return this.selectedAccountId ? this.transactions : withoutWalletSide(this.transactions, this.accounts);
   }
 
+  /** What was listed last, and what it was worked out from. */
+  private filteredBefore: { from: unknown[]; rows: any[] } | null = null;
+
+  /** Asked for several times while drawing, so it is only worked out when something changed. Never change it. */
   get filteredTransactions() {
+    const from = [
+      this.transactions, this.accounts, this.categories, this.selectedAccountId,
+      this.filterText, this.filterMinAmount, this.filterMaxAmount, this.filterDateFrom, this.filterDateTo,
+      this.filterCategoryId, this.filterType, this.sortField, this.sortDirection,
+    ];
+    if (!this.filteredBefore || from.some((value, i) => value !== this.filteredBefore!.from[i])) {
+      this.filteredBefore = { from, rows: this.filterTransactions() };
+    }
+    return this.filteredBefore.rows;
+  }
+
+  private filterTransactions() {
     let filtered = [...this.listed];
 
     if (this.filterText) {
@@ -459,6 +478,8 @@ export class ViewExpenses extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    // A taller window shows more rows
+    window.addEventListener('resize', this.followScroll);
     this.showWizard = false;
     i18n.addEventListener('lang-change', () => this.requestUpdate());
     this.unwatchViewport = watchMobileViewport(this);
@@ -470,6 +491,7 @@ export class ViewExpenses extends LitElement {
     i18n.removeEventListener('lang-change', () => this.requestUpdate());
     this.unwatchViewport?.();
     this.unwatchWidth?.();
+    window.removeEventListener('resize', this.followScroll);
     if (this.snackTimer) window.clearTimeout(this.snackTimer);
     if (this.longPressTimer) window.clearTimeout(this.longPressTimer);
     // What is still on its way, or would follow, is for a screen that is gone
@@ -1810,7 +1832,7 @@ export class ViewExpenses extends LitElement {
                                 ${this.showEmojiPicker ? html`
                                     <div style="position: absolute; z-index: 2000; bottom: 100%; left: 0; margin-bottom: 8px;">
                                         <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1000;" @click="${() => this.showEmojiPicker = false}"></div>
-                                        <emoji-picker style="position: relative; z-index: 1001;" @click="${(e: Event) => e.stopPropagation()}" @emoji-click="${(e: any) => {
+                                        <emoji-picker data-source="${EMOJI_DATA}" style="position: relative; z-index: 1001;" @click="${(e: Event) => e.stopPropagation()}" @emoji-click="${(e: any) => {
           console.log('Expense Emoji clicked:', e.detail);
           this.categoryForm = { ...this.categoryForm, icon: e.detail.unicode };
           this.showEmojiPicker = false;
@@ -4775,6 +4797,52 @@ export class ViewExpenses extends LitElement {
     `;
   }
 
+  /** The rows of the table that are drawn; only a part of them when there are many. */
+  private drawn: RowWindow = { from: 0, to: 0 };
+  /** Kept while it is scrolled away, or the keyboard would lose its place. */
+  private focusedRowId: string | null = null;
+
+  private get rowHeight() {
+    return this.density === 'compact' ? 36 : 44;
+  }
+
+  /** What of the table is on screen now. */
+  private rowsOnScreen(rows: any[]): RowWindow {
+    const scroller = this.renderRoot.querySelector('.d-rows');
+    const open = this.openRowId ? rows.findIndex((tx) => tx.id === this.openRowId) : -1;
+    const openHeight = open < 0 ? 0 : scroller?.querySelector('.d-row.open')?.parentElement?.offsetHeight ?? 0;
+    return rowWindow({
+      total: rows.length,
+      rowHeight: this.rowHeight,
+      scrollTop: scroller?.scrollTop ?? 0,
+      // Never less than what fits, without having to measure it
+      height: window.innerHeight,
+      open: open < 0 ? null : { row: open, extra: Math.max(0, openHeight - this.rowHeight) },
+    });
+  }
+
+  /** Draws the rows that came on screen, when they were not there yet. */
+  private followScroll = () => {
+    if (this.isMobile) return;
+    const now = this.rowsOnScreen(this.pagedTransactions);
+    if (now.from !== this.drawn.from || now.to !== this.drawn.to) this.requestUpdate();
+  };
+
+  private renderDesktopRows(rows: any[]) {
+    // Rows that were opened or are being used stay, with what was typed in them
+    const stay = [this.openRowId, this.catCellFor, this.focusedRowId]
+      .filter((id) => id !== null)
+      .map((id) => rows.findIndex((tx) => tx.id === id));
+    this.drawn = this.rowsOnScreen(rows);
+    return repeat(
+      rowPieces(rows.length, this.drawn, stay),
+      (piece) => ('row' in piece ? rows[piece.row].id : `gap-${piece.before}`),
+      (piece) => 'row' in piece
+        ? this.renderDesktopRow(rows[piece.row], piece.row)
+        : html`<div style="height: ${piece.gap * this.rowHeight}px" aria-hidden="true"></div>`,
+    );
+  }
+
   private renderDesktopTable() {
     const rows = this.pagedTransactions;
     const allSelected = rows.length > 0 && rows.every(tx => this.selectedTransactions.has(tx.id));
@@ -4790,7 +4858,10 @@ export class ViewExpenses extends LitElement {
 
     return html`
       <div class="d-panel">
-        <div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden">
+        <div
+          class="d-rows"
+          style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden"
+          @scroll="${this.followScroll}">
           <div class="d-thead" style="grid-template-columns: ${this.tableColumns}">
             <div class="d-check-cell">
               <button
@@ -4825,7 +4896,7 @@ export class ViewExpenses extends LitElement {
                   ` : nothing}
                 </div>
               `
-              : rows.map((tx, index) => this.renderDesktopRow(tx, index))}
+              : this.renderDesktopRows(rows)}
         </div>
 
         ${this.renderDesktopTableFooter()}
@@ -4834,7 +4905,7 @@ export class ViewExpenses extends LitElement {
   }
 
   private renderDesktopSkeletons() {
-    const height = this.density === 'compact' ? 36 : 44;
+    const height = this.rowHeight;
     return html`
       ${Array.from({ length: 10 }, (_, i) => html`
         <div
@@ -4855,11 +4926,13 @@ export class ViewExpenses extends LitElement {
     const open = this.openRowId === tx.id;
     const selected = this.selectedTransactions.has(tx.id);
     const amount = Number(tx.amount) || 0;
-    const height = this.density === 'compact' ? 36 : 44;
+    const height = this.rowHeight;
     const rowClass = open ? 'open' : selected ? 'selected' : index % 2 === 1 ? 'zebra' : '';
 
     return html`
-      <div>
+      <div
+        @focusin="${() => { this.focusedRowId = tx.id; }}"
+        @focusout="${() => { this.focusedRowId = null; }}">
         <div
           class="d-row ${rowClass}"
           style="grid-template-columns: ${this.tableColumns}; height: ${height}px"

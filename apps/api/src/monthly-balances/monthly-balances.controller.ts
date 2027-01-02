@@ -7,7 +7,10 @@ import {
   Param,
   Query,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
+import { MonthlyBalanceDto } from './monthly-balances.dto';
 import { MonthlyBalancesService } from './monthly-balances.service';
 import { BalancesService } from './balances.service';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
@@ -16,6 +19,7 @@ import { Profile } from '../generated/client';
 
 @Controller('monthly-balances')
 @UseGuards(SessionAuthGuard)
+@UsePipes(new ValidationPipe({ transform: true }))
 export class MonthlyBalancesController {
   constructor(
     private readonly service: MonthlyBalancesService,
@@ -60,10 +64,7 @@ export class MonthlyBalancesController {
   }
 
   @Post()
-  upsert(
-    @Body() body: { month: string; balance: number; accountId?: string },
-    @CurrentProfile() profile: Profile,
-  ) {
+  upsert(@Body() body: MonthlyBalanceDto, @CurrentProfile() profile: Profile) {
     return this.service.upsert(
       body.month,
       body.balance,

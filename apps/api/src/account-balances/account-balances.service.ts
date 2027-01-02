@@ -73,7 +73,7 @@ export class AccountBalancesService {
     balance: number,
     profileId: string,
     accountId?: string | null,
-    notes?: string,
+    notes?: string | null,
   ) {
     // Reject writes without an account: such rows can never be retrieved
     // because every read joins on account.profileId, so they would silently

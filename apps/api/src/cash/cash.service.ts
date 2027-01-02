@@ -28,6 +28,7 @@ import type {
   SpentOnDayDto,
   WalletDto,
 } from './cash.dto';
+import { forLog } from '../log-error';
 
 type Db = PrismaService | Prisma.TransactionClient;
 
@@ -176,13 +177,11 @@ export class CashService implements OnApplicationBootstrap {
         state,
         rows
           .filter((r) => r.cashKey)
-          .map(
-            (r): KeptRow => ({
-              ...r,
-              cashKey: r.cashKey!,
-              amount: r.amount.toNumber(),
-            }),
-          ),
+          .map((r): KeptRow => ({
+            ...r,
+            cashKey: r.cashKey!,
+            amount: r.amount.toNumber(),
+          })),
         cameIn,
         wallet.cashCategoryId,
       );
@@ -217,7 +216,9 @@ export class CashService implements OnApplicationBootstrap {
       );
       for (const id of profiles) await this.settle(id);
     } catch (error) {
-      this.logger.error('Could not work out the wallets again', error);
+      this.logger.error(
+        `Could not work out the wallets again: ${forLog(error)}`,
+      );
     }
   }
 
@@ -247,7 +248,9 @@ export class CashService implements OnApplicationBootstrap {
         return count;
       });
     } catch (error) {
-      this.logger.error('Could not put new withdrawals in the wallets', error);
+      this.logger.error(
+        `Could not put new withdrawals in the wallets: ${forLog(error)}`,
+      );
       return 0;
     }
   }

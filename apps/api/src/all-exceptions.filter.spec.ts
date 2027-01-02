@@ -1,5 +1,10 @@
 import { AllExceptionsFilter } from './all-exceptions.filter';
-import { ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 
 describe('AllExceptionsFilter', () => {
   let filter: AllExceptionsFilter;
@@ -194,6 +199,45 @@ describe('AllExceptionsFilter', () => {
           statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         }),
       );
+    });
+  });
+
+  describe('the log', () => {
+    let written: string[];
+
+    beforeEach(() => {
+      written = [];
+      const keep = (...parts: unknown[]) => void written.push(parts.join(' '));
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(keep);
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(keep);
+      filter = new AllExceptionsFilter();
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('says which route failed and why, without what was asked or sent', () => {
+      mockRequest.url = '/api/transactions/search?q=dr+smith';
+      const error = new Error(
+        'Argument `notes`: Invalid value "paid dr smith in cash"',
+      );
+
+      filter.catch(error, mockHost);
+
+      const log = written.join('\n');
+      expect(log).toContain('/api/transactions/search');
+      expect(log).not.toContain('smith');
+    });
+
+    it('does not repeat wrong input', () => {
+      mockRequest.method = 'POST';
+      filter.catch(
+        new HttpException('No such rule: "dr smith"', HttpStatus.BAD_REQUEST),
+        mockHost,
+      );
+
+      const log = written.join('\n');
+      expect(log).toContain('400');
+      expect(log).not.toContain('smith');
     });
   });
 

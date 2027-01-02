@@ -8,6 +8,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { promises as fs } from 'fs';
 import { PrismaService } from '../prisma/prisma.service';
 import { BackupService } from './backup.service';
+import { forLog } from '../log-error';
 
 /** How many automatic backups are kept for each profile. */
 export const KEPT = 14;
@@ -59,11 +60,11 @@ export class AutoBackupService implements OnApplicationBootstrap {
       for (const { id } of profiles) {
         // One that cannot be backed up must not keep the others from it.
         await this.backUp(id, now).catch((error) =>
-          this.logger.error(`Automatic backup failed: ${error?.message}`),
+          this.logger.error(`Automatic backup failed: ${forLog(error)}`),
         );
       }
     } catch (error) {
-      this.logger.error(`Automatic backups failed: ${error?.message}`);
+      this.logger.error(`Automatic backups failed: ${forLog(error)}`);
     } finally {
       this.running = false;
     }

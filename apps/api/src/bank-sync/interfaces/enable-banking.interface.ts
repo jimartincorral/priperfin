@@ -116,9 +116,7 @@ export interface BankTransaction {
     iban?: string;
   } | null;
   bank_transaction_code?:
-    | string
-    | { description?: string; code?: string; sub_code?: string }
-    | null;
+    string | { description?: string; code?: string; sub_code?: string } | null;
   proprietary_bank_transaction_code?: string | null;
   merchant_category_code?: string | null;
   balance_after_transaction?: BankTransactionAmount | null;
