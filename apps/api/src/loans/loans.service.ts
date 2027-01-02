@@ -34,6 +34,7 @@ import {
   Ways,
 } from './loan-engine';
 import { LoanChangeDto, LoanDto } from './loans.dto';
+import { forLog } from '../log-error';
 
 /** What a payment that is not one is remembered by, among the suggestions. */
 const dismissedPaymentKey = (loanId: string, transactionId: string) =>
@@ -182,7 +183,7 @@ export class LoansService implements OnApplicationBootstrap {
       });
       for (const { id } of loans) await this.settle(id);
     } catch (error) {
-      this.logger.warn(`Could not check the loans: ${error?.message}`);
+      this.logger.warn(`Could not check the loans: ${forLog(error)}`);
     }
   }
 
@@ -529,7 +530,7 @@ export class LoansService implements OnApplicationBootstrap {
       }
       return added;
     } catch (error) {
-      this.logger.warn(`Could not add loan payments: ${error?.message}`);
+      this.logger.warn(`Could not add loan payments: ${forLog(error)}`);
       return 0;
     }
   }

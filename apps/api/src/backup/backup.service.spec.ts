@@ -42,20 +42,9 @@ const createPrismaMock = () => ({
   $queryRawUnsafe: jest.fn(),
 });
 
-// Mock archiver
-jest.mock('archiver', () => {
-  return jest.fn().mockReturnValue({
-    pipe: jest.fn(),
-    file: jest.fn(),
-    finalize: jest.fn().mockResolvedValue(undefined),
-    pointer: jest.fn().mockReturnValue(1000),
-    on: jest.fn(),
-  });
-});
-
-// Mock tar
-jest.mock('tar', () => ({
-  extract: jest.fn().mockResolvedValue(undefined),
+jest.mock('./archive', () => ({
+  readArchive: jest.fn(),
+  writeArchive: jest.fn(),
 }));
 
 // Mock stream/promises
@@ -66,8 +55,7 @@ jest.mock('stream/promises', () => ({
 import { promises as fs } from 'fs';
 import * as path from 'path';
 import { pipeline } from 'stream/promises';
-// @ts-expect-error - tar package has incomplete type definitions
-import * as tar from 'tar';
+import { readArchive } from './archive';
 
 const loansMock = { settleAll: jest.fn() };
 const cashMock = { settleAll: jest.fn() };
@@ -588,12 +576,11 @@ describe('BackupService', () => {
 
       await expect(restore).rejects.toThrow(BadRequestException);
       await expect(restore).rejects.toThrow('The password is wrong');
-      expect(tar.extract).not.toHaveBeenCalled();
+      expect(readArchive).not.toHaveBeenCalled();
     });
 
     it('should work out the loans again, an older backup may have them wrong', async () => {
-      (fs.stat as jest.Mock).mockResolvedValue({ isFile: () => true });
-      (fs.readFile as jest.Mock).mockResolvedValue('{"version":2}');
+      (readArchive as jest.Mock).mockResolvedValue('{"version":2}');
       const importData = jest
         .spyOn(service, 'importProfileData')
         .mockResolvedValue(undefined as never);
@@ -606,14 +593,21 @@ describe('BackupService', () => {
     });
 
     it('should say so when the file is not a backup', async () => {
-      (tar.extract as jest.Mock).mockRejectedValueOnce(
-        new Error('TAR_BAD_ARCHIVE'),
+      (readArchive as jest.Mock).mockRejectedValueOnce(
+        new Error('Invalid tar header'),
       );
 
       const restore = service.restoreBackup('/photo.jpg', true, 'profile-1');
 
       await expect(restore).rejects.toThrow(BadRequestException);
       await expect(restore).rejects.toThrow('not a PriPerFin backup');
+    });
+
+    it('should say so when it is an archive of something else', async () => {
+      (readArchive as jest.Mock).mockResolvedValueOnce(null);
+      await expect(
+        service.restoreBackup('/photos.tar', true, 'profile-1'),
+      ).rejects.toThrow('Invalid backup: export.json not found');
     });
   });
 

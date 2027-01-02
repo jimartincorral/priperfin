@@ -26,6 +26,7 @@ import { RuleMode, type Transaction } from '../generated/client';
 import { WITHOUT_CATEGORY } from './without-category';
 import * as crypto from 'crypto';
 import { Prisma } from '../generated/client';
+import { forLog } from '../log-error';
 
 /** Its interest and what it paid off are worked out, so it stays whole. */
 const PART_OF_A_LOAN =
@@ -274,7 +275,7 @@ export class TransactionsService {
     profileId: string,
     dto: Prisma.TransactionUpdateInput,
   ) {
-    this.logger.log(`Updating ${id} with: ${JSON.stringify(dto)}`);
+    this.logger.log(`Updating ${id}`);
     try {
       // Verify ownership
       const transaction = await this.prisma.transaction.findFirst({
@@ -426,7 +427,7 @@ export class TransactionsService {
 
       return updated;
     } catch (e) {
-      this.logger.error(`Update failed for ${id}:`, e);
+      this.logger.error(`Update failed for ${id}: ${forLog(e)}`);
       throw e;
     }
   }
@@ -462,7 +463,7 @@ export class TransactionsService {
       );
       return { count: result.count };
     } catch (e) {
-      this.logger.error('[Bulk Account Assignment] Failed to update', e);
+      this.logger.error(`[Bulk Account Assignment] ${forLog(e)}`);
       throw e;
     }
   }
@@ -491,7 +492,7 @@ export class TransactionsService {
 
           if (!amountRaw || !dateRaw) {
             this.logger.warn(
-              `[CSV Import] Skipping row ${index + 1}: Missing amount or date: ${JSON.stringify(record)}`,
+              `[CSV Import] Skipping row ${index + 1}: Missing amount or date`,
             );
             return null;
           }
@@ -502,7 +503,7 @@ export class TransactionsService {
 
           if (isNaN(amount) || isNaN(date.getTime())) {
             this.logger.warn(
-              `[CSV Import] Skipping row ${index + 1}: Invalid data - amount: ${amount}, date: ${dateRaw}`,
+              `[CSV Import] Skipping row ${index + 1}: Invalid amount or date`,
             );
             return null;
           }
@@ -568,7 +569,7 @@ export class TransactionsService {
         skipped: transactionsToCreate.length - result.count,
       };
     } catch (error) {
-      this.logger.error('[CSV Import] Error processing file:', error);
+      this.logger.error(`[CSV Import] ${forLog(error)}`);
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -591,9 +592,7 @@ export class TransactionsService {
     );
 
     if (!dtos || !Array.isArray(dtos)) {
-      this.logger.warn(
-        `createMany called with invalid dtos: ${JSON.stringify(dtos)}`,
-      );
+      this.logger.warn('createMany called without transactions');
       return {
         newCount: 0,
         duplicateCount: 0,
@@ -879,7 +878,6 @@ export class TransactionsService {
       manualMatchCount: 0,
       manualMatches: [],
     };
-    this.logger.log(`createMany returning: ${JSON.stringify(response)}`);
     return response;
   }
 
@@ -925,7 +923,7 @@ export class TransactionsService {
         create: { key, value: JSON.stringify(marker) },
       });
     } catch (err) {
-      this.logger.warn(`Could not record import marker: ${err?.message}`);
+      this.logger.warn(`Could not record import marker: ${forLog(err)}`);
     }
   }
 

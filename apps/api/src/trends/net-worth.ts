@@ -41,12 +41,7 @@ export interface NetWorthFacts {
 }
 
 export type NetWorthKind =
-  | 'account'
-  | 'card'
-  | 'other'
-  | 'investment'
-  | 'asset'
-  | 'loan';
+  'account' | 'card' | 'other' | 'investment' | 'asset' | 'loan';
 
 export interface NetWorthPart {
   kind: NetWorthKind;

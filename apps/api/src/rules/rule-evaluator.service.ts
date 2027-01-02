@@ -7,6 +7,7 @@ import {
 } from './interfaces/rule-condition.interface';
 import { normalizeMcc } from '../bank-sync/bank-transaction-mapper';
 import { remember } from '../remember';
+import { forLog } from '../log-error';
 
 type TransactionWithAccount = Transaction & { account?: Account | null };
 
@@ -46,7 +47,7 @@ export class RuleEvaluatorService {
       const conditions = this.parse(rule.conditionsJson);
       return this.evaluateGroup(transaction, conditions);
     } catch (error) {
-      this.logger.error(`Failed to evaluate rule ${rule.id}: ${error.message}`);
+      this.logger.error(`Failed to evaluate rule ${rule.id}: ${forLog(error)}`);
       return false;
     }
   }
@@ -59,7 +60,7 @@ export class RuleEvaluatorService {
       const conditions = this.parse(conditionsJson);
       return this.evaluateGroup(transaction, conditions);
     } catch (error) {
-      this.logger.error(`Failed to parse conditions: ${error.message}`);
+      this.logger.error(`Failed to parse conditions: ${forLog(error)}`);
       return false;
     }
   }

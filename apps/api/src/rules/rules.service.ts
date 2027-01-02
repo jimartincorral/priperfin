@@ -11,6 +11,7 @@ import { problemOf } from './division';
 import { PARTS } from './divisions.service';
 import { RuleEvaluatorService } from './rule-evaluator.service';
 import { Transaction, RuleMode } from '../generated/client';
+import { forLog } from '../log-error';
 
 @Injectable()
 export class RulesService {
@@ -26,10 +27,6 @@ export class RulesService {
     if (parts?.length) {
       return this.createDividing(createRuleDto, parts, profileId);
     }
-    this.logger.log(
-      `[create] Creating rule "${createRuleDto.name}" for category ${createRuleDto.categoryId}`,
-    );
-
     // Check if a similar rule already exists
     const existingRules = await this.prisma.categorizationRule.findMany({
       where: {
@@ -40,34 +37,21 @@ export class RulesService {
       select: { id: true, name: true, conditionsJson: true },
     });
 
-    this.logger.log(
-      `[create] Found ${existingRules.length} existing rules for this category`,
-    );
-
     const newNormalized = this.normalizeConditionsForComparison(
       JSON.parse(createRuleDto.conditionsJson),
     );
-    this.logger.log(`[create] New rule normalized: ${newNormalized}`);
 
     for (const rule of existingRules) {
       const existingNormalized = this.normalizeConditionsForComparison(
         JSON.parse(rule.conditionsJson),
       );
-      this.logger.log(
-        `[create] Comparing with "${rule.name}": ${existingNormalized}`,
-      );
-
       if (existingNormalized === newNormalized) {
-        this.logger.warn(
-          `Duplicate rule detected: "${createRuleDto.name}" has same conditions as existing rule "${rule.name}" (${rule.id})`,
-        );
         throw new BadRequestException(
           `A similar rule already exists: "${rule.name}". Rules with identical conditions for the same category are not allowed.`,
         );
       }
     }
 
-    this.logger.log(`[create] No duplicates found, creating rule`);
     return this.prisma.categorizationRule.create({
       data: { ...createRuleDto, profileId },
     });
@@ -285,9 +269,7 @@ export class RulesService {
           };
         }
       } catch (err) {
-        this.logger.error(
-          `Error evaluating rule "${rule.name}": ${err.message}`,
-        );
+        this.logger.error(`Error evaluating rule ${rule.id}: ${forLog(err)}`);
       }
     }
 

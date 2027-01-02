@@ -22,6 +22,7 @@ import { ApiTokenService } from './api-token.service';
 import { CreateApiTokenDto } from './dtos/create-api-token.dto';
 import { getHaUser } from '../ingress-security.middleware';
 import { CreateProfileDto } from './dtos/create-profile.dto';
+import { DeleteProfileDto } from './dtos/delete-profile.dto';
 import { LoginDto } from './dtos/login.dto';
 import { ChangePinDto } from './dtos/change-pin.dto';
 import { CompletePinResetDto, RequirePinResetDto } from './dtos/reset-pin.dto';
@@ -31,6 +32,7 @@ import { CurrentProfile } from './decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
 
 @Controller('auth')
+@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 export class AuthController {
   constructor(
     private authService: AuthService,
@@ -129,7 +131,6 @@ export class AuthController {
    */
   @Post('reset-pin')
   @Public()
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async completePinReset(
     @Body() dto: CompletePinResetDto,
@@ -151,7 +152,6 @@ export class AuthController {
    */
   @Post('local-admin/reset-pin')
   @Public()
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async requirePinResetLocally(
     @Body() dto: RequirePinResetDto,
@@ -176,7 +176,7 @@ export class AuthController {
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   async deleteProfile(
     @CurrentProfile() profile: Profile,
-    @Body() dto: { pin: string },
+    @Body() dto: DeleteProfileDto,
   ) {
     await this.authService.deleteProfile(profile.id, dto);
     return {
@@ -249,7 +249,6 @@ export class AuthController {
 
   @Post('api-tokens')
   @UseGuards(SessionAuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @Throttle({ default: { limit: 5, ttl: 3600000 } })
   async createApiToken(
     @CurrentProfile() profile: Profile,

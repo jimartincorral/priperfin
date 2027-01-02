@@ -9,12 +9,15 @@ import {
   Query,
   UseGuards,
   UseInterceptors,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { RulesService } from './rules.service';
 import { PayeeTitlesInterceptor } from '../payees/payee-titles.interceptor';
 import { DivisionsService } from './divisions.service';
 import { DivideDto } from './dto/divide.dto';
 import { CreateRuleDto } from './dto/create-rule.dto';
+import { ReorderRulesDto } from './dto/reorder-rules.dto';
 import { UpdateRuleDto } from './dto/update-rule.dto';
 import { TestRuleDto } from './dto/test-rule.dto';
 import { Profile } from '../generated/client';
@@ -23,6 +26,7 @@ import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 
 @Controller('rules')
 @UseGuards(SessionAuthGuard)
+@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 export class RulesController {
   constructor(
     private readonly rulesService: RulesService,
@@ -61,7 +65,7 @@ export class RulesController {
 
   @Post('reorder')
   reorderPriorities(
-    @Body() body: { ruleIds: string[] },
+    @Body() body: ReorderRulesDto,
     @CurrentProfile() profile: Profile,
   ) {
     return this.rulesService.reorder(body.ruleIds, profile.id);

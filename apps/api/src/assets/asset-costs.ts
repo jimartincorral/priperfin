@@ -180,7 +180,7 @@ export function costYears(
   if (!since) return [];
   const end = soldOn(facts, today) ?? addDays(today, 1);
   const spans: Span[] = [];
-  for (let from = since; from < end; ) {
+  for (let from = since; from < end;) {
     const next = `${Number(from.slice(0, 4)) + 1}-01-01`;
     spans.unshift(spanOf(from, earlier(next, end)));
     from = next;

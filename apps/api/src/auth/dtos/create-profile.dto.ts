@@ -1,27 +1,13 @@
-import {
-  IsString,
-  IsNotEmpty,
-  MinLength,
-  MaxLength,
-  Matches,
-} from 'class-validator';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class CreateProfileDto {
+  /** Any letters: a name can be José. */
   @IsString()
   @IsNotEmpty()
-  @MinLength(3)
-  @MaxLength(30)
-  @Matches(/^[a-zA-Z0-9\s]+$/, {
-    message: 'Profile name can only contain letters, numbers, and spaces',
-  })
+  @MaxLength(100)
   name: string;
 
+  /** AuthService says what it has to be like. */
   @IsString()
-  @IsNotEmpty()
-  @MinLength(4)
-  @MaxLength(6)
-  @Matches(/^\d+$/, {
-    message: 'PIN must contain only digits',
-  })
   pin: string;
 }

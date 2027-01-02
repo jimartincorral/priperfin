@@ -341,7 +341,9 @@ export const LoanChangeKind: typeof $Enums.LoanChangeKind
  * Type-safe database client for TypeScript & Node.js
  * @example
  * ```
- * const prisma = new PrismaClient()
+ * const prisma = new PrismaClient({
+ *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
+ * })
  * // Fetch zero or more Categories
  * const categories = await prisma.category.findMany()
  * ```
@@ -362,7 +364,9 @@ export class PrismaClient<
    * Type-safe database client for TypeScript & Node.js
    * @example
    * ```
-   * const prisma = new PrismaClient()
+   * const prisma = new PrismaClient({
+   *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
+   * })
    * // Fetch zero or more Categories
    * const categories = await prisma.category.findMany()
    * ```
@@ -371,7 +375,7 @@ export class PrismaClient<
    * Read more in our [docs](https://pris.ly/d/client).
    */
 
-  constructor(optionsArg ?: Prisma.Subset<ClientOptions, Prisma.PrismaClientOptions>);
+  constructor(optionsArg ?: Prisma.PrismaClientConstructorArgs<ClientOptions>);
   $on<V extends U>(eventType: V, callback: (event: V extends 'query' ? Prisma.QueryEvent : Prisma.LogEvent) => void): PrismaClient;
 
   /**
@@ -442,9 +446,9 @@ export class PrismaClient<
    * ])
    * ```
    * 
-   * Read more in our [docs](https://www.prisma.io/docs/concepts/components/prisma-client/transactions).
+   * Read more in our [docs](https://www.prisma.io/docs/orm/prisma-client/queries/transactions).
    */
-  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
+  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
 
   $transaction<R>(fn: (prisma: Omit<PrismaClient, runtime.ITXClientDenyList>) => $Utils.JsPromise<R>, options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<R>
 
@@ -811,8 +815,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 7.2.0
-   * Query Engine version: 0c8ef2ce45c83248ab3df073180d5eda9e8be7a3
+   * Prisma Client JS version: 7.10.1
+   * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
    */
   export type PrismaVersion = {
     client: string
@@ -947,6 +951,19 @@ export namespace Prisma {
   };
 
   /**
+   * Resolved type of the argument passed to the `PrismaClient` constructor.
+   *
+   * When called without a narrower options type (the common case), this resolves
+   * to `PrismaClientOptions` directly, which produces a clear TypeScript error
+   * message (`not assignable to parameter of type 'PrismaClientOptions'`) when
+   * the argument is missing or incomplete. When the user supplies a narrower
+   * options type (e.g. via a literal), it falls back to `Subset` to keep
+   * filtering out unknown properties.
+   */
+  export type PrismaClientConstructorArgs<Options extends PrismaClientOptions> =
+    [PrismaClientOptions] extends [Options] ? PrismaClientOptions : Subset<Options, PrismaClientOptions>;
+
+  /**
    * SelectSubset
    * @desc From `T` pick properties that exist in `U`. Simple version of Intersection.
    * Additionally, it validates, if both select and include are present. If the case, it errors.
@@ -978,7 +995,7 @@ export namespace Prisma {
   type XOR<T, U> =
     T extends object ?
     U extends object ?
-      (Without<T, U> & U) | (Without<U, T> & T)
+      ((Without<T, U> & U) | (Without<U, T> & T)) & object
     : U : T
 
 
@@ -3607,11 +3624,26 @@ export namespace Prisma {
       isolationLevel?: Prisma.TransactionIsolationLevel
     }
     /**
-     * Instance of a Driver Adapter, e.g., like one provided by `@prisma/adapter-planetscale`
+     * A driver adapter that PrismaClient uses to connect to your database, such as the ones provided by `@prisma/adapter-pg`, `@prisma/adapter-libsql`, `@prisma/adapter-planetscale`, etc.
+     * 
+     * A driver adapter is **required** unless you connect to your database through Prisma Accelerate (in which case use `accelerateUrl` instead).
+     * 
+     * Learn more: https://pris.ly/d/driver-adapters
+     * 
+     * @example
+     * ```ts
+     * import { PrismaPg } from '@prisma/adapter-pg'
+     * import { PrismaClient } from './generated/prisma/client'
+     * 
+     * const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+     * const prisma = new PrismaClient({ adapter })
+     * ```
      */
     adapter?: runtime.SqlDriverAdapterFactory
     /**
-     * Prisma Accelerate URL allowing the client to connect through Accelerate instead of a direct database.
+     * The Prisma Accelerate connection URL. Use this option to connect to your database through Prisma Accelerate instead of using a driver adapter to connect directly.
+     * 
+     * Learn more: https://pris.ly/d/accelerate
      */
     accelerateUrl?: string
     /**
@@ -5559,6 +5591,11 @@ export namespace Prisma {
      * Skip the first `n` Categories.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Categories.
+     */
     distinct?: CategoryScalarFieldEnum | CategoryScalarFieldEnum[]
   }
 
@@ -6940,6 +6977,11 @@ export namespace Prisma {
      * Skip the first `n` CategoryBudgetHistories.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CategoryBudgetHistories.
+     */
     distinct?: CategoryBudgetHistoryScalarFieldEnum | CategoryBudgetHistoryScalarFieldEnum[]
   }
 
@@ -8316,6 +8358,11 @@ export namespace Prisma {
      * Skip the first `n` Accounts.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Accounts.
+     */
     distinct?: AccountScalarFieldEnum | AccountScalarFieldEnum[]
   }
 
@@ -9637,6 +9684,11 @@ export namespace Prisma {
      * Skip the first `n` CostObjects.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CostObjects.
+     */
     distinct?: CostObjectScalarFieldEnum | CostObjectScalarFieldEnum[]
   }
 
@@ -11304,6 +11356,11 @@ export namespace Prisma {
      * Skip the first `n` Transactions.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Transactions.
+     */
     distinct?: TransactionScalarFieldEnum | TransactionScalarFieldEnum[]
   }
 
@@ -12757,6 +12814,11 @@ export namespace Prisma {
      * Skip the first `n` CategorizationRules.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CategorizationRules.
+     */
     distinct?: CategorizationRuleScalarFieldEnum | CategorizationRuleScalarFieldEnum[]
   }
 
@@ -14000,6 +14062,11 @@ export namespace Prisma {
      * Skip the first `n` RuleParts.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RuleParts.
+     */
     distinct?: RulePartScalarFieldEnum | RulePartScalarFieldEnum[]
   }
 
@@ -15094,6 +15161,11 @@ export namespace Prisma {
      * Skip the first `n` DismissedSuggestions.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DismissedSuggestions.
+     */
     distinct?: DismissedSuggestionScalarFieldEnum | DismissedSuggestionScalarFieldEnum[]
   }
 
@@ -16300,6 +16372,11 @@ export namespace Prisma {
      * Skip the first `n` RuleSuggestions.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RuleSuggestions.
+     */
     distinct?: RuleSuggestionScalarFieldEnum | RuleSuggestionScalarFieldEnum[]
   }
 
@@ -17480,6 +17557,11 @@ export namespace Prisma {
      * Skip the first `n` TransactionSplits.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TransactionSplits.
+     */
     distinct?: TransactionSplitScalarFieldEnum | TransactionSplitScalarFieldEnum[]
   }
 
@@ -18852,6 +18934,11 @@ export namespace Prisma {
      * Skip the first `n` SavingsGoals.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SavingsGoals.
+     */
     distinct?: SavingsGoalScalarFieldEnum | SavingsGoalScalarFieldEnum[]
   }
 
@@ -19891,6 +19978,11 @@ export namespace Prisma {
      * Skip the first `n` Settings.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Settings.
+     */
     distinct?: SettingScalarFieldEnum | SettingScalarFieldEnum[]
   }
 
@@ -20979,6 +21071,11 @@ export namespace Prisma {
      * Skip the first `n` Profiles.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Profiles.
+     */
     distinct?: ProfileScalarFieldEnum | ProfileScalarFieldEnum[]
   }
 
@@ -22448,6 +22545,11 @@ export namespace Prisma {
      * Skip the first `n` ApiTokens.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ApiTokens.
+     */
     distinct?: ApiTokenScalarFieldEnum | ApiTokenScalarFieldEnum[]
   }
 
@@ -23530,6 +23632,11 @@ export namespace Prisma {
      * Skip the first `n` Scenarios.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Scenarios.
+     */
     distinct?: ScenarioScalarFieldEnum | ScenarioScalarFieldEnum[]
   }
 
@@ -24803,6 +24910,11 @@ export namespace Prisma {
      * Skip the first `n` RecurringPayments.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RecurringPayments.
+     */
     distinct?: RecurringPaymentScalarFieldEnum | RecurringPaymentScalarFieldEnum[]
   }
 
@@ -25999,6 +26111,11 @@ export namespace Prisma {
      * Skip the first `n` BankConnections.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BankConnections.
+     */
     distinct?: BankConnectionScalarFieldEnum | BankConnectionScalarFieldEnum[]
   }
 
@@ -27118,6 +27235,11 @@ export namespace Prisma {
      * Skip the first `n` Sessions.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Sessions.
+     */
     distinct?: SessionScalarFieldEnum | SessionScalarFieldEnum[]
   }
 
@@ -28259,6 +28381,11 @@ export namespace Prisma {
      * Skip the first `n` BankBalances.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BankBalances.
+     */
     distinct?: BankBalanceScalarFieldEnum | BankBalanceScalarFieldEnum[]
   }
 
@@ -29362,6 +29489,11 @@ export namespace Prisma {
      * Skip the first `n` MonthlyBalances.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MonthlyBalances.
+     */
     distinct?: MonthlyBalanceScalarFieldEnum | MonthlyBalanceScalarFieldEnum[]
   }
 
@@ -30497,6 +30629,11 @@ export namespace Prisma {
      * Skip the first `n` AccountBalances.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AccountBalances.
+     */
     distinct?: AccountBalanceScalarFieldEnum | AccountBalanceScalarFieldEnum[]
   }
 
@@ -31665,6 +31802,11 @@ export namespace Prisma {
      * Skip the first `n` Investments.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Investments.
+     */
     distinct?: InvestmentScalarFieldEnum | InvestmentScalarFieldEnum[]
   }
 
@@ -32875,6 +33017,11 @@ export namespace Prisma {
      * Skip the first `n` Assets.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Assets.
+     */
     distinct?: AssetScalarFieldEnum | AssetScalarFieldEnum[]
   }
 
@@ -34144,6 +34291,11 @@ export namespace Prisma {
      * Skip the first `n` AssetValues.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AssetValues.
+     */
     distinct?: AssetValueScalarFieldEnum | AssetValueScalarFieldEnum[]
   }
 
@@ -35240,6 +35392,11 @@ export namespace Prisma {
      * Skip the first `n` CashCounts.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CashCounts.
+     */
     distinct?: CashCountScalarFieldEnum | CashCountScalarFieldEnum[]
   }
 
@@ -36299,6 +36456,11 @@ export namespace Prisma {
      * Skip the first `n` CarComparisons.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CarComparisons.
+     */
     distinct?: CarComparisonScalarFieldEnum | CarComparisonScalarFieldEnum[]
   }
 
@@ -37405,6 +37567,11 @@ export namespace Prisma {
      * Skip the first `n` OdometerReadings.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OdometerReadings.
+     */
     distinct?: OdometerReadingScalarFieldEnum | OdometerReadingScalarFieldEnum[]
   }
 
@@ -38680,6 +38847,11 @@ export namespace Prisma {
      * Skip the first `n` Loans.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Loans.
+     */
     distinct?: LoanScalarFieldEnum | LoanScalarFieldEnum[]
   }
 
@@ -39950,6 +40122,11 @@ export namespace Prisma {
      * Skip the first `n` LoanChanges.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of LoanChanges.
+     */
     distinct?: LoanChangeScalarFieldEnum | LoanChangeScalarFieldEnum[]
   }
 
@@ -41056,6 +41233,11 @@ export namespace Prisma {
      * Skip the first `n` InvestmentValues.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InvestmentValues.
+     */
     distinct?: InvestmentValueScalarFieldEnum | InvestmentValueScalarFieldEnum[]
   }
 
@@ -42168,6 +42350,11 @@ export namespace Prisma {
      * Skip the first `n` Payees.
      */
     skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Payees.
+     */
     distinct?: PayeeScalarFieldEnum | PayeeScalarFieldEnum[]
   }
 

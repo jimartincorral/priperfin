@@ -57,7 +57,7 @@ export class AppController {
   }
 
   // Serve static assets (CSS, JS, images, etc.)
-  @Get('assets/*')
+  @Get('assets/{*path}')
   async getAsset(@Req() req: Request, @Res() res: Response) {
     try {
       // Get the requested file path

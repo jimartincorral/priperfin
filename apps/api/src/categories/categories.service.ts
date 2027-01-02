@@ -10,6 +10,7 @@ import {
   BudgetRecord,
 } from '../budgets/budget-records';
 import { Month, monthOf } from '../budgets/budget-engine';
+import { forLog } from '../log-error';
 
 @Injectable()
 export class CategoriesService {
@@ -21,7 +22,6 @@ export class CategoriesService {
   ) {}
 
   async create(createCategoryDto: CreateCategoryDto, profileId: string) {
-    this.logger.log(`Creating category: ${JSON.stringify(createCategoryDto)}`);
     try {
       // What is split off a category stays as essential as it was, and a cost
       // of the same home or car
@@ -45,7 +45,7 @@ export class CategoriesService {
       this.logger.log(`Category created: ${result.id}`);
       return result;
     } catch (e) {
-      this.logger.error('Error creating category:', e);
+      this.logger.error(`Error creating category: ${forLog(e)}`);
       throw e;
     }
   }
@@ -122,7 +122,7 @@ export class CategoriesService {
       this.logger.log(`Removed category ${id}`);
       return { success: true };
     } catch (e) {
-      this.logger.error(`Failed to remove category ${id}`, e);
+      this.logger.error(`Failed to remove category ${id}: ${forLog(e)}`);
       throw e;
     }
   }

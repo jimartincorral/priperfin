@@ -12,58 +12,46 @@ export class SavingsGoalsService {
   ) {}
 
   async create(dto: CreateSavingsGoalDto, profileId: string) {
-    console.log('Creating savings goal:', dto);
-    try {
-      return await this.prisma.savingsGoal.create({
-        data: {
-          ...dto,
-          profileId,
-          targetDate: dto.targetDate ? new Date(dto.targetDate) : null,
-          startDate: dto.startDate ? new Date(dto.startDate) : undefined,
-          targetAmount: dto.targetAmount,
-          savedAmount: dto.savedAmount ?? 0,
-        },
-      });
-    } catch (e) {
-      console.error('Error creating savings goal:', e);
-      throw e;
-    }
+    return this.prisma.savingsGoal.create({
+      data: {
+        ...dto,
+        profileId,
+        targetDate: dto.targetDate ? new Date(dto.targetDate) : null,
+        startDate: dto.startDate ? new Date(dto.startDate) : undefined,
+        targetAmount: dto.targetAmount,
+        savedAmount: dto.savedAmount ?? 0,
+      },
+    });
   }
 
   async update(id: string, profileId: string, dto: UpdateSavingsGoalDto) {
-    console.log('Updating savings goal:', id, dto);
-    try {
-      // Verify ownership
-      const goal = await this.prisma.savingsGoal.findFirst({
-        where: { id, profileId, paidOn: null },
-      });
+    // Verify ownership
+    const goal = await this.prisma.savingsGoal.findFirst({
+      where: { id, profileId, paidOn: null },
+    });
 
-      if (!goal) {
-        throw new NotFoundException('Savings goal not found or access denied');
-      }
-
-      // Its amount and day come from the loan or the bill
-      if (goal.loanId || goal.recurringId) {
-        const { name, savedAmount, startDate, categoryId } = dto;
-        dto = { name, savedAmount, startDate, categoryId };
-      } else if (goal.cushionMonths) {
-        // And the amount of the safety cushion from what is spent
-        const { name, savedAmount, startDate, categoryId, targetMonths } = dto;
-        dto = { name, savedAmount, startDate, categoryId, targetMonths };
-      }
-
-      return await this.prisma.savingsGoal.update({
-        where: { id },
-        data: {
-          ...dto,
-          targetDate: dto.targetDate ? new Date(dto.targetDate) : undefined,
-          startDate: dto.startDate ? new Date(dto.startDate) : undefined,
-        },
-      });
-    } catch (e) {
-      console.error('Error updating savings goal:', e);
-      throw e;
+    if (!goal) {
+      throw new NotFoundException('Savings goal not found or access denied');
     }
+
+    // Its amount and day come from the loan or the bill
+    if (goal.loanId || goal.recurringId) {
+      const { name, savedAmount, startDate, categoryId } = dto;
+      dto = { name, savedAmount, startDate, categoryId };
+    } else if (goal.cushionMonths) {
+      // And the amount of the safety cushion from what is spent
+      const { name, savedAmount, startDate, categoryId, targetMonths } = dto;
+      dto = { name, savedAmount, startDate, categoryId, targetMonths };
+    }
+
+    return this.prisma.savingsGoal.update({
+      where: { id },
+      data: {
+        ...dto,
+        targetDate: dto.targetDate ? new Date(dto.targetDate) : undefined,
+        startDate: dto.startDate ? new Date(dto.startDate) : undefined,
+      },
+    });
   }
 
   async findAll(profileId: string) {

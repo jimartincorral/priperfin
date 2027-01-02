@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { RuleMode, RulePartKind } from '../../generated/client';
 import { MOST_PARTS } from '../division';
+import { IsRuleConditions } from './is-rule-conditions';
 
 /** One part of the payments a rule divides. */
 export class RulePartDto {
@@ -65,8 +66,8 @@ export class CreateRuleDto {
   @IsEnum(RuleMode)
   mode: RuleMode;
 
-  @IsString()
-  conditionsJson: string; // Validated JSON structure
+  @IsRuleConditions()
+  conditionsJson: string;
 
   /** With parts it divides payments instead of giving them a category. */
   @IsOptional()

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Get,
   Post,
@@ -7,14 +8,27 @@ import {
   Param,
   Query,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
+import { AccountBalanceDto } from './account-balances.dto';
 import { AccountBalancesService } from './account-balances.service';
 import { SessionAuthGuard } from '../auth/guards/session-auth.guard';
 import { CurrentProfile } from '../auth/decorators/current-profile.decorator';
 import { Profile } from '../generated/client';
 
+/** The day asked for, today without one. */
+function dayFrom(text: string | undefined): Date {
+  const day = text ? new Date(text) : new Date();
+  if (isNaN(day.getTime())) {
+    throw new BadRequestException('date must be YYYY-MM-DD');
+  }
+  return day;
+}
+
 @Controller('account-balances')
 @UseGuards(SessionAuthGuard)
+@UsePipes(new ValidationPipe({ transform: true }))
 export class AccountBalancesController {
   constructor(private readonly service: AccountBalancesService) {}
 
@@ -32,9 +46,8 @@ export class AccountBalancesController {
     @Query('beforeDate') beforeDate: string,
     @Query('accountId') accountId?: string,
   ) {
-    const date = beforeDate ? new Date(beforeDate) : new Date();
     return this.service.findLatestBeforeOrOn(
-      date,
+      dayFrom(beforeDate),
       profile.id,
       accountId || null,
     );
@@ -46,9 +59,8 @@ export class AccountBalancesController {
     @Query('date') date: string,
     @Query('accountId') accountId?: string,
   ) {
-    const targetDate = date ? new Date(date) : new Date();
     return this.service.calculateBalanceAtDate(
-      targetDate,
+      dayFrom(date),
       profile.id,
       accountId || null,
     );
@@ -57,13 +69,7 @@ export class AccountBalancesController {
   @Post()
   async upsert(
     @CurrentProfile() profile: Profile,
-    @Body()
-    body: {
-      asOfDate: string;
-      balance: number;
-      accountId?: string;
-      notes?: string;
-    },
+    @Body() body: AccountBalanceDto,
   ) {
     const date = new Date(body.asOfDate);
     return this.service.upsert(

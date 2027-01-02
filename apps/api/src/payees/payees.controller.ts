@@ -29,6 +29,8 @@ import { PayeesService } from './payees.service';
 /** Names for shops, companies and people. */
 @Controller('payees')
 @UseGuards(SessionAuthGuard)
+// It also makes the year a number: as text, the year after 2026 is 20261
+@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 @UseInterceptors(UntilChangedInterceptor)
 export class PayeesController {
   constructor(
@@ -41,9 +43,7 @@ export class PayeesController {
     return this.payees.findAll(profile.id);
   }
 
-  // Without it the year stays text, and the year after 2026 becomes 20261
   @Get('spending')
-  @UsePipes(new ValidationPipe({ transform: true }))
   spending(
     @Query() query: PayeeSpendingDto,
     @CurrentProfile() profile: Profile,
